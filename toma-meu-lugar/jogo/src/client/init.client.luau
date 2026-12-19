@@ -1,0 +1,69 @@
+--!strict
+-- Ponto de entrada do celular/computador de cada jogador. Liga os controladores em duas fases
+-- (init de todos, depois start de todos), na mesma ordem sempre.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local Controllers = script:WaitForChild("Controllers")
+local Shake = require(script:WaitForChild("Lib"):WaitForChild("Shake"))
+
+-- espera o mundo chegar e o servidor terminar de montar tudo (canais, percurso)
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+local t0 = os.clock()
+while not ReplicatedStorage:GetAttribute("ServerReady") and os.clock() - t0 < 30 do
+	task.wait(0.2)
+end
+
+-- a lista de jogadores padrão cobre o relógio no celular; o ranking fica no saguão
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+end)
+
+local ORDER = {
+	"State",
+	"Audio",
+	"Hud",
+	"World",
+	"Movement",
+	"EcoPanel",
+	"Results",
+	"Shop",
+	"Daily",
+	"Tutorial",
+	"Fx",
+}
+
+local loaded: { { name: string, mod: any } } = {}
+for _, name in ORDER do
+	local ok, mod = pcall(require, Controllers:WaitForChild(name) :: ModuleScript)
+	if ok then
+		table.insert(loaded, { name = name, mod = mod })
+	else
+		warn(`[Cliente] falhou ao carregar {name}: {mod}`)
+	end
+end
+
+Shake.init()
+for _, entry in loaded do
+	if typeof(entry.mod.init) == "function" then
+		local ok, err = pcall(entry.mod.init)
+		if not ok then
+			warn(`[Cliente] init de {entry.name} falhou: {err}`)
+		end
+	end
+end
+for _, entry in loaded do
+	if typeof(entry.mod.start) == "function" then
+		task.spawn(function()
+			local ok, err = pcall(entry.mod.start)
+			if not ok then
+				warn(`[Cliente] start de {entry.name} falhou: {err}`)
+			end
+		end)
+	end
+end
+
