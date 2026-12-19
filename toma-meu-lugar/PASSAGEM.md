@@ -33,6 +33,7 @@ Jogo para Roblox, feito para jogar no celular. Etapa 2 de 6 (primeira prova). Ve
 A chave fica guardada no ambiente e nunca vai para arquivo nem para o chat.
 
 ## Próximo passo
-1. A pessoa joga no celular e conta o que travou, cansou ou ficou genérico.
-2. Corrigir. Depois, com autorização, criar o Passe e os pacotes no Creator Hub e pôr os IDs em `src/shared/Catalog.luau`.
+1. v24 (feito): plateia elimina; armadilhas sem Eco sorteiam ritmo, aviso e fintas. Falta da crítica da v2:
+   percurso maior e com curvas, plateia e bonecos melhores, aura de velocidade, escorregador, vantagens.
+2. Corrigir o resto. Depois, com autorização, criar o Passe e os pacotes no Creator Hub e pôr os IDs em `src/shared/Catalog.luau`.
 3. Escolher o nome final e o ícone. Abrir ao público só com autorização.
