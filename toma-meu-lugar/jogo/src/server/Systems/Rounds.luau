@@ -479,6 +479,11 @@ local function tickRunners()
 			eliminate(r, "caiu")
 			continue
 		end
+		-- fora da área do programa (arquibancada, cenário, atrás da largada ou depois do palco): está fora
+		if math.abs(pos.X) > Config.Course.OutX or pos.Z < Config.Course.OutZ0 or pos.Z > Config.Course.OutZ1 then
+			eliminate(r, "plateia")
+			continue
+		end
 		-- avança o ponto de retorno um trecho por vez (pular trechos não conta)
 		local nextIndex = r.checkpoint + 1
 		local nextZ = course.checkpointZ[nextIndex]
@@ -498,26 +503,63 @@ local function tickRunners()
 	end
 end
 
-local function autoFire()
-	for _, trap in traps do
-		if not trap.busy and now() >= trap.readyAt and now() - trap.lastEcoUse > Config.Trap.AutoFireIdleSeconds then
-			local someoneThere = false
-			for _, r in runners do
-				if r.alive and trap.inZone(r.root.Position) then
-					someoneThere = true
-					break
-				end
-			end
-			if someoneThere and math.random() < Config.Trap.AutoFireChance then
-				if trap.activate(nil) then
-					bump("Stat_AutoFires")
-				end
+-- Sem Eco cuidando, o programa age sozinho, sem ritmo fixo: cada armadilha sorteia quando
+-- tenta de novo, quanto tempo avisa, quanto descansa e se vai mesmo ou só ameaça.
+-- Assim não dá para decorar "dispara, espera, passa".
+local autoRng = Random.new()
+local nextAutoAt: { [string]: number } = {}
+
+local function rollNextAuto(trap: Traps.Trap)
+	local A = Config.Trap
+	-- às vezes repete logo em seguida (rajada), às vezes descansa mais
+	local gap = if autoRng:NextNumber() < A.AutoBurstChance
+		then autoRng:NextNumber(0.2, 0.9)
+		else autoRng:NextNumber(A.AutoGapMin, A.AutoGapMax)
+	nextAutoAt[trap.id] = now() + gap
+end
+
+local function someoneNear(trap: Traps.Trap): boolean
+	for _, r in runners do
+		if r.alive and r.root.Parent then
+			local p = r.root.Position
+			-- quem está dentro ou chegando (alguns passos antes do trecho) conta
+			if trap.inZone(p) or trap.inZone(p + Vector3.new(0, 0, 10)) then
+				return true
 			end
 		end
+	end
+	return false
+end
+
+local function autoFire()
+	local A = Config.Trap
+	for _, trap in traps do
+		local at = nextAutoAt[trap.id]
+		if not at then
+			nextAutoAt[trap.id] = now() + autoRng:NextNumber(0, 2.5)
+			continue
+		end
+		if trap.busy or now() < trap.readyAt or now() < at or now() - trap.lastEcoUse <= A.AutoFireIdleSeconds then
+			continue
+		end
+		if not someoneNear(trap) then
+			nextAutoAt[trap.id] = now() + 0.25
+			continue
+		end
+		local opts: Traps.ActOpts = {
+			telegraph = autoRng:NextNumber(A.AutoTelegraphMin, A.AutoTelegraphMax),
+			cooldown = autoRng:NextNumber(A.AutoCooldownMin, A.AutoCooldownMax),
+			feint = autoRng:NextNumber() < A.AutoFeintChance,
+		}
+		if trap.activate(nil, opts) then
+			bump(if opts.feint then "Stat_AutoFeints" else "Stat_AutoFires")
+		end
+		rollNextAuto(trap)
 	end
 end
 
 local function resetRound()
+	table.clear(nextAutoAt)
 	for _, r in runners do
 		removeRunner(r)
 	end

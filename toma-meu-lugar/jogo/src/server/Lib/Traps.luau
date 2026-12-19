@@ -26,6 +26,10 @@ export type Context = {
 	fx: (kind: string, data: { [string]: any }) -> (),
 }
 
+-- Como a armadilha dispara. Sem opções: o padrão do Eco (aviso fixo, recarga normal).
+-- O programa (sem Eco) sorteia o aviso, a recarga e às vezes só finge ("feint").
+export type ActOpts = { telegraph: number?, cooldown: number?, feint: boolean? }
+
 export type Trap = {
 	id: string,
 	name: string,
@@ -37,7 +41,7 @@ export type Trap = {
 	lastEcoUse: number,
 	busy: boolean,
 	lamp: BasePart,
-	activate: (activator: Player?) -> boolean,
+	activate: (activator: Player?, opts: ActOpts?) -> boolean,
 	inZone: (pos: Vector3) -> boolean,
 }
 
@@ -110,7 +114,7 @@ local function makeTrap(parent: Instance, ctx: Context, spec: Spec): Trap
 		return math.abs(rel.X) <= half.X and math.abs(rel.Y) <= half.Y and math.abs(rel.Z) <= half.Z
 	end
 
-	local function activate(activator: Player?): boolean
+	local function activate(activator: Player?, opts: ActOpts?): boolean
 		if trap.busy or now() < trap.readyAt then
 			return false
 		end
@@ -118,14 +122,33 @@ local function makeTrap(parent: Instance, ctx: Context, spec: Spec): Trap
 		if activator then
 			trap.lastEcoUse = now()
 		end
+		local warnFor = math.clamp(opts and opts.telegraph or Config.Trap.TelegraphSeconds, 0.25, 1.5)
+		local cooldown = math.clamp(opts and opts.cooldown or Config.Trap.CooldownSeconds, 0.5, 8)
+		local feint = opts ~= nil and opts.feint == true
 		local plan = spec.plan(ctx)
-		trap.readyAt = now() + Config.Trap.TelegraphSeconds + spec.duration + Config.Trap.CooldownSeconds
+		if feint then
+			-- finta: acende, ameaça e desiste. Quem parou para esperar perdeu tempo; quem correu, passou.
+			trap.readyAt = now() + warnFor + 0.6
+			model:SetAttribute("ReadyAt", trap.readyAt)
+			task.spawn(function()
+				setLamp(lamp, ARMED)
+				ctx.fx("telegraph", { trap = spec.id, by = "" })
+				pcall(spec.telegraph, plan, true)
+				task.wait(warnFor)
+				pcall(spec.telegraph, plan, false)
+				ctx.fx("feint", { trap = spec.id })
+				setLamp(lamp, READY)
+				trap.busy = false
+			end)
+			return true
+		end
+		trap.readyAt = now() + warnFor + spec.duration + cooldown
 		model:SetAttribute("ReadyAt", trap.readyAt)
 		task.spawn(function()
 			setLamp(lamp, ARMED)
 			ctx.fx("telegraph", { trap = spec.id, by = if activator then activator.DisplayName else "" })
 			spec.telegraph(plan, true)
-			task.wait(Config.Trap.TelegraphSeconds)
+			task.wait(warnFor)
 			spec.telegraph(plan, false)
 			ctx.fx("trapAct", { trap = spec.id })
 			local ok, err = pcall(spec.act, ctx, plan, activator)
@@ -266,17 +289,34 @@ local function microphones(parent: Instance, ctx: Context): Trap
 			end
 		end,
 		plan = function()
-			return {}
+			-- cada microfone entra ou não; a ordem e o ritmo mudam a cada vez
+			local rng = Random.new()
+			local use: { [number]: boolean } = {}
+			local any = false
+			for i in heads do
+				if rng:NextNumber() < 0.68 then
+					use[i] = true
+					any = true
+				end
+			end
+			if not any then
+				use[rng:NextInteger(1, #heads)] = true
+			end
+			local order = rng:NextInteger(1, 3) -- 1 frente, 2 de trás, 3 todos juntos
+			return { use = use, order = order, speed = rng:NextNumber(0.62, 1.0), gap = rng:NextNumber(0.1, 0.45) }
 		end,
-		telegraph = function(_, on)
-			for _, entry in heads do
+		telegraph = function(plan, on)
+			for i, entry in heads do
+				if not plan.use[i] then
+					continue
+				end
 				entry.ring.Color = if on then ARMED else entry.color
 				-- recua um pouco antes do golpe: antecipação que dá para ver
 				local side = if entry.angle >= 0 then 1 else -1
 				poseAt(entry, side * (rest + (if on then math.rad(8) else 0)))
 			end
 		end,
-		act = function(innerCtx, _, activator)
+		act = function(innerCtx, plan, activator)
 			local hitOnce: { [string]: boolean } = {}
 			local function sweep(entry: Entry, from: number, to: number, duration: number)
 				local dir = if to < from then -1 else 1
@@ -292,13 +332,19 @@ local function microphones(parent: Instance, ctx: Context): Trap
 				end)
 			end
 			local done = 0
+			local total = 0
 			for i, entry in heads do
+				if not plan.use[i] then
+					continue
+				end
+				total += 1
+				local slot = if plan.order == 1 then i - 1 elseif plan.order == 2 then #heads - i else 0
 				task.spawn(function()
-					task.wait((i - 1) * 0.15)
+					task.wait(slot * plan.gap)
 					local ok, err = pcall(function()
 						innerCtx.fx("sound", { id = "Swing", pos = headPos(entry) })
 						local start = entry.angle
-						sweep(entry, start, -start, 0.85)
+						sweep(entry, start, -start, plan.speed)
 					end)
 					if not ok then
 						warn("[Traps] pêndulo:", err)
@@ -307,7 +353,7 @@ local function microphones(parent: Instance, ctx: Context): Trap
 				end)
 			end
 			local t0 = os.clock()
-			while done < #heads and os.clock() - t0 < 6 do
+			while done < total and os.clock() - t0 < 6 do
 				task.wait()
 			end
 		end,
@@ -394,12 +440,22 @@ local function quizFloor(parent: Instance, ctx: Context): Trap
 			-- uma "resposta errada" por fileira: sempre sobra caminho certo
 			local rng = Random.new()
 			for r = 0, rows - 1 do
-				local i = r * #cols + rng:NextInteger(1, #cols)
-				if not chosen[i] then
-					chosen[i] = true
-					count += 1
+				local safe = rng:NextInteger(1, #cols)
+				local wrong = if rng:NextNumber() < 0.35 then 2 else 1
+				local picked = 0
+				for k = 1, #cols do
+					local c = (safe + k - 1) % #cols + 1
+					if c ~= safe and picked < wrong then
+						picked += 1
+						local i = r * #cols + c
+						if not chosen[i] then
+							chosen[i] = true
+							count += 1
+						end
+					end
 				end
 			end
+			local _ = count
 			return { chosen = chosen }
 		end,
 		telegraph = function(plan, on)
@@ -487,7 +543,7 @@ local function fans(parent: Instance, ctx: Context): Trap
 		camPos = Vector3.new(26, Y + 14, L.FansZ0 - 4),
 		camLook = Vector3.new(-4, Y + 2, zc + 4),
 		lampPos = Vector3.new(7.5, Y + 3, L.FansZ0 + 3),
-		duration = 2.0,
+		duration = 3.0,
 		build = function(model)
 			for i, z in zs do
 				local cx = -17
@@ -543,7 +599,14 @@ local function fans(parent: Instance, ctx: Context): Trap
 			end
 		end,
 		plan = function()
-			return {}
+			-- três jeitos de soprar: uma rajada longa, duas médias ou três trancos curtos
+			local rng = Random.new()
+			local kind = rng:NextInteger(1, 3)
+			local gusts: { number } = if kind == 1
+				then { rng:NextNumber(1.5, 2.3) }
+				elseif kind == 2 then { rng:NextNumber(0.8, 1.1), rng:NextNumber(0.8, 1.1) }
+				else { 0.45, 0.45, 0.55 }
+			return { gusts = gusts, pause = rng:NextNumber(0.35, 0.7) }
 		end,
 		telegraph = function(_, on)
 			for _, fan in turbines do
@@ -553,20 +616,31 @@ local function fans(parent: Instance, ctx: Context): Trap
 				c.part.Color = if on then ARMED else c.color
 			end
 		end,
-		act = function(innerCtx, _, activator)
-			local duration = 1.9
+		act = function(innerCtx, plan, activator)
 			local dir = Vector3.new(1, 0, 0)
-			for _, fan in turbines do
-				fan:SetAttribute("Spin", Vector3.new(900, 0, 0))
-				local hub = fan.PrimaryPart
-				local e = hub and hub:FindFirstChild("Gust")
-				if e and e:IsA("ParticleEmitter") then
-					e.Enabled = true
-				end
-			end
-			innerCtx.fx("wind", { trap = "vento", dir = dir, duration = duration, center = zoneCF.Position, size = zoneSize })
 			local credited: { [string]: boolean } = {}
 			local pushed: { [BasePart]: boolean } = {}
+			local function setBlowing(on: boolean)
+				for _, fan in turbines do
+					fan:SetAttribute("Spin", Vector3.new(if on then 900 else 200, 0, 0))
+					local hub = fan.PrimaryPart
+					local e = hub and hub:FindFirstChild("Gust")
+					if e and e:IsA("ParticleEmitter") then
+						e.Enabled = on
+					end
+				end
+			end
+			for gi, duration in plan.gusts :: { number } do
+			if gi > 1 then
+				setBlowing(false)
+				for root in pushed do
+					Gust.stop(root)
+					pushed[root] = nil
+				end
+				task.wait(plan.pause)
+			end
+			setBlowing(true)
+			innerCtx.fx("wind", { trap = "vento", dir = dir, duration = duration, center = zoneCF.Position, size = zoneSize })
 			Util.animate(duration, function()
 				local inside: { [BasePart]: boolean } = {}
 				for _, r in runnersIn(innerCtx, trapRef.inZone) do
@@ -587,6 +661,7 @@ local function fans(parent: Instance, ctx: Context): Trap
 					end
 				end
 			end)
+			end
 			for root in pushed do
 				Gust.stop(root)
 			end
@@ -674,7 +749,7 @@ local function clappers(parent: Instance, ctx: Context): Trap
 		camPos = Vector3.new(30, Y + 24, z0 - 6),
 		camLook = Vector3.new(0, Y, zc + 4),
 		lampPos = Vector3.new(-13, Y + 3, z0 + 1),
-		duration = 1.7,
+		duration = 2.2,
 		build = function(model)
 			for idx, p in list do
 				-- trilho de onde a claquete desliza: dois tubos de aço sobre o vão, coluna e fita acesa
@@ -767,20 +842,46 @@ local function clappers(parent: Instance, ctx: Context): Trap
 			end
 		end,
 		plan = function()
-			return {}
+			-- algumas claquetes batem, outras não; a ordem e o intervalo entre elas mudam
+			local rng = Random.new()
+			local use: { [number]: boolean } = {}
+			local any = false
+			for i in claps do
+				if rng:NextNumber() < 0.62 then
+					use[i] = true
+					any = true
+				end
+			end
+			if not any then
+				use[rng:NextInteger(1, #claps)] = true
+			end
+			local delays: { [number]: number } = {}
+			local mode = rng:NextInteger(1, 3) -- 1 em onda, 2 todas juntas, 3 fora de ordem
+			for i in claps do
+				delays[i] = if mode == 1 then (i - 1) * 0.22 elseif mode == 2 then 0 else rng:NextNumber(0, 0.9)
+			end
+			return { use = use, delays = delays }
 		end,
-		telegraph = function(_, on)
-			for _, c in claps do
+		telegraph = function(plan, on)
+			for i, c in claps do
+				if not plan.use[i] then
+					continue
+				end
 				c.stripe.Color = if on then ARMED else P.HotPink
 				place(c, c.side * (if on then RETRACT + 1.4 else RETRACT), if on then OPEN * 1.6 else OPEN)
 			end
 		end,
-		act = function(innerCtx, _, activator)
+		act = function(innerCtx, plan, activator)
 			local hitOnce: { [string]: boolean } = {}
 			local done = 0
+			local total = 0
 			for i, c in claps do
+				if not plan.use[i] then
+					continue
+				end
+				total += 1
 				task.spawn(function()
-					task.wait((i - 1) * 0.12)
+					task.wait(plan.delays[i])
 					local ok, err = pcall(function()
 						innerCtx.fx("sound", { id = "Piston", pos = Vector3.new(c.side * 10, Y + 3, c.z) })
 						local lastX = c.side * RETRACT
@@ -813,7 +914,7 @@ local function clappers(parent: Instance, ctx: Context): Trap
 				end)
 			end
 			local t0 = os.clock()
-			while done < #claps and os.clock() - t0 < 6 do
+			while done < total and os.clock() - t0 < 6 do
 				task.wait()
 			end
 		end,
@@ -848,7 +949,7 @@ local function wheel(parent: Instance, ctx: Context): Trap
 		camPos = Vector3.new(40, Y + 30, L.WheelZ - 34),
 		camLook = Vector3.new(0, Y, L.WheelZ),
 		lampPos = Vector3.new(-10, Y + 3, L.WheelZ - R - 4),
-		duration = 2.7,
+		duration = 3.8,
 		build = function(model)
 			-- disco (colisão) com borda dourada
 			Kit.cyl(model, 3, 2 * R, CFrame.new(center + Vector3.new(0, -1.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Cream, Enum.Material.SmoothPlastic, { Name = "WheelDisc" })
@@ -895,18 +996,32 @@ local function wheel(parent: Instance, ctx: Context): Trap
 			setAngle(math.rad(90)) -- em repouso, o ponteiro fica ao longo do caminho (não bloqueia)
 		end,
 		plan = function()
-			return {}
+			-- sentido, número de meias-voltas e velocidade sorteados; às vezes para no meio e volta
+			local rng = Random.new()
+			local halves = rng:NextInteger(2, 4)
+			return {
+				dir = if rng:NextNumber() < 0.5 then -1 else 1,
+				halves = halves,
+				time = halves * rng:NextNumber(0.62, 0.95),
+				reverse = rng:NextNumber() < 0.3,
+			}
 		end,
 		telegraph = function(_, on)
 			stripe.Color = if on then ARMED else P.Butter
 		end,
-		act = function(innerCtx, _, activator)
+		act = function(innerCtx, plan, activator)
 			local hitOnce: { [string]: boolean } = {}
 			local from = angle
-			local to = angle + math.rad(540) -- meia volta extra: termina de novo ao longo do caminho
+			-- sempre um número inteiro de meias-voltas: termina de novo ao longo do caminho
+			local to = angle + plan.dir * plan.halves * math.pi
 			innerCtx.fx("sound", { id = "Sweep", pos = center })
-			Util.animate(2.6, function(alpha)
-				setAngle(from + (to - from) * Util.easeInOut(alpha))
+			Util.animate(plan.time, function(alpha)
+				local a = Util.easeInOut(alpha)
+				if plan.reverse then
+					-- vai até a metade, hesita e volta pelo mesmo caminho (pega quem pulou cedo demais)
+					a = if alpha < 0.5 then Util.easeInOut(alpha * 2) * 0.5 else 0.5 - Util.easeInOut((alpha - 0.5) * 2) * 0.5
+				end
+				setAngle(from + (to - from) * a)
 				local dir = barModel:GetPivot().XVector
 				for _, r in runnersIn(innerCtx, trapRef.inZone) do
 					local p = r.root.Position

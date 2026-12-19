@@ -16,6 +16,9 @@ Config.Round = {
 Config.Course = {
 	BaseY = 100,
 	KillY = 70, -- abaixo disso, o corredor caiu
+	OutX = 30, -- além disso para os lados, o corredor foi parar na plateia ou no cenário
+	OutZ0 = -24, -- atrás da largada
+	OutZ1 = 712, -- depois do palco final
 	PathWidth = 16,
 }
 
@@ -24,7 +27,15 @@ Config.Trap = {
 	CooldownSeconds = 3.5, -- cada armadilha
 	EcoCooldownSeconds = 1.2, -- cada Eco
 	AutoFireIdleSeconds = 6, -- sem Eco por perto, o programa age sozinho
-	AutoFireChance = 0.35,
+	-- o programa sozinho: tudo sorteado dentro destas faixas
+	AutoGapMin = 0.8, -- espera entre uma tentativa e outra
+	AutoGapMax = 4.5,
+	AutoBurstChance = 0.22, -- chance de tentar de novo quase em seguida
+	AutoTelegraphMin = 0.35, -- aviso mais curto
+	AutoTelegraphMax = 1.0, -- aviso mais longo
+	AutoCooldownMin = 0.8,
+	AutoCooldownMax = 2.6,
+	AutoFeintChance = 0.25, -- acende e desiste
 	CreditWindowSeconds = 4, -- até quanto tempo depois do golpe a queda conta para o Eco
 }
 

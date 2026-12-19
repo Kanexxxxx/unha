@@ -518,6 +518,8 @@ local function onFx(kind: any, data: any)
 		if lp and d.userId == lp.UserId then
 			glitch()
 		end
+	elseif kind == "feint" then
+		setMood("festa", 0.9) -- o TELÃO ri da própria pegadinha
 	elseif kind == "swap" then
 		glitch()
 		setMood("sinistro", 2.4)

@@ -267,6 +267,7 @@ end
 
 local CAUSE: { [string]: string } = {
 	caiu = "caiu no fosso do estúdio",
+	plateia = "voou para a plateia",
 	sumiu = "saiu do ar",
 	renasceu = "voltou para a largada",
 }
@@ -380,6 +381,10 @@ end
 
 local HANDLERS: { [string]: (any) -> () } = {
 	telegraph = onTelegraph,
+	feint = function(_data: any)
+		-- o programa só ameaçou: risadinha baixa da plateia
+		crowdLaugh(0.22)
+	end,
 	trapAct = onTrapAct,
 	sound = onSound,
 	wind = onWind,
