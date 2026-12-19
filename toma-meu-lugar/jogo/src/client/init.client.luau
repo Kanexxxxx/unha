@@ -28,6 +28,7 @@ local ORDER = {
 	"Audio",
 	"Hud",
 	"World",
+	"Show",
 	"Movement",
 	"EcoPanel",
 	"Results",

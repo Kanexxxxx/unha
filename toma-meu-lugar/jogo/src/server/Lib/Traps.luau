@@ -1,21 +1,24 @@
 --!strict
--- As cinco armadilhas do observatório. Cada uma: monta as peças, avisa (brilho vermelho + som)
--- e só então age. Quem decide quem foi atingido é sempre o servidor.
+-- As cinco armadilhas do programa. Cada uma: monta as peças com cara de cenário de TV,
+-- avisa (luz vermelha + som) e só então age. Quem decide quem foi atingido é sempre o servidor.
+-- As posições vêm de Course.Layout: mexer no percurso move as armadilhas junto.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Gust = require(ReplicatedStorage.Shared.Gust)
-local MapBuilder = require(script.Parent.MapBuilder)
+local Course = require(script.Parent.Parent.World.Course)
+local Kit = require(script.Parent.Parent.World.Kit)
 local RunnerTypes = require(script.Parent.Runner)
 local Util = require(script.Parent.Util)
 
 type Runner = RunnerTypes.Runner
 
-local C = Config.Colors
+local P = Kit.P
+local L = Course.Layout
 local Y = Config.Course.BaseY
-local part = MapBuilder.part
+local FLOOR_Y = 46
 
 export type Context = {
 	runners: () -> { Runner },
@@ -40,37 +43,21 @@ export type Trap = {
 
 local Traps = {}
 
+-- cores de estado da luz "NO AR" de cada armadilha
+local READY = P.Mint
+local ARMED = P.Danger
+local COOLING = P.Butter
+
 local function now(): number
 	return Workspace:GetServerTimeNow()
 end
 
+-- Luz de estado: poste fino com uma luz de estúdio em cima (verde pronta, vermelha armando, amarela recarregando)
 local function lampAt(parent: Instance, pos: Vector3): BasePart
-	local post = part(parent, {
-		Name = "LampPost",
-		Size = Vector3.new(0.8, 6, 0.8),
-		CFrame = CFrame.new(pos - Vector3.new(0, 3, 0)),
-		Color = C.Brass,
-		Material = Enum.Material.Metal,
-		CanCollide = false,
-	})
-	local lamp = part(parent, {
-		Name = "Lamp",
-		Size = Vector3.new(2.2, 2.2, 2.2),
-		CFrame = CFrame.new(pos + Vector3.new(0, 0.6, 0)),
-		Color = C.Teal,
-		Material = Enum.Material.Neon,
-		Shape = Enum.PartType.Ball,
-		CanCollide = false,
-		CastShadow = false,
-	})
-	local light = Instance.new("PointLight")
-	light.Name = "Glow"
-	light.Color = C.Teal
-	light.Range = 14
-	light.Brightness = 2
-	light.Shadows = false
-	light.Parent = lamp
-	local _ = post
+	Kit.column(parent, 7, 0.5, pos - Vector3.new(0, 7, 0), P.Graphite, Enum.Material.Metal, { CanCollide = false })
+	Kit.cyl(parent, 0.8, 2.6, CFrame.new(pos + Vector3.new(0, -0.2, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Graphite, Enum.Material.Metal, { CanCollide = false })
+	local lamp = Kit.ball(parent, 2.2, pos + Vector3.new(0, 0.9, 0), READY, Enum.Material.Neon, { Name = "Lamp", CanCollide = false, CastShadow = false })
+	Kit.light(lamp, "PointLight", { Name = "Glow", Color = READY, Range = 14, Brightness = 2, Shadows = false })
 	return lamp
 end
 
@@ -135,7 +122,7 @@ local function makeTrap(parent: Instance, ctx: Context, spec: Spec): Trap
 		trap.readyAt = now() + Config.Trap.TelegraphSeconds + spec.duration + Config.Trap.CooldownSeconds
 		model:SetAttribute("ReadyAt", trap.readyAt)
 		task.spawn(function()
-			setLamp(lamp, C.Danger)
+			setLamp(lamp, ARMED)
 			ctx.fx("telegraph", { trap = spec.id, by = if activator then activator.DisplayName else "" })
 			spec.telegraph(plan, true)
 			task.wait(Config.Trap.TelegraphSeconds)
@@ -145,11 +132,11 @@ local function makeTrap(parent: Instance, ctx: Context, spec: Spec): Trap
 			if not ok then
 				warn(`[Traps] {spec.id} falhou: {err}`)
 			end
-			setLamp(lamp, C.Amber)
+			setLamp(lamp, COOLING)
 			trap.busy = false
 			task.delay(math.max(0, trap.readyAt - now()), function()
 				if not trap.busy and now() >= trap.readyAt then
-					setLamp(lamp, C.Teal)
+					setLamp(lamp, READY)
 				end
 			end)
 		end)
@@ -183,126 +170,99 @@ local function runnersIn(ctx: Context, inZone: (Vector3) -> boolean): { Runner }
 	return list
 end
 
-------------------------------------------------------------------------------------------
--- 1. Pêndulos do relógio: três martelos de bronze que atravessam a passarela
-------------------------------------------------------------------------------------------
-local function pendulums(parent: Instance, ctx: Context): Trap
-	local zs = { 38, 60, 82 }
-	local pivotY = Y + 24
-	local arm = 20
-	local rest = math.rad(75)
-	local heads: { { model: Model, pivot: CFrame, angle: number } } = {}
+local function noCollide(model: Instance)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+		end
+	end
+end
 
-	local zoneCF = CFrame.new(0, Y + 6, 60)
-	local zoneSize = Vector3.new(26, 16, 84)
+local function trail(head: BasePart, half: number, c0: Color3, c1: Color3)
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, half, 0)
+	a0.Parent = head
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, -half, 0)
+	a1.Parent = head
+	local t = Instance.new("Trail")
+	t.Attachment0 = a0
+	t.Attachment1 = a1
+	t.Lifetime = 0.22
+	t.Color = ColorSequence.new(c0, c1)
+	t.Transparency = NumberSequence.new(0.25, 1)
+	t.LightEmission = 0.7
+	t.Parent = head
+end
 
-	local function poseAt(entry: { model: Model, pivot: CFrame, angle: number }, angle: number)
+------------------------------------------------------------------------------------------
+-- 1. Microfones: microfones gigantes pendurados em pórticos atravessam a passarela
+------------------------------------------------------------------------------------------
+local function microphones(parent: Instance, ctx: Context): Trap
+	local z0 = L.MicsZ0
+	local zs = { z0 + 14, z0 + 32, z0 + 50, z0 + 68 }
+	local pivotY = Y + 26
+	local arm = 21
+	local rest = math.rad(72)
+	local ringColors = { P.HotPink, P.Mint, P.Butter, P.Sky }
+	type Entry = { model: Model, pivot: CFrame, angle: number, ring: BasePart, color: Color3 }
+	local heads: { Entry } = {}
+
+	local zc = (L.MicsZ0 + L.MicsZ1) / 2
+	local zoneCF = CFrame.new(0, Y + 6, zc)
+	local zoneSize = Vector3.new(28, 16, L.MicsZ1 - L.MicsZ0)
+
+	local function poseAt(entry: Entry, angle: number)
 		entry.angle = angle
 		entry.model:PivotTo(entry.pivot * CFrame.Angles(0, 0, angle))
 	end
-
-	local function headPos(entry: { model: Model, pivot: CFrame, angle: number }): Vector3
+	local function headPos(entry: Entry): Vector3
 		return (entry.pivot * CFrame.Angles(0, 0, entry.angle) * CFrame.new(0, -arm, 0)).Position
 	end
 
 	local trapRef: Trap
 	trapRef = makeTrap(parent, ctx, {
 		id = "pendulos",
-		name = "Pêndulos",
-		hint = "três martelos atravessam a passarela",
+		name = "Microfones",
+		hint = "os microfones atravessam a passarela",
 		zoneCF = zoneCF,
 		zoneSize = zoneSize,
-		camPos = Vector3.new(30, Y + 20, 34),
-		camLook = Vector3.new(0, Y + 4, 62),
-		lampPos = Vector3.new(11, Y + 2, 24),
+		camPos = Vector3.new(30, Y + 22, z0 - 6),
+		camLook = Vector3.new(0, Y + 4, zc),
+		lampPos = Vector3.new(12, Y + 3, z0 + 2),
 		duration = 2.1,
 		build = function(model)
-			for _, z in zs do
-				-- pórtico de pedra
-				for _, dz in { -4.6, 4.6 } do
-					for _, x in { -14, 14 } do
-						part(model, {
-							Name = "Pillar",
-							Size = Vector3.new(2.4, 27, 2.4),
-							CFrame = CFrame.new(x, Y + 13.5, z + dz),
-							Color = C.Stone,
-							Material = Enum.Material.Limestone,
-						})
-					end
-					part(model, {
-						Name = "Beam",
-						Size = Vector3.new(30, 2, 2.4),
-						CFrame = CFrame.new(0, Y + 26, z + dz),
-						Color = C.Brass,
-						Material = Enum.Material.Metal,
-					})
+			for i, z in zs do
+				-- pórtico: duas torres de treliça + viga de cima
+				for _, x in { -15, 15 } do
+					Kit.column(model, pivotY + 3 - FLOOR_Y, 2, Vector3.new(x, FLOOR_Y, z), P.Graphite, Enum.Material.Metal, { CanCollide = false })
+					Kit.cyl(model, 0.5, 2.3, CFrame.new(x, Y + 0.6, z) * CFrame.Angles(0, 0, math.rad(90)), ringColors[i], Enum.Material.Neon, { CanCollide = false, CastShadow = false })
 				end
-				part(model, {
-					Name = "Axle",
-					Size = Vector3.new(1.4, 1.4, 10),
-					CFrame = CFrame.new(0, pivotY, z),
-					Color = C.Ink,
-					Material = Enum.Material.Metal,
-				})
+				Kit.part(model, Vector3.new(32, 2, 2), CFrame.new(0, pivotY + 2, z), P.Graphite, Enum.Material.Metal, { CanCollide = false })
+				Kit.deco(model, Vector3.new(30, 0.3, 0.3), CFrame.new(0, pivotY + 0.9, z - 1.05), ringColors[i], Enum.Material.Neon)
+				Kit.cyl(model, 3, 2.4, CFrame.new(0, pivotY, z) * CFrame.Angles(0, math.rad(90), 0), P.Gold, Enum.Material.Metal, { CanCollide = false })
 
 				local pend = Instance.new("Model")
 				pend.Name = "Pendulum"
 				local pivotCF = CFrame.new(0, pivotY, z)
-				local pivotPart = part(pend, {
-					Name = "Pivot",
-					Size = Vector3.new(1, 1, 1),
-					CFrame = pivotCF,
-					Transparency = 1,
-					CanCollide = false,
-				})
-				part(pend, {
-					Name = "Arm",
-					Size = Vector3.new(0.9, arm, 0.9),
-					CFrame = pivotCF * CFrame.new(0, -arm / 2, 0),
-					Color = C.Brass,
-					Material = Enum.Material.Metal,
-					CanCollide = false,
-				})
-				local head = part(pend, {
-					Name = "Head",
-					Size = Vector3.new(7, 7, 7),
-					CFrame = pivotCF * CFrame.new(0, -arm, 0),
-					Color = C.Brass,
-					Material = Enum.Material.Metal,
-					Shape = Enum.PartType.Ball,
-					CanCollide = false,
-				})
-				local band = part(pend, {
-					Name = "Band",
-					Size = Vector3.new(1, 7.4, 7.4),
-					CFrame = pivotCF * CFrame.new(0, -arm, 0) * CFrame.Angles(0, math.rad(90), 0),
-					Color = C.Teal,
-					Material = Enum.Material.Neon,
-					Shape = Enum.PartType.Cylinder,
-					CanCollide = false,
-					CastShadow = false,
-				})
-				band.Name = "Band"
-				-- rastro no martelo: o movimento fica legível mesmo de longe
-				local a0 = Instance.new("Attachment")
-				a0.Position = Vector3.new(0, 2.5, 0)
-				a0.Parent = head
-				local a1 = Instance.new("Attachment")
-				a1.Position = Vector3.new(0, -2.5, 0)
-				a1.Parent = head
-				local trail = Instance.new("Trail")
-				trail.Attachment0 = a0
-				trail.Attachment1 = a1
-				trail.Lifetime = 0.25
-				trail.Color = ColorSequence.new(C.Amber, C.Danger)
-				trail.Transparency = NumberSequence.new(0.2, 1)
-				trail.LightEmission = 0.8
-				trail.Parent = head
+				local pivotPart = Kit.part(pend, Vector3.new(1, 1, 1), pivotCF, P.White, nil, { Name = "Pivot", Transparency = 1 })
+				-- haste preta e o microfone: cabo, grade redonda, anel colorido
+				Kit.part(pend, Vector3.new(0.8, arm - 6, 0.8), pivotCF * CFrame.new(0, -(arm - 6) / 2, 0), P.Deep, Enum.Material.Metal, { Name = "Arm" })
+				local handle = Kit.cyl(pend, 6, 2.4, pivotCF * CFrame.new(0, -arm + 6.2, 0) * CFrame.Angles(0, 0, math.rad(90)), P.Graphite, Enum.Material.Metal, { Name = "Handle" })
+				local _ = handle
+				local ring = Kit.cyl(pend, 1, 3.4, pivotCF * CFrame.new(0, -arm + 3.6, 0) * CFrame.Angles(0, 0, math.rad(90)), ringColors[i], Enum.Material.Neon, { Name = "Ring", CastShadow = false })
+				local head = Kit.ball(pend, 7, (pivotCF * CFrame.new(0, -arm, 0)).Position, P.Steel, Enum.Material.DiamondPlate, { Name = "Head" })
+				-- costura da grade (faixa metálica)
+				Kit.cyl(pend, 0.5, 7.2, pivotCF * CFrame.new(0, -arm, 0) * CFrame.Angles(0, math.rad(90), 0), P.Graphite, Enum.Material.Metal, { Name = "Seam" })
+				trail(head, 2.5, ringColors[i], P.White)
 				pend.PrimaryPart = pivotPart
+				noCollide(pend)
 				pend.Parent = model
-				local entry = { model = pend, pivot = pivotCF, angle = 0 }
+				local entry: Entry = { model = pend, pivot = pivotCF, angle = 0, ring = ring, color = ringColors[i] }
 				table.insert(heads, entry)
-				poseAt(entry, rest)
+				poseAt(entry, if i % 2 == 0 then -rest else rest)
 			end
 		end,
 		plan = function()
@@ -310,24 +270,21 @@ local function pendulums(parent: Instance, ctx: Context): Trap
 		end,
 		telegraph = function(_, on)
 			for _, entry in heads do
-				local band = entry.model:FindFirstChild("Band")
-				if band and band:IsA("BasePart") then
-					band.Color = if on then C.Danger else C.Teal
-				end
+				entry.ring.Color = if on then ARMED else entry.color
 				-- recua um pouco antes do golpe: antecipação que dá para ver
-				poseAt(entry, if on then rest + math.rad(8) else rest)
+				local side = if entry.angle >= 0 then 1 else -1
+				poseAt(entry, side * (rest + (if on then math.rad(8) else 0)))
 			end
 		end,
 		act = function(innerCtx, _, activator)
 			local hitOnce: { [string]: boolean } = {}
-			local function sweep(entry: { model: Model, pivot: CFrame, angle: number }, from: number, to: number, duration: number)
+			local function sweep(entry: Entry, from: number, to: number, duration: number)
 				local dir = if to < from then -1 else 1
 				Util.animate(duration, function(alpha)
-					local t = Util.easeInOut(alpha)
-					poseAt(entry, from + (to - from) * t)
+					poseAt(entry, from + (to - from) * Util.easeInOut(alpha))
 					local hp = headPos(entry)
 					for _, r in runnersIn(innerCtx, trapRef.inZone) do
-						if not hitOnce[r.id] and (r.root.Position - hp).Magnitude < 5.6 then
+						if not hitOnce[r.id] and (r.root.Position - hp).Magnitude < 5.8 then
 							hitOnce[r.id] = true
 							innerCtx.hit(r, activator, Vector3.new(dir * 80, 44, 0))
 						end
@@ -337,15 +294,20 @@ local function pendulums(parent: Instance, ctx: Context): Trap
 			local done = 0
 			for i, entry in heads do
 				task.spawn(function()
-					task.wait((i - 1) * 0.16)
-					innerCtx.fx("sound", { id = "Swing", pos = entry.pivot.Position - Vector3.new(0, arm, 0) })
-					sweep(entry, rest + math.rad(8), -rest, 0.8)
-					task.wait(0.12)
-					sweep(entry, -rest, rest, 0.95)
+					task.wait((i - 1) * 0.15)
+					local ok, err = pcall(function()
+						innerCtx.fx("sound", { id = "Swing", pos = headPos(entry) })
+						local start = entry.angle
+						sweep(entry, start, -start, 0.85)
+					end)
+					if not ok then
+						warn("[Traps] pêndulo:", err)
+					end
 					done += 1
 				end)
 			end
-			while done < #heads do
+			local t0 = os.clock()
+			while done < #heads and os.clock() - t0 < 6 do
 				task.wait()
 			end
 		end,
@@ -354,47 +316,65 @@ local function pendulums(parent: Instance, ctx: Context): Trap
 end
 
 ------------------------------------------------------------------------------------------
--- 2. Ladrilhos traiçoeiros: parte do piso some debaixo de quem está em cima
+-- 2. Piso do quiz: ladrilhos A, B e C; a resposta "errada" acende vermelho e despenca
 ------------------------------------------------------------------------------------------
-local function tiles(parent: Instance, ctx: Context): Trap
-	local cols = { -6, -2, 2, 6 }
+local function quizFloor(parent: Instance, ctx: Context): Trap
+	local cols = { { x = 6.6, letter = "A", color = P.HotPink }, { x = 0, letter = "B", color = P.Sky }, { x = -6.6, letter = "C", color = P.Butter } }
 	local rows = 8
-	local z0 = 106
-	local tileList: { { part: BasePart, home: CFrame, color: Color3, material: Enum.Material } } = {}
-	local zoneCF = CFrame.new(0, Y + 6, 138)
-	local zoneSize = Vector3.new(20, 16, 66)
+	local z0 = L.QuizZ0
+	local rowD = (L.QuizZ1 - L.QuizZ0) / rows
+	type Tile = { part: BasePart, home: CFrame, color: Color3 }
+	local tileList: { Tile } = {}
+	local zc = (L.QuizZ0 + L.QuizZ1) / 2
+	local zoneCF = CFrame.new(0, Y + 6, zc)
+	local zoneSize = Vector3.new(22, 16, L.QuizZ1 - L.QuizZ0 + 2)
 
 	return makeTrap(parent, ctx, {
 		id = "ladrilhos",
-		name = "Ladrilhos",
-		hint = "o chão some debaixo de quem está em cima",
+		name = "Piso do Quiz",
+		hint = "a resposta errada some debaixo dos pés",
 		zoneCF = zoneCF,
 		zoneSize = zoneSize,
-		camPos = Vector3.new(24, Y + 26, 116),
-		camLook = Vector3.new(0, Y, 140),
-		lampPos = Vector3.new(11, Y + 2, 108),
+		camPos = Vector3.new(26, Y + 26, z0 - 10),
+		camLook = Vector3.new(0, Y, zc + 4),
+		lampPos = Vector3.new(-13, Y + 3, z0 + 1),
 		duration = 2.8,
 		build = function(model)
 			for r = 0, rows - 1 do
-				for ci, x in cols do
-					local z = z0 + 4 + r * 8
-					local checker = (r + ci) % 2 == 0
-					local color = if checker then C.Cream else C.TealDeep
-					local material = if checker then Enum.Material.Marble else Enum.Material.Slate
-					local home = CFrame.new(x, Y - 0.6, z)
-					local tile = part(model, {
-						Name = "Tile",
-						Size = Vector3.new(3.85, 1.2, 7.85),
-						CFrame = home,
-						Color = color,
-						Material = material,
-					})
-					table.insert(tileList, { part = tile, home = home, color = color, material = material })
+				for ci, col in cols do
+					local z = z0 + rowD * (r + 0.5)
+					-- tom alternado por fileira: dá para contar as fileiras correndo
+					local color = if r % 2 == 0 then col.color else col.color:Lerp(P.White, 0.45)
+					local home = CFrame.new(col.x, Y - 0.6, z)
+					local tile = Kit.part(model, Vector3.new(6.3, 1.2, rowD - 0.3), home, color, Enum.Material.SmoothPlastic, { Name = "Tile" })
+					-- letra pintada no ladrilho
+					local sg = Instance.new("SurfaceGui")
+					sg.Face = Enum.NormalId.Top
+					sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+					sg.PixelsPerStud = 14
+					sg.LightInfluence = 0.4
+					sg.Parent = tile
+					local t = Instance.new("TextLabel")
+					t.BackgroundTransparency = 1
+					t.AnchorPoint = Vector2.new(0.5, 0.5)
+					t.Position = UDim2.fromScale(0.5, 0.5)
+					t.Size = UDim2.fromScale(0.6, 0.5)
+					t.Text = col.letter
+					t.TextScaled = true
+					t.TextWrapped = true
+					t.TextTransparency = 0.35
+					t.TextColor3 = P.Night
+					t.Font = Enum.Font.FredokaOne
+					t.Rotation = 180
+					t.Parent = sg
+					local _ = ci
+					local entry: Tile = { part = tile, home = home, color = color }
+					table.insert(tileList, entry)
 				end
 			end
 		end,
 		plan = function(innerCtx)
-			-- prioridade: ladrilhos debaixo de quem está no trecho; o resto, sorteado
+			-- prioridade: ladrilhos debaixo de quem está no trecho; o resto, uma coluna sorteada por fileira
 			local chosen: { [number]: boolean } = {}
 			local count = 0
 			for _, r in innerCtx.runners() do
@@ -402,7 +382,7 @@ local function tiles(parent: Instance, ctx: Context): Trap
 					local p = r.root.Position
 					for i, t in tileList do
 						local hp = t.home.Position
-						if math.abs(p.X - hp.X) <= 2.2 and math.abs(p.Z - hp.Z) <= 4.2 and math.abs(p.Y - Y) < 8 then
+						if math.abs(p.X - hp.X) <= 3.4 and math.abs(p.Z - hp.Z) <= rowD / 2 + 0.2 and math.abs(p.Y - Y) < 8 then
 							if not chosen[i] then
 								chosen[i] = true
 								count += 1
@@ -411,12 +391,10 @@ local function tiles(parent: Instance, ctx: Context): Trap
 					end
 				end
 			end
+			-- uma "resposta errada" por fileira: sempre sobra caminho certo
 			local rng = Random.new()
-			local target = math.max(count, 9)
-			local guard = 0
-			while count < target and guard < 100 do
-				guard += 1
-				local i = rng:NextInteger(1, #tileList)
+			for r = 0, rows - 1 do
+				local i = r * #cols + rng:NextInteger(1, #cols)
 				if not chosen[i] then
 					chosen[i] = true
 					count += 1
@@ -427,20 +405,17 @@ local function tiles(parent: Instance, ctx: Context): Trap
 		telegraph = function(plan, on)
 			for i in plan.chosen do
 				local t = tileList[i]
-				t.part.Color = if on then C.Danger else t.color
-				t.part.Material = if on then Enum.Material.Neon else t.material
+				t.part.Color = if on then ARMED else t.color
+				t.part.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
 			end
 		end,
 		act = function(innerCtx, plan, activator)
 			innerCtx.fx("sound", { id = "Crumble", pos = zoneCF.Position })
 			for i in plan.chosen do
 				local t = tileList[i]
-				-- pedaço caindo de verdade (visual), enquanto o ladrilho some
 				local debris = t.part:Clone()
 				debris.Anchored = false
 				debris.CanCollide = false
-				debris.Color = t.color:Lerp(C.Ink, 0.3)
-				debris.Material = t.material
 				debris.Parent = Workspace
 				debris.AssemblyAngularVelocity = Vector3.new(math.random() * 6 - 3, 0, math.random() * 6 - 3)
 				task.delay(3, function()
@@ -448,13 +423,17 @@ local function tiles(parent: Instance, ctx: Context): Trap
 				end)
 				t.part.Transparency = 1
 				t.part.CanCollide = false
+				local sg = t.part:FindFirstChildOfClass("SurfaceGui")
+				if sg then
+					sg.Enabled = false
+				end
 			end
 			for _, r in innerCtx.runners() do
 				if r.alive and r.root.Parent then
 					local p = r.root.Position
 					for i in plan.chosen do
 						local hp = tileList[i].home.Position
-						if math.abs(p.X - hp.X) <= 2.4 and math.abs(p.Z - hp.Z) <= 4.4 and math.abs(p.Y - Y) < 8 then
+						if math.abs(p.X - hp.X) <= 3.5 and math.abs(p.Z - hp.Z) <= rowD / 2 + 0.3 and math.abs(p.Y - Y) < 8 then
 							innerCtx.hit(r, activator, nil)
 							break
 						end
@@ -477,79 +456,74 @@ local function tiles(parent: Instance, ctx: Context): Trap
 				local t = tileList[i]
 				t.part.CFrame = t.home
 				t.part.CanCollide = true
+				local sg = t.part:FindFirstChildOfClass("SurfaceGui")
+				if sg then
+					sg.Enabled = true
+				end
 			end
 		end,
 	})
 end
 
 ------------------------------------------------------------------------------------------
--- 3. Ponte do vento: turbinas sopram quem está na ponte de vidro
+-- 3. Ventiladores: três ventiladores de palco gigantes sopram quem está na passarela
 ------------------------------------------------------------------------------------------
-local function wind(parent: Instance, ctx: Context): Trap
-	local zoneCF = CFrame.new(0, Y + 6, 211)
-	local zoneSize = Vector3.new(26, 16, 72)
+local function fans(parent: Instance, ctx: Context): Trap
+	local zc = (L.FansZ0 + L.FansZ1) / 2
+	local zoneCF = CFrame.new(0, Y + 6, zc + 1)
+	local zoneSize = Vector3.new(16, 16, L.FansZ1 - L.FansZ0 - 2)
+	local zs = { L.FansZ0 + 16, L.FansZ0 + 36, L.FansZ0 + 56 }
+	local frameColors = { P.Lilac, P.Pink, P.Sky }
 	local turbines: { Model } = {}
+	local cages: { { part: BasePart, color: Color3 } } = {}
 	local trapRef: Trap
 
 	trapRef = makeTrap(parent, ctx, {
 		id = "vento",
-		name = "Ponte do Vento",
-		hint = "rajada joga quem está na ponte para o lado",
+		name = "Ventiladores",
+		hint = "a ventania joga quem está na passarela para fora",
 		zoneCF = zoneCF,
 		zoneSize = zoneSize,
-		camPos = Vector3.new(28, Y + 14, 192),
-		camLook = Vector3.new(-4, Y + 2, 214),
-		lampPos = Vector3.new(6, Y + 2, 178),
+		camPos = Vector3.new(26, Y + 14, L.FansZ0 - 4),
+		camLook = Vector3.new(-4, Y + 2, zc + 4),
+		lampPos = Vector3.new(7.5, Y + 3, L.FansZ0 + 3),
 		duration = 2.0,
 		build = function(model)
-			for _, z in { 194, 228 } do
-				local base = CFrame.new(-20, Y + 4, z) * CFrame.Angles(0, math.rad(90), 0)
-				part(model, {
-					Name = "TurbineHousing",
-					Size = Vector3.new(14, 14, 4),
-					CFrame = base,
-					Color = C.StoneDark,
-					Material = Enum.Material.Slate,
-				})
-				part(model, {
-					Name = "TurbineRim",
-					Size = Vector3.new(4.6, 13, 13),
-					CFrame = base * CFrame.Angles(0, math.rad(90), 0),
-					Color = C.Brass,
-					Material = Enum.Material.Metal,
-					Shape = Enum.PartType.Cylinder,
-				})
-				part(model, {
-					Name = "TurbinePylon",
-					Size = Vector3.new(4, 24, 4),
-					CFrame = CFrame.new(-20, Y - 10, z),
-					Color = C.StoneDark,
-					Material = Enum.Material.Basalt,
-				})
+			for i, z in zs do
+				local cx = -17
+				local cy = Y + 5
+				local axis = CFrame.new(cx, cy, z) * CFrame.Angles(0, 0, 0) -- eixo X: o vento sai para +X
+				-- pé: coluna até o fosso e garfo
+				Kit.column(model, cy - 7 - FLOOR_Y, 2.4, Vector3.new(cx - 1, FLOOR_Y, z), P.Graphite, Enum.Material.Metal)
+				for _, dz in { -7.6, 7.6 } do
+					Kit.part(model, Vector3.new(1.2, 8, 1.2), CFrame.new(cx - 1, cy - 3.5, z + dz), P.Graphite, Enum.Material.Metal)
+				end
+				Kit.part(model, Vector3.new(1.2, 1.2, 16.4), CFrame.new(cx - 1, cy - 7, z), P.Graphite, Enum.Material.Metal)
+				-- aro da gaiola (cilindro fino e largo) e motor atrás
+				Kit.ring(model, axis, 7.4, 1.3, frameColors[i], Enum.Material.SmoothPlastic, 18)
+				for _, seg in Kit.ring(model, axis * CFrame.new(0.8, 0, 0), 7.4, 0.45, frameColors[i], Enum.Material.Neon, 18) do
+					seg.CastShadow = false
+					table.insert(cages, { part = seg, color = frameColors[i] })
+				end
+				-- grade de trás e anel do motor
+				Kit.ring(model, axis * CFrame.new(-1.2, 0, 0), 6.6, 0.3, P.White, Enum.Material.Metal, 14)
+				Kit.cyl(model, 3.4, 5, axis * CFrame.new(-2.2, 0, 0), P.Graphite, Enum.Material.Metal, { CanCollide = false })
+				-- grade da frente: raios finos
+				for k = 0, 5 do
+					local a = k * math.pi / 6
+					local d = Vector3.new(0, math.cos(a), math.sin(a)) * 7.2
+					Kit.tube(model, Vector3.new(cx + 0.7, cy, z) - d, Vector3.new(cx + 0.7, cy, z) + d, 0.14, P.White, Enum.Material.Metal, { CanCollide = false, CastShadow = false })
+				end
 				-- hélice: o cliente gira (atributo Spin); acelera durante a rajada
 				local fan = Instance.new("Model")
 				fan.Name = "Fan"
-				local hub = part(fan, {
-					Name = "Hub",
-					Size = Vector3.new(2.4, 2.4, 2.4),
-					CFrame = CFrame.new(-17.4, Y + 4, z),
-					Color = C.Amber,
-					Material = Enum.Material.Neon,
-					Shape = Enum.PartType.Ball,
-					CanCollide = false,
-				})
-				for b = 0, 3 do
-					part(fan, {
-						Name = "Blade",
-						Size = Vector3.new(0.4, 11, 2),
-						CFrame = CFrame.new(-17.2, Y + 4, z) * CFrame.Angles(b * math.pi / 2, 0, 0) * CFrame.new(0, 3, 0) * CFrame.Angles(0, math.rad(20), 0),
-						Color = C.Cream,
-						Material = Enum.Material.Metal,
-						CanCollide = false,
-					})
+				local hub = Kit.ball(fan, 2.4, Vector3.new(cx + 0.2, cy, z), P.Butter, Enum.Material.SmoothPlastic, { Name = "Hub" })
+				for b = 0, 2 do
+					Kit.part(fan, Vector3.new(0.4, 5.6, 2.6), CFrame.new(cx + 0.1, cy, z) * CFrame.Angles(b * math.pi * 2 / 3, 0, 0) * CFrame.new(0, 3.4, 0) * CFrame.Angles(0, math.rad(22), 0), P.White, Enum.Material.SmoothPlastic, { Name = "Blade" })
 				end
 				fan.PrimaryPart = hub
 				fan:SetAttribute("Spin", Vector3.new(90, 0, 0))
+				noCollide(fan)
 				fan.Parent = model
 				table.insert(turbines, fan)
 
@@ -557,13 +531,13 @@ local function wind(parent: Instance, ctx: Context): Trap
 				emitter.Name = "Gust"
 				emitter.Enabled = false
 				emitter.Rate = 60
-				emitter.Lifetime = NumberRange.new(0.8, 1.3)
+				emitter.Lifetime = NumberRange.new(0.6, 1)
 				emitter.Speed = NumberRange.new(40, 55)
-				emitter.SpreadAngle = Vector2.new(12, 18)
-				emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 2.4) })
-				emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1) })
-				emitter.Color = ColorSequence.new(C.Cream)
-				emitter.LightEmission = 0.3
+				emitter.SpreadAngle = Vector2.new(14, 18)
+				emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 2.2) })
+				emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+				emitter.Color = ColorSequence.new(P.White, frameColors[i])
+				emitter.LightEmission = 0.4
 				emitter.EmissionDirection = Enum.NormalId.Right
 				emitter.Parent = hub
 			end
@@ -574,6 +548,9 @@ local function wind(parent: Instance, ctx: Context): Trap
 		telegraph = function(_, on)
 			for _, fan in turbines do
 				fan:SetAttribute("Spin", Vector3.new(if on then 360 else 90, 0, 0))
+			end
+			for _, c in cages do
+				c.part.Color = if on then ARMED else c.color
 			end
 		end,
 		act = function(innerCtx, _, activator)
@@ -587,13 +564,7 @@ local function wind(parent: Instance, ctx: Context): Trap
 					e.Enabled = true
 				end
 			end
-			innerCtx.fx("wind", {
-				trap = "vento",
-				dir = dir,
-				duration = duration,
-				center = zoneCF.Position,
-				size = zoneSize,
-			})
+			innerCtx.fx("wind", { trap = "vento", dir = dir, duration = duration, center = zoneCF.Position, size = zoneSize })
 			local credited: { [string]: boolean } = {}
 			local pushed: { [BasePart]: boolean } = {}
 			Util.animate(duration, function()
@@ -633,101 +604,216 @@ local function wind(parent: Instance, ctx: Context): Trap
 end
 
 ------------------------------------------------------------------------------------------
--- 4. Pistões: blocos saem das paredes e empurram para fora da plataforma
+-- 4. Claquetes: claquetes gigantes saem das laterais e batem — "corta!"
 ------------------------------------------------------------------------------------------
-local function pistons(parent: Instance, ctx: Context): Trap
+local function clappers(parent: Instance, ctx: Context): Trap
+	local z0 = L.ClapZ0
 	local list = {
-		{ z = 266, side = 1 },
-		{ z = 282, side = -1 },
-		{ z = 298, side = 1 },
-		{ z = 314, side = -1 },
+		{ z = z0 + 12, side = 1 },
+		{ z = z0 + 28, side = -1 },
+		{ z = z0 + 44, side = 1 },
+		{ z = z0 + 60, side = -1 },
 	}
-	local blocks: { { part: BasePart, face: BasePart, side: number, z: number } } = {}
-	local zoneCF = CFrame.new(0, Y + 6, 287)
-	local zoneSize = Vector3.new(26, 16, 72)
-	local RETRACT = 15.5
-	local EXTEND = 1
+	type Clap = { model: Model, stick: Model, side: number, z: number, stripe: BasePart }
+	local claps: { Clap } = {}
+	local zc = (L.ClapZ0 + L.ClapZ1) / 2
+	local zoneCF = CFrame.new(0, Y + 6, zc)
+	local zoneSize = Vector3.new(26, 16, L.ClapZ1 - L.ClapZ0)
+	local RETRACT = 16.5
+	local EXTEND = 2
+	local BX, BY, BZ = 10, 6.4, 1.6 -- a claquete é uma placa em pé, de frente para a pista
+	local OPEN = math.rad(26) -- batedor aberto (pronto para "bater")
+	local SLATE = Color3.fromRGB(38, 34, 46)
+	local HEAVY = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+	local CHALK = Font.new("rbxasset://fonts/families/PermanentMarker.json")
+
+	local function bodyAt(c: Clap, x: number): CFrame
+		return CFrame.new(x, Y + BY / 2 + 0.6, c.z) * CFrame.Angles(0, math.rad(90), 0)
+	end
+	-- o batedor gira na dobradiça (ponta da placa); `a` = abertura em radianos
+	local function stickAt(c: Clap, body: CFrame, a: number): CFrame
+		local hingeX = c.side * BX / 2
+		return body * CFrame.new(hingeX, BY / 2 + 1.1, 0) * CFrame.Angles(0, 0, c.side * -a) * CFrame.new(-hingeX, 0, 0)
+	end
+	local function place(c: Clap, x: number, a: number)
+		local b = bodyAt(c, x)
+		c.model:PivotTo(b)
+		c.stick:PivotTo(stickAt(c, b, a))
+	end
+
+	local function chalkText(parent: Instance, text: string, pos: UDim2, size: UDim2, font: Font, align: Enum.TextXAlignment?)
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Position = pos
+		t.Size = size
+		t.Text = text
+		t.TextScaled = true
+		t.TextWrapped = true
+		t.TextXAlignment = align or Enum.TextXAlignment.Center
+		t.TextColor3 = P.Cream
+		t.FontFace = font
+		t.Parent = parent
+		return t
+	end
+	local function chalkLine(parent: Instance, pos: UDim2, size: UDim2)
+		local line = Instance.new("Frame")
+		line.BackgroundColor3 = P.Cream
+		line.BorderSizePixel = 0
+		line.Position = pos
+		line.Size = size
+		line.Parent = parent
+	end
 
 	local trapRef: Trap
 	trapRef = makeTrap(parent, ctx, {
 		id = "pistoes",
-		name = "Pistões",
-		hint = "blocos saem da parede e empurram para fora",
+		name = "Claquetes",
+		hint = "claquetes gigantes saem das laterais e empurram",
 		zoneCF = zoneCF,
 		zoneSize = zoneSize,
-		camPos = Vector3.new(32, Y + 24, 268),
-		camLook = Vector3.new(0, Y, 292),
-		lampPos = Vector3.new(-12, Y + 2, 254),
-		duration = 1.6,
+		camPos = Vector3.new(30, Y + 24, z0 - 6),
+		camLook = Vector3.new(0, Y, zc + 4),
+		lampPos = Vector3.new(-13, Y + 3, z0 + 1),
+		duration = 1.7,
 		build = function(model)
-			for _, p in list do
-				part(model, {
-					Name = "Housing",
-					Size = Vector3.new(8, 10, 11),
-					CFrame = CFrame.new(p.side * 17, Y + 5, p.z),
-					Color = C.StoneDark,
-					Material = Enum.Material.Slate,
-				})
-				local block: BasePart = part(model, {
-					Name = "PistonBlock",
-					Size = Vector3.new(10, 6, 8),
-					CFrame = CFrame.new(p.side * RETRACT, Y + 3, p.z),
-					Color = C.Brass,
-					Material = Enum.Material.Metal,
-				})
-				local face: BasePart = part(model, {
-					Name = "PistonFace",
-					Size = Vector3.new(0.4, 5, 7),
-					CFrame = block.CFrame * CFrame.new(-p.side * 5.1, 0, 0),
-					Color = C.Teal,
-					Material = Enum.Material.Neon,
-					CanCollide = false,
-					CastShadow = false,
-				})
-				table.insert(blocks, { part = block, face = face, side = p.side, z = p.z })
+			for idx, p in list do
+				-- trilho de onde a claquete desliza: dois tubos de aço sobre o vão, coluna e fita acesa
+				local railY = Y - 0.2
+				for _, dz in { -2.2, 2.2 } do
+					Kit.tube(model, Vector3.new(p.side * 10.8, railY, p.z + dz), Vector3.new(p.side * 24, railY, p.z + dz), 0.7, P.Steel, Enum.Material.Metal, { CanCollide = false })
+				end
+				Kit.deco(model, Vector3.new(13, 0.25, 0.5), CFrame.new(p.side * 17.4, railY + 0.4, p.z), P.HotPink, Enum.Material.Neon)
+				Kit.column(model, railY - 0.4 - FLOOR_Y, 2.2, Vector3.new(p.side * 22, FLOOR_Y, p.z), P.Graphite, Enum.Material.Metal, { CanCollide = false })
+				-- batente no fim do trilho, com lâmpadas
+				Kit.part(model, Vector3.new(1.4, 3, 6.4), CFrame.new(p.side * 24.4, Y + 1.3, p.z), P.Graphite, Enum.Material.Metal, { CanCollide = false })
+				Kit.bulbs(model, Vector3.new(p.side * 24.4, Y + 3, p.z - 2.6), Vector3.new(p.side * 24.4, Y + 3, p.z + 2.6), 1.3, P.Butter, 0.6)
+
+				local m = Instance.new("Model")
+				m.Name = "Claquete"
+				local stick = Instance.new("Model")
+				stick.Name = "Batedor"
+				local c: Clap = { model = m, stick = stick, side = p.side, z = p.z, stripe = nil :: any }
+				local cf = bodyAt(c, p.side * RETRACT)
+				-- corpo: lousa grafite com moldura e campos escritos a giz
+				local body = Kit.part(m, Vector3.new(BX, BY, BZ), cf, SLATE, Enum.Material.SmoothPlastic, { Name = "Body" })
+				local sg = Instance.new("SurfaceGui")
+				sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+				sg.PixelsPerStud = 30
+				sg.LightInfluence = 0.2
+				sg.Face = if p.side > 0 then Enum.NormalId.Front else Enum.NormalId.Back
+				sg.Parent = body
+				local frame = Instance.new("Frame")
+				frame.BackgroundTransparency = 1
+				frame.Position = UDim2.fromScale(0.04, 0.06)
+				frame.Size = UDim2.fromScale(0.92, 0.88)
+				frame.Parent = sg
+				local stroke = Instance.new("UIStroke")
+				stroke.Color = P.Cream
+				stroke.Thickness = 4
+				stroke.Parent = frame
+				chalkText(frame, "TOMA MEU LUGAR", UDim2.fromScale(0.04, 0.03), UDim2.fromScale(0.92, 0.2), HEAVY)
+				chalkLine(frame, UDim2.fromScale(0, 0.25), UDim2.new(1, 0, 0, 3))
+				local fields = {
+					{ "CENA", tostring(idx) },
+					{ "TAKE", tostring(math.random(2, 13)) },
+					{ "ROLO", "0" .. tostring(idx + 3) },
+				}
+				for k, fld in fields do
+					local x0 = (k - 1) / 3
+					chalkText(frame, fld[1], UDim2.fromScale(x0 + 0.02, 0.28), UDim2.fromScale(0.3, 0.12), HEAVY)
+					chalkText(frame, fld[2], UDim2.fromScale(x0 + 0.02, 0.4), UDim2.fromScale(0.3, 0.3), CHALK)
+					if k > 1 then
+						chalkLine(frame, UDim2.fromScale(x0, 0.25), UDim2.new(0, 3, 0.48, 0))
+					end
+				end
+				chalkLine(frame, UDim2.fromScale(0, 0.73), UDim2.new(1, 0, 0, 3))
+				chalkText(frame, "DIREÇÃO: TELÃO      CÂM. " .. tostring(idx), UDim2.fromScale(0.05, 0.77), UDim2.fromScale(0.9, 0.18), HEAVY, Enum.TextXAlignment.Left)
+				-- barra fixa listrada (logo acima da lousa) e batedor listrado articulado
+				local function stripes(into: Instance, base: CFrame, shift: number)
+					local n = 6
+					for k = 0, n - 1 do
+						local col = if (k + shift) % 2 == 0 then P.White else P.HotPink
+						Kit.part(into, Vector3.new(BX / n, 1.1, BZ + 0.05), base * CFrame.new(-BX / 2 + BX / (2 * n) + k * BX / n, 0, 0), col, Enum.Material.SmoothPlastic, { Name = "Stripe", CanCollide = false })
+					end
+				end
+				stripes(m, cf * CFrame.new(0, BY / 2 + 0.55, 0), 0)
+				stripes(stick, cf * CFrame.new(0, BY / 2 + 1.65, 0), 1)
+				Kit.cyl(stick, BZ + 0.4, 1.1, cf * CFrame.new(p.side * BX / 2, BY / 2 + 1.1, 0) * CFrame.Angles(0, math.rad(90), 0), P.Steel, Enum.Material.Metal, { Name = "Hinge", CanCollide = false })
+				-- contorno aceso atrás da placa (fica vermelho antes de agir)
+				local stripe = Kit.part(m, Vector3.new(BX + 0.8, BY + 0.8, 0.5), cf * CFrame.new(0, 0, p.side * 0.65), P.HotPink, Enum.Material.Neon, { Name = "Edge", CastShadow = false })
+				c.stripe = stripe
+				-- carrinho que corre no trilho
+				Kit.part(m, Vector3.new(6, 0.8, 2.4), cf * CFrame.new(0, -BY / 2 - 0.4, 0), P.Graphite, Enum.Material.Metal, { Name = "Cart" })
+				m.PrimaryPart = body
+				for _, d in m:GetDescendants() do
+					if d:IsA("BasePart") and d ~= body then
+						d.CanCollide = false
+					end
+				end
+				m.Parent = model
+				-- o batedor é irmão do corpo (não filho): assim o PivotTo do corpo não arrasta as peças dele
+				-- e o pivô do batedor nunca fica velho. Ele é posicionado sempre de forma absoluta.
+				for _, d in stick:GetDescendants() do
+					if d:IsA("BasePart") then
+						d.CanCollide = false
+						d.CanQuery = false
+						d.CanTouch = false
+					end
+				end
+				stick.Parent = model
+				stick.WorldPivot = cf * CFrame.new(0, BY / 2 + 1.1, 0)
+				c.stick:PivotTo(stickAt(c, cf, OPEN))
+				table.insert(claps, c)
 			end
 		end,
 		plan = function()
 			return {}
 		end,
 		telegraph = function(_, on)
-			for _, b in blocks do
-				b.face.Color = if on then C.Danger else C.Teal
-				local x = b.side * (if on then RETRACT + 1.2 else RETRACT)
-				b.part.CFrame = CFrame.new(x, Y + 3, b.z)
-				b.face.CFrame = b.part.CFrame * CFrame.new(-b.side * 5.1, 0, 0)
+			for _, c in claps do
+				c.stripe.Color = if on then ARMED else P.HotPink
+				place(c, c.side * (if on then RETRACT + 1.4 else RETRACT), if on then OPEN * 1.6 else OPEN)
 			end
 		end,
 		act = function(innerCtx, _, activator)
 			local hitOnce: { [string]: boolean } = {}
 			local done = 0
-			for i, b in blocks do
+			for i, c in claps do
 				task.spawn(function()
 					task.wait((i - 1) * 0.12)
-					innerCtx.fx("sound", { id = "Piston", pos = b.part.Position })
-					local function setX(x: number)
-						b.part.CFrame = CFrame.new(x, Y + 3, b.z)
-						b.face.CFrame = b.part.CFrame * CFrame.new(-b.side * 5.1, 0, 0)
-					end
-					Util.animate(0.16, function(alpha)
-						local x = b.side * (RETRACT + (EXTEND - RETRACT) * alpha)
-						setX(x)
-						for _, r in runnersIn(innerCtx, trapRef.inZone) do
-							local rel = r.root.Position - b.part.Position
-							if not hitOnce[r.id] and math.abs(rel.X) < 6.6 and math.abs(rel.Z) < 5 and rel.Y > -5 and rel.Y < 6 then
-								hitOnce[r.id] = true
-								innerCtx.hit(r, activator, Vector3.new(-b.side * 88, 34, 0))
+					local ok, err = pcall(function()
+						innerCtx.fx("sound", { id = "Piston", pos = Vector3.new(c.side * 10, Y + 3, c.z) })
+						local lastX = c.side * RETRACT
+						Util.animate(0.16, function(alpha)
+							local x = c.side * (RETRACT + (EXTEND - RETRACT) * alpha)
+							place(c, x, OPEN * 1.6 * (1 - alpha))
+							-- varredura: pega quem ficou entre a posição anterior e a atual da placa
+							local lo = math.min(lastX, x) - 2
+							local hi = math.max(lastX, x) + 2
+							lastX = x
+							for _, r in runnersIn(innerCtx, trapRef.inZone) do
+								local rp = r.root.Position
+								local rel = rp - Vector3.new(x, Y + 3, c.z)
+								if not hitOnce[r.id] and rp.X >= lo and rp.X <= hi and math.abs(rel.Z) < BX / 2 + 1 and rel.Y > -5 and rel.Y < 6 then
+									hitOnce[r.id] = true
+									innerCtx.hit(r, activator, Vector3.new(-c.side * 88, 34, 0))
+								end
 							end
-						end
+						end)
+						task.wait(0.35)
+						Util.animate(0.7, function(alpha)
+							place(c, c.side * (EXTEND + (RETRACT - EXTEND) * Util.easeInOut(alpha)), OPEN * alpha)
+						end)
 					end)
-					task.wait(0.35)
-					Util.animate(0.7, function(alpha)
-						setX(b.side * (EXTEND + (RETRACT - EXTEND) * Util.easeInOut(alpha)))
-					end)
+					if not ok then
+						warn("[Traps] claquete:", err)
+						place(c, c.side * RETRACT, OPEN)
+					end
 					done += 1
 				end)
 			end
-			while done < #blocks do
+			local t0 = os.clock()
+			while done < #claps and os.clock() - t0 < 6 do
 				task.wait()
 			end
 		end,
@@ -736,15 +822,16 @@ local function pistons(parent: Instance, ctx: Context): Trap
 end
 
 ------------------------------------------------------------------------------------------
--- 5. Varredor: barra baixa gira rápido sobre o disco; pular na hora certa salva
+-- 5. A Roleta: o chão é uma roleta de programa de auditório; o ponteiro gira baixo e rápido
 ------------------------------------------------------------------------------------------
-local function sweeper(parent: Instance, ctx: Context): Trap
-	local center = Vector3.new(0, Y, 355)
+local function wheel(parent: Instance, ctx: Context): Trap
+	local center = Vector3.new(0, Y, L.WheelZ)
+	local R = L.WheelR
 	local barModel: Model
 	local stripe: BasePart
 	local angle = 0
-	local zoneCF = CFrame.new(0, Y + 6, 355)
-	local zoneSize = Vector3.new(58, 16, 58)
+	local zoneCF = CFrame.new(center + Vector3.new(0, 6, 0))
+	local zoneSize = Vector3.new(2 * R + 6, 16, 2 * R + 6)
 
 	local function setAngle(a: number)
 		angle = a
@@ -754,58 +841,64 @@ local function sweeper(parent: Instance, ctx: Context): Trap
 	local trapRef: Trap
 	trapRef = makeTrap(parent, ctx, {
 		id = "varredor",
-		name = "Varredor",
-		hint = "barra baixa gira: quem não pular, voa",
+		name = "A Roleta",
+		hint = "o ponteiro gira baixo: quem não pular, voa",
 		zoneCF = zoneCF,
 		zoneSize = zoneSize,
-		camPos = Vector3.new(38, Y + 30, 330),
-		camLook = Vector3.new(0, Y, 356),
-		lampPos = Vector3.new(-22, Y + 2, 336),
+		camPos = Vector3.new(40, Y + 30, L.WheelZ - 34),
+		camLook = Vector3.new(0, Y, L.WheelZ),
+		lampPos = Vector3.new(-10, Y + 3, L.WheelZ - R - 4),
 		duration = 2.7,
 		build = function(model)
-			part(model, {
-				Name = "Hub",
-				Size = Vector3.new(7, 6, 7),
-				CFrame = CFrame.new(center + Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-				Color = C.Brass,
-				Material = Enum.Material.Metal,
-				Shape = Enum.PartType.Cylinder,
-			})
+			-- disco (colisão) com borda dourada
+			Kit.cyl(model, 3, 2 * R, CFrame.new(center + Vector3.new(0, -1.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Cream, Enum.Material.SmoothPlastic, { Name = "WheelDisc" })
+			Kit.cyl(model, 2.4, 2 * R + 1.4, CFrame.new(center + Vector3.new(0, -1.9, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Gold, Enum.Material.Metal, { Name = "WheelRim", CanCollide = false })
+			-- fatias coloridas (cosméticas, por cima do disco)
+			local colors = { P.HotPink, P.Butter, P.Mint, P.Sky, P.Lilac, P.Pink }
+			local n = 18
+			for i = 0, n - 1 do
+				local a0 = i / n * math.pi * 2
+				local a1 = (i + 1) / n * math.pi * 2
+				local rr = R - 0.6
+				local p0 = center + Vector3.new(0, 0.05, 0)
+				local p1 = p0 + Vector3.new(math.cos(a0) * rr, 0, math.sin(a0) * rr)
+				local p2 = p0 + Vector3.new(math.cos(a1) * rr, 0, math.sin(a1) * rr)
+				for _, w in Kit.triangle(model, p0, p1, p2, 0.1, colors[i % #colors + 1], Enum.Material.SmoothPlastic) do
+					w.CanCollide = false
+					w.CanQuery = false
+					w.CanTouch = false
+					w.CastShadow = false
+				end
+				-- pino dourado na borda de cada fatia
+				Kit.ball(model, 0.9, p1 + Vector3.new(0, 0.4, 0), P.Gold, Enum.Material.Metal, { CanCollide = false })
+			end
+			-- miolo: cilindro com estrela
+			Kit.cyl(model, 3.4, 8, CFrame.new(center + Vector3.new(0, 1.2, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Night, Enum.Material.SmoothPlastic, { Name = "Hub" })
+			Kit.cyl(model, 0.4, 8.4, CFrame.new(center + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Butter, Enum.Material.Neon, { CanCollide = false, CastShadow = false })
+			-- ponteiro: viga listrada com seta na ponta
 			barModel = Instance.new("Model")
 			barModel.Name = "Bar"
-			local pivot = part(barModel, {
-				Name = "Pivot",
-				Size = Vector3.new(1, 1, 1),
-				CFrame = CFrame.new(center + Vector3.new(0, 1.6, 0)),
-				Transparency = 1,
-				CanCollide = false,
-			})
-			part(barModel, {
-				Name = "Beam",
-				Size = Vector3.new(50, 1.6, 1.6),
-				CFrame = pivot.CFrame,
-				Color = C.Ink,
-				Material = Enum.Material.Metal,
-				CanCollide = false,
-			})
-			stripe = part(barModel, {
-				Name = "Stripe",
-				Size = Vector3.new(50.2, 0.5, 1.7),
-				CFrame = pivot.CFrame * CFrame.new(0, 0.6, 0),
-				Color = C.Teal,
-				Material = Enum.Material.Neon,
-				CanCollide = false,
-				CastShadow = false,
-			})
+			local pivot = Kit.part(barModel, Vector3.new(1, 1, 1), CFrame.new(center + Vector3.new(0, 1.6, 0)), P.White, nil, { Name = "Pivot", Transparency = 1 })
+			local beamLen = 2 * R - 2
+			for k = 0, 11 do
+				local x = -beamLen / 2 + beamLen / 24 + k * beamLen / 12
+				Kit.part(barModel, Vector3.new(beamLen / 12, 1.5, 1.5), pivot.CFrame * CFrame.new(x, 0, 0), if k % 2 == 0 then P.HotPink else P.White, Enum.Material.SmoothPlastic, { Name = "Beam" })
+			end
+			stripe = Kit.part(barModel, Vector3.new(beamLen, 0.4, 1.6), pivot.CFrame * CFrame.new(0, 0.85, 0), P.Butter, Enum.Material.Neon, { Name = "Stripe", CastShadow = false })
+			for _, sx in { -1, 1 } do
+				local tip = pivot.CFrame * CFrame.new(sx * (beamLen / 2 + 0.6), 0, 0)
+				Kit.wedge(barModel, Vector3.new(1.5, 1.5, 2.4), tip * CFrame.Angles(0, sx * math.rad(-90), 0) * CFrame.Angles(math.rad(90), 0, 0), P.Butter, Enum.Material.SmoothPlastic, { Name = "Arrow" })
+			end
 			barModel.PrimaryPart = pivot
+			noCollide(barModel)
 			barModel.Parent = model
-			setAngle(math.rad(90)) -- em repouso, a barra fica ao longo do caminho (não bloqueia)
+			setAngle(math.rad(90)) -- em repouso, o ponteiro fica ao longo do caminho (não bloqueia)
 		end,
 		plan = function()
 			return {}
 		end,
 		telegraph = function(_, on)
-			stripe.Color = if on then C.Danger else C.Teal
+			stripe.Color = if on then ARMED else P.Butter
 		end,
 		act = function(innerCtx, _, activator)
 			local hitOnce: { [string]: boolean } = {}
@@ -818,7 +911,7 @@ local function sweeper(parent: Instance, ctx: Context): Trap
 				for _, r in runnersIn(innerCtx, trapRef.inZone) do
 					local p = r.root.Position
 					local rel = Vector3.new(p.X - center.X, 0, p.Z - center.Z)
-					if rel.Magnitude < 26 and not hitOnce[r.id] then
+					if rel.Magnitude < R and not hitOnce[r.id] then
 						local along = rel:Dot(dir)
 						local perp = (rel - dir * along).Magnitude
 						local footY = p.Y - 3
@@ -833,7 +926,6 @@ local function sweeper(parent: Instance, ctx: Context): Trap
 					end
 				end
 			end)
-			-- termina de novo ao longo do caminho
 			setAngle(math.rad(90) + math.floor((angle - math.rad(90)) / math.pi + 0.5) * math.pi)
 		end,
 	})
@@ -842,11 +934,11 @@ end
 
 function Traps.build(parent: Instance, ctx: Context): { Trap }
 	return {
-		pendulums(parent, ctx),
-		tiles(parent, ctx),
-		wind(parent, ctx),
-		pistons(parent, ctx),
-		sweeper(parent, ctx),
+		microphones(parent, ctx),
+		quizFloor(parent, ctx),
+		fans(parent, ctx),
+		clappers(parent, ctx),
+		wheel(parent, ctx),
 	}
 end
 

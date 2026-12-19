@@ -50,7 +50,6 @@ local fireLabel: TextLabel
 local fireSub: TextLabel
 local fireCover: Frame
 local fireRing: UIStroke
-local header: TextLabel
 local nudge: TextLabel
 
 -- mundo
@@ -74,45 +73,129 @@ local function readyAt(info: World.TrapInfo): number
 	return if typeof(r) == "number" then r else 0
 end
 
--- ===================== tela =====================
+-- ===================== tela: monitor da Cabine dos Ecos =====================
+local channelLabel: TextLabel
+
 local function build()
-	screen = Ui.screen("Observatorio_Eco", 6)
-	screen.gui.Enabled = false
+	screen = Ui.screen("Programa_Eco", 6)
+	screen.setEnabled(false)
+	local root = screen.root
 
-	header = Ui.label(screen.root, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 140),
-		Size = UDim2.fromOffset(520, 28),
-		Font = Ui.Body,
-		TextSize = 19,
-		TextColor3 = C.Eco,
-		Text = "Derrube alguém com a armadilha e <b>TOME O LUGAR</b> dele",
+	-- moldura de monitor antigo (CRT): borda grossa arredondada + filete aceso
+	local bezel: Frame = Ui.new("Frame", {
+		Name = "Moldura",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Parent = root,
 	})
-	Ui.textStroke(header, C.Ink, 2)
+	Ui.corner(bezel, 34)
+	Ui.stroke(bezel, Color3.fromRGB(34, 24, 50), 14)
+	local glow: Frame = Ui.new("Frame", {
+		Name = "Filete",
+		Position = UDim2.fromOffset(9, 9),
+		Size = UDim2.new(1, -18, 1, -18),
+		BackgroundTransparency = 1,
+		Parent = root,
+	})
+	Ui.corner(glow, 28)
+	Ui.stroke(glow, C.Eco, 2, 0.35)
+	-- linhas de varredura
+	local lines: Frame = Ui.new("Frame", {
+		Name = "Varredura",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Parent = root,
+	})
+	for i = 0, 59 do
+		Ui.new("Frame", {
+			Position = UDim2.fromScale(0, i / 60),
+			Size = UDim2.new(1, 0, 0, 2),
+			BackgroundColor3 = C.Night,
+			BackgroundTransparency = 0.86,
+			BorderSizePixel = 0,
+			Parent = lines,
+		})
+	end
 
-	card = Ui.plaque(screen.root, UDim2.fromOffset(380, 104), {
-		Name = "TrapCard",
+	-- canto: gravando + canal
+	local rec: Frame = Ui.new("Frame", {
+		Name = "Rec",
+		Position = UDim2.fromOffset(26, 132),
+		Size = UDim2.fromOffset(230, 30),
+		BackgroundTransparency = 1,
+		Parent = root,
+	})
+	local dot: Frame = Ui.new("Frame", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		Size = UDim2.fromOffset(14, 14),
+		BackgroundColor3 = C.Danger,
+		Parent = rec,
+	})
+	Ui.round(dot)
+	task.spawn(function()
+		while dot.Parent do
+			dot.BackgroundTransparency = if dot.BackgroundTransparency < 0.5 then 0.9 else 0
+			task.wait(0.6)
+		end
+	end)
+	channelLabel = Ui.label(rec, {
+		Position = UDim2.fromOffset(22, 0),
+		Size = UDim2.new(1, -22, 1, 0),
+		Font = Ui.BodyBold,
+		TextSize = 16,
+		TextColor3 = C.Eco,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "REC · CANAL 1",
+	})
+	Ui.textStroke(channelLabel, C.Night, 2)
+
+	-- aviso de papel, embaixo do placar
+	local headBox: Frame = Ui.new("Frame", {
+		Name = "Papel",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 132),
+		Size = UDim2.fromOffset(420, 32),
+		BackgroundColor3 = C.Night,
+		BackgroundTransparency = 0.05,
+		Parent = root,
+	})
+	Ui.round(headBox)
+	Ui.stroke(headBox, C.Eco, 2.5)
+	Ui.label(headBox, {
+		Size = UDim2.new(1, -20, 1, 0),
+		Position = UDim2.fromOffset(10, 0),
+		Font = Ui.BodyBold,
+		TextSize = 15,
+		TextColor3 = C.Cream,
+		Text = 'Derrube alguém e <font color="#74E4FF">TOME O LUGAR</font> dele',
+	})
+
+	-- etiqueta da mesa de controle: nome da armadilha, dica, mira
+	card = Ui.plaque(root, UDim2.fromOffset(400, 108), {
+		Name = "Etiqueta",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -14),
+		Position = UDim2.new(0.5, 0, 1, -22),
 	})
 	local cardStroke = card:FindFirstChildOfClass("UIStroke")
 	if cardStroke then
 		cardStroke.Color = C.Eco
 	end
 	trapName = Ui.label(card, {
-		Position = UDim2.fromOffset(16, 8),
-		Size = UDim2.new(1, -130, 0, 36),
+		Position = UDim2.fromOffset(18, 8),
+		Size = UDim2.new(1, -150, 0, 38),
 		Font = Ui.Display,
 		TextSize = 32,
 		TextColor3 = C.Eco,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Text = "…",
 	})
-	Ui.textStroke(trapName, C.Ink, 2.5)
+	Ui.textStroke(trapName, C.Night, 3)
 	trapHint = Ui.label(card, {
-		Position = UDim2.fromOffset(16, 44),
-		Size = UDim2.new(1, -32, 0, 36),
-		TextSize = 16,
+		Position = UDim2.fromOffset(18, 48),
+		Size = UDim2.new(1, -36, 0, 34),
+		Font = Ui.Body,
+		TextSize = 14,
 		TextColor3 = C.Cream,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -121,76 +204,90 @@ local function build()
 	})
 	aimChip = Ui.new("Frame", {
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 12),
-		Size = UDim2.fromOffset(108, 28),
+		Position = UDim2.new(1, -14, 0, 14),
+		Size = UDim2.fromOffset(122, 30),
 		BackgroundColor3 = C.StoneDark,
 		Parent = card,
 	})
 	Ui.round(aimChip)
-	Ui.stroke(aimChip, C.Ink, 2)
+	Ui.stroke(aimChip, C.Night, 2.5)
 	aimText = Ui.label(aimChip, {
 		Size = UDim2.fromScale(1, 1),
 		Font = Ui.Display,
-		TextSize = 16,
+		TextSize = 17,
 		Text = "NINGUÉM",
 	})
+	Ui.textStroke(aimText, C.Night, 1.5)
 	dotsRow = Ui.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -8),
-		Size = UDim2.fromOffset(200, 14),
+		Position = UDim2.new(0.5, 0, 1, -10),
+		Size = UDim2.fromOffset(200, 16),
 		BackgroundTransparency = 1,
 		Parent = card,
 	})
 	Ui.list(dotsRow, Enum.FillDirection.Horizontal, 8)
 
-	Ui.button(screen.root, {
-		text = "◀",
-		color = C.TealDeep,
-		size = UDim2.fromOffset(66, 74),
-		anchor = Vector2.new(1, 1),
-		position = UDim2.new(0.5, -200, 1, -28),
-		textSize = 30,
-		onClick = function()
-			EcoPanel.step(-1)
-		end,
-	})
-	Ui.button(screen.root, {
-		text = "▶",
-		color = C.TealDeep,
-		size = UDim2.fromOffset(66, 74),
-		anchor = Vector2.new(0, 1),
-		position = UDim2.new(0.5, 200, 1, -28),
-		textSize = 30,
-		onClick = function()
-			EcoPanel.step(1)
-		end,
-	})
+	-- botões de canal (trocar de armadilha)
+	for _, side in { -1, 1 } do
+		local b = Ui.button(root, {
+			text = if side < 0 then "◀" else "▶",
+			color = C.Sky,
+			size = UDim2.fromOffset(64, 72),
+			anchor = Vector2.new(if side < 0 then 1 else 0, 1),
+			position = UDim2.new(0.5, side * 212, 1, -36),
+			textSize = 28,
+			radius = 18,
+			onClick = function()
+				EcoPanel.step(side)
+			end,
+		})
+		Ui.label(b.root, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 1, 2),
+			Size = UDim2.fromOffset(70, 14),
+			Font = Ui.BodyBold,
+			TextSize = 11,
+			TextColor3 = C.Eco,
+			Text = "CANAL",
+		})
+	end
 	-- seta piscando para onde tem gente quando a armadilha atual está vazia
-	nudge = Ui.label(screen.root, {
+	nudge = Ui.label(root, {
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -124),
-		Size = UDim2.fromOffset(380, 26),
+		Position = UDim2.new(0.5, 0, 1, -136),
+		Size = UDim2.fromOffset(400, 26),
 		Font = Ui.Display,
 		TextSize = 20,
-		TextColor3 = C.Amber,
+		TextColor3 = C.Butter,
 		Text = "",
 	})
-	Ui.textStroke(nudge, C.Ink, 2)
+	Ui.textStroke(nudge, C.Night, 2.5)
 
-	-- botão redondo de disparo
+	-- botão de auditório gigante: a campainha vermelha
 	fireRoot = Ui.new("Frame", {
-		Name = "Fire",
+		Name = "Campainha",
 		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -26, 1, -24),
-		Size = UDim2.fromOffset(158, 164),
-		BackgroundColor3 = Ui.darker(C.Danger, 0.5),
-		Parent = screen.root,
+		Position = UDim2.new(1, -30, 1, -26),
+		Size = UDim2.fromOffset(150, 156),
+		BackgroundColor3 = Ui.darker(C.Danger, 0.45),
+		Parent = root,
 	})
 	Ui.round(fireRoot)
-	fireRing = Ui.stroke(fireRoot, C.Ink, 4)
+	fireRing = Ui.stroke(fireRoot, C.Night, 5)
+	-- base metálica da campainha
+	local base: Frame = Ui.new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 4),
+		Size = UDim2.new(1, 24, 1, 22),
+		BackgroundColor3 = Color3.fromRGB(56, 44, 74),
+		ZIndex = 0,
+		Parent = fireRoot,
+	})
+	Ui.round(base)
+	Ui.stroke(base, C.Night, 3)
 	local faceHolder: CanvasGroup = Ui.new("CanvasGroup", {
 		Name = "FaceHolder",
-		Size = UDim2.new(1, 0, 1, -8),
+		Size = UDim2.new(1, 0, 1, -10),
 		BackgroundTransparency = 1,
 		Parent = fireRoot,
 	})
@@ -204,13 +301,13 @@ local function build()
 		Parent = faceHolder,
 	})
 	Ui.round(fireFace)
-	Ui.gradient(fireFace, Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 170, 170), 90)
+	Ui.gradient(fireFace, Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 170, 180), 90)
 	local gloss: Frame = Ui.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 8),
-		Size = UDim2.new(0.7, 0, 0.36, 0),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		Size = UDim2.new(0.66, 0, 0.32, 0),
 		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = 0.75,
+		BackgroundTransparency = 0.7,
 		Parent = fireFace,
 	})
 	Ui.round(gloss)
@@ -220,7 +317,7 @@ local function build()
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
 		Size = UDim2.fromScale(1, 0),
-		BackgroundColor3 = C.Ink,
+		BackgroundColor3 = C.Night,
 		BackgroundTransparency = 0.25,
 		BorderSizePixel = 0,
 		ZIndex = 2,
@@ -228,30 +325,31 @@ local function build()
 	})
 	fireLabel = Ui.label(faceHolder, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.46),
-		Size = UDim2.fromScale(0.9, 0.3),
+		Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.fromScale(0.74, 0.26),
 		Font = Ui.Display,
 		TextSize = 34,
 		Text = "ATIVAR",
 		ZIndex = 3,
 	})
-	Ui.textStroke(fireLabel, Ui.darker(C.Danger, 0.35), 3)
+	Ui.fit(fireLabel, 32)
+	Ui.textStroke(fireLabel, C.Night, 3)
 	fireSub = Ui.label(faceHolder, {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0.64),
 		Size = UDim2.fromScale(0.8, 0.14),
-		Font = Ui.Body,
-		TextSize = 15,
+		Font = Ui.BodyBold,
+		TextSize = 14,
 		Text = "",
 		ZIndex = 3,
 	})
-	Ui.textStroke(fireSub, C.Ink, 1.5)
+	Ui.textStroke(fireSub, C.Night, 1.5)
 
 	fireFace.Activated:Connect(function()
 		EcoPanel.fire()
 	end)
 	fireFace.MouseButton1Down:Connect(function()
-		Ui.tween(faceHolder, Ui.FAST, { Position = UDim2.fromOffset(0, 6) })
+		Ui.tween(faceHolder, Ui.FAST, { Position = UDim2.fromOffset(0, 7) })
 	end)
 	fireFace.MouseButton1Up:Connect(function()
 		Ui.tween(faceHolder, Ui.FAST, { Position = UDim2.fromOffset(0, 0) })
@@ -275,7 +373,7 @@ local function rebuildDots()
 			Parent = dotsRow,
 		})
 		Ui.round(d)
-		Ui.stroke(d, C.Ink, 1.5)
+		Ui.stroke(d, C.Night, 1.5)
 		dots[i] = d
 	end
 end
@@ -444,6 +542,7 @@ local function selectTrap(newIndex: number, silent: boolean?)
 	local info = list[index]
 	trapName.Text = info.name
 	trapHint.Text = info.hint
+	channelLabel.Text = `REC · CANAL {index} DE {#list}`
 	setCameraTarget(info)
 	ensureZone(info)
 	Ui.pop(card, 1.06)
@@ -500,7 +599,7 @@ local function refreshFire()
 		fireLabel.Text = "ESPERE"
 		fireSub.Text = "a corrida vai começar"
 		fireCover.Size = UDim2.fromScale(1, 1)
-		fireRing.Color = C.Ink
+		fireRing.Color = C.Night
 		return
 	end
 	if wait > 0.05 then
@@ -508,7 +607,7 @@ local function refreshFire()
 		fireCover.Size = UDim2.fromScale(1, math.clamp(wait / total, 0, 1))
 		fireLabel.Text = string.format("%.1f", wait)
 		fireSub.Text = "recarregando"
-		fireRing.Color = C.Ink
+		fireRing.Color = C.Night
 	else
 		fireCover.Size = UDim2.fromScale(1, 0)
 		fireLabel.Text = "ATIVAR"
@@ -516,7 +615,7 @@ local function refreshFire()
 		fireSub.Text = if n > 0 then "AGORA!" else "pronta"
 		-- anel pulsando quando há alguém na mira
 		local pulse = (math.sin(os.clock() * 10) + 1) / 2
-		fireRing.Color = if n > 0 then C.Ink:Lerp(C.Cream, pulse) else C.Ink
+		fireRing.Color = if n > 0 then C.Night:Lerp(C.Cream, pulse) else C.Night
 	end
 end
 
@@ -565,7 +664,7 @@ local function enter()
 		return
 	end
 	active = true
-	screen.gui.Enabled = true
+	screen.setEnabled(true)
 	Hud.setSideVisible(false)
 	pcall(function()
 		GuiService.TouchControlsEnabled = false
@@ -608,7 +707,7 @@ local function leave()
 		return
 	end
 	active = false
-	screen.gui.Enabled = false
+	screen.setEnabled(false)
 	Hud.setSideVisible(true)
 	pcall(function()
 		GuiService.TouchControlsEnabled = true
@@ -648,6 +747,36 @@ local function leave()
 		if hum then
 			cam.CameraSubject = hum
 		end
+	end
+end
+
+-- Para as fotos: monta a tela e preenche com uma armadilha inventada.
+function EcoPanel.preview(name: string, hint: string, channel: number, total: number, aim: number, wait: number)
+	build()
+	screen.setEnabled(true)
+	trapName.Text = name
+	trapHint.Text = hint
+	channelLabel.Text = `REC · CANAL {channel} DE {total}`
+	for i = 1, total do
+		local d: Frame = Ui.new("Frame", {
+			Size = if i == channel then UDim2.fromOffset(16, 16) else UDim2.fromOffset(12, 12),
+			BackgroundColor3 = if i == channel then C.Eco elseif i == 4 then C.Danger else C.StoneDark,
+			LayoutOrder = i,
+			Parent = dotsRow,
+		})
+		Ui.round(d)
+		Ui.stroke(d, C.Night, 1.5)
+	end
+	if aim > 0 then
+		aimText.Text = if aim == 1 then "1 NA MIRA" else `{aim} NA MIRA`
+		aimChip.BackgroundColor3 = C.Danger
+	end
+	if wait > 0 then
+		fireCover.Size = UDim2.fromScale(1, 0.6)
+		fireLabel.Text = string.format("%.1f", wait)
+		fireSub.Text = "recarregando"
+	else
+		fireSub.Text = if aim > 0 then "AGORA!" else "pronta"
 	end
 end
 

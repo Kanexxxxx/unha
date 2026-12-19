@@ -7,7 +7,7 @@ Config.Round = {
 	MinPlayers = 1,
 	IntermissionSeconds = 12,
 	CountdownSeconds = 4,
-	RunSeconds = 150,
+	RunSeconds = 210,
 	ResultsSeconds = 8,
 	MaxWinners = 3,
 	TargetRunners = 6, -- bots completam até este número de corredores
@@ -23,23 +23,35 @@ Config.Trap = {
 	TelegraphSeconds = 0.55, -- aviso antes de qualquer armadilha agir: dá chance de reagir
 	CooldownSeconds = 3.5, -- cada armadilha
 	EcoCooldownSeconds = 1.2, -- cada Eco
-	AutoFireIdleSeconds = 6, -- sem Eco por perto, o observatório age sozinho
+	AutoFireIdleSeconds = 6, -- sem Eco por perto, o programa age sozinho
 	AutoFireChance = 0.35,
 	CreditWindowSeconds = 4, -- até quanto tempo depois do golpe a queda conta para o Eco
 }
 
+-- Paleta do programa (pastel de auditório à noite). Os nomes antigos continuam valendo
+-- e apontam para as cores novas, para não espalhar troca de nome pelo código.
 Config.Colors = {
-	Amber = Color3.fromRGB(242, 165, 65),
-	AmberDeep = Color3.fromRGB(196, 112, 34),
-	Teal = Color3.fromRGB(46, 196, 182),
-	TealDeep = Color3.fromRGB(18, 110, 112),
-	Ink = Color3.fromRGB(27, 36, 48),
-	Cream = Color3.fromRGB(255, 244, 223),
-	Stone = Color3.fromRGB(214, 196, 170),
-	StoneDark = Color3.fromRGB(122, 104, 92),
-	Brass = Color3.fromRGB(201, 150, 72),
-	Danger = Color3.fromRGB(255, 77, 58),
-	Eco = Color3.fromRGB(120, 255, 236),
+	Night = Color3.fromRGB(24, 14, 38),
+	Velvet = Color3.fromRGB(58, 26, 78),
+	Pink = Color3.fromRGB(255, 150, 196),
+	HotPink = Color3.fromRGB(255, 72, 150),
+	Mint = Color3.fromRGB(104, 232, 188),
+	Butter = Color3.fromRGB(255, 214, 102),
+	Lilac = Color3.fromRGB(186, 160, 255),
+	Sky = Color3.fromRGB(116, 204, 255),
+	Gold = Color3.fromRGB(255, 192, 56),
+	-- nomes antigos
+	Amber = Color3.fromRGB(255, 192, 56),
+	AmberDeep = Color3.fromRGB(214, 132, 30),
+	Teal = Color3.fromRGB(104, 232, 188),
+	TealDeep = Color3.fromRGB(28, 128, 112),
+	Ink = Color3.fromRGB(24, 14, 38),
+	Cream = Color3.fromRGB(255, 247, 238),
+	Stone = Color3.fromRGB(186, 160, 255),
+	StoneDark = Color3.fromRGB(96, 76, 140),
+	Brass = Color3.fromRGB(255, 72, 150),
+	Danger = Color3.fromRGB(255, 56, 84),
+	Eco = Color3.fromRGB(116, 228, 255),
 }
 
 return Config

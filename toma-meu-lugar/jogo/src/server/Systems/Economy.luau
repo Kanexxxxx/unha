@@ -1,5 +1,5 @@
 --!strict
--- Faíscas, XP, diário e loja. Toda conta acontece aqui, com o preço da tabela do servidor.
+-- Aplausos (campo faiscas), XP, diário e loja. Toda conta acontece aqui, com o preço da tabela do servidor.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -92,13 +92,13 @@ local function buyItem(player: Player, itemId: unknown)
 	end
 	if item.vipOnly then
 		if not PlayerData.isVip(player) then
-			notify(player, "Exclusivo do Passe do Observatório.", Config.Colors.Danger)
+			notify(player, "Exclusivo do Crachá VIP.", Config.Colors.Danger)
 		end
 		return
 	end
 	local price = item.price :: number
 	if p.faiscas < price then
-		notify(player, `Faltam {price - p.faiscas} Faíscas.`, Config.Colors.Danger)
+		notify(player, `Faltam {price - p.faiscas} Aplausos.`, Config.Colors.Danger)
 		return
 	end
 	p.faiscas -= price
@@ -152,7 +152,7 @@ function Economy.init()
 		local p = PlayerData.get(player)
 		if p and not p.tutorialDone then
 			p.tutorialDone = true
-			Economy.reward(player, 50, 30, "Bem-vindo ao observatório")
+			Economy.reward(player, 50, 30, "Bem-vindo ao programa")
 		end
 	end)
 end
@@ -164,7 +164,7 @@ function Economy.start()
 			task.wait(300)
 			for _, player in Players:GetPlayers() do
 				if PlayerData.get(player) then
-					Economy.reward(player, 15, 10, "5 minutos no observatório")
+					Economy.reward(player, 15, 10, "5 minutos de plateia")
 				end
 			end
 		end

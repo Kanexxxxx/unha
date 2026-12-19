@@ -7,11 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local MapBuilder = require(script.Parent.Parent.Lib.MapBuilder)
+local Kit = require(script.Parent.Parent.World.Kit)
 local PlayerData = require(script.Parent.PlayerData)
 local Util = require(script.Parent.Parent.Lib.Util)
 
-local C = Config.Colors
 local Y = Config.Course.BaseY
 local REFRESH = 120
 local TOP = 8
@@ -47,20 +46,9 @@ local function buildBoard(cf: CFrame, title: string, field: "wins" | "takes", st
 		parent = f
 	end
 	local host = parent :: Instance
-	local board = MapBuilder.part(host, {
-		Name = "Board_" .. field,
-		Size = Vector3.new(14, 17, 0.8),
-		CFrame = cf,
-		Color = C.Ink,
-		Material = Enum.Material.Wood,
-	})
-	MapBuilder.part(host, {
-		Name = "BoardFrame",
-		Size = Vector3.new(15, 18, 0.6),
-		CFrame = cf * CFrame.new(0, 0, -0.3),
-		Color = C.Brass,
-		Material = Enum.Material.Metal,
-	})
+	local board = Kit.part(host, Vector3.new(14, 17, 0.8), cf, Kit.P.Night, Enum.Material.SmoothPlastic, { Name = "Board_" .. field })
+	Kit.part(host, Vector3.new(15, 18, 0.6), cf * CFrame.new(0, 0, -0.3), Kit.P.Graphite, Enum.Material.Metal, { Name = "BoardFrame" })
+	Kit.marquee(host, cf * CFrame.new(0, 0, 0.45), 14.6, 17.6, 1.5, if field == "wins" then Kit.P.Butter else Kit.P.Mint)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Back
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -79,20 +67,22 @@ local function buildBoard(cf: CFrame, title: string, field: "wins" | "takes", st
 	head.Size = UDim2.fromScale(0.92, 0.13)
 	head.Text = title
 	head.TextScaled = true
-	head.FontFace = Font.fromEnum(Enum.Font.LuckiestGuy)
-	head.TextColor3 = C.Amber
+	head.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json")
+	head.TextWrapped = true
+	head.TextColor3 = if field == "wins" then Kit.P.Butter else Kit.P.Mint
 	head.LayoutOrder = 0
 	head.Parent = gui
 	local rows = {}
 	for i = 1, TOP do
 		local row = Instance.new("TextLabel")
-		row.BackgroundColor3 = if i % 2 == 0 then C.Ink else C.TealDeep
+		row.BackgroundColor3 = if i % 2 == 0 then Kit.P.Velvet else Kit.P.Deep
 		row.BackgroundTransparency = 0.35
 		row.Size = UDim2.fromScale(0.9, 0.088)
 		row.Text = "…"
 		row.TextScaled = true
-		row.FontFace = Font.fromEnum(Enum.Font.Sarpanch)
-		row.TextColor3 = if i == 1 then C.Amber else C.Cream
+		row.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
+		row.TextWrapped = true
+		row.TextColor3 = if i == 1 then Kit.P.Butter else Kit.P.Cream
 		row.TextXAlignment = Enum.TextXAlignment.Left
 		row.LayoutOrder = i
 		local corner = Instance.new("UICorner")
@@ -153,8 +143,8 @@ end
 
 function Leaderboard.init()
 	-- painéis nas laterais do lobby, virados para o centro
-	buildBoard(CFrame.new(33, Y + 9, -72) * CFrame.Angles(0, math.rad(-90), 0), "MAIS VITÓRIAS", "wins", "Ranking_Vitorias_v1")
-	buildBoard(CFrame.new(-33, Y + 9, -72) * CFrame.Angles(0, math.rad(90), 0), "LUGARES TOMADOS", "takes", "Ranking_Tomadas_v1")
+	buildBoard(CFrame.new(-16, Y + 10.5, -100.8), "MAIS VITÓRIAS", "wins", "Ranking_Vitorias_v1")
+	buildBoard(CFrame.new(16, Y + 10.5, -100.8), "LUGARES TOMADOS", "takes", "Ranking_Tomadas_v1")
 end
 
 function Leaderboard.start()

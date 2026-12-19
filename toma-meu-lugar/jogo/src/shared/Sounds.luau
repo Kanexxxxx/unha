@@ -1,6 +1,7 @@
 --!strict
--- Sons e músicas publicados pela própria conta do Roblox na Creator Store (uso livre em jogos do Roblox).
--- Origem conferida pela busca da Creator Store, criador "Roblox". Ver docs/creditos.md.
+-- Sons e músicas da Creator Store de uso livre em jogos do Roblox: publicados pela conta "Roblox" ou pelos
+-- parceiros licenciados pelo próprio Roblox (APMOfficial para música, ProSoundEffects para plateia).
+-- Cada id foi conferido carregando dentro do Roblox. Ver docs/creditos.md.
 
 return {
 	Click = "rbxassetid://15675059323", -- Roblox_UI_Bright_Click
@@ -24,6 +25,18 @@ return {
 	Swap = "rbxassetid://162670130", -- UFO Beam
 	Spring = "rbxassetid://12222124", -- Short spring sound
 	Indicator = "rbxassetid://15675085146", -- Roblox_UI_Indicator
-	MusicLobby = "rbxassetid://15675069601", -- Roblox_UI_Loop_Calm_Music
-	MusicRound = "rbxassetid://17422163655", -- Generic - Cloud Blitz
+	MusicLobby = "rbxassetid://1842174239", -- APMOfficial: Game Show (2:27)
+	MusicRound = "rbxassetid://1839998100", -- APMOfficial: Double Time Clock (1:53)
+	MusicEco = "rbxassetid://1839997418", -- APMOfficial: Suspense Bed Drones and Synths (2:13)
+	-- vinhetas do programa
+	Correct = "rbxassetid://1839997916", -- APMOfficial: Correct Answer 1
+	Wrong = "rbxassetid://1839997989", -- APMOfficial: Wrong Answer 3
+	Reveal = "rbxassetid://1839997904", -- APMOfficial: Roll Reveal
+	Fanfare = "rbxassetid://1839997889", -- APMOfficial: Organ Fanfare
+	Buzzer = "rbxassetid://1839997944", -- APMOfficial: Laser Buzzer
+	ShowEnd = "rbxassetid://1845411909", -- APMOfficial: Game Show End
+	Hurry = "rbxassetid://1839997767", -- APMOfficial: Time Is Running Tension Bed (sting)
+	-- plateia de manequins
+	Applause = "rbxassetid://9113138035", -- ProSoundEffects: Applause Tight 4
+	Laugh = "rbxassetid://9114011832", -- ProSoundEffects: Crowd Laugh Reverberant Interior 1
 }

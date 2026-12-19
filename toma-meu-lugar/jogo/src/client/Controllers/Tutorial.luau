@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local State = require(script.Parent.State)
+local Hud = require(script.Parent.Hud)
 
 local C = Ui.Colors
 
@@ -16,13 +17,13 @@ local Tutorial = {}
 local SLIDES = {
 	{
 		title = "CORRA",
-		text = "Atravesse o observatório até a <b>esfera dourada</b>. Os três primeiros levam mais Faíscas.",
-		color = C.Amber,
+		text = "Atravesse o estúdio até o <b>troféu</b>. Os três primeiros levam mais Aplausos.",
+		color = C.HotPink,
 		glyph = "1º",
 	},
 	{
 		title = "CAIU? VIRE ECO",
-		text = "Quem cai não sai do jogo: vira um <b>Eco</b>, um fantasma que controla as armadilhas.",
+		text = "Quem cai não sai do jogo: vai para a <b>Cabine dos Ecos</b> e passa a controlar as armadilhas.",
 		color = C.Eco,
 		glyph = "ECO",
 	},
@@ -30,7 +31,7 @@ local SLIDES = {
 		title = "TOME O LUGAR",
 		text = "Derrube alguém com uma armadilha e você <b>volta para a pista</b> exatamente onde ele estava.",
 		color = C.Danger,
-		glyph = "⇄",
+		glyph = "TROCA",
 	},
 }
 
@@ -56,7 +57,7 @@ local function render()
 	for i, d in dots do
 		d.BackgroundColor3 = if i == step then s.color else C.StoneDark
 	end
-	Ui.pop(glyphBg, 1.3)
+	Ui.pop(glyphBg.Parent :: GuiObject, 1.15)
 	Ui.pop(title, 1.15)
 end
 
@@ -66,38 +67,83 @@ function Tutorial.show()
 	Ui.openModal(panel)
 end
 
-function Tutorial.init()
-	panel = Ui.panel("COMO SE JOGA", Vector2.new(520, 330), C.Teal)
-	glyphBg = Ui.new("Frame", {
-		Position = UDim2.fromOffset(6, 26),
-		Size = UDim2.fromOffset(130, 130),
-		BackgroundColor3 = C.Amber,
+-- Monta a janela (sem ligar sinais). Usado pelo init e pelas fotos.
+function Tutorial.mount()
+	panel = Ui.panel("COMO SE JOGA", Vector2.new(540, 330), C.Lilac)
+	-- uma TVzinha (parente do TELÃO) com o símbolo de cada passo na tela
+	local tv: Frame = Ui.new("Frame", {
+		Name = "TV",
+		Position = UDim2.fromOffset(4, 40),
+		Size = UDim2.fromOffset(140, 112),
+		BackgroundColor3 = C.Mint,
 		Parent = panel.body,
 	})
-	Ui.round(glyphBg)
-	Ui.stroke(glyphBg, C.Cream, 4)
-	Ui.gradient(glyphBg, Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 150), 90)
-	TweenService:Create(glyphBg, TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 6 }):Play()
+	Ui.corner(tv, 22)
+	Ui.stroke(tv, C.Night, 3)
+	Ui.gradient(tv, Color3.new(1, 1, 1), Color3.fromRGB(170, 190, 185), 90)
+	for _, side in { -1, 1 } do
+		local ant: Frame = Ui.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, side * 14, 0, 4),
+			Size = UDim2.fromOffset(4, 30),
+			Rotation = side * 28,
+			BackgroundColor3 = C.Night,
+			Parent = tv,
+		})
+		Ui.round(ant)
+		local tip: Frame = Ui.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0, 0),
+			Size = UDim2.fromOffset(10, 10),
+			BackgroundColor3 = C.HotPink,
+			Parent = ant,
+		})
+		Ui.round(tip)
+	end
+	glyphBg = Ui.new("Frame", {
+		Name = "Tela",
+		Position = UDim2.fromOffset(12, 12),
+		Size = UDim2.new(1, -40, 1, -24),
+		BackgroundColor3 = C.HotPink,
+		Parent = tv,
+	})
+	Ui.corner(glyphBg, 14)
+	Ui.stroke(glyphBg, C.Night, 3)
+	for k = 0, 1 do
+		local knob: Frame = Ui.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(1, -14, 0, 30 + k * 26),
+			Size = UDim2.fromOffset(12, 12),
+			BackgroundColor3 = C.Night,
+			Parent = tv,
+		})
+		Ui.round(knob)
+	end
+	TweenService:Create(tv, TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 4 }):Play()
 	glyph = Ui.label(glyphBg, {
 		Size = UDim2.fromScale(1, 1),
 		Font = Ui.Display,
-		TextSize = 46,
+		TextSize = 34,
+		TextScaled = true,
+		TextWrapped = true,
 		Text = "",
 	})
-	Ui.textStroke(glyph, C.Ink, 3)
+	Ui.new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14), Parent = glyph })
+	Ui.textStroke(glyph, C.Night, 3)
 	title = Ui.label(panel.body, {
-		Position = UDim2.fromOffset(156, 30),
-		Size = UDim2.new(1, -160, 0, 40),
+		Position = UDim2.fromOffset(160, 32),
+		Size = UDim2.new(1, -164, 0, 40),
 		Font = Ui.Display,
-		TextSize = 34,
+		TextSize = 32,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Text = "",
 	})
-	Ui.textStroke(title, C.Ink, 2.5)
+	Ui.textStroke(title, C.Night, 2.5)
 	body = Ui.label(panel.body, {
-		Position = UDim2.fromOffset(156, 76),
-		Size = UDim2.new(1, -160, 0, 100),
-		TextSize = 19,
+		Position = UDim2.fromOffset(160, 78),
+		Size = UDim2.new(1, -164, 0, 100),
+		Font = Ui.Body,
+		TextSize = 17,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
@@ -118,7 +164,7 @@ function Tutorial.init()
 	end
 	nextBtn = Ui.button(panel.body, {
 		text = "PRÓXIMO",
-		color = C.Amber,
+		color = C.HotPink,
 		size = UDim2.fromOffset(200, 56),
 		anchor = Vector2.new(1, 1),
 		position = UDim2.new(1, 0, 1, -2),
@@ -133,6 +179,20 @@ function Tutorial.init()
 			end
 		end,
 	})
+end
+
+-- Para as fotos: mostra um passo.
+function Tutorial.preview(n: number)
+	step = n
+	render()
+	Ui.openModal(panel)
+end
+
+function Tutorial.init()
+	Tutorial.mount()
+	Hud.addSideButton("COMO JOGA", C.Lilac, 3, function()
+		Tutorial.show()
+	end)
 	State.ProfileChanged:connect(function(view)
 		if not shown and view.tutorialDone == false then
 			shown = true

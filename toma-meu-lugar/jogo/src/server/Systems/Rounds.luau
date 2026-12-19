@@ -15,7 +15,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Bots = require(script.Parent.Bots)
 local Cosmetics = require(script.Parent.Cosmetics)
 local Economy = require(script.Parent.Economy)
-local MapBuilder = require(script.Parent.Parent.Lib.MapBuilder)
+local Course = require(script.Parent.Parent.World.Course)
 local PlayerData = require(script.Parent.PlayerData)
 local RunnerTypes = require(script.Parent.Parent.Lib.Runner)
 local Traps = require(script.Parent.Parent.Lib.Traps)
@@ -30,7 +30,7 @@ local Y = Config.Course.BaseY
 
 local Rounds = {}
 
-local course: MapBuilder.Course
+local course: Course.Course
 local traps: { Traps.Trap } = {}
 local trapById: { [string]: Traps.Trap } = {}
 
@@ -549,7 +549,7 @@ local function runOnce()
 	-- contagem: todo mundo na largada, barreira fechada
 	resetRound()
 	course.startBarrier.CanCollide = true
-	course.startBarrier.Transparency = 0.2
+	course.startBarrier.Transparency = 1 -- a cortina (cliente) é o que se vê
 	setState("countdown", R.CountdownSeconds)
 	local spawnIndex = 0
 	local players = Players:GetPlayers()
@@ -633,7 +633,7 @@ local function runOnce()
 end
 
 function Rounds.init()
-	course = MapBuilder.build()
+	course = Course.build()
 	traps = Traps.build(course.root:FindFirstChild("Traps") :: Folder, ctx)
 	for _, trap in traps do
 		trapById[trap.id] = trap

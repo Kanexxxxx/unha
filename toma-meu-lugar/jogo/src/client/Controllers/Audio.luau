@@ -35,6 +35,15 @@ local VOLUMES: { [string]: number } = {
 	Swap = 0.85,
 	Spring = 0.7,
 	Indicator = 0.5,
+	Correct = 0.7,
+	Wrong = 0.65,
+	Reveal = 0.7,
+	Fanfare = 0.7,
+	Buzzer = 0.5,
+	ShowEnd = 0.6,
+	Hurry = 0.6,
+	Applause = 0.5,
+	Laugh = 0.4,
 }
 
 local uiGroup: SoundGroup = Ui.new("SoundGroup", { Name = "Interface", Volume = 1, Parent = SoundService })
@@ -143,7 +152,7 @@ function Audio.music(name: string?)
 		else
 			local t = TweenService:Create(s, TweenInfo.new(1.2), { Volume = 0 })
 			t.Completed:Once(function()
-				if currentTrack ~= trackName then
+				if currentTrack ~= trackName or not musicOn then
 					s:Pause()
 				end
 			end)
@@ -155,16 +164,21 @@ end
 function Audio.setMusic(on: boolean)
 	musicOn = on
 	local name = currentTrack
-	currentTrack = nil
-	Audio.music(if on then name else nil)
-	currentTrack = name
+	-- força o laço de Audio.music a rodar (com a mesma faixa ele sairia na hora):
+	-- ligado, a faixa volta; desligado, todas abaixam
+	currentTrack = "__trocando__"
+	Audio.music(name)
 end
 
 function Audio.musicOn(): boolean
 	return musicOn
 end
 
+-- saguão: tema do programa; corrida: relógio acelerado; na Cabine dos Ecos: zumbido de suspense
 local function trackForState(s: string): string
+	if s == "running" and State.role() == "eco" then
+		return "MusicEco"
+	end
 	return if s == "countdown" or s == "running" then "MusicRound" else "MusicLobby"
 end
 
@@ -174,8 +188,12 @@ function Audio.init()
 	end)
 	makeTrack("MusicLobby", 0.32)
 	makeTrack("MusicRound", 0.26)
+	makeTrack("MusicEco", 0.34)
 	State.RoundChanged:connect(function(s)
 		Audio.music(trackForState(s))
+	end)
+	State.RoleChanged:connect(function()
+		Audio.music(trackForState(State.round()))
 	end)
 end
 

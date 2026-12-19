@@ -7,9 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local MapBuilder = require(script.Parent.Parent.Lib.MapBuilder)
+local CourseMod = require(script.Parent.Parent.World.Course)
+local Bib = require(script.Parent.Parent.Lib.Bib)
 
-type Course = MapBuilder.Course
+type Course = CourseMod.Course
 
 local Bots = {}
 
@@ -22,9 +23,13 @@ local SKIN = {
 	Color3.fromRGB(255, 220, 180), Color3.fromRGB(230, 180, 140), Color3.fromRGB(180, 120, 80),
 	Color3.fromRGB(120, 80, 50), Color3.fromRGB(90, 60, 40),
 }
-local CLOTH = {
-	Config.Colors.Teal, Config.Colors.Amber, Config.Colors.Danger, Config.Colors.Cream,
-	Color3.fromRGB(80, 110, 200), Color3.fromRGB(110, 170, 90), Color3.fromRGB(60, 60, 70),
+-- figurino de concorrente de programa: blusa em tom pastel, calça escura de palco
+local SHIRT = {
+	Config.Colors.Pink, Config.Colors.Mint, Config.Colors.Lilac, Config.Colors.Butter, Config.Colors.Sky,
+	Config.Colors.HotPink, Config.Colors.Cream,
+}
+local PANTS = {
+	Config.Colors.Velvet, Config.Colors.Night, Config.Colors.StoneDark, Config.Colors.TealDeep,
 }
 
 export type BotHandle = { model: Model, humanoid: Humanoid, root: BasePart, name: string, stop: () -> () }
@@ -56,9 +61,10 @@ function Bots.spawn(course: Course, at: CFrame): BotHandle?
 	desc.HeadColor = skin
 	desc.LeftArmColor = skin
 	desc.RightArmColor = skin
-	desc.LeftLegColor = pick(CLOTH)
+	local shirt = pick(SHIRT)
+	desc.LeftLegColor = pick(PANTS)
 	desc.RightLegColor = desc.LeftLegColor
-	desc.TorsoColor = pick(CLOTH)
+	desc.TorsoColor = shirt
 	local ok, model = pcall(function()
 		return Players:CreateHumanoidModelFromDescriptionAsync(desc, Enum.HumanoidRigType.R15)
 	end)
@@ -79,6 +85,7 @@ function Bots.spawn(course: Course, at: CFrame): BotHandle?
 	humanoid.WalkSpeed = rng:NextNumber(13.2, 15.4)
 	humanoid.BreakJointsOnDeath = false
 	model:SetAttribute("Bot", true)
+	Bib.attach(model, (nameIndex * 13) % 97 + 1, if shirt == Config.Colors.HotPink then Config.Colors.Mint else Config.Colors.HotPink)
 	model:PivotTo(at)
 	model.Parent = botFolder()
 	root:SetNetworkOwner(nil) -- o servidor simula o bot (empurrões aplicados aqui valem)
@@ -100,7 +107,7 @@ function Bots.spawn(course: Course, at: CFrame): BotHandle?
 			local wp = course.waypoints[wpIndex]
 			if not wp then
 				-- chegou ao fim: anda um pouco pela chegada e para
-				humanoid:MoveTo(Vector3.new(rng:NextNumber(-6, 6), Config.Course.BaseY, 410))
+				humanoid:MoveTo(Vector3.new(rng:NextNumber(-6, 6), Config.Course.BaseY, course.finishZ + 10))
 				task.wait(1)
 				continue
 			end

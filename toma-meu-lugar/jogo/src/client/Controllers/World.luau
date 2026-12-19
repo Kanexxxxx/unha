@@ -1,6 +1,6 @@
 --!strict
--- O mundo vivo do lado de cada celular: esfera armilar e turbinas girando, e o "fantasma" de cada Eco
--- pairando sobre a armadilha que está vigiando (todo corredor vê quem está de olho nele).
+-- Peças que giram no estúdio (ventiladores, roleta) e o "fantasma" de cada Eco: uma TVzinha flutuante
+-- sobre a armadilha que ele está vigiando (todo corredor vê quem está de olho nele).
 -- Também guarda o registro das armadilhas para o painel do Eco e os efeitos.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -146,24 +146,43 @@ local function makeOrb(info: TrapInfo): Orb
 		Parent = gui,
 	})
 	Ui.round(glow)
+	-- TVzinha de tubo (parente do TELÃO): caixa na cor do Eco, tela escura com dois olhos acesos
 	local orb: Frame = Ui.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(36, 36),
+		Position = UDim2.fromScale(0.5, 0.55),
+		Size = UDim2.fromOffset(44, 34),
 		BackgroundColor3 = C.Eco,
 		Parent = glow,
 	})
-	Ui.round(orb)
-	Ui.stroke(orb, Color3.new(1, 1, 1), 2, 0.2)
-	Ui.gradient(orb, Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 150), 90)
-	-- dois "olhos": o fantasma está olhando para você
+	Ui.corner(orb, 9)
+	Ui.stroke(orb, C.Ink, 2.5)
+	Ui.gradient(orb, Color3.new(1, 1, 1), Color3.fromRGB(160, 160, 170), 90)
+	for i = -1, 1, 2 do
+		local ant: Frame = Ui.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, i * 6, 0, 1),
+			Size = UDim2.fromOffset(3, 13),
+			Rotation = i * 28,
+			BackgroundColor3 = C.Ink,
+			Parent = orb,
+		})
+		Ui.round(ant)
+	end
+	local tube: Frame = Ui.new("Frame", {
+		Position = UDim2.fromOffset(5, 5),
+		Size = UDim2.new(1, -10, 1, -10),
+		BackgroundColor3 = C.Ink,
+		Parent = orb,
+	})
+	Ui.corner(tube, 6)
+	-- dois olhos acesos: ele está olhando para você
 	for i = -1, 1, 2 do
 		local eye: Frame = Ui.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, i * 7, 0.45, 0),
-			Size = UDim2.fromOffset(6, 9),
-			BackgroundColor3 = C.Ink,
-			Parent = orb,
+			Position = UDim2.new(0.5, i * 7, 0.5, 0),
+			Size = UDim2.fromOffset(7, 10),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			Parent = tube,
 		})
 		Ui.round(eye)
 	end

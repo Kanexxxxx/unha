@@ -26,7 +26,7 @@ local lastRole = "lobby"
 local lastRound = "waiting"
 
 function State.role(): string
-	local r = localPlayer:GetAttribute("Role")
+	local r = if localPlayer then localPlayer:GetAttribute("Role") else nil
 	return if typeof(r) == "string" then r else "lobby"
 end
 
@@ -54,7 +54,7 @@ function State.finishers(): number
 end
 
 function State.character(): (Model?, Humanoid?, BasePart?)
-	local char = localPlayer.Character
+	local char = if localPlayer then localPlayer.Character else nil
 	if not char then
 		return nil, nil, nil
 	end

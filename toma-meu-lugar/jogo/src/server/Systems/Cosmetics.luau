@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Bib = require(script.Parent.Parent.Lib.Bib)
 local Economy = require(script.Parent.Economy)
 local PlayerData = require(script.Parent.PlayerData)
 
@@ -73,7 +74,11 @@ function Cosmetics.start()
 	local function hook(player: Player)
 		player.CharacterAdded:Connect(function(character)
 			character:WaitForChild("HumanoidRootPart", 5)
+			local hum = character:WaitForChild("Humanoid", 5)
+			local r15 = hum and hum:IsA("Humanoid") and hum.RigType == Enum.HumanoidRigType.R15
+			character:WaitForChild(if r15 then "UpperTorso" else "Torso", 5)
 			Cosmetics.apply(player)
+			Bib.attach(character, Bib.numberFor(player.UserId))
 		end)
 	end
 	Players.PlayerAdded:Connect(hook)

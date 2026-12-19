@@ -1,24 +1,31 @@
 # Passagem — Toma Meu Lugar (nome provisório)
 
-Tipo: jogo para Roblox, feito para jogar no celular. Etapa 2 de 6 (primeira prova), versão completa.
+Jogo para Roblox, feito para jogar no celular. Etapa 2 de 6 (primeira prova). Versão 2, com o tema "Show de TV sinistro".
 
 ## O que existe
-- Experiência privada no Roblox: universo 10773597787, lugar 137970458750917 (na conta Roblox da pessoa).
-- Código em `jogo/` (Rojo + Luau estrito). O servidor fica em `src/server`, o celular em `src/client`
-  e o que é comum aos dois em `src/shared`.
-- Regra central: quem cai vira **Eco** e controla as armadilhas. Se a armadilha dele derrubar alguém em até 4 s,
-  o Eco volta para a pista no ponto de retorno da vítima, e a vítima vira Eco.
-- Bots completam até 6 corredores. 5 armadilhas: pêndulos, ladrilhos, vento, pistões e varredor.
-- Progresso salvo com trava de sessão. Faíscas, nível, prêmio diário de 7 dias, loja de rastros e cores de Eco,
-  ranking no saguão, Passe e pacotes em Robux (os IDs ainda estão em 0, então a loja mostra "EM BREVE").
+- Experiência privada no Roblox: universo 10773597787, lugar 137970458750917.
+- Código em `jogo/` (Rojo + Luau estrito): `src/server` (servidor), `src/client` (celular), `src/shared` (comum aos dois).
+- Regra central: quem cai vira **Eco** e controla as armadilhas da Cabine dos Ecos. Se a armadilha dele derrubar
+  alguém em até 4 s, o Eco toma o lugar da vítima na pista. Bots completam até 6 corredores.
+- O estúdio: percurso em 8 quadros, do ESCADARIA PASTEL até A ROLETA. Tem plateia de manequins que vira a cabeça
+  para você e o apresentador TELÃO, uma TV num trilho do teto que muda de cara. A cortina abre na largada.
+  Os concorrentes usam crachá numerado.
+- A interface imita uma transmissão: placar AO VIVO, crachá, tarjas, CAMARIM (a loja, com espelho) e Carta do Dia.
+  A moeda se chama **Aplausos**; no código o campo ainda é `faiscas`, para não perder o que já foi salvo.
+- Músicas e sons vêm só de fontes liberadas no Roblox (conta Roblox, APM e ProSoundEffects). A lista está em `jogo/docs/creditos.md`.
+- O Passe VIP e os pacotes em Robux têm IDs em 0, então a loja mostra "EM BREVE".
 
 ## Como conferir
 - Tipos: `luau-lsp analyze` com zero erros.
-- Servidor: teste por Luau Execution (Open Cloud) na versão 6. A rodada completa passou, e também chegada,
-  atalho e velocidade impossível que não contam, queda e as 5 armadilhas acertando.
-- Cliente: revisão independente (roblox-reviewer) feita; achados de trava de salvamento, câmera e vento corrigidos.
-- Limite: a sessão de teste do Roblox não simula física nem abre a tela de um jogador. O andar dos bots e a
-  interface só se confirmam jogando de verdade.
+- Regras no servidor (Luau Execution, versão 23) passaram: largada, chegada, atalho e velocidade impossível não
+  contam, queda e as 5 armadilhas acertando.
+- Fotos: o renderizador local (three.js) desenha a cena e as 8 telas exportadas do próprio Roblox. As telas foram
+  conferidas e corrigidas (textos que vazavam, sobreposições).
+- Limite: a sessão de teste não simula física nem a tela de um jogador. Andar, câmera e som só se confirmam
+  jogando de verdade.
+- Revisão independente (roblox-reviewer) feita. Corrigido: botão de música, armadilha que podia travar,
+  parede invisível na 1ª rodada, custo por quadro das animações e avatar R6. Em aberto: as claquetes se
+  movem pelo servidor e podem parecer aos trancos no celular. Se incomodar, passar a animação para o cliente.
 
 ## Publicar uma versão
 `rojo build -o build/jogo.rbxlx`, depois um POST em
@@ -26,7 +33,6 @@ Tipo: jogo para Roblox, feito para jogar no celular. Etapa 2 de 6 (primeira prov
 A chave fica guardada no ambiente e nunca vai para arquivo nem para o chat.
 
 ## Próximo passo
-1. A pessoa joga no celular e conta o que travou ou cansou.
-2. Corrigir isso. Depois criar o Passe e os pacotes no Creator Hub (com autorização) e colocar os IDs em
-   `src/shared/Catalog.luau`.
-3. Escolher o nome final e o ícone. Abrir para o público só com autorização.
+1. A pessoa joga no celular e conta o que travou, cansou ou ficou genérico.
+2. Corrigir. Depois, com autorização, criar o Passe e os pacotes no Creator Hub e pôr os IDs em `src/shared/Catalog.luau`.
+3. Escolher o nome final e o ícone. Abrir ao público só com autorização.

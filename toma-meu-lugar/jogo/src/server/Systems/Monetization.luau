@@ -67,7 +67,7 @@ local function processReceipt(info: { [string]: any }): Enum.ProductPurchaseDeci
 		PlayerData.markChanged(player)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-	Economy.notify(player, `+{pack.amount} Faíscas. Obrigado!`, Config.Colors.Amber)
+	Economy.notify(player, `+{pack.amount} Aplausos. Obrigado!`, Config.Colors.Amber)
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
@@ -79,7 +79,7 @@ function Monetization.init()
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
 		if purchased and passId == Catalog.VipPassId and Catalog.VipPassId ~= 0 then
 			PlayerData.setVip(player, true)
-			Economy.notify(player, "Passe do Observatório ativo: Faíscas em dobro e rastro Eclipse!", Config.Colors.Amber)
+			Economy.notify(player, "Crachá VIP ativo: Aplausos em dobro e rastro Tapete Vermelho!", Config.Colors.Amber)
 		end
 	end)
 end

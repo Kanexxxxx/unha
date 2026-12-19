@@ -2,38 +2,54 @@
 
 ## Sons e músicas
 
-Todos foram publicados pela própria conta **Roblox** (criador "Roblox", id 1) na Creator Store, que libera o uso
-em experiências do Roblox. A origem foi conferida na busca da Creator Store filtrada por esse criador
-(`toolbox-service/v1/marketplace/Audio?creatorTargetId=1&creatorType=User`) e nos detalhes de cada item.
-A lista com os IDs fica em `src/shared/Sounds.luau`.
+Todos vêm da Creator Store e têm uso livre em experiências do Roblox. Há três origens:
 
-| Uso no jogo | Nome na Creator Store | ID |
-|---|---|---|
-| clique | Roblox_UI_Bright_Click | 15675059323 |
-| passar o dedo | RBLX UI Hover 01 | 10066931761 |
-| abrir janela | Roblox_UI_Whoosh_02 | 15675028888 |
-| fechar janela | Roblox_UI_Whoosh_04 | 15675012262 |
-| compra | RBLX UI Purchase | 10066947742 |
-| prêmio | Roblox_UI_Cute_Pop | 15675055424 |
-| moeda | CoinTransfer_01 | 127645268874265 |
-| "CORRE!" e nível | Roblox_UI_Tonal_Stinger | 15675043410 |
-| contagem | electronicpingshort.wav | 12221990 |
-| vitória | victory.wav | 12222253 |
-| aviso de armadilha | Pinball_Startup_Mechanical_01 | 16480551414 |
-| pêndulo | Rocket whoosh 01 | 12222095 |
-| golpe | hit.wav | 12222046 |
-| estouro | Cannon_Explode | 3149249837 |
-| ladrilho quebrando | glassbreak.wav | 12222005 |
-| vento | Roblox_UI_Loop_Air_Whooshes | 15675021174 |
-| pistão | Pinball_Bumper_Mecanical_Air_02 | 16480569302 |
-| varredor | Pinball_Bumper_Full_01 | 16480574637 |
-| troca de lugar | UFO Beam | 162670130 |
-| mola | Short spring sound | 12222124 |
-| aviso curto | Roblox_UI_Indicator | 15675085146 |
-| música do saguão | Roblox_UI_Loop_Calm_Music | 15675069601 |
-| música da corrida | Generic - Cloud Blitz | 17422163655 |
+- a própria conta **Roblox** (criador "Roblox", id 1);
+- **APMOfficial**, a biblioteca de música que o Roblox licenciou para os jogos da plataforma;
+- **ProSoundEffects**, a biblioteca de efeitos que o Roblox licenciou da mesma forma.
+
+A origem foi conferida na busca da Creator Store (`toolbox-service/v1/marketplace/Audio`, com
+`includeOnlyVerifiedCreators=true`) e nos detalhes de cada item. Todos os IDs carregaram dentro do próprio Roblox,
+num teste da versão 20. A lista usada pelo código fica em `src/shared/Sounds.luau`.
+
+| Uso no jogo | Nome na Creator Store | Criador | ID |
+|---|---|---|---|
+| música do saguão | Game Show | APMOfficial | 1842174239 |
+| música da corrida | Double Time Clock | APMOfficial | 1839998100 |
+| música da Cabine dos Ecos | Suspense Bed Drones and Synths | APMOfficial | 1839997418 |
+| você chegou | Correct Answer 1 | APMOfficial | 1839997916 |
+| você caiu | Wrong Answer 3 | APMOfficial | 1839997989 |
+| antes do pódio | Roll Reveal | APMOfficial | 1839997904 |
+| largada ("VALENDO") | Organ Fanfare | APMOfficial | 1839997889 |
+| fim do programa | Game Show End | APMOfficial | 1845411909 |
+| últimos 10 segundos | Time Is Running Tension Bed (sting) | APMOfficial | 1839997767 |
+| (reserva) campainha | Laser Buzzer | APMOfficial | 1839997944 |
+| aplausos da plateia | Applause Tight 4 | ProSoundEffects | 9113138035 |
+| plateia rindo de quem cai | Crowd Laugh Reverberant Interior 1 | ProSoundEffects | 9114011832 |
+| clique | Roblox_UI_Bright_Click | Roblox | 15675059323 |
+| passar o dedo | RBLX UI Hover 01 | Roblox | 10066931761 |
+| abrir janela | Roblox_UI_Whoosh_02 | Roblox | 15675028888 |
+| fechar janela | Roblox_UI_Whoosh_04 | Roblox | 15675012262 |
+| compra | RBLX UI Purchase | Roblox | 10066947742 |
+| prêmio | Roblox_UI_Cute_Pop | Roblox | 15675055424 |
+| moeda | CoinTransfer_01 | Roblox | 127645268874265 |
+| lugar tomado e nível | Roblox_UI_Tonal_Stinger | Roblox | 15675043410 |
+| contagem | electronicpingshort.wav | Roblox | 12221990 |
+| pódio (1º lugar) | victory.wav | Roblox | 12222253 |
+| aviso de armadilha | Pinball_Startup_Mechanical_01 | Roblox | 16480551414 |
+| pêndulo | Rocket whoosh 01 | Roblox | 12222095 |
+| golpe | hit.wav | Roblox | 12222046 |
+| estouro | Cannon_Explode | Roblox | 3149249837 |
+| ladrilho quebrando | glassbreak.wav | Roblox | 12222005 |
+| vento | Roblox_UI_Loop_Air_Whooshes | Roblox | 15675021174 |
+| claquete | Pinball_Bumper_Mecanical_Air_02 | Roblox | 16480569302 |
+| varredor | Pinball_Bumper_Full_01 | Roblox | 16480574637 |
+| troca de lugar | UFO Beam | Roblox | 162670130 |
+| mola | Short spring sound | Roblox | 12222124 |
+| aviso curto | Roblox_UI_Indicator | Roblox | 15675085146 |
 
 ## Visual
 
-Sem imagens, modelos ou texturas de terceiros: o mapa, a interface e os efeitos são feitos no código
-com peças, materiais e fontes que já vêm no Roblox (LuckiestGuy e Sarpanch).
+Não há imagens, modelos nem texturas de terceiros. O estúdio de TV, o apresentador TELÃO, a plateia de manequins,
+a interface e os efeitos são feitos no código. Usam só peças, materiais, fontes e partículas que já vêm no Roblox:
+as fontes FredokaOne, Gotham e PermanentMarker e a textura de partícula `sparkles_main`.
