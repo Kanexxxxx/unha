@@ -1,58 +1,141 @@
 --!strict
--- Aplausos (campo faiscas), XP, diário e loja. Toda conta acontece aqui, com o preço da tabela do servidor.
+-- Moedas, Força, Pique, missões, diário, loja de luvas e tênis e renascer.
+-- Toda conta acontece aqui, com preços da tabela do servidor.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Formula = require(ReplicatedStorage.Shared.Formula)
 local Levels = require(ReplicatedStorage.Shared.Levels)
+local Missions = require(ReplicatedStorage.Shared.Missions)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerData = require(script.Parent.PlayerData)
 local Util = require(script.Parent.Parent.Lib.Util)
 
+local C = Config.Colors
+
 local Economy = {}
 
-Economy.ItemEquipped = Util.signal() :: Util.Signal<Player>
+Economy.Rebirthed = Util.signal() :: Util.Signal<Player, number>
+Economy.Equipped = Util.signal() :: Util.Signal<Player>
 
 local function notify(player: Player, text: string, color: Color3?)
-	Net.event("Notify"):FireClient(player, text, color or Config.Colors.Amber)
+	Net.event("Notify"):FireClient(player, text, color or C.Egg)
 end
 Economy.notify = notify
 
--- Dá Faíscas e XP. `reason` aparece no aviso do jogador ("+40 chegou em 2º").
-function Economy.reward(player: Player, faiscas: number, xp: number, reason: string?)
+local function fx(player: Player, kind: string, data: { [string]: any })
+	Net.event("Fx"):FireClient(player, kind, data)
+end
+
+-- Moedas com multiplicador (renascer, VIP). `source` vira o texto do número que pula.
+function Economy.addCoins(player: Player, amount: number, source: string?, at: Vector3?): number
+	local p = PlayerData.get(player)
+	if not p or amount <= 0 then
+		return 0
+	end
+	local gained = math.floor(amount * Formula.coinMult(p.rebirths, PlayerData.passes(player)))
+	p.coins += gained
+	if source then
+		fx(player, "coins", { amount = gained, source = source, at = at })
+	end
+	PlayerData.markChanged(player)
+	return gained
+end
+
+-- Força com multiplicador. Sem `quiet`, o número pula do corpo do jogador.
+function Economy.addForce(player: Player, amount: number, quiet: boolean?): number
+	local p = PlayerData.get(player)
+	if not p or amount <= 0 then
+		return 0
+	end
+	local gained = amount * Formula.forceMult(p.rebirths, PlayerData.passes(player))
+	gained = math.floor(gained * 10 + 0.5) / 10
+	p.force += gained
+	if not quiet then
+		fx(player, "force", { amount = gained })
+	end
+	PlayerData.markChanged(player)
+	return gained
+end
+
+function Economy.addPique(player: Player, amount: number)
+	local p = PlayerData.get(player)
+	if not p or amount <= 0 then
+		return
+	end
+	local shoe = Catalog.shoe(p.shoe)
+	local gained = amount * Formula.piqueMult(p.rebirths, PlayerData.passes(player), if shoe then shoe.pique else 1)
+	p.pique += gained
+	Economy.progress(player, "pique", gained)
+	PlayerData.markChanged(player)
+end
+
+------------------------------------------------------------------ missões
+local function newMission(p: any, avoid: { [string]: boolean }): any
+	local pool: { Missions.Template } = {}
+	for _, t in Missions.Pool do
+		if not avoid[t.id] then
+			table.insert(pool, t)
+		end
+	end
+	local t = pool[math.random(1, #pool)]
+	local k = Missions.scale(p.rebirths)
+	return {
+		id = t.id,
+		progress = 0,
+		goal = math.max(1, math.floor(t.goal * (if t.goal <= 3 then 1 else k))),
+		reward = math.floor(t.reward * k),
+		force = math.floor(t.force * k),
+	}
+end
+
+local function fillMissions(p: any)
+	local have: { [string]: boolean } = {}
+	for _, m in p.missions do
+		have[m.id] = true
+	end
+	while #p.missions < 3 do
+		local m = newMission(p, have)
+		have[m.id] = true
+		table.insert(p.missions, m)
+	end
+end
+
+-- Avança as missões que contam `stat`. Cumpriu: paga e troca por outra.
+function Economy.progress(player: Player, stat: string, amount: number?)
 	local p = PlayerData.get(player)
 	if not p then
 		return
 	end
-	local mult = if PlayerData.isVip(player) then Catalog.VipMultiplier else 1
-	local gained = math.floor(faiscas * mult)
-	local levelBefore = Levels.fromXp(p.xp)
-	p.faiscas += gained
-	p.xp += xp
-	local levelAfter = Levels.fromXp(p.xp)
-	if gained > 0 and reason then
-		Net.event("Fx"):FireClient(player, "reward", { amount = gained, xp = xp, reason = reason })
+	local add = amount or 1
+	local changed = false
+	for i, m in p.missions do
+		local t = Missions.get(m.id)
+		if t and t.stat == stat and m.progress < m.goal then
+			m.progress = math.min(m.goal, m.progress + add)
+			changed = true
+			if m.progress >= m.goal then
+				local desc = Missions.describe(t, m.goal)
+				local have: { [string]: boolean } = {}
+				for _, other in p.missions do
+					have[other.id] = true
+				end
+				p.missions[i] = newMission(p, have)
+				Economy.addCoins(player, m.reward)
+				Economy.addForce(player, m.force, true)
+				fx(player, "mission", { text = desc, coins = m.reward, force = m.force })
+			end
+		end
 	end
-	if levelAfter > levelBefore then
-		local bonus = 30 + levelAfter * 10
-		p.faiscas += bonus
-		Net.event("Fx"):FireClient(player, "levelUp", { level = levelAfter, bonus = bonus })
+	if changed then
+		PlayerData.markChanged(player)
 	end
-	PlayerData.markChanged(player)
 end
 
-function Economy.grantFaiscas(player: Player, amount: number): boolean
-	local p = PlayerData.get(player)
-	if not p then
-		return false
-	end
-	p.faiscas += amount
-	PlayerData.markChanged(player)
-	return true
-end
-
+------------------------------------------------------------------ diário
 local function claimDaily(player: Player)
 	if not Util.allow(player, "ClaimDaily", 0.5, 2) then
 		return
@@ -63,88 +146,118 @@ local function claimDaily(player: Player)
 	end
 	local d = os.time() // 86400
 	if p.dailyLastDay == d then
-		notify(player, "Prêmio de hoje já coletado. Volte amanhã!", Config.Colors.Cream)
+		notify(player, "O presente de hoje já foi aberto. Volte amanhã!", C.Cream)
 		return
 	end
 	p.dailyStreak = if p.dailyLastDay == d - 1 then p.dailyStreak + 1 else 1
 	p.dailyLastDay = d
-	local amount = Levels.dailyReward(p.dailyStreak)
-	Economy.reward(player, amount, 20, `Diário · dia {p.dailyStreak}`)
+	local amount = Levels.dailyReward(p.dailyStreak) * (1 + p.rebirths)
+	Economy.addCoins(player, amount, `Presente do dia {p.dailyStreak}`)
+	Economy.addForce(player, 20 * p.dailyStreak, true)
 end
 
-local function buyItem(player: Player, itemId: unknown)
+------------------------------------------------------------------ loja
+local function buyItem(player: Player, kind: unknown, id: unknown)
 	if not Util.allow(player, "BuyItem", 2, 4) then
 		return
 	end
-	if typeof(itemId) ~= "string" or #itemId > 32 then
-		return
-	end
-	local kind, item = Catalog.getItem(itemId)
-	if not kind or not item then
+	if typeof(kind) ~= "string" or typeof(id) ~= "string" or #id > 32 then
 		return
 	end
 	local p = PlayerData.get(player)
 	if not p then
 		return
 	end
-	if p.owned[itemId] then
-		return
-	end
-	if item.vipOnly then
-		if not PlayerData.isVip(player) then
-			notify(player, "Exclusivo do Crachá VIP.", Config.Colors.Danger)
+	local price: number, name: string
+	if kind == "glove" then
+		local g = Catalog.glove(id)
+		if not g then
+			return
 		end
-		return
-	end
-	local price = item.price :: number
-	if p.faiscas < price then
-		notify(player, `Faltam {price - p.faiscas} Aplausos.`, Config.Colors.Danger)
-		return
-	end
-	p.faiscas -= price
-	p.owned[itemId] = true
-	if kind == "trail" then
-		p.equippedTrail = itemId
+		price, name = g.price, g.name
+	elseif kind == "shoe" then
+		local s = Catalog.shoe(id)
+		if not s then
+			return
+		end
+		price, name = s.price, s.name
 	else
-		p.equippedAura = itemId
+		return
 	end
-	Net.event("Fx"):FireClient(player, "purchased", { item = itemId })
+	if p.owned[id] then
+		return
+	end
+	if p.coins < price then
+		notify(player, `Faltam {Formula.short(price - p.coins)} moedas.`, C.Tomato)
+		return
+	end
+	p.coins -= price
+	p.owned[id] = true
+	if kind == "glove" then
+		p.glove = id
+	else
+		p.shoe = id
+	end
+	fx(player, "bought", { kind = kind, id = id, name = name })
 	PlayerData.markChanged(player)
-	Economy.ItemEquipped:Fire(player)
+	Economy.Equipped:Fire(player)
 end
 
-local function equipItem(player: Player, itemId: unknown)
-	if not Util.allow(player, "EquipItem", 4, 6) then
+local function equipItem(player: Player, kind: unknown, id: unknown)
+	if not Util.allow(player, "EquipItem", 3, 6) then
 		return
 	end
-	if typeof(itemId) ~= "string" or #itemId > 32 then
+	if typeof(kind) ~= "string" or typeof(id) ~= "string" or #id > 32 then
 		return
 	end
-	local kind, item = Catalog.getItem(itemId)
-	if not kind or not item then
+	local p = PlayerData.get(player)
+	if not p or not p.owned[id] then
+		return
+	end
+	if kind == "glove" and Catalog.glove(id) then
+		p.glove = id
+	elseif kind == "shoe" and Catalog.shoe(id) then
+		p.shoe = id
+	else
+		return
+	end
+	PlayerData.markChanged(player)
+	Economy.Equipped:Fire(player)
+end
+
+------------------------------------------------------------------ renascer
+local function rebirth(player: Player)
+	if not Util.allow(player, "Rebirth", 0.5, 1) then
 		return
 	end
 	local p = PlayerData.get(player)
 	if not p then
 		return
 	end
-	local allowed = p.owned[itemId] or (item.vipOnly and PlayerData.isVip(player))
-	if not allowed then
+	if p.rebirths >= Config.Rebirth.MaxRebirths then
 		return
 	end
-	if kind == "trail" then
-		p.equippedTrail = itemId
-	else
-		p.equippedAura = itemId
+	local cost = Formula.rebirthCost(p.rebirths)
+	if p.coins < cost then
+		notify(player, `Para renascer: {Formula.short(cost)} moedas.`, C.Tomato)
+		return
 	end
+	-- zera moedas, Força e Pique; os Trecos do ninho ficam
+	p.coins = 0
+	p.force = 1
+	p.pique = 0
+	p.rebirths += 1
+	PlayerData.bump(player, "rebirths")
+	Net.event("Fx"):FireAllClients("rebirth", { userId = player.UserId, n = p.rebirths })
 	PlayerData.markChanged(player)
-	Economy.ItemEquipped:Fire(player)
+	Economy.Rebirthed:Fire(player, p.rebirths)
 end
 
 function Economy.init()
 	Net.event("ClaimDaily").OnServerEvent:Connect(claimDaily)
 	Net.event("BuyItem").OnServerEvent:Connect(buyItem)
 	Net.event("EquipItem").OnServerEvent:Connect(equipItem)
+	Net.event("Rebirth").OnServerEvent:Connect(rebirth)
 	Net.event("TutorialDone").OnServerEvent:Connect(function(player)
 		if not Util.allow(player, "TutorialDone", 0.2, 1) then
 			return
@@ -152,19 +265,22 @@ function Economy.init()
 		local p = PlayerData.get(player)
 		if p and not p.tutorialDone then
 			p.tutorialDone = true
-			Economy.reward(player, 50, 30, "Bem-vindo ao programa")
+			Economy.addCoins(player, 100, "Bem-vindo ao quintal")
 		end
+	end)
+	PlayerData.Loaded:Connect(function(_player, p)
+		fillMissions(p)
 	end)
 end
 
 function Economy.start()
-	-- prêmio por tempo jogado: quem fica ganha, mesmo sem vencer
+	-- Força +1 por segundo para todo mundo (o coração do "+1")
 	task.spawn(function()
 		while true do
-			task.wait(300)
+			task.wait(Config.Growth.TickSeconds)
 			for _, player in Players:GetPlayers() do
 				if PlayerData.get(player) then
-					Economy.reward(player, 15, 10, "5 minutos de plateia")
+					Economy.addForce(player, Config.Growth.ForcePerSecond)
 				end
 			end
 		end

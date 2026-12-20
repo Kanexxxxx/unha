@@ -1,0 +1,359 @@
+--!strict
+-- Progresso salvo. Um servidor por vez é dono do perfil (trava de sessão), salva a cada minuto,
+-- ao sair e ao desligar. Se a leitura falhar, o jogador é desconectado em vez de jogar com
+-- um perfil vazio por cima do verdadeiro.
+
+local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Levels = require(ReplicatedStorage.Shared.Levels)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Types = require(ReplicatedStorage.Shared.Types)
+local Util = require(script.Parent.Parent.Lib.Util)
+
+type Profile = Types.Profile
+
+local STORE_NAME = "Perfis_v1"
+local VERSION = 1
+local AUTOSAVE = 60
+local LOCK_STALE = AUTOSAVE * 2 -- o salvamento automático renova a trava; servidor que caiu libera sozinho
+
+local DEFAULT: Profile = {
+	version = VERSION,
+	faiscas = 0,
+	xp = 0,
+	wins = 0,
+	takes = 0,
+	knocks = 0,
+	rounds = 0,
+	bestTime = 0,
+	owned = { [Catalog.DefaultTrail] = true, [Catalog.DefaultAura] = true },
+	equippedTrail = Catalog.DefaultTrail,
+	equippedAura = Catalog.DefaultAura,
+	dailyStreak = 0,
+	dailyLastDay = 0,
+	tutorialDone = false,
+	receipts = {},
+}
+
+local PlayerData = {}
+
+PlayerData.Loaded = Util.signal() :: Util.Signal<Player, Profile>
+PlayerData.Changed = Util.signal() :: Util.Signal<Player, Profile>
+
+local profiles: { [Player]: Profile } = {}
+local session: { [Player]: { vip: boolean } } = {}
+local dirtyPush: { [Player]: boolean } = {}
+local store: DataStore? = nil
+local storeOk = false
+
+local function deepCopy<T>(t: T): T
+	if typeof(t) ~= "table" then
+		return (t :: any) :: T
+	end
+	local out = {}
+	for k, v in t :: any do
+		out[k] = deepCopy(v)
+	end
+	return (out :: any) :: T
+end
+
+-- Preenche campos que não existiam em versões antigas do perfil.
+local function reconcile(data: any): Profile
+	for k, v in DEFAULT :: any do
+		if data[k] == nil then
+			data[k] = deepCopy(v)
+		end
+	end
+	data.version = VERSION
+	return data :: Profile
+end
+
+local function today(): number
+	return os.time() // 86400
+end
+
+function PlayerData.get(player: Player): Profile?
+	return profiles[player]
+end
+
+function PlayerData.isVip(player: Player): boolean
+	local s = session[player]
+	return s ~= nil and s.vip
+end
+
+function PlayerData.setVip(player: Player, vip: boolean)
+	local s = session[player]
+	if s then
+		s.vip = vip
+		PlayerData.markChanged(player)
+	end
+end
+
+function PlayerData.view(player: Player): Types.ProfileView?
+	local p = profiles[player]
+	if not p then
+		return nil
+	end
+	local level, inLevel, forNext = Levels.fromXp(p.xp)
+	local d = today()
+	local ready = p.dailyLastDay ~= d
+	local nextStreak = if p.dailyLastDay == d - 1 then p.dailyStreak + 1 elseif ready then 1 else p.dailyStreak
+	return {
+		faiscas = p.faiscas,
+		xp = p.xp,
+		level = level,
+		xpInLevel = inLevel,
+		xpForNext = forNext,
+		wins = p.wins,
+		takes = p.takes,
+		knocks = p.knocks,
+		rounds = p.rounds,
+		bestTime = p.bestTime,
+		owned = p.owned,
+		equippedTrail = p.equippedTrail,
+		equippedAura = p.equippedAura,
+		dailyStreak = p.dailyStreak,
+		dailyReady = ready,
+		dailyNextReward = Levels.dailyReward(nextStreak),
+		tutorialDone = p.tutorialDone,
+		vip = PlayerData.isVip(player),
+	}
+end
+
+-- Gameplay altera o perfil em memória e chama isto: o cliente recebe o retrato atualizado.
+function PlayerData.markChanged(player: Player)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	PlayerData.Changed:Fire(player, p)
+	if dirtyPush[player] then
+		return
+	end
+	dirtyPush[player] = true
+	task.delay(0.15, function()
+		dirtyPush[player] = nil
+		if player.Parent and profiles[player] then
+			Net.event("Profile"):FireClient(player, PlayerData.view(player))
+		end
+	end)
+end
+
+local function lockFresh(lock: any): boolean
+	return typeof(lock) == "table" and typeof(lock.at) == "number" and os.time() - lock.at < LOCK_STALE
+end
+
+local function load(player: Player): (boolean, Profile?)
+	if not store then
+		return true, deepCopy(DEFAULT) -- sem DataStore (ex.: Studio sem acesso): joga sem salvar
+	end
+	local key = `u_{player.UserId}`
+	local jobId = game.JobId
+	-- espera até a trava de outro servidor vencer (ele pode ter caído sem liberar)
+	local deadline = os.clock() + LOCK_STALE + 15
+	local attempt = 0
+	while true do
+		attempt += 1
+		local blocked = false
+		local ok, result = Util.withRetry(3, "PlayerData.load", function()
+			return (store :: DataStore):UpdateAsync(key, function(old: any)
+				blocked = false -- o Roblox pode rodar esta função mais de uma vez
+				local data = if typeof(old) == "table" then old else deepCopy(DEFAULT)
+				if lockFresh(data.lock) and data.lock.job ~= jobId then
+					blocked = true
+					return nil -- outro servidor ainda é dono: não mexe
+				end
+				data.lock = { job = jobId, at = os.time() }
+				return data
+			end)
+		end)
+		if not ok then
+			return false, nil
+		end
+		if not blocked and typeof(result) == "table" then
+			local data = result :: any
+			data.lock = nil
+			return true, reconcile(data)
+		end
+		if os.clock() > deadline or not player.Parent then
+			return false, nil
+		end
+		task.wait(math.min(2 * attempt, 8)) -- o outro servidor pode estar terminando de salvar
+	end
+end
+
+-- solta a trava sem gravar progresso (quem saiu antes de terminar de carregar)
+local function releaseLock(player: Player)
+	if not store then
+		return
+	end
+	local jobId = game.JobId
+	Util.withRetry(3, "PlayerData.release", function()
+		return (store :: DataStore):UpdateAsync(`u_{player.UserId}`, function(old: any)
+			if typeof(old) ~= "table" or typeof(old.lock) ~= "table" or old.lock.job ~= jobId then
+				return nil
+			end
+			old.lock = nil
+			return old
+		end)
+	end)
+end
+
+local function save(player: Player, release: boolean): boolean
+	local p = profiles[player]
+	if not p or not store then
+		return true
+	end
+	local key = `u_{player.UserId}`
+	local jobId = game.JobId
+	local snapshot = deepCopy(p)
+	local lost = false
+	local ok = Util.withRetry(3, "PlayerData.save", function()
+		return (store :: DataStore):UpdateAsync(key, function(old: any)
+			lost = false
+			if typeof(old) == "table" and lockFresh(old.lock) and old.lock.job ~= jobId then
+				lost = true
+				return nil -- perdemos a trava para outro servidor: não sobrescreve
+			end
+			local data = deepCopy(snapshot) :: any
+			data.lock = if release then nil else { job = jobId, at = os.time() }
+			return data
+		end)
+	end)
+	if ok and lost then
+		-- outro servidor é dono deste perfil agora: este servidor não pode continuar dando progresso
+		warn("[PlayerData] trava perdida para", player.UserId)
+		profiles[player] = nil
+		if player.Parent then
+			player:Kick("Seu progresso foi aberto em outro servidor. Entre de novo.")
+		end
+		return false
+	end
+	return ok
+end
+PlayerData.save = save
+
+local function onPlayerAdded(player: Player)
+	session[player] = { vip = false }
+	local ok, profile = load(player)
+	if not player.Parent then
+		if ok and profile then
+			releaseLock(player)
+		end
+		return
+	end
+	if not ok or not profile then
+		player:Kick("Seu progresso não carregou agora. Entre de novo em alguns segundos.")
+		return
+	end
+	profiles[player] = profile
+
+	-- placar padrão do Roblox (lista de jogadores)
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	local level = Instance.new("IntValue")
+	level.Name = "Nível"
+	level.Value = (Levels.fromXp(profile.xp))
+	level.Parent = stats
+	local wins = Instance.new("IntValue")
+	wins.Name = "Vitórias"
+	wins.Value = profile.wins
+	wins.Parent = stats
+	stats.Parent = player
+
+	PlayerData.Loaded:Fire(player, profile)
+	PlayerData.markChanged(player)
+
+	-- salvamento automático escalonado: nem todo mundo salva no mesmo segundo
+	task.spawn(function()
+		task.wait(player.UserId % AUTOSAVE)
+		while player.Parent and profiles[player] == profile do
+			save(player, false)
+			task.wait(AUTOSAVE)
+		end
+	end)
+end
+
+function PlayerData.init()
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(STORE_NAME)
+	end)
+	if ok then
+		store = result
+		storeOk = true
+	else
+		warn("[PlayerData] DataStore indisponível; progresso não será salvo nesta sessão:", result)
+	end
+
+	PlayerData.Changed:Connect(function(player, profile)
+		local stats = player:FindFirstChild("leaderstats")
+		if stats then
+			local level = stats:FindFirstChild("Nível")
+			if level and level:IsA("IntValue") then
+				level.Value = (Levels.fromXp(profile.xp))
+			end
+			local wins = stats:FindFirstChild("Vitórias")
+			if wins and wins:IsA("IntValue") then
+				wins.Value = profile.wins
+			end
+		end
+	end)
+
+	Net.event("RequestProfile").OnServerEvent:Connect(function(player)
+		if not Util.allow(player, "RequestProfile", 1, 3) then
+			return
+		end
+		local view = PlayerData.view(player)
+		if view then
+			Net.event("Profile"):FireClient(player, view)
+		end
+	end)
+end
+
+function PlayerData.start()
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		if profiles[player] then
+			save(player, true)
+		end
+		profiles[player] = nil
+		session[player] = nil
+		dirtyPush[player] = nil
+	end)
+	game:BindToClose(function()
+		if RunService:IsStudio() or not storeOk then
+			return
+		end
+		local pending = 0
+		for player in profiles do
+			pending += 1
+			task.spawn(function()
+				save(player, true)
+				pending -= 1
+			end)
+		end
+		local deadline = os.clock() + 25
+		while pending > 0 and os.clock() < deadline do
+			task.wait(0.2)
+		end
+	end)
+end
+
+-- Ajuda para o teste automático: confirma que o salvamento existe sem expor dados.
+function PlayerData.diagnostics(): { [string]: any }
+	local count = 0
+	for _ in profiles do
+		count += 1
+	end
+	return { storeOk = storeOk, loaded = count, sample = HttpService:JSONEncode(DEFAULT) ~= "" }
+end
+
+return PlayerData

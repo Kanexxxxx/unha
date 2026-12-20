@@ -1,0 +1,224 @@
+-- Exportador de cena para o fotógrafo local (three.js + canvas). Colado no início dos scripts de teste.
+local HttpService = game:GetService("HttpService")
+local function rr(n: number): number
+	return math.floor(n * 100 + 0.5) / 100
+end
+local function cfArr(cf: CFrame)
+	local x, y, z, a, b, c, d, e, f, g, h, i = cf:GetComponents()
+	return { rr(x), rr(y), rr(z), rr(a), rr(b), rr(c), rr(d), rr(e), rr(f), rr(g), rr(h), rr(i) }
+end
+local function hex(c: Color3): string
+	return c:ToHex()
+end
+local function seq(cs: ColorSequence)
+	local out = {}
+	for _, k in cs.Keypoints do
+		table.insert(out, { rr(k.Time), hex(k.Value) })
+	end
+	return out
+end
+local function nseq(ns: NumberSequence)
+	local out = {}
+	for _, k in ns.Keypoints do
+		table.insert(out, { rr(k.Time), rr(k.Value) })
+	end
+	return out
+end
+
+local function guiNode(g: Instance, origin: Vector2): any
+	if not g:IsA("GuiObject") then
+		return nil
+	end
+	if not g.Visible then
+		return nil
+	end
+	local n: any = {
+		k = g.ClassName,
+		n = g.Name,
+		p = { rr(g.AbsolutePosition.X - origin.X), rr(g.AbsolutePosition.Y - origin.Y) },
+		s = { rr(g.AbsoluteSize.X), rr(g.AbsoluteSize.Y) },
+		r = rr(g.AbsoluteRotation),
+		bg = hex(g.BackgroundColor3),
+		bt = rr(g.BackgroundTransparency),
+		zi = g.ZIndex,
+		lo = g.LayoutOrder,
+		clip = g.ClipsDescendants,
+	}
+	if g:IsA("CanvasGroup") then
+		n.gt = rr(g.GroupTransparency)
+	end
+	local corner = g:FindFirstChildOfClass("UICorner")
+	if corner then
+		n.cr = { rr(corner.CornerRadius.Scale), rr(corner.CornerRadius.Offset) }
+	end
+	for _, st in g:GetChildren() do
+		if st:IsA("UIStroke") and st.Enabled then
+			local entry = { hex(st.Color), rr(st.Thickness), rr(st.Transparency), st.ApplyStrokeMode.Name }
+			if st.ApplyStrokeMode == Enum.ApplyStrokeMode.Contextual and (g:IsA("TextLabel") or g:IsA("TextButton") or g:IsA("TextBox")) then
+				n.ts = entry
+			else
+				n.st = entry
+			end
+		end
+	end
+	local grad = g:FindFirstChildOfClass("UIGradient")
+	if grad and grad.Enabled then
+		n.gr = { c = seq(grad.Color), t = nseq(grad.Transparency), r = rr(grad.Rotation), o = { rr(grad.Offset.X), rr(grad.Offset.Y) } }
+	end
+	if g:IsA("TextLabel") or g:IsA("TextButton") or g:IsA("TextBox") then
+		local ff = g.FontFace
+		n.tx = g.ContentText
+		n.ff = ff.Family
+		n.fw = ff.Weight.Value
+		n.fs = rr(if g.TextScaled then g.TextBounds.Y else g.TextSize)
+		n.tc = hex(g.TextColor3)
+		n.tt = rr(g.TextTransparency)
+		n.xa = g.TextXAlignment.Name
+		n.ya = g.TextYAlignment.Name
+		n.wr = g.TextWrapped or g.TextScaled
+		n.sc = g.TextScaled
+		local tsc = g:FindFirstChildOfClass("UITextSizeConstraint")
+		if tsc and g.TextScaled then
+			local k = 1
+			local a: Instance? = g
+			while a do
+				local us = a:FindFirstChildOfClass("UIScale")
+				if us then
+					k *= us.Scale
+				end
+				a = a.Parent
+			end
+			n.mx = rr(tsc.MaxTextSize * k)
+		end
+		n.tb = { rr(g.TextBounds.X), rr(g.TextBounds.Y) }
+		n.lh = rr(g.LineHeight)
+	end
+	if g:IsA("ImageLabel") or g:IsA("ImageButton") then
+		n.im = g.Image
+		n.ic = hex(g.ImageColor3)
+		n.it = rr(g.ImageTransparency)
+	end
+	local kids = {}
+	for _, c in g:GetChildren() do
+		local cn = guiNode(c, origin)
+		if cn then
+			table.insert(kids, cn)
+		end
+	end
+	if #kids > 0 then
+		n.ch = kids
+	end
+	return n
+end
+
+local function guiRoot(gui: LayerCollector): any
+	local origin = gui.AbsolutePosition
+	local kids = {}
+	for _, c in gui:GetChildren() do
+		local cn = guiNode(c, origin)
+		if cn then
+			table.insert(kids, cn)
+		end
+	end
+	return { size = { gui.AbsoluteSize.X, gui.AbsoluteSize.Y }, ch = kids }
+end
+
+local function exportScene(roots: { Instance }): any
+	local parts, lights, surfaces, boards = {}, {}, {}, {}
+	local seen: { [Instance]: boolean } = {}
+	local function visit(inst: Instance)
+		if seen[inst] then
+			return
+		end
+		seen[inst] = true
+		if inst:IsA("BasePart") then
+			local shape = "Block"
+			if inst:IsA("Part") then
+				shape = inst.Shape.Name
+			elseif inst:IsA("WedgePart") then
+				shape = "Wedge"
+			elseif inst:IsA("CornerWedgePart") then
+				shape = "CornerWedge"
+			elseif inst:IsA("TrussPart") then
+				shape = "Truss"
+			else
+				shape = inst.ClassName
+			end
+			local size = inst.Size
+			local sm = inst:FindFirstChildOfClass("SpecialMesh")
+			if sm and sm.MeshType == Enum.MeshType.Sphere then
+				shape = "Ellipsoid"
+				size = size * sm.Scale
+			end
+			if inst.Transparency < 0.98 then
+				table.insert(parts, {
+					s = shape,
+					z = { rr(size.X), rr(size.Y), rr(size.Z) },
+					c = cfArr(inst.CFrame),
+					k = hex(inst.Color),
+					m = inst.Material.Name,
+					t = rr(inst.Transparency),
+					rf = rr(inst.Reflectance),
+					n = inst.Name,
+				})
+			end
+		elseif inst:IsA("Light") and inst.Enabled then
+			local host = inst.Parent
+			local cf = if host and host:IsA("BasePart") then host.CFrame elseif host and host:IsA("Attachment") then host.WorldCFrame else nil
+			if cf then
+				local l: any = { k = inst.ClassName, c = cfArr(cf), col = hex(inst.Color), b = rr(inst.Brightness), sh = inst.Shadows }
+				if inst:IsA("PointLight") then
+					l.rg = rr(inst.Range)
+				elseif inst:IsA("SpotLight") then
+					l.rg = rr(inst.Range)
+					l.a = rr(inst.Angle)
+					l.f = inst.Face.Name
+				elseif inst:IsA("SurfaceLight") then
+					l.rg = rr(inst.Range)
+					l.a = rr(inst.Angle)
+					l.f = inst.Face.Name
+				end
+				table.insert(lights, l)
+			end
+		elseif inst:IsA("SurfaceGui") and inst.Enabled then
+			local host = inst.Adornee or inst.Parent
+			if host and host:IsA("BasePart") then
+				table.insert(surfaces, { part = { z = { rr(host.Size.X), rr(host.Size.Y), rr(host.Size.Z) }, c = cfArr(host.CFrame) }, face = inst.Face.Name, ls = inst.LightInfluence, tree = guiRoot(inst) })
+			end
+		elseif inst:IsA("BillboardGui") and inst.Enabled then
+			local host = inst.Adornee or inst.Parent
+			local pos = if host and host:IsA("BasePart") then host.Position elseif host and host:IsA("Attachment") then host.WorldPosition else nil
+			if pos then
+				table.insert(boards, {
+					pos = { rr(pos.X), rr(pos.Y), rr(pos.Z) },
+					off = { rr(inst.StudsOffset.X + inst.StudsOffsetWorldSpace.X), rr(inst.StudsOffset.Y + inst.StudsOffsetWorldSpace.Y), rr(inst.StudsOffset.Z + inst.StudsOffsetWorldSpace.Z) },
+					sz = { rr(inst.Size.X.Scale), rr(inst.Size.X.Offset), rr(inst.Size.Y.Scale), rr(inst.Size.Y.Offset) },
+					top = inst.AlwaysOnTop,
+					tree = guiRoot(inst),
+				})
+			end
+		end
+		for _, c in inst:GetChildren() do
+			visit(c)
+		end
+	end
+	for _, r in roots do
+		visit(r)
+	end
+	local L = game:GetService("Lighting")
+	local atm = L:FindFirstChildOfClass("Atmosphere")
+	return {
+		parts = parts,
+		lights = lights,
+		surfaces = surfaces,
+		boards = boards,
+		lighting = {
+			amb = hex(L.Ambient),
+			oamb = hex(L.OutdoorAmbient),
+			br = L.Brightness,
+			clock = L.ClockTime,
+			lat = L.GeographicLatitude,
+			atm = if atm then { d = atm.Density, c = hex(atm.Color), h = rr(atm.Haze) } else nil,
+		},
+	}
+end

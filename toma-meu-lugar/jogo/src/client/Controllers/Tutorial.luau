@@ -1,210 +1,137 @@
 --!strict
--- Três cartões na primeira visita. Curtos de propósito: a regra que faz o jogo diferente
--- (cair não tira você do jogo) precisa estar clara antes da primeira queda.
+-- Primeiros passos, escritos num bilhetinho da Dona Chica preso na tela (sem janela que trava o jogo).
+-- Cada passo some sozinho quando a pessoa faz a coisa:
+--   1. pegar um ovo  2. levar ao ninho  3. ver chocar  4. socar o saco de pancada
+-- No fim, avisa o servidor (que dá 100 moedas de boas-vindas).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Types = require(ReplicatedStorage.Shared.Types)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local State = require(script.Parent.State)
-local Hud = require(script.Parent.Hud)
 
-local C = Ui.Colors
+local C = Config.Colors
+local localPlayer = Players.LocalPlayer
 
 local Tutorial = {}
 
-local SLIDES = {
-	{
-		title = "CORRA",
-		text = "Atravesse o estúdio até o <b>troféu</b>. Os três primeiros levam mais Aplausos.",
-		color = C.HotPink,
-		glyph = "1º",
-	},
-	{
-		title = "CAIU? VIRE ECO",
-		text = "Quem cai não sai do jogo: vai para a <b>Cabine dos Ecos</b> e passa a controlar as armadilhas.",
-		color = C.Eco,
-		glyph = "ECO",
-	},
-	{
-		title = "TOME O LUGAR",
-		text = "Derrube alguém com uma armadilha e você <b>volta para a pista</b> exatamente onde ele estava.",
-		color = C.Danger,
-		glyph = "TROCA",
-	},
+local STEPS = {
+	{ key = "pick", text = "Ovo voando! Corra até onde ele cair e aperte PEGAR.", small = "A Chocadeira (a geladeira no meio) atira ovos sem parar." },
+	{ key = "place", text = "Agora leve o ovo para o SEU ninho. Siga a seta amarela!", small = "Carregando, você fica mais lento. Cuidado com soco." },
+	{ key = "hatch", text = "Espere o ovo chocar…", small = "Cada Treco que nasce rende moedas no cofrinho." },
+	{ key = "hit", text = "Soque o saco de pancada vermelho do seu ninho!", small = "A Força cresce sozinha. Quanto mais forte, mais longe voa quem você socar." },
 }
 
-local panel: Ui.Panel
-local glyph: TextLabel
-local glyphBg: Frame
+local screen: Ui.Screen
+local holder: Frame
+local note: Frame
 local title: TextLabel
-local body: TextLabel
-local nextBtn: Ui.Button
+local small: TextLabel
 local dots: { Frame } = {}
-local step = 1
-local shown = false
+local step = 0
+local active = false
 
-local function render()
-	local s = SLIDES[step]
-	glyph.Text = s.glyph
-	glyphBg.BackgroundColor3 = s.color
-	title.Text = s.title
-	title.TextColor3 = s.color
-	body.Text = s.text
-	nextBtn.setText(if step < #SLIDES then "PRÓXIMO" else "BORA!")
-	nextBtn.setColor(s.color)
+local function show()
+	local s = STEPS[step]
+	if not s then
+		return
+	end
+	title.Text = s.text
+	small.Text = s.small
 	for i, d in dots do
-		d.BackgroundColor3 = if i == step then s.color else C.StoneDark
+		d.BackgroundColor3 = if i < step then C.Grass elseif i == step then C.Egg else C.Cream
 	end
-	Ui.pop(glyphBg.Parent :: GuiObject, 1.15)
-	Ui.pop(title, 1.15)
+	holder.Visible = true
+	local sc = Ui.scaleOf(holder)
+	sc.Scale = 0.5
+	Ui.tween(sc, Ui.BOUNCY, { Scale = 1 })
+	Ui.wiggle(holder, 5)
 end
 
-function Tutorial.show()
-	step = 1
-	render()
-	Ui.openModal(panel)
+local function finish()
+	active = false
+	Net.event("TutorialDone"):FireServer()
+	title.Text = "Pronto! O quintal é seu. Cuidado com os gambás…"
+	small.Text = "+100 moedas de boas-vindas"
+	for _, d in dots do
+		d.BackgroundColor3 = C.Grass
+	end
+	Ui.pop(holder, 1.15)
+	task.delay(4, function()
+		local t = Ui.tween(Ui.scaleOf(holder), TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
+		t.Completed:Wait()
+		holder.Visible = false
+	end)
 end
 
--- Monta a janela (sem ligar sinais). Usado pelo init e pelas fotos.
-function Tutorial.mount()
-	panel = Ui.panel("COMO SE JOGA", Vector2.new(540, 330), C.Lilac)
-	-- uma TVzinha (parente do TELÃO) com o símbolo de cada passo na tela
-	local tv: Frame = Ui.new("Frame", {
-		Name = "TV",
-		Position = UDim2.fromOffset(4, 40),
-		Size = UDim2.fromOffset(140, 112),
-		BackgroundColor3 = C.Mint,
-		Parent = panel.body,
-	})
-	Ui.corner(tv, 22)
-	Ui.stroke(tv, C.Night, 3)
-	Ui.gradient(tv, Color3.new(1, 1, 1), Color3.fromRGB(170, 190, 185), 90)
-	for _, side in { -1, 1 } do
-		local ant: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, side * 14, 0, 4),
-			Size = UDim2.fromOffset(4, 30),
-			Rotation = side * 28,
-			BackgroundColor3 = C.Night,
-			Parent = tv,
-		})
-		Ui.round(ant)
-		local tip: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0, 0),
-			Size = UDim2.fromOffset(10, 10),
-			BackgroundColor3 = C.HotPink,
-			Parent = ant,
-		})
-		Ui.round(tip)
+local function advance(key: string)
+	if not active then
+		return
 	end
-	glyphBg = Ui.new("Frame", {
-		Name = "Tela",
-		Position = UDim2.fromOffset(12, 12),
-		Size = UDim2.new(1, -40, 1, -24),
-		BackgroundColor3 = C.HotPink,
-		Parent = tv,
-	})
-	Ui.corner(glyphBg, 14)
-	Ui.stroke(glyphBg, C.Night, 3)
-	for k = 0, 1 do
-		local knob: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(1, -14, 0, 30 + k * 26),
-			Size = UDim2.fromOffset(12, 12),
-			BackgroundColor3 = C.Night,
-			Parent = tv,
-		})
-		Ui.round(knob)
+	local s = STEPS[step]
+	if not s or s.key ~= key then
+		return
 	end
-	TweenService:Create(tv, TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 4 }):Play()
-	glyph = Ui.label(glyphBg, {
-		Size = UDim2.fromScale(1, 1),
-		Font = Ui.Display,
-		TextSize = 34,
-		TextScaled = true,
-		TextWrapped = true,
-		Text = "",
-	})
-	Ui.new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14), Parent = glyph })
-	Ui.textStroke(glyph, C.Night, 3)
-	title = Ui.label(panel.body, {
-		Position = UDim2.fromOffset(160, 32),
-		Size = UDim2.new(1, -164, 0, 40),
-		Font = Ui.Display,
-		TextSize = 32,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "",
-	})
-	Ui.textStroke(title, C.Night, 2.5)
-	body = Ui.label(panel.body, {
-		Position = UDim2.fromOffset(160, 78),
-		Size = UDim2.new(1, -164, 0, 100),
-		Font = Ui.Body,
-		TextSize = 17,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Text = "",
-	})
-	local dotRow: Frame = Ui.new("Frame", {
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 6, 1, -16),
-		Size = UDim2.fromOffset(100, 16),
-		BackgroundTransparency = 1,
-		Parent = panel.body,
-	})
-	Ui.list(dotRow, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)
-	for i = 1, #SLIDES do
-		local d: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(14, 14), BackgroundColor3 = C.StoneDark, LayoutOrder = i, Parent = dotRow })
-		Ui.round(d)
-		dots[i] = d
+	Ui.sfx("Reward")
+	step += 1
+	if step > #STEPS then
+		finish()
+	else
+		show()
 	end
-	nextBtn = Ui.button(panel.body, {
-		text = "PRÓXIMO",
-		color = C.HotPink,
-		size = UDim2.fromOffset(200, 56),
-		anchor = Vector2.new(1, 1),
-		position = UDim2.new(1, 0, 1, -2),
-		textSize = 24,
-		onClick = function()
-			if step < #SLIDES then
-				step += 1
-				render()
-			else
-				Net.event("TutorialDone"):FireServer()
-				Ui.closeModal()
-			end
-		end,
-	})
-end
-
--- Para as fotos: mostra um passo.
-function Tutorial.preview(n: number)
-	step = n
-	render()
-	Ui.openModal(panel)
 end
 
 function Tutorial.init()
-	Tutorial.mount()
-	Hud.addSideButton("COMO JOGA", C.Lilac, 3, function()
-		Tutorial.show()
+	screen = Ui.screen("Bilhete", 12)
+	holder = Ui.new("Frame", { Name = "Bilhete", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, -40, 1, -14), Size = UDim2.fromOffset(400, 84), BackgroundTransparency = 1, Visible = false, Parent = screen.root })
+	note = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Paper, rotation = -1.5, radius = 8, shadow = 5 })
+	Ui.notebook(note, 20)
+	Ui.tape(note, UDim2.new(0, 14, 0, 0), -30, C.Pink)
+	Ui.tape(note, UDim2.new(1, -14, 0, 0), 30, C.Pink)
+	local from = Ui.label(note, { Position = UDim2.fromOffset(34, 2), Size = UDim2.new(1, -110, 0, 16), Text = "bilhete da Dona Chica", Font = Ui.Hand, TextSize = 12, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	from.TextTransparency = 0.2
+	title = Ui.label(note, { Position = UDim2.fromOffset(34, 18), Size = UDim2.new(1, -44, 0, 36), Text = "", Font = Ui.Hand, TextSize = 18, TextColor3 = C.Ink, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(title, 18, 11)
+	small = Ui.label(note, { Position = UDim2.fromOffset(34, 56), Size = UDim2.new(1, -44, 0, 20), Text = "", Font = Ui.Body, TextSize = 12, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(small, 12, 8)
+	local dotRow: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 4), Size = UDim2.fromOffset(70, 12), BackgroundTransparency = 1, ZIndex = 4, Parent = note })
+	Ui.list(dotRow, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right)
+	for i = 1, #STEPS do
+		local d: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(11, 11), BackgroundColor3 = C.Cream, LayoutOrder = i, ZIndex = 5, Parent = dotRow })
+		Ui.round(d)
+		Ui.stroke(d, C.Ink, 1.5)
+		dots[i] = d
+	end
+
+	State.CarryChanged:connect(function(kind)
+		if kind then
+			advance("pick")
+		end
 	end)
-	State.ProfileChanged:connect(function(view)
-		if not shown and view.tutorialDone == false then
-			shown = true
-			task.delay(1, function()
-				if State.role() ~= "eco" then
-					Tutorial.show()
-				end
-			end)
+	local fxEvent = if game:GetService("RunService"):IsClient() then Net.event("Fx").OnClientEvent else nil
+	if fxEvent then fxEvent:Connect(function(kind: unknown, data: unknown)
+		if typeof(data) ~= "table" then
+			return
+		end
+		local d = data :: { [string]: any }
+		if kind == "place" and localPlayer ~= nil and d.userId == localPlayer.UserId then
+			advance("place")
+		elseif kind == "hatch" and localPlayer ~= nil and d.userId == localPlayer.UserId then
+			advance("hatch")
+		elseif kind == "punch" and localPlayer ~= nil and d.userId == localPlayer.UserId and d.kind == "bag" then
+			advance("hit")
+		end
+	end) end
+	State.ProfileChanged:connect(function(view: Types.ProfileView, old: Types.ProfileView?)
+		if old == nil and not view.tutorialDone and not active then
+			active = true
+			step = 1
+			task.delay(2, show)
 		end
 	end)
 end
-
-function Tutorial.start() end
 
 return Tutorial

@@ -1,39 +1,32 @@
-# Passagem — Toma Meu Lugar (nome provisório)
+# Passagem — SOCO NO NINHO
 
-Jogo para Roblox, feito para jogar no celular. Etapa 2 de 6 (primeira prova). Versão 2, com o tema "Show de TV sinistro".
+Jogo para Roblox, jogado no celular. Etapa 2 de 6 (primeira prova). Substitui o "Toma Meu Lugar",
+que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de cada pedaço: `jogo/docs/projeto.md`.
+Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- Experiência privada no Roblox: universo 10773597787, lugar 137970458750917.
-- Código em `jogo/` (Rojo + Luau estrito): `src/server` (servidor), `src/client` (celular), `src/shared` (comum aos dois).
-- Regra central: quem cai vira **Eco** e controla as armadilhas da Cabine dos Ecos. Se a armadilha dele derrubar
-  alguém em até 4 s, o Eco toma o lugar da vítima na pista. Bots completam até 6 corredores.
-- O estúdio: percurso em 8 quadros, do ESCADARIA PASTEL até A ROLETA. Tem plateia de manequins que vira a cabeça
-  para você e o apresentador TELÃO, uma TV num trilho do teto que muda de cara. A cortina abre na largada.
-  Os concorrentes usam crachá numerado.
-- A interface imita uma transmissão: placar AO VIVO, crachá, tarjas, CAMARIM (a loja, com espelho) e Carta do Dia.
-  A moeda se chama **Aplausos**; no código o campo ainda é `faiscas`, para não perder o que já foi salvo.
-- Músicas e sons vêm só de fontes liberadas no Roblox (conta Roblox, APM e ProSoundEffects). A lista está em `jogo/docs/creditos.md`.
-- O Passe VIP e os pacotes em Robux têm IDs em 0, então a loja mostra "EM BREVE".
+- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 35.
+- Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (12 controladores) e comum.
+- Servidor pronto: quintal flutuante, Chocadeira que atira ovos, 8 ninhos, chocar Trecos, cofrinho, roubo,
+  gambás ladrões, soco com corpo mole e Cruzado, Força e Pique, missões, presente do dia, loja, renascer, álbum.
+- Cliente pronto: placar em adesivos, missões, botões SOCO/PEGAR/ROUBAR, bússola, avisos, loja, álbum,
+  presente, renascer, bilhete do tutorial, cartões flutuantes, efeitos de soco/ovo/chocar/alarme,
+  animações feitas em código e a música própria "Forró do Quintal" (baião).
 
 ## Como conferir
-- Tipos: `luau-lsp analyze` com zero erros.
-- Regras no servidor (Luau Execution, versão 23) passaram: largada, chegada, atalho e velocidade impossível não
-  contam, queda e as 5 armadilhas acertando.
-- Fotos: o renderizador local (three.js) desenha a cena e as 8 telas exportadas do próprio Roblox. As telas foram
-  conferidas e corrigidas (textos que vazavam, sobreposições).
-- Limite: a sessão de teste não simula física nem a tela de um jogador. Andar, câmera e som só se confirmam
-  jogando de verdade.
-- Revisão independente (roblox-reviewer) feita. Corrigido: botão de música, armadilha que podia travar,
-  parede invisível na 1ª rodada, custo por quadro das animações e avatar R6. Em aberto: as claquetes se
-  movem pelo servidor e podem parecer aos trancos no celular. Se incomodar, passar a animação para o cliente.
+- Tipos: `luau-lsp analyze` sem erros (20/12/2026).
+- Testes no servidor do Roblox (Luau Execution) e fotos pelo renderizador em `jogo/ferramentas-teste/`.
+  Fotos de referência em `jogo/docs/fotos/`.
+- Limite: o teste não tem jogador, física, partículas nem ViewportFrame. Andar, câmera, som e toque
+  na tela só se confirmam jogando de verdade no celular.
 
 ## Publicar uma versão
-`rojo build -o build/jogo.rbxlx`, depois um POST em
+`rojo build -o build/jogo.rbxlx` e POST em
 `apis.roblox.com/universes/v1/{universo}/places/{lugar}/versions?versionType=Published`.
-A chave fica guardada no ambiente e nunca vai para arquivo nem para o chat.
+A chave fica no ambiente e nunca vai para arquivo nem para o chat.
 
 ## Próximo passo
-1. v24 (feito): plateia elimina; armadilhas sem Eco sorteiam ritmo, aviso e fintas. Falta da crítica da v2:
-   percurso maior e com curvas, plateia e bonecos melhores, aura de velocidade, escorregador, vantagens.
-2. Corrigir o resto. Depois, com autorização, criar o Passe e os pacotes no Creator Hub e pôr os IDs em `src/shared/Catalog.luau`.
-3. Escolher o nome final e o ícone. Abrir ao público só com autorização.
+1. Ringue "Rei da Bacia" (rodada a cada 5 min), ranking e missão do ringue.
+2. Enfeitar a ilha (morros, ipês, moitas, lago); conferir os sons em `jogo/docs/creditos.md`.
+3. Revisão independente do código, publicar privado e mandar o link para alguém de fora jogar (etapa 3).
+4. Só com autorização: Robux (passes e produtos), envio de imagens e abrir ao público.

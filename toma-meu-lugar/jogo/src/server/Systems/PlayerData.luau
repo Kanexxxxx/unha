@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Formula = require(ReplicatedStorage.Shared.Formula)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -17,23 +18,24 @@ local Util = require(script.Parent.Parent.Lib.Util)
 
 type Profile = Types.Profile
 
-local STORE_NAME = "Perfis_v1"
+local STORE_NAME = "SocoNoNinho_Perfis_v1"
 local VERSION = 1
 local AUTOSAVE = 60
 local LOCK_STALE = AUTOSAVE * 2 -- o salvamento automático renova a trava; servidor que caiu libera sozinho
 
 local DEFAULT: Profile = {
 	version = VERSION,
-	faiscas = 0,
-	xp = 0,
-	wins = 0,
-	takes = 0,
-	knocks = 0,
-	rounds = 0,
-	bestTime = 0,
-	owned = { [Catalog.DefaultTrail] = true, [Catalog.DefaultAura] = true },
-	equippedTrail = Catalog.DefaultTrail,
-	equippedAura = Catalog.DefaultAura,
+	coins = 0,
+	force = 1,
+	pique = 0,
+	rebirths = 0,
+	nest = {},
+	glove = Catalog.DefaultGlove,
+	shoe = Catalog.DefaultShoe,
+	owned = { [Catalog.DefaultGlove] = true, [Catalog.DefaultShoe] = true },
+	album = {},
+	missions = {},
+	stats = {},
 	dailyStreak = 0,
 	dailyLastDay = 0,
 	tutorialDone = false,
@@ -46,7 +48,8 @@ PlayerData.Loaded = Util.signal() :: Util.Signal<Player, Profile>
 PlayerData.Changed = Util.signal() :: Util.Signal<Player, Profile>
 
 local profiles: { [Player]: Profile } = {}
-local session: { [Player]: { vip: boolean } } = {}
+export type Session = { passes: { [string]: boolean }, nestIndex: number }
+local session: { [Player]: Session } = {}
 local dirtyPush: { [Player]: boolean } = {}
 local store: DataStore? = nil
 local storeOk = false
@@ -81,16 +84,46 @@ function PlayerData.get(player: Player): Profile?
 	return profiles[player]
 end
 
-function PlayerData.isVip(player: Player): boolean
+function PlayerData.passes(player: Player): { [string]: boolean }
 	local s = session[player]
-	return s ~= nil and s.vip
+	return if s then s.passes else {}
 end
 
-function PlayerData.setVip(player: Player, vip: boolean)
+function PlayerData.hasPass(player: Player, key: string): boolean
+	local s = session[player]
+	return s ~= nil and s.passes[key] == true
+end
+
+function PlayerData.setPass(player: Player, key: string, on: boolean)
 	local s = session[player]
 	if s then
-		s.vip = vip
+		s.passes[key] = on
 		PlayerData.markChanged(player)
+	end
+end
+
+function PlayerData.setNestIndex(player: Player, index: number)
+	local s = session[player]
+	if s then
+		s.nestIndex = index
+		PlayerData.markChanged(player)
+	end
+end
+
+function PlayerData.nestIndex(player: Player): number
+	local s = session[player]
+	return if s then s.nestIndex else 0
+end
+
+function PlayerData.slotCount(player: Player): number
+	local p = profiles[player]
+	return Formula.slotCount(if p then p.rebirths else 0, PlayerData.passes(player))
+end
+
+function PlayerData.bump(player: Player, stat: string, amount: number?)
+	local p = profiles[player]
+	if p then
+		p.stats[stat] = (p.stats[stat] or 0) + (amount or 1)
 	end
 end
 
@@ -99,29 +132,32 @@ function PlayerData.view(player: Player): Types.ProfileView?
 	if not p then
 		return nil
 	end
-	local level, inLevel, forNext = Levels.fromXp(p.xp)
 	local d = today()
 	local ready = p.dailyLastDay ~= d
 	local nextStreak = if p.dailyLastDay == d - 1 then p.dailyStreak + 1 elseif ready then 1 else p.dailyStreak
+	local passes = PlayerData.passes(player)
+	local shoe = Catalog.shoe(p.shoe)
 	return {
-		faiscas = p.faiscas,
-		xp = p.xp,
-		level = level,
-		xpInLevel = inLevel,
-		xpForNext = forNext,
-		wins = p.wins,
-		takes = p.takes,
-		knocks = p.knocks,
-		rounds = p.rounds,
-		bestTime = p.bestTime,
+		coins = p.coins,
+		force = p.force,
+		pique = p.pique,
+		rebirths = p.rebirths,
+		rebirthCost = Formula.rebirthCost(p.rebirths),
+		mult = Formula.forceMult(p.rebirths, passes),
+		piqueMult = Formula.piqueMult(p.rebirths, passes, if shoe then shoe.pique else 1),
+		slotCount = Formula.slotCount(p.rebirths, passes),
+		glove = p.glove,
+		shoe = p.shoe,
 		owned = p.owned,
-		equippedTrail = p.equippedTrail,
-		equippedAura = p.equippedAura,
+		album = p.album,
+		missions = p.missions,
+		stats = p.stats,
 		dailyStreak = p.dailyStreak,
 		dailyReady = ready,
 		dailyNextReward = Levels.dailyReward(nextStreak),
 		tutorialDone = p.tutorialDone,
-		vip = PlayerData.isVip(player),
+		passes = passes,
+		nestIndex = PlayerData.nestIndex(player),
 	}
 end
 
@@ -239,7 +275,7 @@ end
 PlayerData.save = save
 
 local function onPlayerAdded(player: Player)
-	session[player] = { vip = false }
+	session[player] = { passes = {}, nestIndex = 0 }
 	local ok, profile = load(player)
 	if not player.Parent then
 		if ok and profile then
@@ -256,14 +292,14 @@ local function onPlayerAdded(player: Player)
 	-- placar padrão do Roblox (lista de jogadores)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
-	local level = Instance.new("IntValue")
-	level.Name = "Nível"
-	level.Value = (Levels.fromXp(profile.xp))
-	level.Parent = stats
-	local wins = Instance.new("IntValue")
-	wins.Name = "Vitórias"
-	wins.Value = profile.wins
-	wins.Parent = stats
+	local force = Instance.new("StringValue")
+	force.Name = "Força"
+	force.Value = Formula.short(profile.force)
+	force.Parent = stats
+	local reb = Instance.new("IntValue")
+	reb.Name = "Renasc."
+	reb.Value = profile.rebirths
+	reb.Parent = stats
 	stats.Parent = player
 
 	PlayerData.Loaded:Fire(player, profile)
@@ -293,15 +329,18 @@ function PlayerData.init()
 	PlayerData.Changed:Connect(function(player, profile)
 		local stats = player:FindFirstChild("leaderstats")
 		if stats then
-			local level = stats:FindFirstChild("Nível")
-			if level and level:IsA("IntValue") then
-				level.Value = (Levels.fromXp(profile.xp))
+			local force = stats:FindFirstChild("Força")
+			if force and force:IsA("StringValue") then
+				force.Value = Formula.short(profile.force)
 			end
-			local wins = stats:FindFirstChild("Vitórias")
-			if wins and wins:IsA("IntValue") then
-				wins.Value = profile.wins
+			local reb = stats:FindFirstChild("Renasc.")
+			if reb and reb:IsA("IntValue") then
+				reb.Value = profile.rebirths
 			end
 		end
+		-- a Força também fica no personagem, para os outros verem no card flutuante
+		player:SetAttribute("Force", profile.force)
+		player:SetAttribute("Rebirths", profile.rebirths)
 	end)
 
 	Net.event("RequestProfile").OnServerEvent:Connect(function(player)

@@ -6,30 +6,42 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 export type RemoteName =
-	"Activate" -- C→S: Eco aciona a armadilha (trapId)
-	| "Haunt" -- C→S: Eco está olhando para esta armadilha (trapId ou "")
-	| "Knockback" -- S→C: empurrão no seu próprio personagem (Vector3)
-	| "Fx" -- S→todos: efeito visual/sonoro (kind, data)
-	| "Notify" -- S→C: aviso curto (texto, cor)
-	| "Profile" -- S→C: retrato do seu progresso salvo
-	| "RequestProfile" -- C→S
+	"Punch" -- C→S: soco (direção que o jogador olha, Vector3)
+	| "Pick" -- C→S: pegar o que está perto (sem argumento: o servidor escolhe o mais perto)
+	| "Drop" -- C→S: soltar o que carrega
+	| "Collect" -- C→S: esvaziar o cofrinho do próprio ninho
+	| "Lock" -- C→S: fechar o próprio ninho
+	| "Sell" -- C→S: vender o Treco da vaga (número)
+	| "Rebirth" -- C→S
+	| "BuyItem" -- C→S (tipo "glove"|"shoe", id)
+	| "EquipItem" -- C→S (tipo, id)
 	| "ClaimDaily" -- C→S
-	| "BuyItem" -- C→S (itemId)
-	| "EquipItem" -- C→S (itemId)
 	| "TutorialDone" -- C→S
+	| "RequestProfile" -- C→S
+	| "JoinRing" -- C→S
+	| "Profile" -- S→C: retrato do seu progresso
+	| "Notify" -- S→C: aviso curto (texto, cor)
+	| "Fx" -- S→todos: efeito (tipo, dados)
+	| "Ragdoll" -- S→C: seu corpo ficou mole (velocidade, duração)
 
 local NAMES: { RemoteName } = {
-	"Activate",
-	"Haunt",
-	"Knockback",
-	"Fx",
-	"Notify",
-	"Profile",
-	"RequestProfile",
-	"ClaimDaily",
+	"Punch",
+	"Pick",
+	"Drop",
+	"Collect",
+	"Lock",
+	"Sell",
+	"Rebirth",
 	"BuyItem",
 	"EquipItem",
+	"ClaimDaily",
 	"TutorialDone",
+	"RequestProfile",
+	"JoinRing",
+	"Profile",
+	"Notify",
+	"Fx",
+	"Ragdoll",
 }
 
 local FOLDER_NAME = "Remotes"

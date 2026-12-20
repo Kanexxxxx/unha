@@ -1,58 +1,57 @@
 --!strict
 -- Formatos que cruzam a fronteira cliente/servidor ou o salvamento.
 
-export type Role = "lobby" | "runner" | "eco" | "finished"
+-- Uma vaga do ninho: vazia, um ovo chocando ou um Treco rendendo
+export type SlotSave = {
+	kind: string, -- "egg" | "treco"
+	id: string, -- raridade (ovo) ou id do Treco
+	left: number, -- segundos que faltam para chocar (ovo); 0 para Treco
+}
 
-export type RoundState = "waiting" | "intermission" | "countdown" | "running" | "results"
+export type MissionSave = { id: string, progress: number, goal: number, reward: number, force: number }
 
 -- Progresso salvo de cada jogador. Só tipos que viram JSON.
 export type Profile = {
 	version: number,
-	faiscas: number, -- moeda do jogo
-	xp: number,
-	wins: number,
-	takes: number, -- lugares tomados (Eco que derrubou e voltou)
-	knocks: number, -- quedas causadas como Eco
-	rounds: number,
-	bestTime: number, -- segundos; 0 = nunca terminou
-	owned: { [string]: boolean },
-	equippedTrail: string,
-	equippedAura: string,
+	coins: number,
+	force: number,
+	pique: number,
+	rebirths: number,
+	nest: { [string]: SlotSave }, -- chave = número da vaga em texto ("1".."10"); vaga vazia não aparece
+	glove: string,
+	shoe: string,
+	owned: { [string]: boolean }, -- luvas e tênis comprados
+	album: { [string]: number }, -- Trecos já chocados (quantas vezes)
+	missions: { MissionSave },
+	stats: { [string]: number },
 	dailyStreak: number,
-	dailyLastDay: number, -- dia UTC (os.time() // 86400) do último prêmio
+	dailyLastDay: number,
 	tutorialDone: boolean,
-	receipts: { string }, -- últimas compras em Robux já entregues (evita entregar duas vezes)
+	receipts: { string },
 }
 
--- O que o cliente recebe: o perfil mais o que é calculado no servidor.
+-- O que o cliente recebe do próprio perfil
 export type ProfileView = {
-	faiscas: number,
-	xp: number,
-	level: number,
-	xpInLevel: number,
-	xpForNext: number,
-	wins: number,
-	takes: number,
-	knocks: number,
-	rounds: number,
-	bestTime: number,
+	coins: number,
+	force: number,
+	pique: number,
+	rebirths: number,
+	rebirthCost: number,
+	mult: number, -- multiplicador total de Força
+	piqueMult: number,
+	slotCount: number,
+	glove: string,
+	shoe: string,
 	owned: { [string]: boolean },
-	equippedTrail: string,
-	equippedAura: string,
+	album: { [string]: number },
+	missions: { MissionSave },
+	stats: { [string]: number },
 	dailyStreak: number,
 	dailyReady: boolean,
 	dailyNextReward: number,
 	tutorialDone: boolean,
-	vip: boolean,
-}
-
-export type ResultEntry = {
-	name: string,
-	place: number, -- 1..3 = pódio, 0 = não chegou
-	bot: boolean,
-	userId: number, -- 0 = bot
-	takes: number,
-	time: number,
+	passes: { [string]: boolean },
+	nestIndex: number, -- qual ninho do quintal é seu (0 = nenhum)
 }
 
 return {}

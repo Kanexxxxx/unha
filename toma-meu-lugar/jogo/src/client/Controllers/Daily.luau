@@ -1,251 +1,187 @@
 --!strict
--- Carta do dia: sete envelopes do programa, um por dia seguido. O sétimo é o maior e se repete
--- enquanto a sequência durar. Abre sozinho quando há prêmio esperando.
+-- Três janelas pequenas do menu:
+--   PRESENTE  caixa do dia com a sequência de 7 dias (volte amanhã e o presente cresce)
+--   RENASCER  troca moedas, Força e Pique por um multiplicador para sempre (os Trecos ficam)
+--   SOM       liga/desliga a música
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
+local Config = require(ReplicatedStorage.Shared.Config)
+local Formula = require(ReplicatedStorage.Shared.Formula)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Types = require(ReplicatedStorage.Shared.Types)
 local Ui = require(script.Parent.Parent.Lib.Ui)
-local State = require(script.Parent.State)
 local Hud = require(script.Parent.Hud)
+local Music = require(script.Parent.Music)
+local State = require(script.Parent.State)
 
-local C = Ui.Colors
+local C = Config.Colors
 
 local Daily = {}
 
-local panel: Ui.Panel
-local medals: { { frame: Frame, check: Frame, glow: Frame } } = {}
-local claimBtn: Ui.Button
-local info: TextLabel
-local sideButton: Hud.SideButton
-local autoOpened = false
+------------------------------------------------------------------ presente do dia
+local dailyPanel: Ui.Panel
+local dayBoxes: { { paper: Frame, label: TextLabel, amount: TextLabel, check: TextLabel } } = {}
+local openButton: Ui.Button
+local dailyHint: TextLabel
 
-local function nextDay(): (number, boolean)
-	local p = State.profile
-	if not p then
-		return 1, false
+local function renderDaily(view: Types.ProfileView)
+	-- dia que será aberto agora (se pronto) ou o próximo
+	local nextDay = if view.dailyReady then (view.dailyStreak % 7) + 1 else view.dailyStreak
+	if view.dailyReady and view.dailyStreak >= 7 then
+		nextDay = 7
 	end
-	if p.dailyReady then
-		local continuing = p.dailyNextReward == Levels.dailyReward(p.dailyStreak + 1) and p.dailyStreak > 0
-		return if continuing then math.min(p.dailyStreak + 1, 7) else 1, true
+	for i, b in dayBoxes do
+		local done = i < nextDay or (not view.dailyReady and i <= nextDay)
+		local today = i == nextDay and view.dailyReady
+		b.paper.BackgroundColor3 = if today then C.Egg elseif done then C.Grass:Lerp(C.Cream, 0.5) else C.Cream
+		b.check.Visible = done and not today
+		b.amount.Text = "$" .. Formula.short(Levels.dailyReward(i) * (1 + view.rebirths))
+		local holder = b.paper.Parent :: Frame
+		holder.Rotation = if today then -4 else (i % 2) * 2 - 1
 	end
-	return math.clamp(p.dailyStreak, 1, 7), false
+	openButton.setEnabled(view.dailyReady)
+	openButton.setText(if view.dailyReady then "ABRIR!" else "VOLTE AMANHÃ")
+	dailyHint.Text = if view.dailyReady
+		then "Abra todo dia: a sequência faz o presente crescer."
+		else `Sequência atual: {view.dailyStreak} dia(s). Não quebre!`
 end
 
-local function untilMidnight(): string
-	local secs = 86400 - (os.time() % 86400)
-	return string.format("%dh%02d", secs // 3600, (secs % 3600) // 60)
-end
-
-local function refresh()
-	local day, ready = nextDay()
-	for i, m in medals do
-		local done = if ready then i < day else i <= day
-		local isNext = ready and i == day
-		m.check.Visible = done
-		m.frame.BackgroundColor3 = if isNext then C.Butter elseif done then C.Lilac else C.Cream
-		m.glow.Visible = isNext
+local function buildDaily()
+	dailyPanel = Ui.panel("PRESENTE DO DIA", Vector2.new(560, 270), C.Grass)
+	local body = dailyPanel.body
+	local row: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 110), BackgroundTransparency = 1, ZIndex = 7, Parent = body })
+	Ui.list(row, Enum.FillDirection.Horizontal, 6)
+	for i = 1, 7 do
+		local cell: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(68, 100), BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 7, Parent = row })
+		local paper = Ui.sticker(cell, { size = UDim2.fromScale(1, 1), color = C.Cream, radius = 10, shadow = 3, stroke = 2.5, zindex = 7 })
+		local label = Ui.label(paper, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 18), Text = `DIA {i}`, Font = Ui.Display, TextSize = 14, ZIndex = 9 })
+		local gift: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(if i == 7 then 40 else 30, if i == 7 then 32 else 24), BackgroundColor3 = if i == 7 then C.Lilac else C.Tomato, ZIndex = 9, Parent = paper })
+		Ui.corner(gift, 4)
+		Ui.stroke(gift, C.Ink, 2)
+		Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0.2, 0, 1, 0), BackgroundColor3 = C.Egg, BorderSizePixel = 0, ZIndex = 10, Parent = gift })
+		local amount = Ui.label(paper, { Position = UDim2.new(0, 0, 1, -24), Size = UDim2.new(1, 0, 0, 20), Text = "", Font = Ui.Display, TextSize = 14, TextColor3 = C.GrassDeep, ZIndex = 9 })
+		local check = Ui.label(paper, { Size = UDim2.fromScale(1, 1), Text = "V", Font = Ui.Hand, TextSize = 56, TextColor3 = C.GrassDeep, ZIndex = 11, Rotation = -12, Visible = false })
+		dayBoxes[i] = { paper = paper, label = label, amount = amount, check = check }
 	end
-	if ready then
-		claimBtn.setText("ABRIR A CARTA")
-		claimBtn.setEnabled(true)
-		info.Text = "Tem carta para você! Volte todo dia: a sequência aumenta o prêmio."
-	else
-		claimBtn.setText("VOLTE EM " .. untilMidnight())
-		claimBtn.setEnabled(false)
-		info.Text = "Carta de hoje aberta. Amanhã chega outra; não quebre a sequência!"
-	end
-	sideButton.setBadge(ready)
-end
-
-function Daily.open()
-	refresh()
-	Ui.openModal(panel)
-end
-
--- Monta a janela (sem ligar sinais). Usado pelo init e pelas fotos.
-function Daily.mount()
-	panel = Ui.panel("CARTA DO DIA", Vector2.new(640, 310), C.Mint)
-	local row: Frame = Ui.new("Frame", {
-		Position = UDim2.fromOffset(0, 26),
-		Size = UDim2.new(1, 0, 0, 128),
-		BackgroundTransparency = 1,
-		Parent = panel.body,
-	})
-	Ui.list(row, Enum.FillDirection.Horizontal, 10)
-	for i, amount in Levels.DailyRewards do
-		local big = i == #Levels.DailyRewards
-		local cell: Frame = Ui.new("Frame", {
-			Size = UDim2.fromOffset(if big then 92 else 70, 120),
-			BackgroundTransparency = 1,
-			LayoutOrder = i,
-			Parent = row,
-		})
-		-- envelope: creme, aba em V, selo de cera rosa com o número do dia
-		local f: Frame = Ui.new("Frame", {
-			Name = "Envelope",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.new(1, 0, 0, if big then 96 else 74),
-			Rotation = if i % 2 == 0 then 3 else -3,
-			BackgroundColor3 = C.Cream,
-			Parent = cell,
-		})
-		Ui.corner(f, 8)
-		Ui.stroke(f, if big then C.Gold else C.Night, if big then 3.5 else 2.5)
-		local glow: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.new(1, 16, 1, 16),
-			BackgroundColor3 = C.Butter,
-			BackgroundTransparency = 0.5,
-			ZIndex = 0,
-			Visible = false,
-			Parent = f,
-		})
-		Ui.corner(glow, 14)
-		TweenService:Create(glow, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.9 }):Play()
-		local w = if big then 92 else 70
-		local flapH = if big then 30 else 24
-		local len = math.sqrt((w / 2) ^ 2 + flapH ^ 2)
-		local ang = math.deg(math.atan2(flapH, w / 2))
-		for _, side in { -1, 1 } do
-			Ui.new("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0.5, side * w / 4, 0, flapH / 2 + 2),
-				Size = UDim2.fromOffset(len, 3),
-				Rotation = side * ang,
-				BackgroundColor3 = C.Night,
-				BorderSizePixel = 0,
-				Parent = f,
-			})
-		end
-		local seal: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0, flapH + 3),
-			Size = UDim2.fromOffset(if big then 30 else 24, if big then 30 else 24),
-			BackgroundColor3 = if big then C.Gold else C.HotPink,
-			ZIndex = 3,
-			Parent = f,
-		})
-		Ui.round(seal)
-		Ui.stroke(seal, C.Night, 2)
-		Ui.label(seal, {
-			Size = UDim2.fromScale(1, 1),
-			Font = Ui.Display,
-			TextSize = if big then 16 else 13,
-			TextColor3 = C.Cream,
-			Text = tostring(i),
-			ZIndex = 4,
-		})
-		local amountRow: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -5),
-			Size = UDim2.new(1, -10, 0, 20),
-			BackgroundColor3 = C.Night,
-			ZIndex = 3,
-			Parent = f,
-		})
-		Ui.round(amountRow)
-		Ui.spark(amountRow, 18, { Position = UDim2.fromOffset(1, 1), ZIndex = 4 })
-		Ui.label(amountRow, {
-			Position = UDim2.fromOffset(18, 0),
-			Size = UDim2.new(1, -20, 1, 0),
-			Font = Ui.Display,
-			TextSize = if big then 16 else 13,
-			TextColor3 = C.Butter,
-			Text = tostring(amount),
-			ZIndex = 4,
-		})
-		Ui.label(cell, {
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, -2),
-			Size = UDim2.new(1, 0, 0, 14),
-			Font = Ui.BodyBold,
-			TextSize = 11,
-			TextColor3 = if big then C.Gold else C.Pink,
-			Text = if big then "DIA 7+" else "DIA " .. i,
-		})
-		-- carimbo de "ABERTA" por cima dos dias já coletados
-		local stamp: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.new(1, 4, 0, 24),
-			Rotation = -16,
-			BackgroundTransparency = 1,
-			Visible = false,
-			ZIndex = 6,
-			Parent = f,
-		})
-		Ui.corner(stamp, 6)
-		Ui.stroke(stamp, C.Danger, 3)
-		Ui.label(stamp, {
-			Size = UDim2.fromScale(1, 1),
-			Font = Ui.Display,
-			TextSize = 14,
-			TextColor3 = C.Danger,
-			Text = "ABERTA",
-			ZIndex = 7,
-		})
-		medals[i] = { frame = f, check = stamp, glow = glow }
-	end
-	info = Ui.label(panel.body, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 148),
-		Size = UDim2.new(1, -24, 0, 34),
-		Font = Ui.BodyBold,
-		TextSize = 15,
-		Text = "",
-	})
-	Ui.fit(info, 15, 9)
-	claimBtn = Ui.button(panel.body, {
-		text = "ABRIR",
-		color = C.HotPink,
-		size = UDim2.fromOffset(280, 58),
+	dailyHint = Ui.label(body, { Position = UDim2.fromOffset(0, 124), Size = UDim2.new(1, 0, 0, 22), Text = "", Font = Ui.Hand, TextSize = 16, TextColor3 = C.InkSoft, ZIndex = 7 })
+	openButton = Ui.button(body, {
+		text = "ABRIR!",
+		color = C.Grass,
+		size = UDim2.fromOffset(220, 54),
+		position = UDim2.new(0.5, 0, 1, -8),
 		anchor = Vector2.new(0.5, 1),
-		position = UDim2.new(0.5, 0, 1, -2),
 		textSize = 26,
+		depth = 6,
+		zindex = 8,
 		sound = "Reward",
 		onClick = function()
 			Net.event("ClaimDaily"):FireServer()
-			claimBtn.setEnabled(false)
-			task.delay(1.2, function()
-				if Ui.isOpen(panel) then
-					Ui.closeModal()
-				end
+			for _, b in dayBoxes do
+				Ui.wiggle(b.paper.Parent :: Frame, 8)
+			end
+			task.delay(0.6, function()
+				Ui.closeModal()
 			end)
 		end,
 	})
 end
 
--- Para as fotos: mostra a janela com um perfil inventado.
-function Daily.preview()
-	sideButton = { button = (nil :: any), setBadge = function(_: boolean) end }
-	refresh()
-	Ui.openModal(panel)
+------------------------------------------------------------------ renascer
+local rebirthPanel: Ui.Panel
+local rebirthButton: Ui.Button
+local costBar: Frame
+local costText: TextLabel
+local multText: TextLabel
+local slotText: TextLabel
+
+local function renderRebirth(view: Types.ProfileView)
+	local cost = view.rebirthCost
+	local k = math.clamp(view.coins / math.max(1, cost), 0, 1)
+	Ui.tween(costBar, Ui.SMOOTH, { Size = UDim2.fromScale(math.max(k, 0.02), 1) })
+	costText.Text = `{Formula.short(view.coins)} / {Formula.short(cost)} moedas`
+	local now = 1 + view.rebirths * Config.Rebirth.MultPerRebirth
+	local after = now + Config.Rebirth.MultPerRebirth
+	multText.Text = `Força, Pique e moedas: ×{now}  →  ×{after}`
+	local slotsAfter = Formula.slotCount(view.rebirths + 1, view.passes)
+	slotText.Text = if slotsAfter > view.slotCount then `Vagas no ninho: {view.slotCount} → {slotsAfter}` else `Vagas no ninho: {view.slotCount} (máximo por renascer)`
+	rebirthButton.setEnabled(view.coins >= cost and view.rebirths < Config.Rebirth.MaxRebirths)
+end
+
+local function buildRebirth()
+	rebirthPanel = Ui.panel("RENASCER", Vector2.new(520, 300), C.Pink)
+	local body = rebirthPanel.body
+	local what = Ui.label(body, {
+		Position = UDim2.fromOffset(30, 6),
+		Size = UDim2.new(1, -40, 0, 48),
+		Text = "Você volta a ter Força 1 e zero moedas…\nmas os Trecos do ninho ficam, e tudo rende mais para sempre.",
+		Font = Ui.Hand,
+		TextSize = 16,
+		TextColor3 = C.Ink,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 7,
+	})
+	Ui.fit(what, 16, 10)
+	multText = Ui.label(body, { Position = UDim2.fromOffset(30, 60), Size = UDim2.new(1, -40, 0, 24), Text = "", Font = Ui.Display, TextSize = 19, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
+	Ui.fit(multText, 19, 11)
+	slotText = Ui.label(body, { Position = UDim2.fromOffset(30, 86), Size = UDim2.new(1, -40, 0, 22), Text = "", Font = Ui.Display, TextSize = 16, TextColor3 = C.SkyDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
+	local track: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(30, 118), Size = UDim2.new(1, -60, 0, 26), BackgroundColor3 = C.Cream, ZIndex = 7, Parent = body })
+	Ui.corner(track, 13)
+	Ui.stroke(track, C.Ink, 2.5)
+	costBar = Ui.new("Frame", { Size = UDim2.fromScale(0.1, 1), BackgroundColor3 = C.Gold, ZIndex = 8, Parent = track })
+	Ui.corner(costBar, 13)
+	costText = Ui.label(track, { Size = UDim2.fromScale(1, 1), Text = "", Font = Ui.Display, TextSize = 15, ZIndex = 9 })
+	rebirthButton = Ui.button(body, {
+		text = "RENASCER!",
+		color = C.Pink,
+		size = UDim2.fromOffset(230, 56),
+		position = UDim2.new(0.5, 0, 1, -8),
+		anchor = Vector2.new(0.5, 1),
+		textSize = 26,
+		depth = 6,
+		zindex = 8,
+		sound = "Stinger",
+		onClick = function()
+			Net.event("Rebirth"):FireServer()
+			Ui.closeModal(true)
+		end,
+	})
+end
+
+------------------------------------------------------------------ som
+local function toggleSound()
+	local on = Music.toggle()
+	Hud.toast(if on then "Música ligada: forró do quintal!" else "Música desligada.", if on then C.Turquoise else C.Cream)
 end
 
 function Daily.init()
-	Daily.mount()
-	sideButton = Hud.addSideButton("CARTA", C.Mint, 2, function()
-		Daily.open()
-	end)
-	State.ProfileChanged:connect(function(view)
-		refresh()
-		-- abre sozinho uma vez, se houver prêmio e o tutorial já tiver passado
-		if not autoOpened and view.dailyReady and view.tutorialDone and not Ui.anyModalOpen() then
-			autoOpened = true
-			task.delay(1.5, function()
-				if not Ui.anyModalOpen() and State.role() ~= "eco" then
-					Daily.open()
-				end
-			end)
+	buildDaily()
+	buildRebirth()
+	Hud.menu.daily = function()
+		local view = State.profile
+		if view then
+			renderDaily(view)
+		end
+		Ui.openModal(dailyPanel)
+	end
+	Hud.menu.rebirth = function()
+		local view = State.profile
+		if view then
+			renderRebirth(view)
+		end
+		Ui.openModal(rebirthPanel)
+	end
+	Hud.menu.sound = toggleSound
+	State.ProfileChanged:connect(function(view: Types.ProfileView)
+		if Ui.isOpen(dailyPanel) then
+			renderDaily(view)
+		end
+		if Ui.isOpen(rebirthPanel) then
+			renderRebirth(view)
 		end
 	end)
 end
-
-function Daily.start() end
 
 return Daily

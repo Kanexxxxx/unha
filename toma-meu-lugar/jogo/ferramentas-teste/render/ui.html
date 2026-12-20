@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:#222}canvas{display:block}</style></head><body>
+<canvas id="c"></canvas>
+<script type="module">
+import { drawTree, loadFonts } from './gui.js';
+await loadFonts();
+const q = new URLSearchParams(location.search);
+const data = await (await fetch(q.get('ui'))).json();
+const scale = +(q.get('scale') || 2);
+const c = document.getElementById('c');
+c.width = data.size[0]*scale; c.height = data.size[1]*scale;
+const ctx = c.getContext('2d');
+const bg = q.get('bg');
+if (bg) { const img = new Image(); img.src = bg; await img.decode(); ctx.drawImage(img, 0, 0, c.width, c.height); }
+else { ctx.fillStyle = '#3a3550'; ctx.fillRect(0,0,c.width,c.height); }
+drawTree(ctx, data, scale);
+window.ready = true;
+</script></body></html>

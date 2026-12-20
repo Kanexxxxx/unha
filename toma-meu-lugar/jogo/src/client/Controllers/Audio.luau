@@ -1,204 +1,211 @@
 --!strict
--- Sons de interface (2D), sons no mundo (3D, saem do ponto da armadilha) e duas músicas
--- que se cruzam suavemente: calma no saguão, acelerada na corrida.
+-- Toca os efeitos sonoros. Dois jeitos:
+--   Audio.play("Click")              no ouvido (interface, o que acontece com você)
+--   Audio.at("Punch", posição)       no mundo, com distância (o soco do vizinho soa longe)
+-- Cada som varia um pouco a afinação para não cansar o ouvido quando repete muito.
 
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
-local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Sounds = require(ReplicatedStorage.Shared.Sounds)
 local Ui = require(script.Parent.Parent.Lib.Ui)
-local State = require(script.Parent.State)
 
 local Audio = {}
 
-local VOLUMES: { [string]: number } = {
-	Click = 0.5,
-	Hover = 0.18,
-	Open = 0.45,
-	Close = 0.4,
-	Purchase = 0.7,
-	Reward = 0.6,
-	Coin = 0.55,
-	Stinger = 0.8,
-	Tick = 0.5,
-	Victory = 0.8,
-	Telegraph = 0.75,
-	Swing = 0.9,
-	Hit = 0.9,
-	Boom = 0.7,
-	Crumble = 0.8,
-	Wind = 0.8,
-	Piston = 0.9,
-	Sweep = 0.9,
-	Swap = 0.85,
-	Spring = 0.7,
-	Indicator = 0.5,
-	Correct = 0.7,
-	Wrong = 0.65,
-	Reveal = 0.7,
-	Fanfare = 0.7,
-	Buzzer = 0.5,
-	ShowEnd = 0.6,
-	Hurry = 0.6,
-	Applause = 0.5,
-	Laugh = 0.4,
+export type PlayOptions = {
+	volume: number?,
+	pitch: number?, -- multiplica a afinação
+	vary: number?, -- variação aleatória (0.06 = ±6%)
+	start: number?, -- começa em X segundos da amostra
+	stopAfter: number?, -- corta depois de X segundos
 }
 
-local uiGroup: SoundGroup = Ui.new("SoundGroup", { Name = "Interface", Volume = 1, Parent = SoundService })
-local worldGroup: SoundGroup = Ui.new("SoundGroup", { Name = "Mundo", Volume = 1, Parent = SoundService })
-local musicGroup: SoundGroup = Ui.new("SoundGroup", { Name = "Musica", Volume = 1, Parent = SoundService })
+local VOLUMES: { [string]: number } = {
+	Click = 0.45,
+	Hover = 0.18,
+	Open = 0.35,
+	Close = 0.3,
+	Purchase = 0.6,
+	Reward = 0.55,
+	Coin = 0.5,
+	Stinger = 0.55,
+	Indicator = 0.4,
+	Punch = 0.8,
+	PunchHeavy = 0.9,
+	Swing = 0.5,
+	Whoosh = 0.45,
+	Fly = 0.45,
+	FlyUp = 0.45,
+	Bag = 0.6,
+	Launch = 0.7,
+	Cannon = 0.45,
+	Land = 0.5,
+	Crack = 0.7,
+	Hatch = 0.6,
+	HatchBig = 0.6,
+	Pick = 0.6,
+	Place = 0.6,
+	Cash = 0.55,
+	Coins = 0.45,
+	Alarm = 0.35,
+	Lock = 0.6,
+	Unlock = 0.55,
+	Sparkle = 0.5,
+	Squeak = 0.6,
+	Toy = 0.55,
+}
 
-local musicOn = true
-local tracks: { [string]: Sound } = {}
-local currentTrack: string? = nil
+local sfxGroup: SoundGroup
+local musicGroup: SoundGroup
+
+local function group(name: string, volume: number): SoundGroup
+	local g = SoundService:FindFirstChild(name)
+	if g and g:IsA("SoundGroup") then
+		return g
+	end
+	local ng = Instance.new("SoundGroup")
+	ng.Name = name
+	ng.Volume = volume
+	ng.Parent = SoundService
+	return ng
+end
 
 local function idOf(name: string): string?
 	local id = (Sounds :: any)[name]
 	return if typeof(id) == "string" then id else nil
 end
 
-local lastPlayed: { [string]: number } = {}
+-- Uma "piscina" de Sounds por nome para não criar instância nova a cada clique
+local pools: { [string]: { Sound } } = {}
+local cursor: { [string]: number } = {}
+local POOL_SIZE = 4
 
-function Audio.play(name: string, volume: number?, pitch: number?)
+local function voice(name: string): Sound?
 	local id = idOf(name)
 	if not id then
-		return
+		return nil
 	end
-	-- o mesmo som em menos de 40 ms vira ruído: ignora
-	local t = os.clock()
-	if lastPlayed[name] and t - lastPlayed[name] < 0.04 then
-		return
-	end
-	lastPlayed[name] = t
-	local s: Sound = Ui.new("Sound", {
-		SoundId = id,
-		Volume = volume or VOLUMES[name] or 0.6,
-		PlaybackSpeed = (pitch or 1) * (1 + (math.random() - 0.5) * 0.08),
-		SoundGroup = uiGroup,
-		Parent = uiGroup,
-	})
-	s.Ended:Once(function()
-		s:Destroy()
-	end)
-	s:Play()
-	task.delay(8, function()
-		if s.Parent then
-			s:Destroy()
+	local pool = pools[name]
+	if not pool then
+		pool = {}
+		for i = 1, POOL_SIZE do
+			local s = Instance.new("Sound")
+			s.Name = name .. i
+			s.SoundId = id
+			s.SoundGroup = sfxGroup
+			s.Parent = sfxGroup
+			pool[i] = s
 		end
-	end)
-end
-
-function Audio.playAt(name: string, position: Vector3, volume: number?, pitch: number?)
-	local id = idOf(name)
-	if not id then
-		return
+		pools[name] = pool
+		cursor[name] = 0
 	end
-	local anchor: Part = Ui.new("Part", {
-		Name = "SomNoMundo",
-		Anchored = true,
-		CanCollide = false,
-		CanQuery = false,
-		CanTouch = false,
-		Transparency = 1,
-		Size = Vector3.one,
-		CFrame = CFrame.new(position),
-		Parent = Workspace.CurrentCamera,
-	})
-	local s: Sound = Ui.new("Sound", {
-		SoundId = id,
-		Volume = volume or VOLUMES[name] or 0.7,
-		PlaybackSpeed = (pitch or 1) * (1 + (math.random() - 0.5) * 0.1),
-		RollOffMode = Enum.RollOffMode.InverseTapered,
-		RollOffMinDistance = 18,
-		RollOffMaxDistance = 260,
-		SoundGroup = worldGroup,
-		Parent = anchor,
-	})
-	s:Play()
-	task.delay(6, function()
-		anchor:Destroy()
-	end)
+	local c = (cursor[name] % POOL_SIZE) + 1
+	cursor[name] = c
+	return pool[c]
 end
 
-local function makeTrack(name: string, volume: number): Sound
-	local s: Sound = Ui.new("Sound", {
-		Name = name,
-		SoundId = idOf(name) or "",
-		Looped = true,
-		Volume = 0,
-		SoundGroup = musicGroup,
-		Parent = musicGroup,
-	})
-	s:SetAttribute("Target", volume)
-	tracks[name] = s
+local function configure(s: Sound, name: string, opt: PlayOptions?)
+	local o: PlayOptions = opt or {}
+	local vary = o.vary or 0.05
+	s.Volume = (o.volume or 1) * (VOLUMES[name] or 0.5)
+	s.PlaybackSpeed = (o.pitch or 1) * (1 + (math.random() * 2 - 1) * vary)
+	s.TimePosition = o.start or 0
+end
+
+function Audio.play(name: string, opt: PlayOptions?): Sound?
+	local s = voice(name)
+	if not s then
+		return nil
+	end
+	s:Stop()
+	configure(s, name, opt)
+	s:Play()
+	local stopAfter = opt and opt.stopAfter
+	if stopAfter then
+		local snd = s
+		task.delay(stopAfter, function()
+			if snd.IsPlaying then
+				local fade = Ui.tween(snd, TweenInfo.new(0.08), { Volume = 0 })
+				fade.Completed:Wait()
+				snd:Stop()
+			end
+		end)
+	end
 	return s
 end
 
-function Audio.music(name: string?)
-	if currentTrack == name then
-		return
+-- Som que sai de um ponto do quintal
+function Audio.at(name: string, position: Vector3, opt: PlayOptions?, rolloff: number?): Sound?
+	local id = idOf(name)
+	if not id then
+		return nil
 	end
-	currentTrack = name
-	for trackName, s in tracks do
-		local target = (s:GetAttribute("Target") :: number?) or 0.3
-		if trackName == name and musicOn then
-			if not s.IsPlaying then
-				s.TimePosition = 0
-				s:Play()
-			end
-			TweenService:Create(s, TweenInfo.new(1.6), { Volume = target }):Play()
-		else
-			local t = TweenService:Create(s, TweenInfo.new(1.2), { Volume = 0 })
-			t.Completed:Once(function()
-				if currentTrack ~= trackName or not musicOn then
-					s:Pause()
-				end
-			end)
-			t:Play()
-		end
-	end
+	local att = Instance.new("Attachment")
+	att.WorldPosition = position
+	att.Parent = Workspace.Terrain
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.SoundGroup = sfxGroup
+	s.RollOffMode = Enum.RollOffMode.InverseTapered
+	s.RollOffMinDistance = 14
+	s.RollOffMaxDistance = rolloff or 180
+	configure(s, name, opt)
+	s.Parent = att
+	s:Play()
+	local life = opt and opt.stopAfter or 4
+	Debris:AddItem(att, life + 0.2)
+	return s
 end
 
-function Audio.setMusic(on: boolean)
-	musicOn = on
-	local name = currentTrack
-	-- força o laço de Audio.music a rodar (com a mesma faixa ele sairia na hora):
-	-- ligado, a faixa volta; desligado, todas abaixam
-	currentTrack = "__trocando__"
-	Audio.music(name)
-end
-
-function Audio.musicOn(): boolean
-	return musicOn
-end
-
--- saguão: tema do programa; corrida: relógio acelerado; na Cabine dos Ecos: zumbido de suspense
-local function trackForState(s: string): string
-	if s == "running" and State.role() == "eco" then
-		return "MusicEco"
+-- Mesma coisa, mas preso a uma peça que se mexe (ovo voando, gambá correndo)
+function Audio.on(name: string, part: BasePart, opt: PlayOptions?): Sound?
+	local id = idOf(name)
+	if not id then
+		return nil
 	end
-	return if s == "countdown" or s == "running" then "MusicRound" else "MusicLobby"
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.SoundGroup = sfxGroup
+	s.RollOffMode = Enum.RollOffMode.InverseTapered
+	s.RollOffMinDistance = 14
+	s.RollOffMaxDistance = 180
+	configure(s, name, opt)
+	s.Parent = part
+	s:Play()
+	Debris:AddItem(s, (opt and opt.stopAfter) or 4)
+	return s
+end
+
+function Audio.musicGroup(): SoundGroup
+	return musicGroup
+end
+
+function Audio.sfxGroup(): SoundGroup
+	return sfxGroup
 end
 
 function Audio.init()
-	Ui.setSoundHook(function(name)
+	sfxGroup = group("Efeitos", 0.9)
+	musicGroup = group("Musica", 0.5)
+	Ui.setSoundHook(function(name: string)
 		Audio.play(name)
 	end)
-	makeTrack("MusicLobby", 0.32)
-	makeTrack("MusicRound", 0.26)
-	makeTrack("MusicEco", 0.34)
-	State.RoundChanged:connect(function(s)
-		Audio.music(trackForState(s))
+	-- pré-carrega os mais usados para o primeiro soco não sair mudo
+	task.spawn(function()
+		local ContentProvider = game:GetService("ContentProvider")
+		local list: { Instance } = {}
+		for _, n in { "Click", "Punch", "PunchHeavy", "Swing", "Pick", "Place", "Crack", "Hatch", "Coin" } do
+			local s = voice(n)
+			if s then
+				table.insert(list, s)
+			end
+		end
+		pcall(function()
+			ContentProvider:PreloadAsync(list)
+		end)
 	end)
-	State.RoleChanged:connect(function()
-		Audio.music(trackForState(State.round()))
-	end)
-end
-
-function Audio.start()
-	Audio.music(trackForState(State.round()))
 end
 
 return Audio

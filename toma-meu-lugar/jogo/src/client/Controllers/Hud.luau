@@ -1,1027 +1,781 @@
 --!strict
--- A tela durante o programa, como uma transmissão de TV: placar com o relógio no topo,
--- crachá de participante pendurado, seu nível e Aplausos, botões de auditório na lateral,
--- tarjas de notícia (o que acabou de acontecer), avisos, faixas grandes e o voo dos Aplausos.
---
--- Hud.mount monta tudo sem depender de jogador nem de rede (dá para fotografar no servidor);
--- Hud.init liga os sinais de verdade.
+-- O que fica sempre na tela, no estilo "adesivo colado no caderno":
+--   canto esquerdo: moedas, Força e Pique (números que sobem contando) + lista de tarefas
+--   canto direito em cima: Loja, Álbum, Renascer, Presente e Som
+--   canto direito embaixo: botão SOCO (com as 3 bolinhas do Cruzado) e o botão de PEGAR/ROUBAR/SOLTAR
+--   no meio, em cima: recadinhos (avisos do servidor)
+--   quando você carrega algo: uma seta aponta para o seu ninho
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
-local HttpService = game:GetService("HttpService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
-local Net = require(ReplicatedStorage.Shared.Net)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Formula = require(ReplicatedStorage.Shared.Formula)
+local Missions = require(ReplicatedStorage.Shared.Missions)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Types = require(ReplicatedStorage.Shared.Types)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local State = require(script.Parent.State)
-local Audio = require(script.Parent.Audio)
 
-local C = Ui.Colors
+local C = Config.Colors
 
 local Hud = {}
 
+-- Outros controladores registram aqui o que cada botão do menu abre
+Hud.menu = {} :: { [string]: () -> () }
+-- Combat registra o que os botões de ação fazem
+Hud.onPunch = nil :: (() -> ())?
+Hud.onAction = nil :: (() -> ())?
+
 local screen: Ui.Screen
-local overlay: Ui.Screen
-Hud.screen = nil :: Ui.Screen?
-Hud.overlay = nil :: Ui.Screen?
+local layer: Frame -- camada de efeitos de interface por cima de tudo (moedas voando etc.)
 
--- o que a tela mostra; no jogo vem do State, nas fotos vem de Hud.preview
-export type Snapshot = {
-	round: string,
-	timeLeft: number,
-	alive: number,
-	finishers: number,
-	role: string,
-	section: string,
-	bib: number,
-}
+------------------------------------------------------------------ números que contam
+type Counter = { label: TextLabel, value: number, shown: number, format: (n: number) -> string, holder: GuiObject }
+local counters: { [string]: Counter } = {}
 
-local STATE_TEXT: { [string]: string } = {
-	waiting = "ESPERANDO",
-	intermission = "INTERVALO",
-	countdown = "PREPARA…",
-	running = "VALENDO",
-	results = "RESULTADO",
-}
-local STATE_COLOR: { [string]: Color3 } = {
-	waiting = C.Lilac,
-	intermission = C.Butter,
-	countdown = C.HotPink,
-	running = C.Danger,
-	results = C.Gold,
-}
-
-local ROLE_INFO: { [string]: { title: string, sub: string, color: Color3 } } = {
-	lobby = { title = "PLATEIA", sub = "a próxima já vem", color = C.Lilac },
-	runner = { title = "CORREDOR", sub = "vá até o troféu", color = C.HotPink },
-	eco = { title = "ECO", sub = "derrube e tome o lugar", color = C.Eco },
-	finished = { title = "CHEGOU!", sub = "assista do camarote", color = C.Gold },
-}
-
--- ===================== placar (relógio) =====================
-local board: Frame
-local boardState: TextLabel
-local boardStateTab: Frame
-local boardTime: TextLabel
-local boardBar: Frame
-local aliveText: TextLabel
-local finText: TextLabel
-local sectionText: TextLabel
-local sectionPill: Frame
-local lastTickSecond = -1
-local wasUrgent = false
-local lastSection = ""
-
-local function statChip(parent: Instance, y: number, color: Color3): TextLabel
-	local chip: Frame = Ui.new("Frame", {
-		Position = UDim2.new(1, -112, 0, y),
-		Size = UDim2.fromOffset(102, 24),
-		BackgroundColor3 = color,
-		Parent = parent,
-	})
-	Ui.round(chip)
-	Ui.stroke(chip, C.Night, 2)
-	local label = Ui.label(chip, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, -12, 1, -6),
-		Font = Ui.BodyBold,
-		TextSize = 14,
-		TextColor3 = C.Night,
-		Text = "",
-	})
-	Ui.fit(label, 14)
-	return label
+local function counter(key: string, label: TextLabel, holder: GuiObject, format: ((n: number) -> string)?): Counter
+	local c: Counter = { label = label, value = 0, shown = 0, format = format or Formula.short, holder = holder }
+	counters[key] = c
+	return c
 end
 
-local function buildBoard()
-	local holder: Frame = Ui.new("Frame", {
-		Name = "Placar",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 22),
-		Size = UDim2.fromOffset(310, 74),
-		BackgroundTransparency = 1,
-		Parent = screen.root,
-	})
-	board = Ui.new("Frame", {
-		Name = "Board",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = C.Night,
-		BackgroundTransparency = 0.04,
-		ClipsDescendants = false,
-		Parent = holder,
-	})
-	Ui.corner(board, 18)
-	Ui.stroke(board, C.HotPink, 3)
-	Ui.gradient(board, Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 130, 170), 90)
-	-- abas presas no topo: AO VIVO + estado da rodada
-	Ui.liveTag(holder, { Position = UDim2.fromOffset(14, -14), ZIndex = 4 })
-	boardStateTab = Ui.new("Frame", {
-		Name = "StateTab",
-		Position = UDim2.fromOffset(114, -14),
-		Size = UDim2.fromOffset(132, 24),
-		BackgroundColor3 = C.Danger,
-		ZIndex = 4,
-		Parent = holder,
-	})
-	Ui.round(boardStateTab)
-	Ui.stroke(boardStateTab, C.Night, 2.5)
-	boardState = Ui.label(boardStateTab, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, -14, 1, -4),
-		Font = Ui.Display,
-		TextSize = 16,
-		TextColor3 = C.Night,
-		Text = "…",
-		ZIndex = 5,
-	})
-	Ui.fit(boardState, 16)
-	boardTime = Ui.label(board, {
-		Position = UDim2.fromOffset(16, 10),
-		Size = UDim2.new(1, -120, 0, 50),
-		Font = Ui.Display,
-		TextSize = 50,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "0:00",
-	})
-	Ui.textStroke(boardTime, C.Night, 3)
-	aliveText = statChip(board, 12, C.Mint)
-	finText = statChip(board, 40, C.Butter)
-	-- barra de tempo: encolhe até o fim da rodada
-	local track: Frame = Ui.new("Frame", {
-		Name = "TimeTrack",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -6),
-		Size = UDim2.new(1, -28, 0, 5),
-		BackgroundColor3 = Color3.fromRGB(60, 40, 80),
-		Parent = board,
-	})
-	Ui.round(track)
-	boardBar = Ui.new("Frame", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = C.HotPink,
-		Parent = track,
-	})
-	Ui.round(boardBar)
-	Ui.gradient(boardBar, C.Butter, C.HotPink, 0)
-	-- faixa do quadro atual, pendurada embaixo do placar
-	sectionPill = Ui.new("Frame", {
-		Name = "Quadro",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 1, -2),
-		Size = UDim2.fromOffset(250, 26),
-		BackgroundColor3 = C.Lilac,
-		Parent = holder,
-	})
-	Ui.corner(sectionPill, 10)
-	Ui.stroke(sectionPill, C.Night, 2.5)
-	sectionText = Ui.label(sectionPill, {
-		Size = UDim2.new(1, -12, 1, 0),
-		Position = UDim2.fromOffset(6, 0),
-		Font = Ui.BodyBold,
-		TextSize = 14,
-		TextColor3 = C.Night,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Text = "",
-	})
-end
-
--- ===================== crachá de participante =====================
-local badge: Frame
-local badgeTitle: TextLabel
-local badgeSub: TextLabel
-local badgeNumber: TextLabel
-local badgeTop: Frame
-
-local function buildBadge()
-	local hanger: Frame = Ui.new("Frame", {
-		Name = "Cracha",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -18, 0, 4),
-		Size = UDim2.fromOffset(184, 112),
-		BackgroundTransparency = 1,
-		Parent = screen.root,
-	})
-	-- cordão
-	for _, x in { 0.32, 0.68 } do
-		Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.fromScale(x, 0),
-			Size = UDim2.fromOffset(4, 22),
-			BackgroundColor3 = C.HotPink,
-			BorderSizePixel = 0,
-			Parent = hanger,
-		})
+local function setCounter(key: string, value: number, instant: boolean?)
+	local c = counters[key]
+	if not c then
+		return
 	end
-	badge = Ui.new("Frame", {
-		Name = "Card",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 18),
-		Size = UDim2.fromOffset(176, 88),
-		BackgroundColor3 = C.Cream,
-		Rotation = 3,
-		Parent = hanger,
-	})
-	Ui.corner(badge, 12)
-	Ui.stroke(badge, C.Night, 3)
-	badgeTop = Ui.new("Frame", {
-		Name = "Top",
-		Size = UDim2.new(1, 0, 0, 30),
-		BackgroundColor3 = C.HotPink,
-		Parent = badge,
-	})
-	Ui.corner(badgeTop, 12)
-	-- esconde o arredondado de baixo da faixa
-	Ui.new("Frame", {
-		Position = UDim2.new(0, 0, 1, -10),
-		Size = UDim2.new(1, 0, 0, 10),
-		BackgroundColor3 = C.HotPink,
-		BorderSizePixel = 0,
-		Name = "Fill",
-		Parent = badgeTop,
-	})
-	-- furo do crachá
-	local hole: Frame = Ui.new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.33),
-		Size = UDim2.fromOffset(26, 7),
-		BackgroundColor3 = C.Night,
-		ZIndex = 3,
-		Parent = badgeTop,
-	})
-	Ui.round(hole)
-	badgeTitle = Ui.label(badge, {
-		Position = UDim2.fromOffset(10, 34),
-		Size = UDim2.new(1, -72, 0, 26),
+	local up = value > c.value + 0.001
+	c.value = value
+	if instant then
+		c.shown = value
+		c.label.Text = c.format(value)
+	end
+	if up and not instant then
+		Ui.pop(c.holder, 1.06)
+	end
+end
+
+------------------------------------------------------------------ placar (moedas, Força, Pique)
+local speedBar: Frame
+local speedText: TextLabel
+local forceRate: TextLabel
+local forceMultBadge: Frame
+local forceMultText: TextLabel
+
+local function buildScore(root: Frame)
+	local col: Frame = Ui.new("Frame", { Name = "Placar", BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(210, 160), Parent = root })
+
+	-- moedas: o adesivo maior, dourado
+	local coins = Ui.sticker(col, { size = UDim2.fromOffset(196, 52), rotation = -2, color = C.Cream, radius = 14, shadow = 5, name = "Moedas" })
+	Ui.coin(coins, 40, { Position = UDim2.fromOffset(-8, 2), ZIndex = 4, Rotation = -12 })
+	local coinsText = Ui.label(coins, {
+		Position = UDim2.fromOffset(40, 0),
+		Size = UDim2.new(1, -48, 1, 0),
+		Text = "0",
 		Font = Ui.Display,
-		TextSize = 24,
-		TextColor3 = C.Night,
+		TextSize = 32,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextScaled = true,
-		TextWrapped = true,
-		Text = "PLATEIA",
+		ZIndex = 4,
 	})
-	badgeSub = Ui.label(badge, {
-		Position = UDim2.fromOffset(10, 61),
-		Size = UDim2.new(1, -70, 0, 22),
-		Font = Ui.BodyBold,
-		TextSize = 11,
-		TextColor3 = C.StoneDark,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextWrapped = true,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Text = "",
-	})
-	Ui.fit(badgeSub, 11, 7)
-	-- número do participante, grande, à direita
-	local numBox: Frame = Ui.new("Frame", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0, 36),
-		Size = UDim2.fromOffset(48, 44),
-		BackgroundColor3 = C.Night,
-		Parent = badge,
-	})
-	Ui.corner(numBox, 10)
-	Ui.label(numBox, {
-		Position = UDim2.fromOffset(0, 2),
-		Size = UDim2.new(1, 0, 0, 12),
-		Font = Ui.BodyBold,
-		TextSize = 9,
-		TextColor3 = C.Pink,
-		Text = "Nº",
-	})
-	badgeNumber = Ui.label(numBox, {
-		Position = UDim2.fromOffset(0, 12),
-		Size = UDim2.new(1, 0, 1, -14),
+	counter("coins", coinsText, coins.Parent :: Frame)
+
+	-- Força: punho + número + quanto sobe por segundo
+	local force = Ui.sticker(col, { size = UDim2.fromOffset(176, 44), position = UDim2.fromOffset(6, 61), rotation = 1.5, color = C.Cream, radius = 12, shadow = 4, name = "Forca" })
+	Ui.fist(force, 34, C.Tomato, { Position = UDim2.fromOffset(-6, 2), ZIndex = 4, Rotation = 10 })
+	local forceText = Ui.label(force, {
+		Position = UDim2.fromOffset(34, -2),
+		Size = UDim2.new(1, -80, 1, 0),
+		Text = "1",
 		Font = Ui.Display,
 		TextSize = 26,
-		TextColor3 = C.Cream,
-		Text = "00",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 4,
 	})
-	-- balança devagar, como se estivesse pendurado
-	TweenService:Create(badge, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = -2 }):Play()
-end
+	counter("force", forceText, force.Parent :: Frame)
+	forceRate = Ui.label(force, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -8, 0.5, 0),
+		Size = UDim2.fromOffset(44, 20),
+		Text = "+1/s",
+		Font = Ui.Display,
+		TextSize = 15,
+		TextColor3 = C.GrassDeep,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		ZIndex = 4,
+	})
+	forceMultBadge = Ui.sticker(force.Parent :: Frame, { size = UDim2.fromOffset(46, 24), position = UDim2.new(1, 2, 0.5, -12), rotation = 8, color = C.Pink, radius = 12, shadow = 3, stroke = 2, zindex = 6 })
+	forceMultText = Ui.label(forceMultBadge, { Size = UDim2.fromScale(1, 1), Text = "×1", Font = Ui.Display, TextSize = 16, TextColor3 = C.White, ZIndex = 8 })
+	Ui.textStroke(forceMultText, C.Ink, 1.5)
+	;(forceMultBadge.Parent :: Frame).Visible = false
 
-local function showRole(role: string, bib: number)
-	local info = ROLE_INFO[role] or ROLE_INFO.lobby
-	badgeTitle.Text = info.title
-	badgeSub.Text = info.sub
-	badgeNumber.Text = string.format("%02d", bib % 100)
-	badgeTop.BackgroundColor3 = info.color
-	local fill = badgeTop:FindFirstChild("Fill")
-	if fill and fill:IsA("Frame") then
-		fill.BackgroundColor3 = info.color
+	-- Pique: raio + régua de velocidade pintada de marca-texto
+	local pique = Ui.sticker(col, { size = UDim2.fromOffset(176, 44), position = UDim2.fromOffset(2, 112), rotation = -1, color = C.Cream, radius = 12, shadow = 4, name = "Pique" })
+	Ui.bolt(pique, 34, C.Sky, { Position = UDim2.fromOffset(-6, 3), ZIndex = 4 })
+	local piqueText = Ui.label(pique, {
+		Position = UDim2.fromOffset(32, 1),
+		Size = UDim2.new(0, 70, 0, 26),
+		Text = "0",
+		Font = Ui.Display,
+		TextSize = 22,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 4,
+	})
+	counter("pique", piqueText, pique.Parent :: Frame)
+	speedText = Ui.label(pique, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0, 4),
+		Size = UDim2.fromOffset(66, 18),
+		Text = "16 km/h",
+		Font = Ui.BodyBold,
+		TextSize = 13,
+		TextColor3 = C.SkyDeep,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		ZIndex = 4,
+	})
+	local track: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(34, 29), Size = UDim2.new(1, -44, 0, 8), BackgroundColor3 = C.Paper, ZIndex = 4, Parent = pique })
+	Ui.corner(track, 4)
+	Ui.stroke(track, C.Ink, 1.5)
+	speedBar = Ui.new("Frame", { Size = UDim2.fromScale(0.05, 1), BackgroundColor3 = C.Sky, ZIndex = 5, Parent = track })
+	Ui.corner(speedBar, 4)
+	-- tracinhos de régua
+	for i = 1, 5 do
+		Ui.new("Frame", { Position = UDim2.new(i / 6, 0, 0, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.6, BorderSizePixel = 0, ZIndex = 6, Parent = track })
 	end
 end
 
--- ===================== perfil (nível + Aplausos) =====================
-local levelLabel: TextLabel
-local xpFill: Frame
-local xpText: TextLabel
-local coinLabel: TextLabel
-local coinPill: Frame
-local coinIcon: Frame
-local vipTag: Frame
-local shownCoins = 0
-local coinValue: NumberValue
+------------------------------------------------------------------ lista de tarefas
+type MissionRow = { frame: Frame, check: Frame, tick: TextLabel, text: TextLabel, prog: TextLabel, fill: Frame, id: string }
+local missionRows: { MissionRow } = {}
+local missionPaper: Frame
+local missionsOpen = true
 
-local function buildProfile(displayName: string)
-	local card = Ui.plaque(screen.root, UDim2.fromOffset(236, 62), {
-		Name = "Perfil",
-		Position = UDim2.fromOffset(12, 10),
-		Rotation = -1.5,
-	})
-	-- estrela de nível: um quadrado girado (losango) com o número
-	local star: Frame = Ui.new("Frame", {
-		Name = "Nivel",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(34, 31),
-		Size = UDim2.fromOffset(44, 44),
-		Rotation = 45,
-		BackgroundColor3 = C.Mint,
-		Parent = card,
-	})
-	Ui.corner(star, 10)
-	Ui.stroke(star, C.Night, 3)
-	Ui.gradient(star, Color3.fromRGB(255, 255, 255), Color3.fromRGB(170, 200, 190), 45)
-	levelLabel = Ui.label(card, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(34, 31),
-		Size = UDim2.fromOffset(44, 44),
-		Font = Ui.Display,
-		TextSize = 24,
-		TextColor3 = C.Cream,
-		Text = "1",
-		ZIndex = 3,
-	})
-	Ui.textStroke(levelLabel, C.Night, 2.5)
-	Ui.label(card, {
-		Position = UDim2.fromOffset(66, 8),
-		Size = UDim2.new(1, -120, 0, 20),
+local function buildMissions(root: Frame)
+	local holder: Frame = Ui.new("Frame", { Name = "Tarefas", BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 176), Size = UDim2.fromOffset(222, 140), Parent = root })
+	missionPaper = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), rotation = 0.8, color = C.Paper, radius = 10, shadow = 4, name = "Lista" })
+	Ui.notebook(missionPaper, 34)
+	Ui.tape(missionPaper, UDim2.new(0.5, 0, 0, -2), -4, C.Turquoise)
+	local header: TextButton = Ui.new("TextButton", {
+		Name = "Titulo",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(32, 4),
+		Size = UDim2.new(1, -40, 0, 26),
+		Text = "TAREFAS DO QUINTAL",
+		Font = Ui.Hand,
+		TextSize = 17,
+		TextColor3 = C.TomatoDeep,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Font = Ui.BodyBold,
-		TextSize = 15,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Text = displayName,
+		ZIndex = 6,
+		Parent = missionPaper,
 	})
-	vipTag = Ui.new("Frame", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 8),
-		Size = UDim2.fromOffset(46, 18),
-		BackgroundColor3 = C.Gold,
-		Visible = false,
-		Parent = card,
-	})
-	Ui.round(vipTag)
-	Ui.stroke(vipTag, C.Night, 2)
-	Ui.label(vipTag, { Size = UDim2.fromScale(1, 1), Font = Ui.BodyBold, TextSize = 10, TextColor3 = C.Night, Text = "VIP" })
-	local bar: Frame = Ui.new("Frame", {
-		Name = "XpBar",
-		Position = UDim2.fromOffset(66, 32),
-		Size = UDim2.new(1, -78, 0, 18),
-		BackgroundColor3 = C.Night,
-		ClipsDescendants = true,
-		Parent = card,
-	})
-	Ui.round(bar)
-	Ui.stroke(bar, C.Night, 2)
-	xpFill = Ui.new("Frame", {
-		Size = UDim2.fromScale(0.3, 1),
-		BackgroundColor3 = C.HotPink,
-		Parent = bar,
-	})
-	Ui.round(xpFill)
-	Ui.gradient(xpFill, C.Pink, C.HotPink, 0)
-	xpText = Ui.label(bar, {
-		Size = UDim2.fromScale(1, 1),
-		Font = Ui.BodyBold,
-		TextSize = 11,
-		Text = "",
-		ZIndex = 3,
-	})
-	Ui.textStroke(xpText, C.Night, 1.5)
+	Ui.fit(header, 17, 10)
+	header.Activated:Connect(function()
+		missionsOpen = not missionsOpen
+		Ui.sfx("Click")
+		Ui.tween(holder, Ui.SMOOTH, { Size = UDim2.fromOffset(222, if missionsOpen then 140 else 32) })
+		for _, r in missionRows do
+			r.frame.Visible = missionsOpen
+		end
+	end)
+	for i = 1, 3 do
+		local row: Frame = Ui.new("Frame", { Name = "Tarefa" .. i, BackgroundTransparency = 1, Position = UDim2.fromOffset(6, 4 + i * 34), Size = UDim2.new(1, -12, 0, 32), ZIndex = 6, Parent = missionPaper })
+		local check: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(2, 5), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = C.Cream, Rotation = (i - 2) * 4, ZIndex = 6, Parent = row })
+		Ui.corner(check, 4)
+		Ui.stroke(check, C.Ink, 2)
+		local tick = Ui.label(check, { Size = UDim2.fromScale(1.6, 1.6), Position = UDim2.fromScale(-0.1, -0.45), Text = "V", Font = Ui.Hand, TextSize = 26, TextColor3 = C.GrassDeep, ZIndex = 7, Visible = false })
+		local text = Ui.label(row, {
+			Position = UDim2.fromOffset(28, 0),
+			Size = UDim2.new(1, -78, 0, 20),
+			Text = "",
+			Font = Ui.Body,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = C.Ink,
+			ZIndex = 6,
+		})
+		Ui.fit(text, 13, 9)
+		local prog = Ui.label(row, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 0, 0),
+			Size = UDim2.fromOffset(48, 20),
+			Text = "0/3",
+			Font = Ui.Display,
+			TextSize = 14,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextColor3 = C.InkSoft,
+			ZIndex = 6,
+		})
+		-- marca-texto amarelo por baixo do texto mostra o quanto falta
+		local track: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(28, 21), Size = UDim2.new(1, -30, 0, 6), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.88, ZIndex = 5, Parent = row })
+		Ui.corner(track, 3)
+		local fill: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.Egg, ZIndex = 5, Parent = track })
+		Ui.corner(fill, 3)
+		missionRows[i] = { frame = row, check = check, tick = tick, text = text, prog = prog, fill = fill, id = "" }
+	end
+end
 
-	coinPill = Ui.new("Frame", {
-		Name = "Aplausos",
-		Position = UDim2.fromOffset(14, 80),
-		Size = UDim2.fromOffset(150, 38),
-		BackgroundColor3 = C.Night,
-		BackgroundTransparency = 0.04,
-		Parent = screen.root,
-	})
-	Ui.round(coinPill)
-	Ui.stroke(coinPill, C.Gold, 3)
-	coinIcon = Ui.spark(coinPill, 34, { Position = UDim2.fromOffset(3, 2) })
-	coinLabel = Ui.label(coinPill, {
-		Position = UDim2.fromOffset(42, 0),
-		Size = UDim2.new(1, -50, 1, 0),
-		Font = Ui.Display,
-		TextSize = 24,
-		TextColor3 = C.Butter,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "0",
-	})
-	Ui.textStroke(coinLabel, C.Night, 2)
+local function refreshMissions(view: Types.ProfileView)
+	for i, row in missionRows do
+		local m = view.missions[i]
+		if not m then
+			row.frame.Visible = false
+			continue
+		end
+		row.frame.Visible = missionsOpen
+		local t = Missions.get(m.id)
+		local changed = row.id ~= m.id
+		row.id = m.id
+		row.text.Text = if t then Missions.describe(t, m.goal) else m.id
+		row.prog.Text = `{Formula.short(m.progress)}/{Formula.short(m.goal)}`
+		local k = math.clamp(m.progress / math.max(1, m.goal), 0, 1)
+		Ui.tween(row.fill, Ui.SMOOTH, { Size = UDim2.fromScale(k, 1) })
+		if changed then
+			-- tarefa nova entra deslizando da margem
+			row.frame.Position = UDim2.fromOffset(-30, 4 + i * 34)
+			Ui.tween(row.frame, Ui.BOUNCY, { Position = UDim2.fromOffset(6, 4 + i * 34) })
+			row.tick.Visible = false
+		end
+	end
+end
 
-	-- número que "conta" até o valor novo, em vez de pular
-	coinValue = Ui.new("NumberValue", { Value = 0 })
-	coinValue.Changed:Connect(function(v)
-		coinLabel.Text = Ui.fmt(v)
+-- Carimbo "FEITO!" sobre a lista quando uma tarefa é cumprida
+function Hud.missionDone(text: string, coins: number, force: number)
+	local stamp = Ui.sticker(layer, {
+		size = UDim2.fromOffset(250, 76),
+		position = UDim2.fromOffset(12 + 111, 176 + 60),
+		anchor = Vector2.new(0.5, 0.5),
+		rotation = -8,
+		color = C.Grass,
+		radius = 10,
+		shadow = 6,
+		zindex = 40,
+	})
+	local holder = stamp.Parent :: Frame
+	local title = Ui.label(stamp, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 34), Text = "FEITO!", Font = Ui.Comic, TextSize = 36, TextColor3 = C.White, ZIndex = 42 })
+	Ui.textStroke(title, C.Ink, 3)
+	local sub = Ui.label(stamp, { Position = UDim2.fromOffset(8, 38), Size = UDim2.new(1, -16, 0, 16), Text = text, Font = Ui.Body, TextSize = 13, TextColor3 = C.Ink, ZIndex = 42 })
+	Ui.fit(sub, 13, 9)
+	local prize = Ui.label(stamp, { Position = UDim2.fromOffset(8, 54), Size = UDim2.new(1, -16, 0, 18), Text = `+{Formula.short(coins)} moedas   +{Formula.short(force)} Força`, Font = Ui.Display, TextSize = 15, TextColor3 = C.Ink, ZIndex = 42 })
+	Ui.fit(prize, 15, 10)
+	local s = Ui.scaleOf(holder)
+	s.Scale = 2.4
+	holder.Rotation = -20
+	Ui.tween(s, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+	Ui.tween(holder, TweenInfo.new(0.22), { Rotation = -8 })
+	Ui.sfx("Stinger")
+	task.delay(0.22, function()
+		Ui.wiggle(missionPaper.Parent :: Frame, 3)
+	end)
+	task.delay(2.4, function()
+		Ui.tween(s, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
+		task.wait(0.3)
+		holder:Destroy()
 	end)
 end
 
-local function refreshProfile(view: any, old: any)
-	levelLabel.Text = tostring(view.level)
-	local ratio = if view.xpForNext > 0 then view.xpInLevel / view.xpForNext else 0
-	Ui.tween(xpFill, Ui.SMOOTH, { Size = UDim2.fromScale(math.clamp(ratio, 0.06, 1), 1) })
-	xpText.Text = `{view.xpInLevel}/{view.xpForNext} XP`
-	vipTag.Visible = view.vip == true
-	if view.faiscas ~= shownCoins then
-		local up = view.faiscas > shownCoins
-		shownCoins = view.faiscas
-		local info = TweenInfo.new(if old then 0.9 else 0.01, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(coinValue, info, { Value = view.faiscas }):Play()
-		if not old then
-			coinLabel.Text = Ui.fmt(view.faiscas)
-		end
-		if old then
-			Ui.pop(coinPill, if up then 1.15 else 0.92)
-		end
-	end
-	if old and view.level > old.level then
-		Ui.pop(levelLabel, 1.5)
+------------------------------------------------------------------ menu (canto direito)
+type MenuButton = { button: Ui.Button, badge: Frame, holder: Frame }
+local menuButtons: { [string]: MenuButton } = {}
+local rebirthMultText: TextLabel
+
+local function giftIcon(parent: Instance, size: number)
+	local box: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.58), Size = UDim2.fromOffset(size, size * 0.72), BackgroundColor3 = C.Tomato, ZIndex = 6, Parent = parent })
+	Ui.corner(box, 3)
+	Ui.stroke(box, C.Ink, 2)
+	Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, size * 0.2, 1, 0), BackgroundColor3 = C.Egg, BorderSizePixel = 0, ZIndex = 7, Parent = box })
+	for _, r in { -35, 35 } do
+		local bow: Frame = Ui.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, r * 0.12, 0, 2),
+			Size = UDim2.fromOffset(size * 0.32, size * 0.3),
+			Rotation = r,
+			BackgroundColor3 = C.Egg,
+			ZIndex = 7,
+			Parent = box,
+		})
+		Ui.corner(bow, 6)
+		Ui.stroke(bow, C.Ink, 2)
 	end
 end
 
--- ===================== botões laterais =====================
-local sideColumn: Frame
-export type SideButton = { button: Ui.Button, setBadge: (on: boolean) -> () }
+local function noteIcon(parent: Instance, size: number): Frame
+	local f: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, ZIndex = 6, Parent = parent })
+	local head: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.08, 0.62), Size = UDim2.fromScale(0.42, 0.32), Rotation = -20, BackgroundColor3 = C.White, ZIndex = 7, Parent = f })
+	Ui.round(head)
+	Ui.stroke(head, C.Ink, 2)
+	local stem: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.42, 0.08), Size = UDim2.fromScale(0.1, 0.68), BackgroundColor3 = C.White, ZIndex = 6, Parent = f })
+	Ui.stroke(stem, C.Ink, 2)
+	local flag: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.48, 0.06), Size = UDim2.fromScale(0.36, 0.2), Rotation = 25, BackgroundColor3 = C.White, ZIndex = 6, Parent = f })
+	Ui.corner(flag, 4)
+	Ui.stroke(flag, C.Ink, 2)
+	return f
+end
 
-function Hud.addSideButton(text: string, color: Color3, order: number, onClick: () -> ()): SideButton
-	local btn = Ui.button(sideColumn, {
-		text = text,
+local function menuButton(parent: Frame, key: string, text: string, color: Color3, order: number, rotation: number): MenuButton
+	local holder: Frame = Ui.new("Frame", { Name = "Menu_" .. key, BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 76), LayoutOrder = order, Parent = parent })
+	local b = Ui.button(holder, {
+		text = "",
 		color = color,
-		size = UDim2.fromOffset(112, 48),
-		textSize = 18,
-		layoutOrder = order,
-		onClick = onClick,
-	})
-	local dot: Frame = Ui.new("Frame", {
-		Name = "Badge",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0, 4, 0, 4),
-		Size = UDim2.fromOffset(22, 22),
-		BackgroundColor3 = C.Danger,
-		Visible = false,
-		ZIndex = 5,
-		Parent = btn.root,
-	})
-	Ui.round(dot)
-	Ui.stroke(dot, C.Cream, 2)
-	Ui.label(dot, { Size = UDim2.fromScale(1, 1), Text = "!", Font = Ui.Display, TextSize = 15, ZIndex = 6 })
-	local pulse: Tween? = nil
-	return {
-		button = btn,
-		setBadge = function(on: boolean)
-			dot.Visible = on
-			if on and not pulse then
-				local s = Ui.scaleOf(dot)
-				local t = TweenService:Create(s, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.25 })
-				t:Play()
-				pulse = t
-			elseif not on and pulse then
-				pulse:Cancel()
-				pulse = nil
+		size = UDim2.fromOffset(56, 58),
+		position = UDim2.fromOffset(2, 0),
+		radius = 28,
+		depth = 6,
+		rotation = rotation,
+		onClick = function()
+			local fn = Hud.menu[key]
+			if fn then
+				fn()
 			end
 		end,
-	}
-end
-
-local musicBtn: Ui.Button
-
-local function buildSide()
-	sideColumn = Ui.new("Frame", {
-		Name = "Side",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.56, 0),
-		Size = UDim2.fromOffset(116, 200),
-		BackgroundTransparency = 1,
-		Parent = screen.root,
 	})
-	Ui.list(sideColumn, Enum.FillDirection.Vertical, 10, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
-
-	-- liga/desliga música (ao lado dos Aplausos)
-	musicBtn = Ui.button(screen.root, {
-		text = "♪",
-		color = C.Lilac,
-		size = UDim2.fromOffset(42, 42),
-		position = UDim2.fromOffset(172, 78),
-		textSize = 22,
-		radius = 21,
-		depth = 4,
-	})
-	musicBtn.face.Activated:Connect(function()
-		local on = not Audio.musicOn()
-		Audio.setMusic(on)
-		musicBtn.setColor(if on then C.Lilac else Color3.fromRGB(100, 92, 110))
-		musicBtn.setText(if on then "♪" else "×")
-	end)
-end
-
-function Hud.setSideVisible(on: boolean)
-	sideColumn.Visible = on
-end
-
--- ===================== tarjas (acontecimentos) =====================
-local feed: Frame
-local feedCount = 0
-
--- Tarja de telejornal: bloco colorido com a "editoria" e a frase no creme
-function Hud.feed(text: string, color: Color3?)
-	feedCount += 1
-	local row: Frame = Ui.new("Frame", {
-		Name = "Tarja",
-		Size = UDim2.fromOffset(256, 26),
-		BackgroundTransparency = 1,
-		LayoutOrder = -feedCount,
-		Parent = feed,
-	})
-	local body: Frame = Ui.new("Frame", {
-		Name = "Body",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = C.Cream,
-		BackgroundTransparency = 0.04,
-		Parent = row,
-	})
-	Ui.corner(body, 8)
-	Ui.stroke(body, C.Night, 2)
-	local tag: Frame = Ui.new("Frame", {
-		Size = UDim2.new(0, 10, 1, 0),
-		BackgroundColor3 = color or C.HotPink,
-		Parent = body,
-	})
-	Ui.corner(tag, 8)
-	local label = Ui.label(body, {
-		Position = UDim2.fromOffset(16, 3),
-		Size = UDim2.new(1, -24, 1, -6),
-		Font = Ui.Body,
-		TextSize = 13,
-		TextColor3 = C.Night,
-		TextXAlignment = Enum.TextXAlignment.Left,
+	local caption = Ui.label(holder, {
+		Position = UDim2.fromOffset(-1, 57),
+		Size = UDim2.new(1, 2, 0, 16),
 		Text = text,
+		Font = Ui.Display,
+		TextSize = 14,
+		TextColor3 = C.White,
+		ZIndex = 4,
 	})
-	Ui.fit(label, 13, 9)
-	-- entra deslizando da esquerda, como tarja de TV
-	body.Position = UDim2.fromOffset(-280, 0)
-	Ui.tween(body, Ui.SMOOTH, { Position = UDim2.fromOffset(0, 0) })
-	local rows: { Frame } = {}
-	for _, child in feed:GetChildren() do
-		if child:IsA("Frame") then
-			table.insert(rows, child)
-		end
-	end
-	table.sort(rows, function(a: Frame, b: Frame)
-		return a.LayoutOrder > b.LayoutOrder
-	end)
-	for i = 4, #rows do
-		rows[i]:Destroy()
-	end
-	task.delay(7, function()
-		if row.Parent then
-			local t = Ui.tween(body, Ui.SMOOTH, { Position = UDim2.fromOffset(-280, 0) })
-			Ui.tween(label, Ui.SMOOTH, { TextTransparency = 1 })
-			t.Completed:Wait()
-			row:Destroy()
-		end
-	end)
+	Ui.fit(caption, 14, 8)
+	Ui.textStroke(caption, C.Ink, 2.5)
+	local badge: Frame = Ui.new("Frame", {
+		Name = "Badge",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(1, -6, 0, 6),
+		Size = UDim2.fromOffset(22, 22),
+		BackgroundColor3 = C.Tomato,
+		Visible = false,
+		ZIndex = 10,
+		Parent = holder,
+	})
+	Ui.round(badge)
+	Ui.stroke(badge, C.Ink, 2.5)
+	local bang = Ui.label(badge, { Size = UDim2.fromScale(1, 1), Text = "!", Font = Ui.Display, TextSize = 17, TextColor3 = C.White, ZIndex = 11 })
+	Ui.textStroke(bang, C.Ink, 1.5)
+	local mb: MenuButton = { button = b, badge = badge, holder = holder }
+	menuButtons[key] = mb
+	return mb
 end
 
-local function buildFeed()
-	feed = Ui.new("Frame", {
-		Name = "Tarjas",
-		Position = UDim2.new(0, 14, 0, 128),
-		Size = UDim2.fromOffset(260, 100),
+local function buildMenu(root: Frame)
+	local row: Frame = Ui.new("Frame", {
+		Name = "Menu",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -10, 0, 8),
+		Size = UDim2.fromOffset(5 * 64, 80),
 		BackgroundTransparency = 1,
-		Parent = screen.root,
+		Parent = root,
 	})
-	Ui.list(feed, Enum.FillDirection.Vertical, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top)
+	Ui.list(row, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right)
+	local shop = menuButton(row, "shop", "LOJA", C.Egg, 1, -4)
+	Ui.fist(shop.button.face, 32, C.Tomato, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 6, Rotation = -12 })
+	local album = menuButton(row, "album", "ÁLBUM", C.Lilac, 2, 3)
+	Ui.egg(album.button.face, 32, C.Cream, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 6, Rotation = 8 })
+	local reb = menuButton(row, "rebirth", "RENASCER", C.Pink, 3, -2)
+	rebirthMultText = Ui.label(reb.button.face, { Size = UDim2.fromScale(1, 1), Text = "×1.5", Font = Ui.Display, TextSize = 19, TextColor3 = C.White, ZIndex = 6 })
+	Ui.textStroke(rebirthMultText, C.Ink, 2)
+	local gift = menuButton(row, "daily", "PRESENTE", C.Grass, 4, 4)
+	giftIcon(gift.button.face, 28)
+	local sound = menuButton(row, "sound", "SOM", C.Turquoise, 5, -3)
+	noteIcon(sound.button.face, 30)
 end
 
--- ===================== avisos curtos =====================
-local toastHolder: Frame
+function Hud.badge(key: string, on: boolean)
+	local mb = menuButtons[key]
+	if not mb then
+		return
+	end
+	if mb.badge.Visible ~= on then
+		mb.badge.Visible = on
+		if on then
+			Ui.pop(mb.badge, 1.4)
+		end
+	end
+end
+
+function Hud.menuButton(key: string): GuiObject?
+	local mb = menuButtons[key]
+	return if mb then mb.holder else nil
+end
+
+------------------------------------------------------------------ botões de ação
+local punchButton: Ui.Button
+local actionButton: Ui.Button
+local actionHolder: Frame
+local comboPips: { Frame } = {}
+local actionMode: string? = nil
+local keyHints: { GuiObject } = {}
+
+local function keyCap(parent: Instance, key: string, position: UDim2)
+	local cap = Ui.sticker(parent, { size = UDim2.fromOffset(26, 26), position = position, color = C.Cream, radius = 6, shadow = 3, stroke = 2, zindex = 12 })
+	Ui.label(cap, { Size = UDim2.fromScale(1, 1), Text = key, Font = Ui.Display, TextSize = 16, ZIndex = 14 })
+	table.insert(keyHints, cap.Parent :: Frame)
+end
+
+local function buildActions(root: Frame)
+	local corner: Frame = Ui.new("Frame", {
+		Name = "Acoes",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -14, 1, -112),
+		Size = UDim2.fromOffset(220, 150),
+		BackgroundTransparency = 1,
+		Parent = root,
+	})
+	punchButton = Ui.button(corner, {
+		text = "",
+		color = C.Tomato,
+		size = UDim2.fromOffset(104, 110),
+		anchor = Vector2.new(1, 1),
+		position = UDim2.new(1, 0, 1, 0),
+		radius = 52,
+		depth = 8,
+		sound = "None", -- o som do soco sai do Combat
+		onDown = function()
+			local fn = Hud.onPunch
+			if fn then
+				fn()
+			end
+		end,
+	})
+	Ui.fist(punchButton.face, 50, C.Cream, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Rotation = -18, ZIndex = 6 })
+	local word = Ui.label(punchButton.face, { Position = UDim2.fromScale(0, 0.62), Size = UDim2.fromScale(1, 0.32), Text = "SOCO!", Font = Ui.Comic, TextSize = 26, TextColor3 = C.White, ZIndex = 7 })
+	Ui.textStroke(word, C.Ink, 2.5)
+	-- três bolinhas do combo: na terceira, sai o Cruzado
+	local pips: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(1, -52, 1, -114), Size = UDim2.fromOffset(70, 18), BackgroundTransparency = 1, Parent = corner })
+	Ui.list(pips, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+	for i = 1, 3 do
+		local p: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(14, 14), BackgroundColor3 = C.Cream, BackgroundTransparency = 0.3, LayoutOrder = i, Parent = pips })
+		Ui.round(p)
+		Ui.stroke(p, C.Ink, 2)
+		comboPips[i] = p
+	end
+
+	actionHolder = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -112, 1, 4), Size = UDim2.fromOffset(86, 92), BackgroundTransparency = 1, Visible = false, Parent = corner })
+	actionButton = Ui.button(actionHolder, {
+		text = "PEGAR",
+		color = C.Egg,
+		size = UDim2.fromOffset(84, 88),
+		radius = 42,
+		depth = 7,
+		textSize = 20,
+		sound = "Pick",
+		onClick = function()
+			local fn = Hud.onAction
+			if fn then
+				fn()
+			end
+		end,
+	})
+	actionButton.label.Position = UDim2.new(0, 6, 0.18, 0)
+	actionButton.label.Size = UDim2.new(1, -12, 0.64, 0)
+
+	if UserInputService.KeyboardEnabled then
+		keyCap(punchButton.root, "F", UDim2.new(0, -6, 0, -6))
+		keyCap(actionButton.root, "E", UDim2.new(0, -6, 0, -6))
+	end
+end
+
+function Hud.setCombo(n: number)
+	for i, p in comboPips do
+		local on = i <= n
+		p.BackgroundColor3 = if on then (if n >= 3 then C.Gold else C.Egg) else C.Cream
+		p.BackgroundTransparency = if on then 0 else 0.3
+		if on and i == n then
+			Ui.pop(p, 1.5)
+		end
+	end
+end
+
+-- "pick" | "steal" | "drop" | nil
+function Hud.setActionMode(mode: string?)
+	if mode == actionMode then
+		return
+	end
+	actionMode = mode
+	if not mode then
+		local t = Ui.tween(Ui.scaleOf(actionHolder), TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 })
+		t.Completed:Once(function()
+			if not actionMode then
+				actionHolder.Visible = false
+			end
+		end)
+		return
+	end
+	local text, color = "PEGAR", C.Egg
+	if mode == "steal" then
+		text, color = "ROUBAR!", C.Lilac
+	elseif mode == "drop" then
+		text, color = "SOLTAR", C.Sky
+	end
+	actionButton.setText(text)
+	actionButton.setColor(color)
+	actionHolder.Visible = true
+	local s = Ui.scaleOf(actionHolder)
+	s.Scale = 0.3
+	Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
+	Ui.wiggle(actionHolder, 6)
+end
+
+function Hud.setPunchEnabled(on: boolean)
+	punchButton.setEnabled(on)
+end
+
+function Hud.punchFeedback()
+	Ui.pop(punchButton.root, 0.9)
+end
+
+------------------------------------------------------------------ recadinhos
+local toastColumn: Frame
+local toastCount = 0
 
 function Hud.toast(text: string, color: Color3?)
-	local c = color or C.HotPink
-	local t: Frame = Ui.new("Frame", {
-		Name = "Aviso",
-		Size = UDim2.fromOffset(340, 40),
-		BackgroundColor3 = C.Night,
-		BackgroundTransparency = 0.04,
-		Parent = toastHolder,
+	toastCount += 1
+	local id = toastCount
+	local col = color or C.Egg
+	local lightText = col == C.Tomato or col == C.Lilac or col == C.SkyDeep or col == C.TurquoiseDeep
+	local width = math.clamp(80 + utf8.len(text) :: number * 8, 180, 460)
+	local holder: Frame = Ui.new("Frame", { Name = "Recado" .. id, BackgroundTransparency = 1, Size = UDim2.fromOffset(width, 42), LayoutOrder = -id, Parent = toastColumn })
+	local paper = Ui.sticker(holder, {
+		size = UDim2.fromScale(1, 1),
+		color = col,
+		rotation = (math.random() - 0.5) * 4,
+		radius = 10,
+		shadow = 4,
 	})
-	Ui.corner(t, 14)
-	Ui.stroke(t, c, 3)
-	local stripe: Frame = Ui.new("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 8, 0.5, 0),
-		Size = UDim2.new(0, 6, 1, -14),
-		BackgroundColor3 = c,
-		Parent = t,
-	})
-	Ui.round(stripe)
-	local label = Ui.label(t, {
-		Size = UDim2.new(1, -34, 1, 0),
-		Position = UDim2.fromOffset(22, 0),
-		Font = Ui.BodyBold,
-		TextSize = 15,
-		TextColor3 = C.Cream,
-		TextWrapped = true,
+	Ui.tape(paper, UDim2.new(0, 10, 0, 2), -30, C.Cream)
+	local l = Ui.label(paper, {
+		Position = UDim2.fromOffset(14, 0),
+		Size = UDim2.new(1, -28, 1, 0),
 		Text = text,
+		Font = Ui.Display,
+		TextSize = 18,
+		TextColor3 = if lightText then C.White else C.Ink,
+		ZIndex = 4,
 	})
-	local s = Ui.scaleOf(t)
-	s.Scale = 0.5
+	Ui.fit(l, 18, 11)
+	if lightText then
+		Ui.textStroke(l, C.Ink, 2)
+	end
+	local s = Ui.scaleOf(holder)
+	s.Scale = 0.4
 	Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
-	Audio.play("Indicator", 0.35)
+	-- no máximo 3 na tela
+	local all: { Frame } = {}
+	for _, ch in toastColumn:GetChildren() do
+		if ch:IsA("Frame") then
+			table.insert(all, ch)
+		end
+	end
+	table.sort(all, function(a: Frame, b: Frame)
+		return a.LayoutOrder < b.LayoutOrder
+	end)
+	for i = 4, #all do
+		all[i]:Destroy()
+	end
 	task.delay(3.2, function()
-		local out = Ui.tween(s, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.6 })
-		Ui.tween(label, Ui.FAST, { TextTransparency = 1 })
-		out.Completed:Wait()
-		t:Destroy()
+		if holder.Parent then
+			local t = Ui.tween(s, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 })
+			t.Completed:Wait()
+			holder:Destroy()
+		end
 	end)
 end
 
--- ===================== faixa central (cartela de programa) =====================
-local bannerHolder: Frame
-local bannerSeq = 0
+------------------------------------------------------------------ seta para o ninho
+local compass: Frame
+local compassArrow: Frame
+local compassText: TextLabel
 
-export type BannerOptions = { sub: string?, color: Color3?, size: number?, duration: number?, rays: boolean? }
-
-function Hud.banner(text: string, opt: BannerOptions?)
-	local o: BannerOptions = opt or {}
-	bannerSeq += 1
-	local mySeq = bannerSeq
-	for _, child in bannerHolder:GetChildren() do
-		child:Destroy()
-	end
-	local color = o.color or C.HotPink
-	local size = o.size or 72
-	local group: CanvasGroup = Ui.new("CanvasGroup", {
-		Name = "Cartela",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.46),
-		Size = UDim2.fromOffset(760, 300),
-		BackgroundTransparency = 1,
-		GroupTransparency = 0,
-		Parent = bannerHolder,
-	})
-	if o.rays then
-		-- raios de palco girando atrás do texto (vitória, nível novo)
-		for i = 0, 7 do
-			local ray: Frame = Ui.new("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(700, 30),
-				BackgroundColor3 = if i % 2 == 0 then color else C.Cream,
-				BackgroundTransparency = 0.5,
-				Rotation = i * 22.5,
-				Parent = group,
-			})
-			local g = Ui.gradient(ray, Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0)
-			g.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.5, 0),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-			TweenService:Create(ray, TweenInfo.new(6, Enum.EasingStyle.Linear), { Rotation = ray.Rotation + 90 }):Play()
-		end
-	end
-	-- placa torta atrás do texto, como cartela de abertura de quadro
-	local plate: Frame = Ui.new("Frame", {
-		Name = "Placa",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, if o.sub then 0.43 else 0.5),
-		Size = UDim2.fromOffset(math.min(720, 120 + #text * size * 0.55), size + 26),
-		Rotation = -3,
-		BackgroundColor3 = C.Night,
-		BackgroundTransparency = 0.12,
-		Parent = group,
-	})
-	Ui.corner(plate, 20)
-	Ui.stroke(plate, color, 4)
-	local main = Ui.label(group, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, if o.sub then 0.43 else 0.5),
-		Size = UDim2.fromOffset(720, size + 10),
-		Rotation = -3,
-		Font = Ui.Display,
-		TextSize = size,
-		TextColor3 = color,
-		Text = text,
-		ZIndex = 3,
-	})
-	Ui.textStroke(main, C.Night, 5)
-	if o.sub then
-		local subBox: Frame = Ui.new("Frame", {
+local function buildCompass(root: Frame)
+	compass = Ui.new("Frame", { Name = "SetaNinho", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(120, 96), BackgroundTransparency = 1, Visible = false, Parent = root })
+	compassArrow = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.fromOffset(56, 56), BackgroundTransparency = 1, ZIndex = 20, Parent = compass })
+	-- seta desenhada: haste + duas pontas
+	local stem: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(14, 34), BackgroundColor3 = C.Egg, ZIndex = 20, Parent = compassArrow })
+	Ui.corner(stem, 4)
+	Ui.stroke(stem, C.Ink, 3)
+	for _, r in { 45, -45 } do
+		local wing: Frame = Ui.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0.43, size / 2 + 18),
-			Size = UDim2.fromOffset(math.min(640, 60 + #o.sub * 11), 36),
-			BackgroundColor3 = C.Cream,
-			ZIndex = 3,
-			Parent = group,
+			Position = UDim2.new(0.5, if r > 0 then -9 else 9, 0, 2),
+			Size = UDim2.fromOffset(14, 32),
+			Rotation = r,
+			BackgroundColor3 = C.Egg,
+			ZIndex = 21,
+			Parent = compassArrow,
 		})
-		Ui.corner(subBox, 12)
-		Ui.stroke(subBox, C.Night, 3)
-		Ui.label(subBox, {
-			Size = UDim2.new(1, -16, 1, 0),
-			Position = UDim2.fromOffset(8, 0),
-			Font = Ui.BodyBold,
-			TextSize = 17,
-			TextColor3 = C.Night,
-			TextWrapped = true,
-			Text = o.sub,
-			ZIndex = 4,
-		})
+		Ui.corner(wing, 4)
+		Ui.stroke(wing, C.Ink, 3)
 	end
-	local s = Ui.scaleOf(group)
-	s.Scale = 2.2
-	group.GroupTransparency = 1
-	Ui.tween(s, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
-	Ui.tween(group, TweenInfo.new(0.2), { GroupTransparency = 0 })
-	task.delay(o.duration or 1.6, function()
-		if bannerSeq ~= mySeq or not group.Parent then
-			return
-		end
-		Ui.tween(s, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.7 })
-		local t = Ui.tween(group, TweenInfo.new(0.25), { GroupTransparency = 1 })
-		t.Completed:Wait()
-		if group.Parent then
-			group:Destroy()
-		end
-	end)
+	local tag = Ui.sticker(compass, { size = UDim2.fromOffset(116, 30), position = UDim2.new(0, 2, 1, -32), color = C.Cream, radius = 8, shadow = 3, stroke = 2, zindex = 20 })
+	compassText = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = "SEU NINHO", Font = Ui.Display, TextSize = 15, ZIndex = 22 })
 end
 
--- ===================== flash de borda =====================
-local vignette: Frame
-local vignetteTween: Tween? = nil
-
-function Hud.flash(color: Color3, strength: number?)
-	local running = vignetteTween
-	if running then
-		running:Cancel()
-	end
-	vignette.BackgroundColor3 = color
-	vignette.BackgroundTransparency = 1 - (strength or 0.5)
-	local t = TweenService:Create(vignette, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
-	vignetteTween = t
-	t:Play()
+local function nestCenter(): Vector3?
+	local nest = State.myNest()
+	local deck = nest and nest:FindFirstChild("Deck")
+	return if deck and deck:IsA("BasePart") then deck.Position else nil
 end
 
--- ===================== Aplausos voando até o contador =====================
-function Hud.flyReward(amount: number, fromScreen: Vector2?)
-	if amount <= 0 then
-		return
-	end
-	local scale = screen.scale()
-	local origin = screen.root.AbsolutePosition
-	local viewport = screen.gui.AbsoluteSize
-	local start = ((fromScreen or Vector2.new(viewport.X * 0.5, viewport.Y * 0.55)) - origin) / scale
-	local target = (coinIcon.AbsolutePosition + coinIcon.AbsoluteSize / 2 - origin) / scale
-	local count = math.clamp(math.floor(amount / 8), 4, 12)
-	for i = 1, count do
-		task.delay(i * 0.045, function()
-			local coin = Ui.spark(screen.root, 28, {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromOffset(start.X, start.Y),
-				ZIndex = 50,
-			})
-			local scatter = start + Vector2.new(math.random(-110, 110), math.random(-90, 40))
-			local t1 = Ui.tween(coin, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(scatter.X, scatter.Y) })
-			t1.Completed:Wait()
-			local t2 = Ui.tween(coin, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-				Position = UDim2.fromOffset(target.X, target.Y),
-				Size = UDim2.fromOffset(18, 18),
-			})
-			t2.Completed:Wait()
-			coin:Destroy()
-			if i % 2 == 0 then
-				Audio.play("Coin", 0.25, 1 + i * 0.03)
-			end
-		end)
-	end
-	local plus = Ui.label(screen.root, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(start.X, start.Y - 30),
-		Size = UDim2.fromOffset(240, 50),
-		Font = Ui.Display,
-		TextSize = 42,
-		TextColor3 = C.Butter,
-		Text = "+" .. Ui.fmt(amount),
-		ZIndex = 51,
-	})
-	Ui.textStroke(plus, C.Night, 3)
-	Ui.pop(plus, 1.6)
-	Ui.tween(plus, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(start.X, start.Y - 110), TextTransparency = 1 })
-	local st = plus:FindFirstChildOfClass("UIStroke")
-	if st then
-		Ui.tween(st, TweenInfo.new(1.1), { Transparency = 1 })
-	end
-	task.delay(1.2, function()
-		plus:Destroy()
-	end)
-end
-
--- ===================== quadro atual (pela posição na pista) =====================
-type Section = { title: string, z0: number }
-local sections: { Section } = {}
-
-local function loadSections()
-	local raw = ReplicatedStorage:GetAttribute("Sections")
-	if typeof(raw) ~= "string" then
-		return
-	end
-	local ok, data = pcall(function()
-		return HttpService:JSONDecode(raw)
-	end)
-	if ok and typeof(data) == "table" then
-		local list: { Section } = {}
-		for _, s in data do
-			if typeof(s) == "table" and typeof(s.title) == "string" and typeof(s.z0) == "number" then
-				table.insert(list, { title = s.title, z0 = s.z0 })
-			end
-		end
-		table.sort(list, function(a: Section, b: Section): boolean
-			return a.z0 < b.z0
-		end)
-		sections = list
-	end
-end
-
-local function sectionAt(z: number): string
-	local found = ""
-	for i, s in sections do
-		if z >= s.z0 - 4 then
-			found = `QUADRO {i} · {string.upper(s.title)}`
-		end
-	end
-	return found
-end
-
--- ===================== desenho a partir de um retrato =====================
-local lastRole = ""
-local roundTotal = Config.Round.RunSeconds
-
-function Hud.render(snap: Snapshot)
-	local s = snap.round
-	local left = snap.timeLeft
-	boardState.Text = STATE_TEXT[s] or string.upper(s)
-	boardStateTab.BackgroundColor3 = STATE_COLOR[s] or C.Lilac
-	boardTime.Text = if left > 0 then Ui.clock(left) else "--:--"
-	local total = if s == "running" then roundTotal elseif s == "intermission" then Config.Round.IntermissionSeconds else math.max(left, 1)
-	boardBar.Size = UDim2.fromScale(math.clamp(left / total, 0, 1), 1)
-	local urgent = s == "running" and left > 0 and left <= 10
-	boardTime.TextColor3 = if urgent then C.Danger else C.Cream
-	if urgent and not wasUrgent then
-		Audio.play("Hurry", 0.6)
-	end
-	wasUrgent = urgent
-	if urgent then
-		local sec = math.ceil(left)
-		if sec ~= lastTickSecond then
-			lastTickSecond = sec
-			Audio.play("Tick", 0.35, 1.2)
-			Ui.pop(boardTime, 1.25)
-		end
-	end
-	aliveText.Text = `{snap.alive} NA PISTA`
-	finText.Text = if snap.finishers == 1 then "1 CHEGOU" else `{snap.finishers} CHEGARAM`
-	local sec = snap.section
-	if sec == "" then
-		sec = if snap.role == "eco" and s == "running"
-			then "CABINE DOS ECOS · escolha o canal"
-			elseif snap.role == "finished" and s == "running" then "CAMAROTE · torça ou vaie"
-			elseif s == "intermission" then "CAMARIM ABERTO · troque o visual"
-			elseif s == "results" then "PÓDIO · aplausos para quem chegou"
-			elseif s == "countdown" then "LUZES, CÂMERA…"
-			else "BASTIDORES · chame mais gente"
-	end
-	if sec ~= lastSection then
-		lastSection = sec
-		sectionText.Text = sec
-		Ui.pop(sectionPill, 1.12)
-	end
-	if snap.role ~= lastRole then
-		lastRole = snap.role
-		showRole(snap.role, snap.bib)
-		Ui.pop(badge, 1.2)
-	end
-end
-
-local function liveSnapshot(): Snapshot
+local function updateCompass()
+	local carrying = State.carrying()
+	local target = if carrying then nestCenter() else nil
 	local _, _, root = State.character()
-	local section = ""
-	local role = State.role()
-	if root and (role == "runner") then
-		section = sectionAt(root.Position.Z)
+	local cam = Workspace.CurrentCamera
+	if not target or not root or not cam then
+		compass.Visible = false
+		return
 	end
-	local lp = Players.LocalPlayer
-	return {
-		round = State.round(),
-		timeLeft = State.timeLeft(),
-		alive = State.alive(),
-		finishers = State.finishers(),
-		role = role,
-		section = section,
-		bib = if lp then lp.UserId % 97 + 1 else 7,
-	}
+	local dist = (Vector3.new(target.X, 0, target.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude
+	if dist < 16 then
+		compass.Visible = false
+		return
+	end
+	compass.Visible = true
+	compassText.Text = `SEU NINHO · {math.floor(dist)}m`
+	local vp = cam.ViewportSize
+	local sp, onScreen = cam:WorldToViewportPoint(target + Vector3.new(0, 10, 0))
+	local s = screen.scale()
+	local inset = screen.gui.AbsolutePosition
+	local w, h = vp.X / s, vp.Y / s
+	local t = os.clock()
+	if onScreen and sp.X > 40 and sp.X < vp.X - 40 and sp.Y > 60 and sp.Y < vp.Y - 60 then
+		-- em cima do ninho, quicando, apontando para baixo
+		compass.Position = UDim2.fromOffset((sp.X - inset.X) / s, (sp.Y - inset.Y) / s - 30 + math.sin(t * 6) * 6)
+		compassArrow.Rotation = 180
+	else
+		-- na borda da tela, apontando para onde ele está
+		local center = Vector2.new(w / 2, h / 2)
+		local dir = Vector2.new(sp.X / s - center.X, sp.Y / s - center.Y)
+		if sp.Z < 0 then
+			dir = -dir
+		end
+		if dir.Magnitude < 1 then
+			dir = Vector2.new(0, -1)
+		end
+		dir = dir.Unit
+		local rx, ry = w / 2 - 90, h / 2 - 80
+		local k = math.min(rx / math.max(math.abs(dir.X), 0.001), ry / math.max(math.abs(dir.Y), 0.001))
+		local pos = center + dir * k
+		compass.Position = UDim2.fromOffset(pos.X, pos.Y)
+		compassArrow.Rotation = math.deg(math.atan2(dir.X, -dir.Y)) + 180
+	end
 end
 
--- Monta a tela inteira (sem sinais de jogo). Usado pelo init e pelas fotos.
-function Hud.mount(displayName: string)
-	shownCoins = -1
-	screen = Ui.screen("Programa_HUD", 5)
-	overlay = Ui.screen("Programa_Overlay", 20, true)
-	Hud.screen = screen
-	Hud.overlay = overlay
-	local modal = Ui.screen("Programa_Janelas", 30)
-	Ui.setModalLayer(modal.root)
-
-	vignette = Ui.new("Frame", {
-		Name = "Vignette",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = C.Danger,
-		BackgroundTransparency = 1,
-		ZIndex = 1,
-		Parent = overlay.gui, -- fora da raiz escalada: cobre a tela toda
-	})
-	local vg = Ui.gradient(vignette, Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0)
-	vg.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0),
-		NumberSequenceKeypoint.new(0.22, 0.85),
-		NumberSequenceKeypoint.new(0.78, 0.85),
-		NumberSequenceKeypoint.new(1, 0),
-	})
-
-	buildBoard()
-	buildBadge()
-	buildProfile(displayName)
-	buildSide()
-	buildFeed()
-	toastHolder = Ui.new("Frame", {
-		Name = "Avisos",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 136),
-		Size = UDim2.fromOffset(360, 140),
-		BackgroundTransparency = 1,
-		Parent = screen.root,
-	})
-	Ui.list(toastHolder, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
-	bannerHolder = Ui.new("Frame", {
-		Name = "Cartelas",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		ZIndex = 10,
-		Parent = overlay.root,
-	})
+------------------------------------------------------------------ voo de moedinhas até o placar
+-- De um ponto da tela (pixels) até o contador. Usado pelo Fx.
+function Hud.counterCenter(key: string): Vector2?
+	local c = counters[key]
+	if not c then
+		return nil
+	end
+	local abs = c.holder.AbsolutePosition + c.holder.AbsoluteSize * Vector2.new(0.15, 0.5)
+	return abs
 end
 
--- Para as fotos: desenha um retrato inventado e um perfil.
-function Hud.preview(snap: Snapshot, profile: any)
-	Hud.render(snap)
-	refreshProfile(profile, nil)
+function Hud.layer(): Frame
+	return layer
+end
+
+function Hud.screen(): Ui.Screen
+	return screen
+end
+
+------------------------------------------------------------------ dados
+-- 1.5 -> "1.5", 2 -> "2", 1.25 -> "1.25"
+local function multText(n: number): string
+	local t = string.format("%.2f", n)
+	t = string.gsub(t, "0+$", "")
+	t = string.gsub(t, "%.$", "")
+	return t
+end
+
+local lastView: Types.ProfileView? = nil
+
+local function apply(view: Types.ProfileView)
+	local first = lastView == nil
+	setCounter("coins", view.coins, first)
+	setCounter("force", view.force, first)
+	setCounter("pique", view.pique, first)
+	forceRate.Text = if view.mult < 1000 then `+{multText(view.mult)}/s` else `+{Formula.short(view.mult)}/s`
+	local multHolder = forceMultBadge.Parent :: Frame
+	multHolder.Visible = view.mult > 1.01
+	forceMultText.Text = "×" .. multText(view.mult)
+	refreshMissions(view)
+	Hud.badge("daily", view.dailyReady)
+	Hud.badge("rebirth", view.coins >= view.rebirthCost)
+	rebirthMultText.Text = "×" .. multText(1 + (view.rebirths + 1) * Config.Rebirth.MultPerRebirth)
+	lastView = view
 end
 
 function Hud.init()
-	local lp = Players.LocalPlayer
-	Hud.mount(lp.DisplayName)
-	State.ProfileChanged:connect(refreshProfile)
-	State.RoundChanged:connect(function()
-		Ui.pop(board, 1.06)
+	screen = Ui.screen("Hud", 10)
+	local root = screen.root
+	buildScore(root)
+	buildMissions(root)
+	buildMenu(root)
+	buildActions(root)
+	toastColumn = Ui.new("Frame", {
+		Name = "Recados",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 90),
+		Size = UDim2.fromOffset(460, 150),
+		BackgroundTransparency = 1,
+		Parent = root,
+	})
+	Ui.list(toastColumn, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Center)
+	buildCompass(root)
+	layer = Ui.new("Frame", { Name = "Camada", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = root })
+
+	-- janelas (loja, álbum…) numa tela própria por cima
+	local modal = Ui.screen("Janelas", 20)
+	Ui.setModalLayer(modal.root)
+
+	State.ProfileChanged:connect(function(view: Types.ProfileView)
+		apply(view)
 	end)
-	Net.event("Notify").OnClientEvent:Connect(function(text: any, color: any)
+	local localPlayer = Players.LocalPlayer
+	if not RunService:IsClient() or not localPlayer then
+		return -- teste de foto rodando no servidor: só a parte visual
+	end
+	Net.event("Notify").OnClientEvent:Connect(function(text: unknown, color: unknown)
 		if typeof(text) == "string" then
 			Hud.toast(text, if typeof(color) == "Color3" then color else nil)
 		end
 	end)
-	loadSections()
-	ReplicatedStorage:GetAttributeChangedSignal("Sections"):Connect(loadSections)
+	local function speedChanged()
+		local sp = localPlayer:GetAttribute("Speed")
+		local v = if typeof(sp) == "number" then sp else Config.Growth.BaseWalkSpeed
+		local G = Config.Growth
+		local k = (v - G.BaseWalkSpeed * G.CarrySpeedFactor) / (G.BaseWalkSpeed + G.MaxExtraSpeed - G.BaseWalkSpeed * G.CarrySpeedFactor)
+		Ui.tween(speedBar, Ui.SMOOTH, { Size = UDim2.fromScale(math.clamp(k, 0.05, 1), 1) })
+		speedBar.BackgroundColor3 = if k > 0.75 then C.Tomato elseif k > 0.4 then C.Egg else C.Sky
+		-- 1 stud ≈ 0,28 m: o número em km/h fica divertido sem ser absurdo
+		speedText.Text = `{math.floor(v * 1.8)} km/h`
+	end
+	localPlayer:GetAttributeChangedSignal("Speed"):Connect(speedChanged)
+	speedChanged()
 end
 
 function Hud.start()
-	local p = State.profile
-	if p then
-		refreshProfile(p, nil)
-	end
-	Hud.render(liveSnapshot())
-	local acc = 0
-	RunService.Heartbeat:Connect(function(dt)
-		acc += dt
-		if acc >= 0.1 then
-			acc = 0
-			Hud.render(liveSnapshot())
+	Ui.renderStep():Connect(function(dt)
+		-- contadores sobem rolando, como bomba de gasolina
+		for _, c in counters do
+			if c.shown ~= c.value then
+				local diff = c.value - c.shown
+				local step = diff * math.min(1, dt * 9)
+				if math.abs(diff) < 0.6 or math.abs(step) < 0.05 then
+					c.shown = c.value
+				else
+					c.shown += step
+				end
+				c.label.Text = c.format(if math.abs(c.value - c.shown) < 0.5 then c.value else math.floor(c.shown))
+			end
 		end
+		updateCompass()
 	end)
 end
 

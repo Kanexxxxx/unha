@@ -1,89 +1,94 @@
 --!strict
 -- Compras em Robux. Com os IDs em 0 (Catalog), nada é vendido e a loja mostra "em breve".
--- ProcessReceipt só confirma depois de entregar e salvar, e nunca entrega o mesmo recibo duas vezes.
+-- ProcessReceipt só confirma depois de entregar, e nunca entrega o mesmo recibo duas vezes.
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
-local Config = require(ReplicatedStorage.Shared.Config)
-local Economy = require(script.Parent.Economy)
 local PlayerData = require(script.Parent.PlayerData)
 local Util = require(script.Parent.Parent.Lib.Util)
 
 local Monetization = {}
 
+-- Quem entrega cada produto (os sistemas registram no init: ninho, ovos)
+local deliverers: { [string]: (player: Player) -> boolean } = {}
+function Monetization.onProduct(key: string, fn: (player: Player) -> boolean)
+	deliverers[key] = fn
+end
+
 local MAX_RECEIPTS = 50
 
-local function packFor(productId: number): Catalog.FaiscaPack?
+local function productKey(productId: number): string?
 	if productId == 0 then
 		return nil
 	end
-	for _, pack in Catalog.FaiscaPacks do
-		if pack.productId == productId then
-			return pack
+	for _, prod in Catalog.Products do
+		if prod.productId == productId then
+			return prod.key
 		end
 	end
 	return nil
 end
 
-local function checkVip(player: Player)
-	if Catalog.VipPassId == 0 then
-		return
-	end
-	local ok, owns = Util.withRetry(3, "VipCheck", function()
-		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, Catalog.VipPassId)
-	end)
-	if ok and owns then
-		PlayerData.setVip(player, true)
+local function checkPasses(player: Player)
+	for _, pass in Catalog.Passes do
+		if pass.passId ~= 0 then
+			local ok, owns = Util.withRetry(3, "PassCheck", function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.passId)
+			end)
+			if ok and owns then
+				PlayerData.setPass(player, pass.key, true)
+			end
+		end
 	end
 end
 
-local function processReceipt(info: { [string]: any }): Enum.ProductPurchaseDecision
+local function processReceipt(info: any): Enum.ProductPurchaseDecision
 	local player = Players:GetPlayerByUserId(info.PlayerId)
-	local profile = player and PlayerData.get(player)
-	if not player or not profile then
-		return Enum.ProductPurchaseDecision.NotProcessedYet -- o Roblox tenta de novo quando ele voltar
+	local p = player and PlayerData.get(player)
+	if not player or not p then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local receiptId = tostring(info.PurchaseId)
-	if table.find(profile.receipts, receiptId) then
-		return Enum.ProductPurchaseDecision.PurchaseGranted -- já entregue antes
+	if table.find(p.receipts, receiptId) then
+		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
-	local pack = packFor(info.ProductId)
-	if not pack then
-		warn("[Monetization] produto desconhecido:", info.ProductId)
+	local key = productKey(info.ProductId)
+	local deliver = key and deliverers[key]
+	if not deliver then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-	Economy.grantFaiscas(player, pack.amount)
-	table.insert(profile.receipts, receiptId)
-	while #profile.receipts > MAX_RECEIPTS do
-		table.remove(profile.receipts, 1)
+	if not deliver(player) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
+	table.insert(p.receipts, receiptId)
+	while #p.receipts > MAX_RECEIPTS do
+		table.remove(p.receipts, 1)
+	end
+	-- salva antes de confirmar: se o servidor cair agora, o recibo não se perde
 	if not PlayerData.save(player, false) then
-		-- desfaz para não entregar de novo sem registro
-		profile.faiscas -= pack.amount
-		table.remove(profile.receipts, table.find(profile.receipts, receiptId) or #profile.receipts)
-		PlayerData.markChanged(player)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-	Economy.notify(player, `+{pack.amount} Aplausos. Obrigado!`, Config.Colors.Amber)
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
 function Monetization.init()
-	PlayerData.Loaded:Connect(function(player)
-		checkVip(player)
-	end)
 	MarketplaceService.ProcessReceipt = processReceipt
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
-		if purchased and passId == Catalog.VipPassId and Catalog.VipPassId ~= 0 then
-			PlayerData.setVip(player, true)
-			Economy.notify(player, "Crachá VIP ativo: Aplausos em dobro e rastro Tapete Vermelho!", Config.Colors.Amber)
+		if not purchased then
+			return
+		end
+		for _, pass in Catalog.Passes do
+			if pass.passId ~= 0 and pass.passId == passId then
+				PlayerData.setPass(player, pass.key, true)
+			end
 		end
 	end)
+	PlayerData.Loaded:Connect(function(player)
+		task.spawn(checkPasses, player)
+	end)
 end
-
-function Monetization.start() end
 
 return Monetization

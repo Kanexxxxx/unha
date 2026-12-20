@@ -1,0 +1,206 @@
+--!strict
+-- Soco. O cliente só diz "soquei"; o servidor escolhe quem estava na frente, calcula o voo pela
+-- diferença de Força e pela luva, deixa o corpo mole e faz a pessoa soltar o que carregava.
+-- O 3º soco seguido (dentro de 1,1 s) é o Cruzado: voa mais.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Formula = require(ReplicatedStorage.Shared.Formula)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Economy = require(script.Parent.Economy)
+local Nests = require(script.Parent.Nests)
+local PlayerData = require(script.Parent.PlayerData)
+local Thieves = require(script.Parent.Thieves)
+local World = require(script.Parent.World)
+local Ragdoll = require(script.Parent.Parent.Lib.Ragdoll)
+local Util = require(script.Parent.Parent.Lib.Util)
+
+local P = Config.Punch
+local G = Config.Growth
+
+local Combat = {}
+
+type Attacker = { last: number, combo: number, lastHit: number }
+local state: { [Player]: Attacker } = {}
+local bagCooldown: { [BasePart]: number } = {}
+
+local function rootOf(m: Model): BasePart?
+	local r = m:FindFirstChild("HumanoidRootPart")
+	return if r and r:IsA("BasePart") then r else nil
+end
+
+local function alive(m: Model): boolean
+	local h = m:FindFirstChildOfClass("Humanoid")
+	return h ~= nil and h.Health > 0
+end
+
+type Target = { kind: string, model: Model?, part: BasePart, player: Player? }
+
+-- Quem está na frente: personagens, gambás e sacos de pancada
+local function findTarget(attacker: Player, root: BasePart): Target?
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	flat = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
+	local best: Target? = nil
+	local bestScore = -math.huge
+
+	local function consider(t: Target)
+		local off = t.part.Position - root.Position
+		local d = off.Magnitude
+		if d > P.Range or d < 0.01 then
+			return
+		end
+		local dir = Vector3.new(off.X, 0, off.Z)
+		local dot = if dir.Magnitude > 0.01 then dir.Unit:Dot(flat) else 1
+		-- na frente vale mais; bem pertinho vale de qualquer lado (mira de celular é difícil)
+		if dot < P.ConeDot and d > P.Range * 0.45 then
+			return
+		end
+		local score = dot * 2 - d / P.Range
+		if score > bestScore then
+			best, bestScore = t, score
+		end
+	end
+
+	for _, pl in Players:GetPlayers() do
+		local c = pl.Character
+		if pl ~= attacker and c and alive(c) and not c:GetAttribute("Ragdolled") then
+			local grace = c:GetAttribute("GraceUntil")
+			local r = rootOf(c)
+			if r and not (typeof(grace) == "number" and os.clock() < grace) then
+				consider({ kind = "player", model = c, part = r, player = pl })
+			end
+		end
+	end
+	for _, npc in World.npcs:GetChildren() do
+		if npc:IsA("Model") and alive(npc) and not npc:GetAttribute("Ragdolled") then
+			local r = rootOf(npc)
+			if r then
+				consider({ kind = "gamba", model = npc, part = r })
+			end
+		end
+	end
+	for _, info in World.nests do
+		consider({ kind = "bag", part = info.bag })
+	end
+	return best
+end
+
+local function punch(player: Player, _dir: unknown)
+	if not Util.allow(player, "Punch", 6, 8) then
+		return
+	end
+	local char = player.Character
+	local root = char and rootOf(char)
+	if not char or not root or not alive(char) or char:GetAttribute("Ragdolled") then
+		return
+	end
+	local p = PlayerData.get(player)
+	if not p then
+		return
+	end
+	local st = state[player]
+	if not st then
+		st = { last = 0, combo = 0, lastHit = 0 }
+		state[player] = st
+	end
+	local t = os.clock()
+	if t - st.last < P.Cooldown * 0.85 then
+		return
+	end
+	st.last = t
+	-- quem carrega não soca (mãos ocupadas): solta antes
+	if Nests.isCarrying(char) then
+		return
+	end
+
+	local target = findTarget(player, root)
+	if not target then
+		Net.event("Fx"):FireAllClients("swing", { userId = player.UserId })
+		return
+	end
+
+	st.combo = if t - st.lastHit <= P.ComboWindow then st.combo + 1 else 1
+	st.lastHit = t
+	local cruzado = st.combo >= 3
+	if cruzado then
+		st.combo = 0
+	end
+	local glove = Catalog.glove(p.glove)
+	local power = if glove then glove.power else 1
+
+	if target.kind == "bag" then
+		local bag = target.part
+		if (bagCooldown[bag] or 0) > t then
+			return
+		end
+		bagCooldown[bag] = t + 0.35
+		Economy.addForce(player, if cruzado then 2 else 1)
+		Economy.progress(player, "hit")
+		Net.event("Fx"):FireAllClients("punch", {
+			userId = player.UserId,
+			kind = "bag",
+			at = bag.Position,
+			power = power,
+			cruzado = cruzado,
+			glove = p.glove,
+			dir = (bag.Position - root.Position) * Vector3.new(1, 0, 1),
+		})
+		return
+	end
+
+	local model = target.model :: Model
+	local tRoot = target.part
+	local targetForce = 1
+	if target.player then
+		local tp = PlayerData.get(target.player)
+		targetForce = if tp then tp.force else 1
+	else
+		targetForce = math.max(1, p.force * 0.35) -- gambá sempre voa bonito
+	end
+	local speed = Formula.launch(p.force, targetForce, power) * (if cruzado then 1.35 else 1)
+	speed = math.min(speed, P.MaxLaunch * 1.35)
+	local flat = (tRoot.Position - root.Position) * Vector3.new(1, 0, 1)
+	flat = if flat.Magnitude > 0.05 then flat.Unit else root.CFrame.LookVector
+	local velocity = flat * speed + Vector3.new(0, speed * P.LaunchUp + 18, 0)
+	local duration = Formula.ragdollTime(speed)
+
+	Nests.dropCarried(model)
+	if target.player then
+		Ragdoll.apply(model, duration, velocity, false)
+		model:SetAttribute("GraceUntil", os.clock() + duration + P.GetUpGrace)
+		Net.event("Ragdoll"):FireClient(target.player, velocity, duration)
+		PlayerData.bump(player, "hits")
+	else
+		Ragdoll.apply(model, duration, velocity, true)
+		Thieves.punched(model, player)
+	end
+	Economy.addForce(player, G.ForcePerPunchHit * (if cruzado then 2 else 1))
+	Economy.progress(player, "hit")
+	Net.event("Fx"):FireAllClients("punch", {
+		userId = player.UserId,
+		kind = target.kind,
+		victim = if target.player then target.player.UserId else 0,
+		at = tRoot.Position,
+		power = power,
+		speed = speed,
+		cruzado = cruzado,
+		glove = p.glove,
+		dir = flat,
+	})
+end
+
+function Combat.init()
+	Net.event("Punch").OnServerEvent:Connect(punch)
+	Players.PlayerRemoving:Connect(function(player)
+		state[player] = nil
+	end)
+end
+
+Combat._punch = punch
+Combat._findTarget = findTarget
+
+return Combat

@@ -1,0 +1,265 @@
+--!strict
+-- Controles do jogador: soco, pegar/soltar e o corpo mole quando leva soco.
+--   Celular: botão SOCO e botão PEGAR/ROUBAR/SOLTAR (aparece só quando faz sentido)
+--   Computador: clique ou F para socar, E para pegar/soltar
+-- O soco mira sozinho em quem estiver mais perto na sua frente (vira o corpo para ele), mas quem
+-- decide se acertou é o servidor.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Shake = require(script.Parent.Parent.Lib.Shake)
+local Animate = require(script.Parent.Animate)
+local Audio = require(script.Parent.Audio)
+local Hud = require(script.Parent.Hud)
+local State = require(script.Parent.State)
+
+local P = Config.Punch
+local localPlayer = Players.LocalPlayer
+
+local Combat = {}
+
+local lastPunch = 0
+local combo = 0
+local lastHit = 0
+local ragdollUntil = 0
+
+------------------------------------------------------------------ mira
+local function candidates(): { BasePart }
+	local out: { BasePart } = {}
+	for _, p in Players:GetPlayers() do
+		if p ~= localPlayer and p.Character then
+			local r = p.Character:FindFirstChild("HumanoidRootPart")
+			if r and r:IsA("BasePart") then
+				table.insert(out, r)
+			end
+		end
+	end
+	local gambas = Workspace:FindFirstChild("Gambas")
+	if gambas then
+		for _, g in gambas:GetChildren() do
+			local r = g:FindFirstChild("HumanoidRootPart")
+			if r and r:IsA("BasePart") then
+				table.insert(out, r)
+			end
+		end
+	end
+	local nest = State.myNest()
+	local bag = nest and nest:FindFirstChild("Bag", true)
+	if bag and bag:IsA("BasePart") then
+		table.insert(out, bag)
+	end
+	return out
+end
+
+local function aimTarget(root: BasePart): BasePart?
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	look = if look.Magnitude > 0 then look.Unit else Vector3.new(0, 0, -1)
+	local best: BasePart? = nil
+	local bestScore = math.huge
+	for _, part in candidates() do
+		local d = part.Position - root.Position
+		local flat = d * Vector3.new(1, 0, 1)
+		local dist = flat.Magnitude
+		if dist > P.Range + 2.5 or math.abs(d.Y) > 8 then
+			continue
+		end
+		local dot = if dist > 0.1 then look:Dot(flat.Unit) else 1
+		if dot < -0.2 and dist > P.Range * 0.45 then
+			continue
+		end
+		-- prefere quem está na frente, depois quem está perto
+		local score = dist * (1.6 - dot)
+		if score < bestScore then
+			best, bestScore = part, score
+		end
+	end
+	return best
+end
+
+------------------------------------------------------------------ soco
+function Combat.punch()
+	local char, hum, root = State.character()
+	if not char or not hum or not root or hum.Health <= 0 then
+		return
+	end
+	if os.clock() < ragdollUntil or char:GetAttribute("Ragdolled") then
+		return
+	end
+	if State.carrying() then
+		Hud.toast("Mãos ocupadas! Solte para socar.", Config.Colors.Cream)
+		return
+	end
+	local t = os.clock()
+	if t - lastPunch < P.Cooldown then
+		return
+	end
+	lastPunch = t
+	local target = aimTarget(root)
+	if target then
+		local flat = (target.Position - root.Position) * Vector3.new(1, 0, 1)
+		if flat.Magnitude > 0.1 then
+			root.CFrame = CFrame.lookAt(root.Position, root.Position + flat)
+		end
+	end
+	local heavy = combo >= 2 and t - lastHit <= P.ComboWindow
+	Animate.punch(char, heavy)
+	Audio.play("Swing", { pitch = if heavy then 0.8 else 1.1, vary = 0.08 })
+	Hud.punchFeedback()
+	Net.event("Punch"):FireServer(root.CFrame.LookVector)
+end
+
+-- O servidor confirmou que um soco meu acertou: conta o combo
+function Combat.confirmedHit(cruzado: boolean)
+	local t = os.clock()
+	if cruzado then
+		combo = 0
+		Hud.setCombo(3)
+		task.delay(0.5, function()
+			if combo == 0 then
+				Hud.setCombo(0)
+			end
+		end)
+		lastHit = t
+		return
+	end
+	combo = if t - lastHit <= P.ComboWindow then combo + 1 else 1
+	lastHit = t
+	Hud.setCombo(combo)
+end
+
+------------------------------------------------------------------ pegar / soltar
+local function pickMode(): string?
+	if State.carrying() then
+		return "drop"
+	end
+	local _, _, root = State.character()
+	local itens = State.items()
+	if not root or not itens then
+		return nil
+	end
+	local myNest = State.nestIndex()
+	local now = Workspace:GetServerTimeNow()
+	local best: string? = nil
+	local bestD = math.huge
+	for _, m in itens:GetChildren() do
+		if not m:IsA("Model") then
+			continue
+		end
+		local core = m.PrimaryPart
+		if not core then
+			continue
+		end
+		local st = m:GetAttribute("State")
+		local d = (core.Position - root.Position).Magnitude
+		if st == "ground" and d <= Config.Eggs.PickupRange and d < bestD then
+			best, bestD = "pick", d
+		elseif st == "slot" and d <= Config.Nest.StealRange and d < bestD then
+			local n = m:GetAttribute("Nest")
+			if typeof(n) == "number" and n ~= myNest then
+				local q = Workspace:FindFirstChild("Quintal")
+				local nest = q and q:FindFirstChild("Ninho" .. n)
+				local lockedUntil = nest and nest:GetAttribute("LockedUntil")
+				if not (typeof(lockedUntil) == "number" and lockedUntil > now) then
+					best, bestD = "steal", d
+				end
+			end
+		end
+	end
+	return best
+end
+
+function Combat.action()
+	local char = State.character()
+	if not char or char:GetAttribute("Ragdolled") then
+		return
+	end
+	if State.carrying() then
+		Net.event("Drop"):FireServer()
+	else
+		Net.event("Pick"):FireServer()
+	end
+end
+
+------------------------------------------------------------------ corpo mole
+local function onRagdoll(velocity: unknown, duration: unknown)
+	if typeof(velocity) ~= "Vector3" or typeof(duration) ~= "number" then
+		return
+	end
+	local char, hum, root = State.character()
+	if not char or not hum or not root then
+		return
+	end
+	ragdollUntil = os.clock() + duration
+	hum:ChangeState(Enum.HumanoidStateType.Physics)
+	root.AssemblyLinearVelocity = velocity
+	root.AssemblyAngularVelocity = Vector3.new(math.random() * 14 - 7, math.random() * 8 - 4, math.random() * 14 - 7)
+	Shake.add(math.clamp(velocity.Magnitude / 160, 0.25, 0.8))
+	Shake.kick(8)
+	Audio.play("FlyUp", { pitch = 1.1, stopAfter = math.min(duration, 1.4) })
+	local token = ragdollUntil
+	task.delay(duration, function()
+		if ragdollUntil ~= token then
+			return
+		end
+		local _, h = State.character()
+		if h and h.Health > 0 then
+			h:ChangeState(Enum.HumanoidStateType.GettingUp)
+		end
+	end)
+end
+
+function Combat.isRagdolled(): boolean
+	return os.clock() < ragdollUntil
+end
+
+function Combat.init()
+	Hud.onPunch = Combat.punch
+	Hud.onAction = Combat.action
+	Net.event("Ragdoll").OnClientEvent:Connect(onRagdoll)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.F then
+			Combat.punch()
+		elseif input.KeyCode == Enum.KeyCode.E then
+			Combat.action()
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 and not UserInputService.TouchEnabled then
+			Combat.punch()
+		elseif input.KeyCode == Enum.KeyCode.ButtonX then
+			Combat.punch()
+		elseif input.KeyCode == Enum.KeyCode.ButtonY then
+			Combat.action()
+		end
+	end)
+	localPlayer.CharacterAdded:Connect(function()
+		ragdollUntil = 0
+		combo = 0
+		Hud.setCombo(0)
+	end)
+end
+
+function Combat.start()
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.15 then
+			return
+		end
+		acc = 0
+		Hud.setActionMode(pickMode())
+		Hud.setPunchEnabled(State.carrying() == nil)
+		if combo > 0 and os.clock() - lastHit > P.ComboWindow then
+			combo = 0
+			Hud.setCombo(0)
+		end
+	end)
+end
+
+return Combat

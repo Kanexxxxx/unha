@@ -1,0 +1,7 @@
+tools/
+tests/_run.luau
+tests/_out.txt
+render/shots*/
+render/*.json
+!render/package.json
+!render/package-lock.json

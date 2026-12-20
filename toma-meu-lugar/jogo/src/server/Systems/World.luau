@@ -1,0 +1,82 @@
+--!strict
+-- Monta o quintal uma vez, no início: ilha, Chocadeira, os 8 ninhos e os moldes dos Trecos.
+-- Os outros sistemas leem daqui onde as coisas ficam.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Trecos = require(ReplicatedStorage.Shared.Trecos)
+local Chocadeira = require(script.Parent.Parent.World.Chocadeira)
+local NestModel = require(script.Parent.Parent.World.NestModel)
+local TrecoModels = require(script.Parent.Parent.World.TrecoModels)
+local Yard = require(script.Parent.Parent.World.Yard)
+
+local World = {}
+
+World.nests = {} :: { NestModel.Info }
+World.choc = (nil :: any) :: Chocadeira.Info
+World.items = (nil :: any) :: Folder -- ovos e Trecos soltos ou nos ninhos
+World.npcs = (nil :: any) :: Folder
+World.ringPad = CFrame.new()
+
+function World.init()
+	local layout = Yard.build()
+	World.choc = Chocadeira.build(layout.root)
+	for i, frame in layout.nestFrames do
+		World.nests[i] = NestModel.build(layout.root, i, frame)
+	end
+	World.ringPad = layout.ringPad
+
+	local items = Instance.new("Folder")
+	items.Name = "Itens"
+	items.Parent = Workspace
+	World.items = items
+	local npcs = Instance.new("Folder")
+	npcs.Name = "Gambas"
+	npcs.Parent = Workspace
+	World.npcs = npcs
+
+	local ids: { string } = {}
+	for _, def in Trecos.List do
+		table.insert(ids, def.id)
+	end
+	TrecoModels.publishTemplates(ids)
+
+	-- um lugar seguro para nascer antes de ganhar um ninho (o pátio)
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "Patio"
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(10, 1, 10)
+	spawn.Transparency = 1
+	spawn.CanCollide = false
+	spawn.Neutral = true
+	spawn.Duration = 0
+	spawn.CFrame = CFrame.new(0, 0.6, 30)
+	spawn.Parent = layout.root
+end
+
+-- Altura do chão num ponto (raio para baixo contra o quintal)
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Include
+function World.groundAt(pos: Vector3): Vector3?
+	local q = Workspace:FindFirstChild("Quintal")
+	if not q then
+		return nil
+	end
+	rayParams.FilterDescendantsInstances = { q }
+	local hit = Workspace:Raycast(Vector3.new(pos.X, pos.Y + 40, pos.Z), Vector3.new(0, -120, 0), rayParams)
+	return if hit then hit.Position else nil
+end
+
+-- Em qual ninho está este ponto (0 = nenhum)
+function World.nestAt(pos: Vector3): number
+	for i, n in World.nests do
+		local local_ = n.frame:PointToObjectSpace(pos)
+		if Vector2.new(local_.X, local_.Z).Magnitude < 21 and local_.Y > -2 and local_.Y < 14 then
+			return i
+		end
+	end
+	return 0
+end
+
+return World

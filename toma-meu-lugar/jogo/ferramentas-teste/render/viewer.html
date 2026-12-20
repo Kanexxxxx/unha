@@ -1,0 +1,98 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { drawTree, loadFonts } from './gui.js';
+await loadFonts();
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setSize(W,H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const file = new URLSearchParams(location.search).get('scene') || 'scene.json';
+const data = await (await fetch(file)).json();
+const L = data.lighting || {};
+const indoor = !!data.indoor;
+const hexc = h => new THREE.Color('#' + h);
+scene.background = hexc(data.sky || (indoor ? '0d0c1c' : 'f0b585'));
+if (data.fog) scene.fog = new THREE.Fog(hexc(data.fog[0]), data.fog[1], data.fog[2]);
+scene.add(new THREE.AmbientLight(hexc(L.amb || '404040'), indoor ? 2.2 : 1.0));
+scene.add(new THREE.HemisphereLight(hexc(L.oamb || 'ffe2c0'), '#2a2238', indoor ? 0.5 : 0.9));
+if (!indoor) {
+  const sun = new THREE.DirectionalLight(data.sunColor ? hexc(data.sunColor) : '#ffc98a', data.sunPower || 2.4); sun.position.set(...(data.sunPos || [-300,160,120])); sun.castShadow = true;
+  sun.shadow.mapSize.set(4096,4096); Object.assign(sun.shadow.camera,{left:-500,right:500,top:500,bottom:-500,far:2000});
+  scene.add(sun);
+}
+if (data.water) { const w = new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshStandardMaterial({color:'#3f7f8f', roughness:0.25})); w.rotation.x=-Math.PI/2; w.position.y=data.water; scene.add(w); }
+const mats = {};
+function mat(p){
+  const key = p.k+p.m+p.t+p.rf; if (mats[key]) return mats[key];
+  const o = {color: hexc(p.k), roughness: 0.75, metalness: 0};
+  const m = p.m;
+  if (m==='Neon'){ o.emissive = hexc(p.k); o.emissiveIntensity = 2.2; }
+  if (['Metal','DiamondPlate','CorrodedMetal','Foil'].includes(m)){ o.metalness=0.75; o.roughness=0.3; }
+  if (['Marble','Glass','SmoothPlastic','Ice','Granite'].includes(m)) o.roughness = 0.35;
+  if (m==='SmoothPlastic') o.roughness = 0.25;
+  if (m==='Fabric') o.roughness = 1;
+  if (p.rf) o.metalness = Math.max(o.metalness, p.rf);
+  if (m==='Glass' || p.t>0){ o.transparent=true; o.opacity = Math.max(0.12, (1 - (p.t||0)) * (m==='Glass'?0.55:1)); o.depthWrite = p.t < 0.5; }
+  return mats[key] = new THREE.MeshStandardMaterial(o);
+}
+function m4(c){ return new THREE.Matrix4().set(c[3],c[4],c[5],c[0], c[6],c[7],c[8],c[1], c[9],c[10],c[11],c[2], 0,0,0,1); }
+for (const p of data.parts){
+  const [sx,sy,sz] = p.z; let g;
+  if (p.s==='Ellipsoid'){ g = new THREE.SphereGeometry(0.5, 32, 20); g.scale(sx,sy,sz); }
+  else if (p.s==='Ball'){ const d=Math.min(sx,sy,sz); g = new THREE.SphereGeometry(d/2, 32, 20); }
+  else if (p.s==='Cylinder'){ const d=Math.min(sy,sz); g = new THREE.CylinderGeometry(d/2, d/2, sx, 40); g.rotateZ(Math.PI/2); }
+  else if (p.s==='Wedge'){ // rampa: alta em -Z (frente baixa em +Z? Roblox: sobe de +Z para -Z na face de cima)
+    const s=new THREE.Shape(); s.moveTo(-sz/2,-sy/2); s.lineTo(sz/2,-sy/2); s.lineTo(-sz/2,sy/2); s.closePath();
+    g=new THREE.ExtrudeGeometry(s,{depth:sx,bevelEnabled:false}); g.translate(0,0,-sx/2); g.rotateY(Math.PI/2); }
+  else g = new THREE.BoxGeometry(sx,sy,sz);
+  const mesh = new THREE.Mesh(g, mat(p));
+  mesh.matrixAutoUpdate = false; mesh.matrix.copy(m4(p.c));
+  mesh.castShadow = p.m!=='Neon' && p.t<0.5; mesh.receiveShadow = true; scene.add(mesh);
+}
+const FACE = { Front:[0,0,-1], Back:[0,0,1], Right:[1,0,0], Left:[-1,0,0], Top:[0,1,0], Bottom:[0,-1,0] };
+let shadowBudget = 4, lightBudget = 40;
+for (const l of (data.lights||[]).sort((a,b)=>b.b-a.b)){
+  if (lightBudget-- <= 0) break;
+  const M = m4(l.c); const pos = new THREE.Vector3().setFromMatrixPosition(M);
+  const col = hexc(l.col);
+  if (l.k==='PointLight'){ const pl = new THREE.PointLight(col, l.b*30, l.rg*1.2, 1.5); pl.position.copy(pos); scene.add(pl); }
+  else { const d = new THREE.Vector3(...(FACE[l.f]||[0,0,-1])).transformDirection(M);
+    const sl = new THREE.SpotLight(col, l.b*60, l.rg*1.3, Math.min(Math.PI/2.1, (l.a||90)*Math.PI/360), 0.5, 1.3);
+    sl.position.copy(pos); sl.target.position.copy(pos.clone().add(d.multiplyScalar(10)));
+    if (l.sh && shadowBudget-- > 0){ sl.castShadow = true; sl.shadow.mapSize.set(1024,1024); }
+    scene.add(sl, sl.target); }
+}
+const PX = 1;
+function canvasFor(tree){ const c = document.createElement('canvas'); c.width = Math.max(2, tree.size[0]*PX); c.height = Math.max(2, tree.size[1]*PX);
+  drawTree(c.getContext('2d'), tree, PX); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const ROT = { Front:[0,Math.PI,0], Back:[0,0,0], Right:[0,Math.PI/2,0], Left:[0,-Math.PI/2,0], Top:[-Math.PI/2,0,0], Bottom:[Math.PI/2,0,0] };
+const DIMS = { Front:[0,1,2], Back:[0,1,2], Right:[2,1,0], Left:[2,1,0], Top:[0,2,1], Bottom:[0,2,1] };
+for (const s of (data.surfaces||[])){
+  const z = s.part.z, d = DIMS[s.face]; const w = z[d[0]], h = z[d[1]], depth = z[d[2]];
+  const tex = canvasFor(s.tree);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({map:tex, transparent:true, toneMapped:false}));
+  const n = new THREE.Vector3(...FACE[s.face]);
+  const local = new THREE.Object3D(); local.rotation.set(...ROT[s.face]); local.position.copy(n.multiplyScalar(depth/2 + 0.03)); local.add(mesh);
+  const holder = new THREE.Object3D(); holder.matrixAutoUpdate = false; holder.matrix.copy(m4(s.part.c)); holder.add(local); scene.add(holder);
+}
+for (const b of (data.boards||[])){
+  if (!b.tree.size || !b.tree.size[0]) b.tree.size = [b.sz[1]||100, b.sz[3]||40];
+  const tex = canvasFor(b.tree);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest: !b.top, toneMapped:false}));
+  const wStuds = b.sz[0] || b.sz[1]/30, hStuds = b.sz[2] || b.sz[3]/30;
+  sp.scale.set(wStuds, hStuds, 1); sp.position.set(b.pos[0]+b.off[0], b.pos[1]+b.off[1], b.pos[2]+b.off[2]); scene.add(sp);
+}
+const cam = new THREE.PerspectiveCamera(70, W/H, 0.5, 6000);
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W,H), 0.55, 0.5, 0.82)); composer.addPass(new OutputPass());
+window.view = (px,py,pz,lx,ly,lz,fov) => { cam.fov = fov||70; cam.updateProjectionMatrix(); cam.position.set(px,py,pz); cam.lookAt(lx,ly,lz); composer.render(); };
+window.ready = true;
+</script></body></html>

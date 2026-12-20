@@ -8,7 +8,7 @@ local StarterGui = game:GetService("StarterGui")
 local Controllers = script:WaitForChild("Controllers")
 local Shake = require(script:WaitForChild("Lib"):WaitForChild("Shake"))
 
--- espera o mundo chegar e o servidor terminar de montar tudo (canais, percurso)
+-- espera o mundo chegar e o servidor terminar de montar tudo (canais, quintal, moldes)
 if not game:IsLoaded() then
 	game.Loaded:Wait()
 end
@@ -17,7 +17,7 @@ while not ReplicatedStorage:GetAttribute("ServerReady") and os.clock() - t0 < 30
 	task.wait(0.2)
 end
 
--- a lista de jogadores padrão cobre o relógio no celular; o ranking fica no saguão
+-- a lista de jogadores padrão cobre o placar no celular; a mochila não é usada
 pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
@@ -26,13 +26,13 @@ end)
 local ORDER = {
 	"State",
 	"Audio",
+	"Music",
 	"Hud",
-	"World",
-	"Show",
-	"Movement",
-	"EcoPanel",
-	"Results",
+	"Animate",
+	"Combat",
+	"Cards",
 	"Shop",
+	"Album",
 	"Daily",
 	"Tutorial",
 	"Fx",

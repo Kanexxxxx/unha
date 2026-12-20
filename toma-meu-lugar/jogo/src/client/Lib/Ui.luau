@@ -1,10 +1,11 @@
 --!strict
--- Peças de interface da transmissão: cartões de TV com moldura rosa acesa, botões de auditório
--- (balas de goma com degrau que afundam ao toque), plaquinhas "AO VIVO" e lâmpadas de camarim.
+-- Peças de interface do Soco no Ninho. A cara é de ADESIVO colado em caderno de escola:
+-- papel creme, contorno grosso roxo-noite, sombra dura deslocada (sem desfoque), cantos bem
+-- redondos e uma leve inclinação, como se cada cartão tivesse sido colado à mão.
+-- Botões são adesivos "fofos" que afundam no degrau quando tocados.
 --
--- Desenho em pixels de referência (tela de 480 de altura: no celular deitado o texto fica grande).
--- Um UIScale na raiz ajusta tudo de uma vez; posições usam Scale + AnchorPoint.
--- Ui.setTestHost permite montar as telas dentro de uma SurfaceGui (fotos tiradas no servidor).
+-- Medidas em pixels de referência (tela de 480 de altura). Um UIScale na raiz ajusta tudo.
+-- Ui.setTestHost monta as telas dentro de uma SurfaceGui (fotos tiradas no servidor).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,11 +18,12 @@ local Ui = {}
 
 local C = Config.Colors
 Ui.Colors = C
-Ui.Display = Enum.Font.FredokaOne -- títulos, números grandes: redonda e gorda, lê de longe
-Ui.Body = Enum.Font.GothamBold -- textos de interface (Montserrat no Roblox atual)
+Ui.Display = Enum.Font.FredokaOne -- números e títulos: redonda e gorda
+Ui.Comic = Enum.Font.Bangers -- onomatopeias: PÁ! TUM! CABRUM!
+Ui.Body = Enum.Font.GothamBold
 Ui.BodyBold = Enum.Font.GothamBlack
+Ui.Hand = Enum.Font.PermanentMarker -- recadinhos escritos à mão
 
--- vocabulário de animação: tudo na interface usa estes quatro ritmos
 Ui.FAST = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 Ui.SMOOTH = TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 Ui.BOUNCY = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -30,7 +32,6 @@ Ui.SLOW = TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 local REFERENCE_HEIGHT = 480
 local REFERENCE_WIDTH = 900
 
--- onde as telas nascem: PlayerGui no jogo; uma SurfaceGui nas fotos de teste
 local testHost: Instance? = nil
 function Ui.setTestHost(host: Instance?)
 	testHost = host
@@ -40,11 +41,9 @@ local function guiParent(): Instance
 	if host then
 		return host
 	end
-	local lp = Players.LocalPlayer
-	return lp:WaitForChild("PlayerGui")
+	return Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 
--- som de clique/hover: o Audio se registra aqui para não haver dependência circular
 local soundHook: ((name: string) -> ())? = nil
 function Ui.setSoundHook(fn: (name: string) -> ())
 	soundHook = fn
@@ -58,20 +57,20 @@ end
 Ui.sfx = sfx
 
 function Ui.new(className: string, props: { [string]: any }?, children: { Instance }?): any
-	local inst = Instance.new(className :: any)
-	local parent = nil
+	local inst = Instance.new(className)
+	local parent: Instance? = nil
 	if props then
-		for key, value in props do
-			if key == "Parent" then
-				parent = value
+		for k, v in props do
+			if k == "Parent" then
+				parent = v
 			else
-				(inst :: any)[key] = value
+				(inst :: any)[k] = v
 			end
 		end
 	end
 	if children then
-		for _, child in children do
-			child.Parent = inst
+		for _, ch in children do
+			ch.Parent = inst
 		end
 	end
 	if parent then
@@ -81,7 +80,7 @@ function Ui.new(className: string, props: { [string]: any }?, children: { Instan
 end
 
 function Ui.corner(parent: Instance, radius: number?): UICorner
-	return Ui.new("UICorner", { CornerRadius = UDim.new(0, radius or 12), Parent = parent })
+	return Ui.new("UICorner", { CornerRadius = UDim.new(0, radius or 14), Parent = parent })
 end
 
 function Ui.round(parent: Instance): UICorner
@@ -90,10 +89,11 @@ end
 
 function Ui.stroke(parent: Instance, color: Color3?, thickness: number?, transparency: number?): UIStroke
 	return Ui.new("UIStroke", {
-		Color = color or C.Brass,
-		Thickness = thickness or 2,
+		Color = color or C.Ink,
+		Thickness = thickness or 3,
 		Transparency = transparency or 0,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		LineJoinMode = Enum.LineJoinMode.Round,
 		Parent = parent,
 	})
 end
@@ -109,11 +109,7 @@ function Ui.textStroke(parent: Instance, color: Color3?, thickness: number?): UI
 end
 
 function Ui.gradient(parent: Instance, a: Color3, b: Color3, rotation: number?): UIGradient
-	return Ui.new("UIGradient", {
-		Color = ColorSequence.new(a, b),
-		Rotation = rotation or 90,
-		Parent = parent,
-	})
+	return Ui.new("UIGradient", { Color = ColorSequence.new(a, b), Rotation = rotation or 90, Parent = parent })
 end
 
 function Ui.padding(parent: Instance, px: number, py: number?): UIPadding
@@ -142,7 +138,7 @@ function Ui.label(parent: Instance, props: { [string]: any }): TextLabel
 	local base: { [string]: any } = {
 		BackgroundTransparency = 1,
 		Font = Ui.Body,
-		TextColor3 = C.Cream,
+		TextColor3 = C.Ink,
 		TextSize = 18,
 		Text = "",
 		RichText = true,
@@ -154,7 +150,6 @@ function Ui.label(parent: Instance, props: { [string]: any }): TextLabel
 	return Ui.new("TextLabel", base)
 end
 
--- Faz o texto encolher para caber na caixa, sem passar de `max` (tamanho de projeto).
 function Ui.fit(label: TextLabel | TextButton, max: number, min: number?): TextLabel | TextButton
 	label.TextScaled = true
 	label.TextWrapped = true
@@ -170,7 +165,6 @@ function Ui.tween(inst: Instance, info: TweenInfo, goal: { [string]: any }): Twe
 	return t
 end
 
--- UIScale próprio de cada elemento, para "pulos" sem mexer no Size
 function Ui.scaleOf(gui: GuiObject): UIScale
 	local s = gui:FindFirstChild("PopScale")
 	if s and s:IsA("UIScale") then
@@ -197,6 +191,22 @@ function Ui.pop(gui: GuiObject, amount: number?)
 	t:Play()
 end
 
+-- balança de leve (adesivo que treme quando algo acontece)
+function Ui.wiggle(gui: GuiObject, degrees: number?)
+	local base = gui:GetAttribute("BaseRotation")
+	if typeof(base) ~= "number" then
+		base = gui.Rotation
+		gui:SetAttribute("BaseRotation", base)
+	end
+	local d = degrees or 6
+	task.spawn(function()
+		for _, k in { 1, -0.8, 0.5, -0.25, 0 } do
+			Ui.tween(gui, TweenInfo.new(0.06, Enum.EasingStyle.Sine), { Rotation = (base :: number) + d * k })
+			task.wait(0.06)
+		end
+	end)
+end
+
 function Ui.fmt(n: number): string
 	local s = tostring(math.floor(n + 0.5))
 	local out = s:reverse():gsub("(%d%d%d)", "%1."):reverse()
@@ -211,11 +221,7 @@ function Ui.clock(seconds: number): string
 	return string.format("%d:%02d", s // 60, s % 60)
 end
 
-function Ui.lerpColor(a: Color3, b: Color3, t: number): Color3
-	return a:Lerp(b, t)
-end
-
--- Tela base: ScreenGui + raiz com UIScale atrelado ao tamanho da janela
+------------------------------------------------------------------ telas
 export type Screen = { gui: GuiBase2d, root: Frame, scale: () -> number, setEnabled: (on: boolean) -> (), enabled: () -> boolean }
 
 function Ui.screen(name: string, order: number, ignoreInset: boolean?): Screen
@@ -223,13 +229,7 @@ function Ui.screen(name: string, order: number, ignoreInset: boolean?): Screen
 	local setEnabled: (on: boolean) -> ()
 	local isEnabled: () -> boolean
 	if testHost then
-		local f: Frame = Ui.new("Frame", {
-			Name = name,
-			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1),
-			ZIndex = order,
-			Parent = guiParent(),
-		})
+		local f: Frame = Ui.new("Frame", { Name = name, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = order, Parent = guiParent() })
 		gui = f
 		setEnabled = function(on)
 			f.Visible = on
@@ -255,12 +255,7 @@ function Ui.screen(name: string, order: number, ignoreInset: boolean?): Screen
 			return sg.Enabled
 		end
 	end
-	local root: Frame = Ui.new("Frame", {
-		Name = "Root",
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		Parent = gui,
-	})
+	local root: Frame = Ui.new("Frame", { Name = "Root", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
 	local uiScale: UIScale = Ui.new("UIScale", { Parent = root })
 	local current = 1
 	local function refresh()
@@ -285,7 +280,98 @@ function Ui.screen(name: string, order: number, ignoreInset: boolean?): Screen
 	}
 end
 
--- Botão de auditório: bala de goma com degrau escuro embaixo; a face afunda ao toque.
+------------------------------------------------------------------ adesivo
+-- Cartão de papel com contorno e sombra dura deslocada. Retorna o papel (onde vai o conteúdo).
+export type StickerOptions = {
+	size: UDim2,
+	position: UDim2?,
+	anchor: Vector2?,
+	color: Color3?,
+	rotation: number?,
+	radius: number?,
+	shadow: number?,
+	stroke: number?,
+	name: string?,
+	zindex: number?,
+}
+function Ui.sticker(parent: Instance, opt: StickerOptions): Frame
+	local sh = opt.shadow or 5
+	local holder: Frame = Ui.new("Frame", {
+		Name = opt.name or "Adesivo",
+		Size = opt.size,
+		Position = opt.position or UDim2.new(),
+		AnchorPoint = opt.anchor or Vector2.zero,
+		Rotation = opt.rotation or 0,
+		BackgroundTransparency = 1,
+		ZIndex = opt.zindex or 1,
+		Parent = parent,
+	})
+	local shadow: Frame = Ui.new("Frame", {
+		Name = "Sombra",
+		Size = UDim2.fromScale(1, 1),
+		Position = UDim2.fromOffset(sh * 0.6, sh),
+		BackgroundColor3 = C.Ink,
+		BackgroundTransparency = 0.25,
+		ZIndex = (opt.zindex or 1),
+		Parent = holder,
+	})
+	Ui.corner(shadow, opt.radius or 16)
+	local paper: Frame = Ui.new("Frame", {
+		Name = "Papel",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = opt.color or C.Cream,
+		ZIndex = (opt.zindex or 1) + 1,
+		Parent = holder,
+	})
+	Ui.corner(paper, opt.radius or 16)
+	Ui.stroke(paper, C.Ink, opt.stroke or 3)
+	return paper
+end
+
+-- Linhas de caderno no fundo de um papel (pauta azul + margem vermelha)
+function Ui.notebook(paper: Frame, spacing: number?)
+	local gap = spacing or 22
+	local lines: Frame = Ui.new("Frame", { Name = "Pauta", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = paper.ZIndex, Parent = paper })
+	for i = 1, 40 do
+		Ui.new("Frame", {
+			Size = UDim2.new(1, 0, 0, 1),
+			Position = UDim2.fromOffset(0, 10 + i * gap),
+			BackgroundColor3 = C.Sky,
+			BackgroundTransparency = 0.6,
+			BorderSizePixel = 0,
+			ZIndex = paper.ZIndex,
+			Parent = lines,
+		})
+	end
+	Ui.new("Frame", {
+		Size = UDim2.new(0, 2, 1, 0),
+		Position = UDim2.fromOffset(26, 0),
+		BackgroundColor3 = C.Tomato,
+		BackgroundTransparency = 0.5,
+		BorderSizePixel = 0,
+		ZIndex = paper.ZIndex,
+		Parent = lines,
+	})
+	Ui.corner(lines, 14)
+end
+
+-- Fita adesiva meio transparente "segurando" um cartão no canto
+function Ui.tape(paper: Instance, position: UDim2, rotation: number, color: Color3?)
+	Ui.new("Frame", {
+		Name = "Fita",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = position,
+		Size = UDim2.fromOffset(54, 18),
+		Rotation = rotation,
+		BackgroundColor3 = color or C.Egg,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		ZIndex = 30,
+		Parent = paper,
+	})
+end
+
+------------------------------------------------------------------ botão
 export type Button = {
 	root: Frame,
 	face: TextButton,
@@ -308,8 +394,11 @@ export type ButtonOptions = {
 	radius: number?,
 	depth: number?,
 	layoutOrder: number?,
+	rotation: number?,
 	onClick: (() -> ())?,
+	onDown: (() -> ())?,
 	sound: string?,
+	zindex: number?,
 }
 
 local function darker(c: Color3, k: number): Color3
@@ -319,51 +408,55 @@ end
 Ui.darker = darker
 
 function Ui.button(parent: Instance, opt: ButtonOptions): Button
-	local color = opt.color or C.HotPink
+	local color = opt.color or C.Egg
 	local depth = opt.depth or 6
 	local radius = opt.radius or 16
+	local z = opt.zindex or 1
 	local root: Frame = Ui.new("Frame", {
 		Name = "Btn_" .. opt.text:gsub("%W", ""),
 		Size = opt.size,
 		Position = opt.position or UDim2.new(),
 		AnchorPoint = opt.anchor or Vector2.zero,
-		BackgroundColor3 = darker(color, 0.5),
+		Rotation = opt.rotation or 0,
+		BackgroundColor3 = darker(color, 0.55),
 		LayoutOrder = opt.layoutOrder or 0,
+		ZIndex = z,
 		Parent = parent,
 	})
 	Ui.corner(root, radius)
-	Ui.stroke(root, C.Night, 3)
+	Ui.stroke(root, C.Ink, 3)
 	local face: TextButton = Ui.new("TextButton", {
 		Name = "Face",
 		Size = UDim2.new(1, 0, 1, -depth),
 		BackgroundColor3 = color,
 		AutoButtonColor = false,
 		Text = "",
+		ZIndex = z + 1,
 		Parent = root,
 	})
 	Ui.corner(face, radius)
-	Ui.gradient(face, Color3.new(1, 1, 1), Color3.fromRGB(222, 210, 232), 90)
-	-- brilho de bala na metade de cima
+	-- brilho de adesivo plastificado
 	local gloss: Frame = Ui.new("Frame", {
-		Name = "Gloss",
-		Size = UDim2.new(1, -14, 0.36, 0),
-		Position = UDim2.new(0, 7, 0, 4),
+		Name = "Brilho",
+		Size = UDim2.new(1, -16, 0.3, 0),
+		Position = UDim2.new(0, 8, 0, 4),
 		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = 0.72,
+		BackgroundTransparency = 0.65,
+		ZIndex = z + 1,
 		Parent = face,
 	})
 	Ui.corner(gloss, math.max(4, radius - 6))
 	local label = Ui.label(face, {
-		Size = UDim2.new(1, -14, 1, 0),
-		Position = UDim2.fromOffset(7, 0),
+		Size = UDim2.new(1, -12, 1, 0),
+		Position = UDim2.fromOffset(6, 0),
 		Text = opt.text,
 		Font = opt.font or Ui.Display,
 		TextSize = opt.textSize or 24,
-		TextColor3 = opt.textColor or C.Cream,
-		ZIndex = 2,
+		TextColor3 = opt.textColor or C.White,
+		ZIndex = z + 2,
 	})
 	Ui.fit(label, opt.textSize or 24)
-	Ui.textStroke(label, C.Night, 2.5)
+	Ui.textStroke(label, C.Ink, 2.5)
 
 	local isEnabled = true
 	local pressed = false
@@ -374,6 +467,10 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 	face.MouseButton1Down:Connect(function()
 		if isEnabled then
 			setPressed(true)
+			local cb = opt.onDown
+			if cb then
+				cb()
+			end
 		end
 	end)
 	face.MouseButton1Up:Connect(function()
@@ -384,11 +481,6 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 	face.MouseLeave:Connect(function()
 		if pressed then
 			setPressed(false)
-		end
-	end)
-	face.MouseEnter:Connect(function()
-		if isEnabled then
-			sfx("Hover")
 		end
 	end)
 	face.Activated:Connect(function()
@@ -404,7 +496,7 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 	end)
 
 	local current = color
-	local btn: Button = {
+	return {
 		root = root,
 		face = face,
 		label = label,
@@ -413,152 +505,106 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 		end,
 		setEnabled = function(on: boolean)
 			isEnabled = on
-			local c = if on then current else Color3.fromRGB(118, 106, 132)
+			local c = if on then current else Color3.fromRGB(150, 140, 160)
 			face.BackgroundColor3 = c
-			root.BackgroundColor3 = darker(c, 0.5)
-			label.TextTransparency = if on then 0 else 0.3
+			root.BackgroundColor3 = darker(c, 0.55)
+			label.TextTransparency = if on then 0 else 0.35
 		end,
 		setColor = function(c: Color3)
 			current = c
 			if isEnabled then
 				face.BackgroundColor3 = c
-				root.BackgroundColor3 = darker(c, 0.5)
+				root.BackgroundColor3 = darker(c, 0.55)
 			end
 		end,
 		enabled = function()
 			return isEnabled
 		end,
 	}
-	return btn
 end
 
--- Lâmpadas de camarim em volta de um quadro (bolinhas acesas nas bordas).
--- Retorna as lâmpadas para quem quiser fazê-las piscar em sequência.
-function Ui.bulbs(frame: GuiObject, color: Color3?, spacing: number?, size: number?): { Frame }
-	local out: { Frame } = {}
-	local gap = spacing or 26
-	local d = size or 7
-	-- medidas em pixels de referência: vale o tamanho fixo do quadro (Offset)
-	local w, h = frame.Size.X.Offset, frame.Size.Y.Offset
-	if w <= 0 or h <= 0 then
-		w, h = frame.AbsoluteSize.X, frame.AbsoluteSize.Y
-	end
-	local function add(x: number, y: number)
-		local b: Frame = Ui.new("Frame", {
-			Name = "Bulb",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(x, y),
-			Size = UDim2.fromOffset(d, d),
-			BackgroundColor3 = color or C.Butter,
-			ZIndex = (frame.ZIndex or 1) + 1,
-			Parent = frame,
-		})
-		Ui.round(b)
-		Ui.stroke(b, Color3.fromRGB(255, 255, 255), 1.5, 0.35)
-		table.insert(out, b)
-	end
-	local nx = math.max(2, math.floor(w / gap))
-	for i = 0, nx do
-		local x = 10 + (w - 20) * i / nx
-		add(x, 0)
-		add(x, h)
-	end
-	local ny = math.max(1, math.floor(h / gap))
-	for i = 1, ny - 1 do
-		local y = h * i / ny
-		add(0, y)
-		add(w, y)
-	end
-	return out
-end
-
--- Pisca as lâmpadas em corrente (uma sim, uma não), enquanto o quadro existir.
-function Ui.chase(bulbs: { Frame }, on: Color3, off: Color3, period: number?)
-	task.spawn(function()
-		local phase = 0
-		while #bulbs > 0 and bulbs[1].Parent do
-			phase += 1
-			for i, b in bulbs do
-				b.BackgroundColor3 = if (i + phase) % 2 == 0 then on else off
-			end
-			task.wait(period or 0.35)
-		end
-	end)
-end
-
--- Bolinha vermelha + "AO VIVO" (a gravação nunca para)
-function Ui.liveTag(parent: Instance, props: { [string]: any }?): Frame
-	local tag: Frame = Ui.new("Frame", {
-		Name = "AoVivo",
-		Size = UDim2.fromOffset(92, 24),
-		BackgroundColor3 = C.Danger,
-		Parent = parent,
-	})
-	if props then
-		for k, v in props do
-			(tag :: any)[k] = v
-		end
-	end
-	Ui.round(tag)
-	Ui.stroke(tag, C.Night, 2.5)
-	local dot: Frame = Ui.new("Frame", {
-		Name = "Dot",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 8, 0.5, 0),
-		Size = UDim2.fromOffset(9, 9),
-		BackgroundColor3 = C.Cream,
-		Parent = tag,
-	})
-	Ui.round(dot)
-	Ui.fit(Ui.label(tag, {
-		Position = UDim2.fromOffset(21, 3),
-		Size = UDim2.new(1, -28, 1, -6),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Font = Ui.BodyBold,
-		TextSize = 13,
-		Text = "AO VIVO",
-		TextColor3 = C.Cream,
-	}), 13)
-	task.spawn(function()
-		while tag.Parent do
-			dot.BackgroundTransparency = if dot.BackgroundTransparency < 0.5 then 0.85 else 0
-			task.wait(0.55)
-		end
-	end)
-	return tag
-end
-
--- Cartão de TV: fundo de veludo escuro, moldura rosa acesa e filete creme por dentro
-export type Panel = { frame: Frame, body: Frame, title: TextLabel, close: Button? }
-
-function Ui.plaque(parent: Instance, size: UDim2, props: { [string]: any }?): Frame
-	local f: Frame = Ui.new("Frame", {
-		Size = size,
-		BackgroundColor3 = C.Velvet,
-		BackgroundTransparency = 0.04,
-		Parent = parent,
-	})
+------------------------------------------------------------------ ícones desenhados (sem imagem externa)
+-- Moeda: disco dourado com borda e um "$" de bolinha
+function Ui.coin(parent: Instance, size: number, props: { [string]: any }?): Frame
+	local f: Frame = Ui.new("Frame", { Name = "Moeda", Size = UDim2.fromOffset(size, size), BackgroundColor3 = C.Gold, Parent = parent })
 	if props then
 		for k, v in props do
 			(f :: any)[k] = v
 		end
 	end
-	Ui.corner(f, 16)
-	Ui.stroke(f, C.HotPink, 3)
-	Ui.gradient(f, Color3.fromRGB(255, 255, 255), Color3.fromRGB(96, 80, 120), 90)
-	local inner: Frame = Ui.new("Frame", {
-		Name = "Inner",
-		Size = UDim2.new(1, -10, 1, -10),
-		Position = UDim2.fromOffset(5, 5),
-		BackgroundTransparency = 1,
-		ZIndex = 0,
-		Parent = f,
-	})
-	Ui.corner(inner, 12)
-	Ui.stroke(inner, C.Cream, 1, 0.8)
+	Ui.round(f)
+	Ui.stroke(f, C.Ink, math.max(1.5, size / 12))
+	Ui.gradient(f, Color3.fromRGB(255, 240, 160), C.EggDeep, 35)
+	local inner: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), BackgroundTransparency = 1, Parent = f })
+	Ui.round(inner)
+	Ui.stroke(inner, Color3.fromRGB(255, 250, 220), math.max(1, size / 18), 0.2)
+	local t = Ui.label(f, { Size = UDim2.fromScale(1, 1), Text = "$", Font = Ui.Display, TextColor3 = C.EggDeep, ZIndex = f.ZIndex + 1 })
+	Ui.fit(t, size * 0.7)
 	return f
 end
-Ui.card = Ui.plaque
+
+-- Punho: luva redonda vermelha (Força)
+function Ui.fist(parent: Instance, size: number, color: Color3?, props: { [string]: any }?): Frame
+	local f: Frame = Ui.new("Frame", { Name = "Punho", Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Parent = parent })
+	if props then
+		for k, v in props do
+			(f :: any)[k] = v
+		end
+	end
+	local col = color or C.Tomato
+	local ball: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.86, 0.72), Position = UDim2.fromScale(0.07, 0.02), BackgroundColor3 = col, ZIndex = f.ZIndex, Parent = f })
+	Ui.corner(ball, math.floor(size * 0.3))
+	Ui.stroke(ball, C.Ink, math.max(1.5, size / 14))
+	local cuff: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.6, 0.26), Position = UDim2.fromScale(0.2, 0.72), BackgroundColor3 = C.Cream, ZIndex = f.ZIndex, Parent = f })
+	Ui.corner(cuff, math.floor(size * 0.08))
+	Ui.stroke(cuff, C.Ink, math.max(1.5, size / 14))
+	local thumb: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.3, 0.36), Position = UDim2.fromScale(0.0, 0.3), BackgroundColor3 = darker(col, 0.85), ZIndex = f.ZIndex + 1, Parent = f })
+	Ui.round(thumb)
+	Ui.stroke(thumb, C.Ink, math.max(1, size / 18))
+	Ui.new("Frame", { Size = UDim2.fromScale(0.28, 0.12), Position = UDim2.fromScale(0.5, 0.12), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.4, ZIndex = f.ZIndex + 1, Parent = ball })
+	return f
+end
+
+-- Raio: Pique (tênis)
+function Ui.bolt(parent: Instance, size: number, color: Color3?, props: { [string]: any }?): Frame
+	local f: Frame = Ui.new("Frame", { Name = "Raio", Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Parent = parent })
+	if props then
+		for k, v in props do
+			(f :: any)[k] = v
+		end
+	end
+	local col = color or C.Sky
+	for i, spec in { { 0.52, 0.0, 0.22, 0.6, 18 }, { 0.3, 0.42, 0.22, 0.6, 18 } } do
+		local seg: Frame = Ui.new("Frame", {
+			Position = UDim2.fromScale(spec[1], spec[2]),
+			Size = UDim2.fromScale(spec[3], spec[4]),
+			Rotation = spec[5],
+			BackgroundColor3 = col,
+			ZIndex = f.ZIndex + i,
+			Parent = f,
+		})
+		Ui.corner(seg, 3)
+		Ui.stroke(seg, C.Ink, math.max(1.5, size / 14))
+	end
+	return f
+end
+
+-- Ovo pequeno (raridade)
+function Ui.egg(parent: Instance, size: number, color: Color3, props: { [string]: any }?): Frame
+	local f: Frame = Ui.new("Frame", { Name = "Ovo", Size = UDim2.fromOffset(size * 0.8, size), BackgroundColor3 = color, Parent = parent })
+	if props then
+		for k, v in props do
+			(f :: any)[k] = v
+		end
+	end
+	Ui.corner(f, math.floor(size * 0.42))
+	Ui.stroke(f, C.Ink, math.max(1.5, size / 14))
+	Ui.new("Frame", { Size = UDim2.fromScale(0.22, 0.18), Position = UDim2.fromScale(0.22, 0.18), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.3, ZIndex = f.ZIndex + 1, Parent = f })
+	return f
+end
+
+------------------------------------------------------------------ janelas
+export type Panel = { frame: Frame, body: Frame, title: TextLabel, close: Button? }
 
 local modalLayer: Frame? = nil
 local openModal: Panel? = nil
@@ -567,10 +613,10 @@ local modalClosed: { [Frame]: () -> () } = {}
 
 function Ui.setModalLayer(layer: Frame)
 	modalLayer = layer
-	local scrim: Frame = Ui.new("TextButton", {
+	local scrim = Ui.new("TextButton", {
 		Name = "Scrim",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = C.Night,
+		BackgroundColor3 = C.Ink,
 		BackgroundTransparency = 1,
 		Text = "",
 		AutoButtonColor = false,
@@ -579,80 +625,68 @@ function Ui.setModalLayer(layer: Frame)
 		Parent = layer,
 	})
 	modalScrim = scrim
-	;(scrim :: any).Activated:Connect(function()
+	scrim.Activated:Connect(function()
 		Ui.closeModal()
 	end)
 end
 
--- Janela: cartão de TV com lâmpadas de camarim e uma plaquinha de título torta "colada" no topo
+-- Folha de caderno arrancada: papel pautado, etiqueta de título colada torta e fita no canto
 function Ui.panel(title: string, size: Vector2, accent: Color3?, onClose: (() -> ())?): Panel
 	local layer = modalLayer
 	assert(layer, "camada de janelas não criada")
-	local color = accent or C.HotPink
-	local frame = Ui.plaque(layer, UDim2.fromOffset(size.X, size.Y), {
+	local color = accent or C.Egg
+	local holder: Frame = Ui.new("Frame", {
 		Name = "Panel_" .. title:gsub("%W", ""),
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.54),
+		Position = UDim2.fromScale(0.5, 0.53),
+		Size = UDim2.fromOffset(size.X, size.Y),
+		BackgroundTransparency = 1,
 		Visible = false,
 		ZIndex = 5,
+		Parent = layer,
 	})
-	local st = frame:FindFirstChildOfClass("UIStroke")
-	if st then
-		st.Color = color
-	end
-	local lamps = Ui.bulbs(frame, C.Butter, 30, 7)
-	for _, b in lamps do
-		b.ZIndex = 6
-	end
-	Ui.chase(lamps, C.Butter, Color3.fromRGB(150, 110, 70), 0.45)
-	local ribbon: Frame = Ui.new("Frame", {
-		Name = "Ribbon",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.fromOffset(22, 2),
-		Size = UDim2.fromOffset(math.min(size.X - 110, 40 + #title * 17), 44),
-		Rotation = -2.5,
-		BackgroundColor3 = color,
-		ZIndex = 7,
-		Parent = frame,
+	local paper = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Paper, rotation = -0.6, radius = 18, shadow = 8, zindex = 5 })
+	Ui.notebook(paper, 26)
+	Ui.tape(paper, UDim2.new(1, -18, 0, 6), 38, color)
+	local tag = Ui.sticker(holder, {
+		size = UDim2.fromOffset(math.min(size.X - 120, 46 + utf8.len(title) :: number * 16), 46),
+		position = UDim2.fromOffset(18, -18),
+		color = color,
+		rotation = -3,
+		radius = 12,
+		shadow = 4,
+		zindex = 8,
 	})
-	Ui.corner(ribbon, 12)
-	Ui.stroke(ribbon, C.Night, 3)
-	Ui.gradient(ribbon, Color3.new(1, 1, 1), Color3.fromRGB(220, 205, 230), 90)
-	local titleLabel = Ui.label(ribbon, {
-		Size = UDim2.fromScale(1, 1),
-		Text = title,
-		Font = Ui.Display,
-		TextSize = 28,
-		ZIndex = 8,
-	})
-	Ui.textStroke(titleLabel, C.Night, 3)
+	local titleLabel = Ui.label(tag, { Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), Text = title, Font = Ui.Display, TextSize = 28, TextColor3 = C.White, ZIndex = 10 })
+	Ui.fit(titleLabel, 28)
+	Ui.textStroke(titleLabel, C.Ink, 3)
 	local body: Frame = Ui.new("Frame", {
 		Name = "Body",
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(20, 34),
-		Size = UDim2.new(1, -40, 1, -50),
-		ZIndex = 6,
-		Parent = frame,
+		Position = UDim2.fromOffset(20, 38),
+		Size = UDim2.new(1, -40, 1, -52),
+		ZIndex = 7,
+		Parent = holder,
 	})
-	local panel: Panel = { frame = frame, body = body, title = titleLabel, close = nil }
-	local close = Ui.button(frame, {
+	local panel: Panel = { frame = holder, body = body, title = titleLabel, close = nil }
+	local close = Ui.button(holder, {
 		text = "X",
-		color = C.Danger,
-		size = UDim2.fromOffset(46, 46),
-		position = UDim2.new(1, 14, 0, -16),
+		color = C.Tomato,
+		size = UDim2.fromOffset(46, 48),
+		position = UDim2.new(1, 12, 0, -18),
 		anchor = Vector2.new(1, 0),
 		textSize = 24,
 		radius = 23,
 		depth = 5,
 		sound = "Close",
+		zindex = 12,
 		onClick = function()
 			Ui.closeModal()
 		end,
 	})
-	close.root.ZIndex = 9
 	panel.close = close
 	if onClose then
-		modalClosed[frame] = onClose
+		modalClosed[holder] = onClose
 	end
 	return panel
 end
@@ -670,10 +704,10 @@ function Ui.openModal(panel: Panel)
 	local f = panel.frame
 	f.Visible = true
 	local s = Ui.scaleOf(f)
-	s.Scale = 0.6
+	s.Scale = 0.55
+	f.Rotation = -8
 	Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
-	f.Position = UDim2.fromScale(0.5, 0.6)
-	Ui.tween(f, Ui.SMOOTH, { Position = UDim2.fromScale(0.5, 0.52) })
+	Ui.tween(f, Ui.BOUNCY, { Rotation = 0 })
 	local scrim = modalScrim
 	if scrim then
 		scrim.Visible = true
@@ -692,14 +726,16 @@ function Ui.closeModal(silent: boolean?)
 	end
 	local f = current.frame
 	local s = Ui.scaleOf(f)
-	local t = Ui.tween(s, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.7 })
+	local t = Ui.tween(s, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.6 })
+	Ui.tween(f, TweenInfo.new(0.16), { Rotation = 6 })
 	t.Completed:Once(function()
 		if openModal ~= current then
 			f.Visible = false
+			f.Rotation = 0
 		end
 	end)
 	local scrim = modalScrim
-	if scrim and not silent then
+	if scrim then
 		local ts = Ui.tween(scrim, Ui.FAST, { BackgroundTransparency = 1 })
 		ts.Completed:Once(function()
 			if not openModal then
@@ -721,72 +757,53 @@ function Ui.anyModalOpen(): boolean
 	return openModal ~= nil
 end
 
--- ícone de Aplauso: ficha dourada com brilho de quatro pontas (sem imagem externa)
-function Ui.spark(parent: Instance, size: number, props: { [string]: any }?): Frame
-	local holder: Frame = Ui.new("Frame", {
-		Name = "Spark",
-		Size = UDim2.fromOffset(size, size),
+-- Mostra um modelo 3D girando dentro de um quadro (loja, álbum, card de nascimento)
+function Ui.viewport(parent: Instance, model: Model?, props: { [string]: any }?, spin: boolean?): ViewportFrame
+	local vp: ViewportFrame = Ui.new("ViewportFrame", {
 		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		LightColor = Color3.fromRGB(255, 244, 226),
+		LightDirection = Vector3.new(-1, -1.4, -0.8),
+		Ambient = Color3.fromRGB(170, 160, 180),
 		Parent = parent,
 	})
 	if props then
 		for k, v in props do
-			(holder :: any)[k] = v
+			(vp :: any)[k] = v
 		end
 	end
-	local coin: Frame = Ui.new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.86, 0.86),
-		BackgroundColor3 = C.Gold,
-		Parent = holder,
-	})
-	Ui.round(coin)
-	Ui.stroke(coin, C.Night, math.max(1.5, size / 14))
-	Ui.gradient(coin, Color3.fromRGB(255, 240, 180), C.AmberDeep, 30)
-	local ring: Frame = Ui.new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.7, 0.7),
-		BackgroundTransparency = 1,
-		Parent = coin,
-	})
-	Ui.round(ring)
-	Ui.stroke(ring, Color3.fromRGB(255, 246, 210), math.max(1, size / 22), 0.2)
-	-- brilho de quatro pontas: raios que somem nas pontas, um par grande e um pequeno girado
-	for k, rot in { 0, 90, 45, 135 } do
-		local long = if k <= 2 then 0.78 else 0.42
-		local ray: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.16, long),
-			Rotation = rot,
-			BackgroundColor3 = Color3.new(1, 1, 1),
-			Parent = coin,
-		})
-		Ui.round(ray)
-		local g = Ui.gradient(ray, Color3.new(1, 1, 1), Color3.new(1, 1, 1), 90)
-		g.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.9),
-			NumberSequenceKeypoint.new(0.5, 0),
-			NumberSequenceKeypoint.new(1, 0.9),
-		})
+	local cam: Camera = Ui.new("Camera", { FieldOfView = 30, Parent = vp })
+	vp.CurrentCamera = cam
+	if model then
+		local m = model:Clone()
+		m.Parent = vp
+		local cf, size = m:GetBoundingBox()
+		local radius = size.Magnitude / 2
+		local dist = radius / math.tan(math.rad(15)) * 1.05
+		local center = cf.Position
+		local function place(angle: number)
+			local dir = Vector3.new(math.sin(angle), 0.32, -math.cos(angle)).Unit
+			cam.CFrame = CFrame.lookAt(center + dir * dist, center)
+		end
+		place(0.35)
+		if spin then
+			task.spawn(function()
+				local a = 0.35
+				while vp.Parent do
+					a += 0.03
+					place(a)
+					task.wait(1 / 30)
+				end
+			end)
+		end
 	end
-	return holder
+	return vp
 end
 
--- cores de uma sequência para mostrar rastros como amostra
-function Ui.swatch(parent: Instance, a: Color3, b: Color3, size: UDim2): Frame
-	local f: Frame = Ui.new("Frame", {
-		Size = size,
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		ClipsDescendants = true,
-		Parent = parent,
-	})
-	Ui.corner(f, 10)
-	Ui.stroke(f, C.Night, 2)
-	Ui.gradient(f, a, b, 0)
-	return f
+-- Sinal de quadro: RenderStepped no jogo; Heartbeat nos testes de foto (rodam no servidor)
+function Ui.renderStep(): RBXScriptSignal
+	local RunService = game:GetService("RunService")
+	return if RunService:IsClient() then RunService.RenderStepped else RunService.Heartbeat
 end
 
 function Ui.serverNow(): number

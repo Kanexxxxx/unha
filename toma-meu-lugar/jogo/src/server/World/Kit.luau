@@ -1,8 +1,6 @@
 --!strict
--- Kit de modelagem do estúdio. Peças pequenas e reutilizáveis que dão acabamento de cenário de TV:
--- plataformas com canto arredondado e fita de LED, grades, lâmpadas de letreiro, treliças,
--- refletores, telões com tela de verdade (SurfaceGui), cortinas e manequins.
--- Regra da casa: nada de caixa crua à vista. Toda forma tem borda, friso ou luz.
+-- Kit de modelagem: peças pequenas e reutilizáveis (bolas, tubos, cunhas, anéis, caixas arredondadas).
+-- Regra da casa: nada de caixa crua à vista. Toda forma tem borda arredondada, friso ou contraste.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,23 +8,52 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 local Kit = {}
 
--- Paleta do programa: pastel por cima, escuro e metálico por baixo, vermelho só para perigo.
+-- Paleta do Quintal (vem de Config.Colors) mais os tons de material de construção
+local CC = Config.Colors
 local P = {
-	Night = Color3.fromRGB(21, 19, 43),
-	Deep = Color3.fromRGB(12, 11, 26),
-	Velvet = Color3.fromRGB(58, 24, 66),
-	Pink = Color3.fromRGB(255, 158, 196),
-	HotPink = Color3.fromRGB(255, 79, 154),
-	Mint = Color3.fromRGB(142, 240, 210),
-	Lilac = Color3.fromRGB(184, 161, 255),
-	Butter = Color3.fromRGB(255, 229, 143),
-	Sky = Color3.fromRGB(155, 216, 255),
-	Cream = Color3.fromRGB(255, 244, 230),
-	Gold = Color3.fromRGB(232, 185, 90),
-	Steel = Color3.fromRGB(107, 104, 128),
-	Graphite = Color3.fromRGB(44, 42, 58),
-	Danger = Config.Colors.Danger,
-	White = Color3.fromRGB(246, 244, 250),
+	Ink = CC.Ink,
+	Cream = CC.Cream,
+	Paper = CC.Paper,
+	Egg = CC.Egg,
+	EggDeep = CC.EggDeep,
+	Tomato = CC.Tomato,
+	TomatoDeep = CC.TomatoDeep,
+	Turquoise = CC.Turquoise,
+	TurquoiseDeep = CC.TurquoiseDeep,
+	Grass = CC.Grass,
+	GrassDeep = CC.GrassDeep,
+	Sky = CC.Sky,
+	SkyDeep = CC.SkyDeep,
+	Tile = CC.Tile,
+	Lilac = CC.Lilac,
+	Pink = CC.Pink,
+	Gold = CC.Gold,
+	White = Color3.fromRGB(250, 250, 246),
+	Wood = Color3.fromRGB(196, 132, 78),
+	WoodDark = Color3.fromRGB(132, 82, 48),
+	WoodLight = Color3.fromRGB(232, 184, 120),
+	Straw = Color3.fromRGB(236, 196, 104),
+	StrawDark = Color3.fromRGB(196, 146, 62),
+	Dirt = Color3.fromRGB(150, 98, 62),
+	DirtDark = Color3.fromRGB(104, 66, 44),
+	Rock = Color3.fromRGB(150, 132, 120),
+	Concrete = Color3.fromRGB(214, 206, 194),
+	Plaster = Color3.fromRGB(246, 226, 196),
+	Steel = Color3.fromRGB(176, 182, 196),
+	Chrome = Color3.fromRGB(226, 232, 240),
+	Graphite = Color3.fromRGB(62, 58, 74),
+	Leaf = Color3.fromRGB(74, 176, 70),
+	LeafDeep = Color3.fromRGB(38, 120, 56),
+	Mango = Color3.fromRGB(255, 170, 40),
+	Water = Color3.fromRGB(80, 190, 240),
+	-- nomes antigos usados por peças do kit
+	Night = CC.Ink,
+	Deep = CC.Ink,
+	Velvet = CC.InkSoft,
+	HotPink = CC.Pink,
+	Mint = CC.Turquoise,
+	Butter = CC.Egg,
+	Danger = CC.Tomato,
 }
 Kit.P = P
 
@@ -389,6 +416,63 @@ function Kit.triangle(parent: Instance, a: Vector3, b: Vector3, c: Vector3, thic
 	local w1 = Kit.wedge(parent, Vector3.new(thick, height, math.abs(ab:Dot(back))), CFrame.fromMatrix((a + b) / 2, right, up, back), color, material, props)
 	local w2 = Kit.wedge(parent, Vector3.new(thick, height, math.abs(ac:Dot(back))), CFrame.fromMatrix((a + c) / 2, -right, up, -back), color, material, props)
 	return { w1, w2 }
+end
+
+-- Elipsoide (bola esticada): peça com SpecialMesh de esfera. Colisão é a caixa da peça.
+function Kit.ellipsoid(parent: Instance, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material?, props: Props?): Part
+	local x = Kit.part(parent, size, cf, color, material, props)
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.Sphere
+	m.Parent = x
+	return x
+end
+
+-- Caixa com todas as arestas arredondadas (raio r). `cf` é o centro.
+function Kit.pillBox(parent: Instance, size: Vector3, cf: CFrame, r: number, color: Color3, material: Enum.Material?, props: Props?): { BasePart }
+	local out: { BasePart } = {}
+	r = math.min(r, size.X / 2 - 0.01, size.Y / 2 - 0.01, size.Z / 2 - 0.01)
+	local hx, hy, hz = size.X / 2 - r, size.Y / 2 - r, size.Z / 2 - r
+	local mat = material or Enum.Material.SmoothPlastic
+	table.insert(out, Kit.part(parent, Vector3.new(size.X, hy * 2, hz * 2), cf, color, mat, props))
+	table.insert(out, Kit.part(parent, Vector3.new(hx * 2, size.Y, hz * 2), cf, color, mat, props))
+	table.insert(out, Kit.part(parent, Vector3.new(hx * 2, hy * 2, size.Z), cf, color, mat, props))
+	for _, sx in { -1, 1 } do
+		for _, sy in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				table.insert(out, Kit.ball(parent, r * 2, (cf * CFrame.new(sx * hx, sy * hy, sz * hz)).Position, color, mat, props))
+			end
+			-- arestas ao longo de Z
+			table.insert(out, Kit.cyl(parent, hz * 2, r * 2, cf * CFrame.new(sx * hx, sy * hy, 0) * CFrame.Angles(0, math.rad(90), 0), color, mat, props))
+			-- ao longo de X
+			table.insert(out, Kit.cyl(parent, hx * 2, r * 2, cf * CFrame.new(0, sx * hy, sy * hz), color, mat, props))
+			-- ao longo de Y
+			table.insert(out, Kit.cyl(parent, hy * 2, r * 2, cf * CFrame.new(sx * hx, 0, sy * hz) * CFrame.Angles(0, 0, math.rad(90)), color, mat, props))
+		end
+	end
+	return out
+end
+
+-- Solda rígida que segue na hora (Weld com C0), sem esperar a física; `part` fica presa em `to`
+function Kit.weld(part: BasePart, to: BasePart): Weld
+	local w = Instance.new("Weld")
+	w.Part0 = to
+	w.Part1 = part
+	w.C0 = to.CFrame:Inverse() * part.CFrame
+	w.Parent = part
+	return w
+end
+
+-- Olho de desenho animado olhando para -Z local de `cf` (frente): branco, pupila e brilho.
+-- `look` desloca a pupila (-1..1 em X e Y).
+function Kit.eye(parent: Instance, cf: CFrame, d: number, look: Vector2?, pupilColor: Color3?): Model
+	local m = Kit.model(parent, "Eye")
+	local lk = look or Vector2.zero
+	local white = Kit.ellipsoid(m, Vector3.new(d, d * 1.12, d * 0.55), cf, P.White, Enum.Material.SmoothPlastic, { Name = "White", CanCollide = false, CanQuery = false, CanTouch = false })
+	local pupilCF = cf * CFrame.new(lk.X * d * 0.16, lk.Y * d * 0.16, -d * 0.2)
+	Kit.ellipsoid(m, Vector3.new(d * 0.56, d * 0.66, d * 0.3), pupilCF, pupilColor or P.Ink, Enum.Material.SmoothPlastic, { Name = "Pupil", CanCollide = false, CanQuery = false, CanTouch = false })
+	Kit.ball(m, d * 0.2, (pupilCF * CFrame.new(d * 0.1, d * 0.14, -d * 0.1)).Position, P.White, Enum.Material.Neon, { Name = "Shine", CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+	m.PrimaryPart = white
+	return m
 end
 
 return Kit

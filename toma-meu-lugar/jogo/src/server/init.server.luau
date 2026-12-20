@@ -8,7 +8,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 Net.init()
 
 local Systems = script.Systems
-local ORDER = { "PlayerData", "Economy", "Monetization", "Cosmetics", "Bots", "Rounds", "Leaderboard" }
+local ORDER = { "PlayerData", "Economy", "Monetization", "World", "Nests", "Thieves", "Combat", "Body" }
 
 type System = { init: (() -> ())?, start: (() -> ())? }
 
@@ -42,4 +42,4 @@ for _, entry in loaded do
 end
 
 ReplicatedStorage:SetAttribute("ServerReady", true)
-print("[Boot] Toma Meu Lugar pronto")
+print("[Boot] Soco no Ninho pronto")
