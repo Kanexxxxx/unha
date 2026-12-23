@@ -99,6 +99,18 @@ def fogueira():  # fogueira de São João: toras cruzadas em quadrado, pedra em 
     S.ell((0, .2, 0), (.95, .3, .95), 'ff7a1f', k=.0); S.paint(lambda P: np.maximum(np.sin(P[:, 0] * 11) * np.sin(P[:, 2] * 11) - .1, np.hypot(rad(P), P[:, 1]) - .98), '5a1c12', soft=.1)
     for i in range(13): a = i * TAU / 13; S.ell((np.cos(a) * 2.05, .16, np.sin(a) * 2.05), (.42, .3 + .06 * (i % 3), .58), ['9a958c', '8c8880', 'aaa498'][i % 3], k=.0, R=rotm(ry=-a))
     return S
+@reg
+def canastra():  # canastra de palha trançada do porão, com correia de couro (aberta em cima)
+    S = Sculpt('canastra'); S.rbox((0, .72, 0), (1.3, .72, .82), .16, 'd9a955', k=0); S.carve(lambda P: d_rbox(P, V(0, 1.0, 0), V(1.12, .85, .64), .1), '5a3420', k=.03)
+    S.paint(lambda P: np.where(P[:, 1] < 1.38, np.sin((P[:, 0] + P[:, 2]) * 17) * np.sin(P[:, 1] * 17) - .05, 9), 'b9803a', soft=.25)
+    for x in (-.75, .75): S.rbox((x, .72, 0), (.13, .75, .87), .06, '7c3f24', k=.0); S.rbox((x, 1.12, -.88), (.18, .15, .05), .04, 'f2c14a', k=0)
+    S.torus((0, 1.4, 0), .01, .001, 'd9a955', k=0); [S.torus((s * 1.34, .85, 0), .24, .07, '7c3f24', k=.02, R=rotm(rz=1.57)) for s in (1, -1)]
+    [S.ell((x, 1.05 + .16 * (i % 2), z), (.24, .2, .24), q, k=0) for i, (x, z, q) in enumerate(((-.7, -.2, 'f2c14a'), (-.2, .15, 'ffd86a'), (.3, -.15, 'f2c14a'), (.75, .2, 'ffd86a'), (.05, -.3, 'fff4dc')))]; return S
+@reg
+def canastratampa():  # tampa abaulada; dobradiça atrás (z = +.82, y = 0)
+    S = Sculpt('canastratampa'); S.add(lambda P: np.maximum(np.maximum(np.hypot(P[:, 1] * 1.25, P[:, 2]) - .9, np.abs(P[:, 0]) - 1.32), -P[:, 1]) - .04, 'e2b560', 0); S.paint(lambda P: np.sin((P[:, 0] + np.arctan2(P[:, 1], P[:, 2]) * .9) * 17) * np.sin((P[:, 0] - np.arctan2(P[:, 1], P[:, 2]) * .9) * 17) - .05, 'c08a40', soft=.25)
+    for x in (-.75, .75): S.add(lambda P, x=x: np.maximum(np.maximum(np.hypot(P[:, 1] * 1.25, P[:, 2]) - .97, np.abs(P[:, 0] - x) - .12), -P[:, 1]) - .02, '7c3f24', 0)
+    S.rbox((0, .02, -.94), (.22, .24, .07), .05, 'f2c14a', k=0); S.ell((0, -.02, -1.0), (.07, .1, .05), '3a2a20', k=0); return S
 if __name__ == '__main__':
     for nm in sys.argv[1:]:
         S = C[nm](); out = {'ilha_' + nm: S.build('out/ilha_' + nm, step=float(os.environ.get('STEP', .06)), faces=int(os.environ.get('FACES', 9000)), tex=int(os.environ.get('TEX', 1024)))}

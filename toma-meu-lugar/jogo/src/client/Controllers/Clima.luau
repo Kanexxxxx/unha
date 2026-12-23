@@ -26,6 +26,7 @@ local Vida = require(script.Parent.Vida)
 
 local Clima = {}
 Clima.sheltered = false
+Clima.indoors = false -- quem liga é Casas
 Clima.region = "quintal"
 
 local rgb = Color3.fromRGB
@@ -809,7 +810,7 @@ local function tick(t: number, eye: Vector3, dt: number)
 	-- telhado, copa ou caverna em cima da cabeça?
 	local char = root and root.Parent
 	under.FilterDescendantsInstances = if char then { folder, char } else { folder }
-	Clima.sheltered = Workspace:Raycast(me + Vector3.new(0, 2, 0), Vector3.new(0, 70, 0), under) ~= nil
+	Clima.sheltered = Clima.indoors or Workspace:Raycast(me + Vector3.new(0, 2, 0), Vector3.new(0, 70, 0), under) ~= nil
 	light(t, mixNow)
 	local cold = Clima.region == "freezer" -- no freezer a chuva vira neve grossa
 	local rain = if Clima.sheltered or cold then 0 else mixNow.chuva

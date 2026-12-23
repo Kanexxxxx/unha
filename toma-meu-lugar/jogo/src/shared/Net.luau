@@ -23,6 +23,7 @@ export type RemoteName =
 	| "Travel" -- C→S: atravessar uma porta (id da região de destino)
 	| "Mate" -- C→S: quem anda com você (id do Treco, "" = ninguém)
 	| "Fair" -- C→S: quermesse ("ovo" número | "roda" | "moringa" id)
+	| "Bau" -- S→C: canastra do porão
 	| "FairBack" -- S→C: o que deu (tipo, dados)
 	| "Warp" -- S→C: a porta deixou passar? (sim/não, região)
 	| "Fly" -- S→C: a luva te arremessou (ilha, volta?, de, para, segundos)
@@ -49,6 +50,7 @@ local NAMES: { RemoteName } = {
 	"Travel",
 	"Mate",
 	"Fair",
+	"Bau",
 	"FairBack",
 	"Warp",
 	"Fly",

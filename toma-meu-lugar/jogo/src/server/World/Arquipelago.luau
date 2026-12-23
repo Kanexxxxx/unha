@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Relevo = require(ReplicatedStorage.Shared.Relevo)
+local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
 local TrecoModels = require(script.Parent.TrecoModels)
 local MeshIds = require(script.Parent.TrecoMeshIds)
@@ -97,6 +98,17 @@ local function spots(info: Info, list: { { number } })
 		table.insert(info.spots, ground(info, s[1], s[2]))
 		table.insert(info.used, { s[1], s[2], 5 })
 	end
+end
+
+-- perto demais de um canto de ovo?
+local function onSpot(info: Info, x: number, z: number, r: number): boolean
+	for _, p in info.spots do
+		local l = info.frame:PointToObjectSpace(p)
+		if (l.X - x) ^ 2 + (l.Z - z) ^ 2 < r * r then
+			return true
+		end
+	end
+	return false
 end
 
 ---------------------------------------------------------------- miudezas
@@ -199,6 +211,7 @@ function BUILD.feira(info)
 	local off = function(x: number, z: number): boolean
 		return math.abs(x) > 32 or z > 92
 	end
+	Casinhas.build(info.ilha, info.frame, info.used, info.model)
 	groups(info, 15, {
 		{ key = "mesabar", k = 1.75 },
 		{ key = "sacofeijao", k = 1.7, soco = true },
@@ -229,21 +242,22 @@ function BUILD.igarape(info)
 	end
 	put(info, "canoa", 30, -62, 2.1, { yaw = 35, y = Relevo.WATER - 0.9, bob = "agua" })
 	put(info, "canoa", -40, 44, 2.1, { yaw = 110, y = Relevo.WATER - 0.9, bob = "agua" })
+	spots(info, { { -20, 28 }, { 21, 22 }, { 2, 48 }, { -46, -24 }, { 48, -6 }, { 38, 60 }, { -100, 20 }, { 100, 24 }, { 40, 94 }, { -44, 92 } })
 	for i = 1, 20 do
 		local a = i / 20 * math.pi * 2 + 0.2
 		local r = rng:NextNumber(96, 116)
 		local x, z = math.cos(a) * r, math.sin(a) * r
-		if not (math.abs(x) < 26 and z < 0) and (x - 44) ^ 2 + (z + 92) ^ 2 > 440 then
+		if not (math.abs(x) < 26 and z < 0) and (x - 44) ^ 2 + (z + 92) ^ 2 > 440 and not onSpot(info, x, z, 10) then
 			put(info, "acaizeiro", x, z, rng:NextNumber(2, 3), { yaw = rng:NextNumber(0, 360), bob = "folha" })
 		end
 	end
 	for _, p in { { 40, 66 }, { 46, 70 }, { -50, -2 }, { 66, 16 } } do
 		put(info, "acaizeiro", p[1], p[2], 1.9, { yaw = p[1] * 9, bob = "folha" })
 	end
-	spots(info, { { -20, 28 }, { 21, 22 }, { 2, 48 }, { -46, -24 }, { 48, -6 }, { 38, 60 }, { -100, 20 }, { 100, 24 }, { 40, 94 }, { -44, 92 } })
 	local dry = function(x: number, z: number): boolean
 		return Relevo.height("igarape", x, z) > 0.6
 	end
+	Casinhas.build(info.ilha, info.frame, info.used, info.model)
 	groups(info, 15, {
 		{ key = "troncocogumelo", k = 1.75 },
 		{ key = "sapo", k = 1.5, soco = true },
@@ -278,6 +292,7 @@ function BUILD.freezer(info)
 	local snow = function(x: number, z: number): boolean
 		return x * x + z * z > 57 ^ 2 and not (math.abs(x) < 24 and z > 50)
 	end
+	Casinhas.build(info.ilha, info.frame, info.used, info.model)
 	groups(info, 15, {
 		{ key = "bonecodeneve", k = 1.6, soco = true },
 		{ key = "formagelo", k = 2.2 },
@@ -307,6 +322,7 @@ function BUILD.sertao(info)
 	local all = function(_x: number, _z: number): boolean
 		return true
 	end
+	Casinhas.build(info.ilha, info.frame, info.used, info.model)
 	groups(info, 17, {
 		{ key = "bode", k = 1.5, soco = true },
 		{ key = "varalcordel", k = 1.9 },
@@ -342,6 +358,7 @@ function BUILD.panelao(info)
 	local land = function(x: number, z: number): boolean
 		return x * x + z * z > 58 ^ 2
 	end
+	Casinhas.build(info.ilha, info.frame, info.used, info.model)
 	groups(info, 16, {
 		{ key = "alho", k = 2.3, soco = true },
 		{ key = "colherpau", k = 2.1 },

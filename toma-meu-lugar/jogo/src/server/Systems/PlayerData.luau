@@ -43,6 +43,7 @@ local DEFAULT: Profile = {
 	islands = {},
 	doors = {},
 	mate = "",
+	porao = { dia = 0, abertas = {}, ovo = false },
 	fichas = 1, -- a primeira é da casa
 }
 

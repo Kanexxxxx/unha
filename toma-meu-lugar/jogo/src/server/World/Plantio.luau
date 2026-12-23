@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Continente = require(ReplicatedStorage.Shared.Continente)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
+local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
 local TrecoModels = require(script.Parent.TrecoModels)
 
@@ -671,6 +672,9 @@ function Plantio.build()
 	table.clear(used)
 	table.clear(Plantio.props)
 	table.clear(Plantio.portas)
+	for _, h in Casinhas.list do -- ninguém planta em cima de casa
+		take(h.frame.X, h.frame.Z, 19)
+	end
 	for name, step in { gates :: any, doors, bridge, landmarks } do -- nesta ordem
 		local ok, err = pcall(step)
 		if not ok then

@@ -31,6 +31,7 @@ export type Profile = {
 	islands: { [string]: boolean }, -- luvas de mola já liberadas
 	doors: { [string]: boolean }, -- portas que já acordaram
 	mate: string, -- Treco que anda com a pessoa ("" = ninguém)
+	porao: { dia: number, abertas: { string }, ovo: boolean }, -- canastras abertas no dia
 	fichas: number, -- fichas da quermesse: só se ganha jogando
 }
 

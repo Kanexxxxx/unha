@@ -45,6 +45,7 @@ local ORDER = {
 	"Portas",
 	"Companheiro",
 	"Quermesse",
+	"Casas",
 	"Clima",
 	"Passos",
 }

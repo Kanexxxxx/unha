@@ -73,7 +73,7 @@ class Sculpt:
 
     # tinta: só muda a cor da superfície dentro do volume
     def paint(self, fn, color, soft=0.0):
-        self.paints.append((fn, hexc(color) if isinstance(color, str) else np.asarray(color, float), soft)); return self
+        self.paints.append((fn, hexc(color) if isinstance(color, str) else np.asarray(color, float), soft)); self.quando = getattr(self, 'quando', []) + [len(self.shapes)]; return self
 
     def sdf(self, P, with_index=False):
         d = None; idx = None; raw = []
@@ -100,9 +100,11 @@ class Sculpt:
             W.append(w); C.append(col)
         W = np.stack(W, 1) + 1e-12; C = np.stack(C, 0)
         col = (W @ C) / W.sum(1, keepdims=True)
-        for fn, pc, soft in self.paints:
+        dono = np.argmin(np.abs(np.stack(raw, 1)), 1) if getattr(self, 'camadas', False) else None  # tinta não pega em peça posta depois dela
+        for j, (fn, pc, soft) in enumerate(self.paints):
             di = fn(P)
             a = np.clip(0.5 - di / max(soft, 0.004), 0, 1) if soft > 0 else np.clip(0.5 - di / 0.006, 0, 1)
+            if dono is not None: a = a * (dono < self.quando[j])
             col = col * (1 - a[:, None]) + pc[None, :] * a[:, None]
         return col
 
@@ -122,10 +124,12 @@ class Sculpt:
     # ---- malha ------------------------------------------------------------------------
     def build(self, out, step=0.035, faces=11000, tex=1024, pad=0.3):
         # caixa: amostra grossa para achar os limites
+        box = getattr(self, 'bounds', None)  # peça oca: caixa dada de fora, a malha fica aberta nos cortes
         lo = np.array([-9.0, -4.0, -9.0]); hi = np.array([9.0, 15.0, 9.0])
         g = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], 0.25) for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
         inside = g[self.sdf(g) < 0.12]
         lo = inside.min(0) - pad; hi = inside.max(0) + pad
+        if box: lo, hi = np.array(box[0], float), np.array(box[1], float)
         axes = [np.arange(lo[i], hi[i] + step, step) for i in range(3)]
         G = np.stack(np.meshgrid(*axes, indexing='ij'), -1)
         vol = np.empty(G.shape[:3])
@@ -152,10 +156,12 @@ class Sculpt:
             T = V[mesh.faces]; return np.maximum.reduce([self.sdf(T.mean(1))] + [self.sdf((T[:, i] + T[:, (i + 1) % 3]) / 2) for i in range(3)])
         bad = np.unique(mesh.faces[(air(W) > .1) & (air(W) > air(V0) + .02)]); W[bad] = V0[bad]; mesh.vertices = W
         self.air = float((air(W) > .12).mean())
+        if getattr(self, 'apara', None): mesh.vertices = self.apara(np.array(mesh.vertices)); mesh.update_faces(mesh.area_faces > 1e-7)
         # farelo: pedacinho solto com meia dúzia de triângulos
         cc = trimesh.graph.connected_components(mesh.face_adjacency, nodes=np.arange(len(mesh.faces)), min_len=16)
         keep = np.zeros(len(mesh.faces), bool)
         for c in cc: keep[c] = True
+        if getattr(self, 'drop', None): keep &= ~self.drop(mesh.vertices[mesh.faces].mean(1))
         mesh.update_faces(keep); mesh.remove_unreferenced_vertices()
         vmap, idx, uvs = xatlas.parametrize(mesh.vertices, mesh.faces)
         V3 = mesh.vertices[vmap]; F = idx

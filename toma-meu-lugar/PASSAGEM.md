@@ -5,7 +5,7 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 74 (falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
+- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 81 (falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (controladores) e comum.
 - Mundo: continente único de 2.240 studs com 8 regiões em volta do quintal; céu com hora, chuva, temporal, raio, arco-íris
   com prêmio nas pontas e ovos que só brotam em cada evento (shared/Ceu, server/Eventos, client/Clima).
@@ -17,6 +17,7 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 - Rei da Bacia (v48–50): bacia de alumínio gigante flutuando sobre o pátio, fundo de sabão. A cada 5 min o
   sino chama; quem pula na cama elástica (ou aperta ENTRAR perto dela) vai pra bacia. Quem cai está fora;
   o último de pé ganha moedas, Força e a coroa de tampinhas. Faltando gente, entram espantalhos de pano.
+- Casas em que se entra (shared/Casas, World/Casinhas, foto v81_casas): jaca, peixe, iglu, chapéu e bule, cada uma com porão e canastra do dia.
 - Quadro-negro de recordes no pátio, a giz. Quermesse (foto v74): ovos por moedas, roleta e moringas por fichas que SÓ se ganham jogando, nunca por Robux; chances na tela.
 - Cliente: tela limpa (foto v67_tela_nova): placar numa linha, tarefa recolhida, mapinha com relógio (Mapa), "+" com o resto.
   Sons próprios (Audio + Fita), passos por chão (Passos). Portas entre regiões (Portas) e Treco que segue a pessoa (Companheiro). Música: a nova, "Cantigas do Quintal", espera o ouvido
@@ -25,8 +26,7 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 ## Como conferir
 - Tipos: `luau-lsp analyze` sem erros.
 - Testes no servidor do Roblox (Luau Execution) e fotos pelo renderizador em `jogo/ferramentas-teste/`.
-  O ringue foi testado com espantalhos: derrubada conta para quem bateu, vence o último, bacia esvazia.
-  Fotos em `jogo/docs/fotos/` (v47_trecos, v48_bacia, v49_espantalhos, v50_recordes).
+  O ringue foi testado com espantalhos: derrubada conta para quem bateu, vence o último, bacia esvazia. Fotos: `jogo/docs/fotos/`.
 - Limite: o teste não tem jogador, física, partículas nem ViewportFrame. O voo dentro da bacia, andar,
   câmera, som e toque na tela só se confirmam jogando de verdade no celular.
 
@@ -36,5 +36,5 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 A chave fica no ambiente e nunca vai para arquivo nem para o chat.
 
 ## Próximo passo
-1. Casas diferentes por reino com porão, cavernas, chefões, mais Trecos.
+1. Caverna na serra, chefões, mais Trecos (33 de 100).
 2. Etapa 3: alguém de fora joga no celular. Só com autorização: Robux e abrir ao público.
