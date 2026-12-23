@@ -139,6 +139,50 @@ local function build(): Model?
 	fur(Vector3.new(2.3, 2.3, 1.7), torso, CFrame.new(0, -0.15, 0), Color3.fromRGB(140, 136, 130))
 	fur(Vector3.new(1.5, 1.6, 0.6), torso, CFrame.new(0, -0.2, -0.62), Color3.fromRGB(214, 206, 192))
 	fur(Vector3.new(2.2, 1.6, 1.7), lower, CFrame.new(0, 0, 0.05), Color3.fromRGB(128, 124, 118))
+	-- braços e pernas: o boneco quadrado some e cada pedaço ganha forma de bicho (pelo cinza em cima,
+	-- pata preta embaixo, mãozinha rosada de dedos compridos, pé de gambá com dedão)
+	local greyFur = Color3.fromRGB(136, 132, 126)
+	local paw = Color3.fromRGB(46, 42, 40)
+	local pinkSkin = Color3.fromRGB(214, 172, 166)
+	local function limb(name: string, color: Color3, scale: Vector3): BasePart?
+		local part = m:FindFirstChild(name)
+		if not part or not part:IsA("BasePart") then
+			return nil
+		end
+		part.Transparency = 1
+		local sz = part.Size
+		local p = Kit.ellipsoid(m, Vector3.new(sz.X * scale.X, sz.Y * scale.Y, sz.Z * scale.Z), part.CFrame, color, Enum.Material.Fabric, nc())
+		weldTo(p, part)
+		return part
+	end
+	for _, side in { "Left", "Right" } do
+		limb(side .. "UpperArm", greyFur, Vector3.new(0.8, 1.4, 0.85))
+		limb(side .. "LowerArm", paw, Vector3.new(0.62, 1.4, 0.66))
+		local hand = m:FindFirstChild(side .. "Hand")
+		if hand and hand:IsA("BasePart") then
+			hand.Transparency = 1
+			local hcf2 = hand.CFrame
+			local palm = Kit.ellipsoid(m, Vector3.new(0.5, 0.55, 0.5), hcf2 * CFrame.new(0, 0.05, 0), pinkSkin:Lerp(paw, 0.35), Enum.Material.SmoothPlastic, nc())
+			weldTo(palm, hand)
+			for k = 0, 3 do
+				local f = Kit.ellipsoid(m, Vector3.new(0.12, 0.36, 0.12), hcf2 * CFrame.new(0, -0.3, (k - 1.5) * 0.12) * CFrame.Angles((k - 1.5) * 0.18, 0, 0), pinkSkin, Enum.Material.SmoothPlastic, nc())
+				weldTo(f, hand)
+			end
+		end
+		limb(side .. "UpperLeg", greyFur, Vector3.new(0.95, 1.35, 0.95))
+		limb(side .. "LowerLeg", paw, Vector3.new(0.7, 1.35, 0.7))
+		local foot = m:FindFirstChild(side .. "Foot")
+		if foot and foot:IsA("BasePart") then
+			foot.Transparency = 1
+			local fcf = foot.CFrame
+			local sole = Kit.ellipsoid(m, Vector3.new(foot.Size.X * 0.8, foot.Size.Y * 0.9, foot.Size.Z * 1.6), fcf * CFrame.new(0, 0, -foot.Size.Z * 0.25), paw, Enum.Material.Fabric, nc())
+			weldTo(sole, foot)
+			for k = 0, 3 do
+				local toe = Kit.ball(m, 0.22, (fcf * CFrame.new((k - 1.5) * foot.Size.X * 0.2, -foot.Size.Y * 0.2, -foot.Size.Z * 0.95)).Position, pinkSkin, Enum.Material.SmoothPlastic, nc())
+				weldTo(toe, foot)
+			end
+		end
+	end
 	-- rabo comprido e pelado: escuro na base, rosa-acinzentado na ponta, enrolando
 	local lcf = lower.CFrame
 	local prev = (lcf * CFrame.new(0, -0.2, 0.6)).Position
