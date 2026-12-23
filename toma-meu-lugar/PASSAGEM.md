@@ -5,7 +5,7 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 81 (falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
+- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 85 (falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (controladores) e comum.
 - Mundo: continente único de 2.240 studs com 8 regiões em volta do quintal; céu com hora, chuva, temporal, raio, arco-íris
   com prêmio nas pontas e ovos que só brotam em cada evento (shared/Ceu, server/Eventos, client/Clima).
@@ -18,10 +18,10 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
   sino chama; quem pula na cama elástica (ou aperta ENTRAR perto dela) vai pra bacia. Quem cai está fora;
   o último de pé ganha moedas, Força e a coroa de tampinhas. Faltando gente, entram espantalhos de pano.
 - Casas em que se entra (shared/Casas, World/Casinhas, foto v81_casas): jaca, peixe, iglu, chapéu e bule, cada uma com porão e canastra do dia.
+- v85: mochila, ficha de cada bicho (nome, enfeite, aura), sacola de ovos, pombo-correio, ninho com 6 níveis, caça ao ovo, boneco menor (3,8 studs), loja em 6 abas; Robux tudo com id 0. Teste: tests/mochila.luau (41).
 - Quadro-negro de recordes no pátio, a giz. Quermesse (foto v74): ovos por moedas, roleta e moringas por fichas que SÓ se ganham jogando, nunca por Robux; chances na tela.
 - Cliente: tela limpa (foto v67_tela_nova): placar numa linha, tarefa recolhida, mapinha com relógio (Mapa), "+" com o resto.
-  Sons próprios (Audio + Fita), passos por chão (Passos). Portas entre regiões (Portas) e Treco que segue a pessoa (Companheiro). Música: a nova, "Cantigas do Quintal", espera o ouvido
-  da pessoa; no jogo ainda toca a antiga. Não ligar música sem aprovação.
+  Sons próprios (Audio + Fita), passos por chão (Passos). Portas entre regiões (Portas) e Treco que segue a pessoa (Companheiro). Música: trocando a antiga por faixas calmas, uma por região.
 
 ## Como conferir
 - Tipos: `luau-lsp analyze` sem erros.

@@ -78,9 +78,9 @@ function Trecos.ofRarity(rarity: string): { TrecoDef }
 	return byRarity[rarity] or {}
 end
 
--- quanto o jogo paga se você vender o Treco (2 minutos de renda, no mínimo 10)
+-- quanto o jogo paga se você vender o Treco (1 minuto e meio de renda, no mínimo 10)
 function Trecos.sellPrice(def: TrecoDef): number
-	return math.max(10, def.income * 120)
+	return math.max(10, def.income * 90)
 end
 
 return Trecos

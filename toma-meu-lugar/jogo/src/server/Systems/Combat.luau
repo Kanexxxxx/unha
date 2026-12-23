@@ -174,6 +174,7 @@ local function punch(player: Player, _dir: unknown)
 	local duration = Formula.ragdollTime(speed)
 
 	Nests.dropCarried(model)
+	Nests.spillSack(model)
 	if target.player then
 		Ragdoll.apply(model, duration, velocity, false)
 		model:SetAttribute("GraceUntil", os.clock() + duration + P.GetUpGrace)

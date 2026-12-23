@@ -293,6 +293,16 @@ end
 
 -- o vento atravessa o mapa em ondas: a rajada chega primeiro de um lado
 Mundo.wind = 0.25
+-- histórico da rajada: quem está adiante no caminho do vento a sente depois, e dá para VER ela passando
+local TRAIL = 180
+local past: { number } = table.create(TRAIL, 0)
+local pastAt = 0
+local pastAcc = 0
+local windward = Vector3.new(0.86, 0, 0.5).Unit
+local function gustAt(late: number): number
+	local i = math.clamp(math.floor(late * 30), 0, TRAIL - 1)
+	return past[(pastAt - i - 1) % TRAIL + 1]
+end
 local frameNo = 0
 local function sway(t: number, eye: Vector3, dt: number?)
 	frameNo += 1
@@ -302,7 +312,13 @@ local function sway(t: number, eye: Vector3, dt: number?)
 		refreshNear(eye)
 	end
 	local w = Mundo.wind
-	local lean, shiver = 0.012 + 0.05 * w, 0.016 + 0.03 * w
+	pastAcc += dt or 1 / 60
+	if pastAcc > 1 / 30 then
+		pastAcc = 0
+		pastAt = pastAt % TRAIL + 1
+		past[pastAt] = Ceu.gust(Ceu.now()) * (0.3 + 0.7 * w)
+	end
+	local lean, shiver = 0.022 + 0.05 * w, 0.02 + 0.035 * w
 	for i, b in nearBobs do
 		local far = (b.base.Position - eye).Magnitude > 80
 		if far and (frameNo + i) % 3 ~= 0 then
@@ -313,7 +329,9 @@ local function sway(t: number, eye: Vector3, dt: number?)
 			local gust = 0.5 + 0.5 * math.sin(t * (0.7 + 0.5 * w) - p)
 			gust *= gust
 			local fine = math.sin(t * (2.1 + 2.4 * w) + p * 7)
-			local a = (lean * gust + shiver * 0.5 * fine) * b.gain
+			local late = math.clamp(((b.base.Position - eye):Dot(windward) + 90) / 55, 0, 5.9)
+			local blow = gustAt(late)
+			local a = (lean * gust + 0.13 * blow + shiver * (0.5 + blow) * fine) * b.gain
 			b.part.CFrame = b.foot * CFrame.Angles(a * 0.6, 0, -a) * b.foot:ToObjectSpace(b.base)
 		elseif b.kind == "agua" then
 			b.part.CFrame = b.base * CFrame.new(0, math.sin(t * 1.2 + p) * 0.14, 0) * CFrame.Angles(math.sin(t * 0.9 + p) * 0.018, 0, math.cos(t * 1.1 + p) * 0.018)

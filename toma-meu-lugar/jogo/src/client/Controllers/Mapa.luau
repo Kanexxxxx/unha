@@ -115,6 +115,63 @@ local PINS: { { at: () -> Vector3?, color: Color3, size: number, name: string } 
 	{ at = spot("ArcoB"), color = Color3.fromRGB(90, 200, 255), size = 11, name = "Outra ponta" },
 }
 
+-- ovo lendário ou mítico no chão: um losango da cor da raridade nos dois mapas. É só isso, sem aviso gigante
+local GEMS = 6
+type Prize = { at: Vector3, rank: number, model: Model }
+local prizes: { Prize } = {}
+local gemsSmall: { Frame } = {}
+local gemsBig: { Frame } = {}
+local seen: { [Model]: boolean } = {}
+
+local function gem(parent: Instance, size: number, z: number): Frame
+	local f: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), Rotation = 45, BackgroundColor3 = C.Egg, Visible = false, ZIndex = z, Parent = parent })
+	Ui.corner(f, 3)
+	Ui.stroke(f, C.Ink, 1.5)
+	Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.9, 0.9), Rotation = -45, BackgroundTransparency = 1, Image = Formas.get("estrela"), ImageColor3 = C.White, ZIndex = z + 1, Parent = f })
+	return f
+end
+
+local function findPrizes()
+	table.clear(prizes)
+	local itens = State.items()
+	if not itens then
+		return
+	end
+	local fresh = false
+	for _, m in itens:GetChildren() do
+		local rank = Config.RarityOrder[tostring(m:GetAttribute("Rarity"))] or 0
+		local core = if m:IsA("Model") then m.PrimaryPart else nil
+		if core and rank >= 4 and m:GetAttribute("Kind") == "egg" and m:GetAttribute("State") == "ground" then
+			table.insert(prizes, { at = core.Position, rank = rank, model = m :: Model })
+			if not seen[m :: Model] then
+				seen[m :: Model] = true
+				fresh = true
+			end
+		end
+	end
+	table.sort(prizes, function(a: Prize, b: Prize): boolean
+		return a.rank > b.rank
+	end)
+	for m in seen do
+		if not m.Parent then
+			seen[m] = nil
+		end
+	end
+	if fresh then -- um toque só: o mapinha dá um pulo e tilinta
+		Ui.pop(disc.Parent :: Frame, 1.1)
+		Ui.sfx("estrela")
+	end
+end
+
+local function placeGem(f: Frame, i: number, u: number, v: number, base: number, t: number)
+	local pz = prizes[i]
+	f.Position = UDim2.fromScale(u, v)
+	f.BackgroundColor3 = (Config.RarityColor :: any)[if pz.rank >= 5 then "mitico" else "lendario"]
+	local k = base * (1 + 0.16 * math.sin(t * 5 + i))
+	f.Size = UDim2.fromOffset(k, k)
+	f.Visible = true
+end
+
 local function build(root: Frame)
 	local holder: Frame = Ui.new("Frame", { Name = "Mapinha", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 6), Size = UDim2.fromOffset(SIZE, SIZE + 22), BackgroundTransparency = 1, Parent = root })
 	-- aro: tampa de panela esmaltada
@@ -126,6 +183,9 @@ local function build(root: Frame)
 	Ui.stroke(disc, C.Ink, 1.5)
 	for _, p in PINS do
 		table.insert(dots, { f = dot(disc, p.color, p.size), at = p.at, edge = true })
+	end
+	for i = 1, GEMS do
+		gemsSmall[i] = gem(disc, 12, 7)
 	end
 	arrow = buildArrow(disc, 0.9)
 	local press: TextButton = Ui.new("TextButton", { Name = "AbrirMapa", Size = UDim2.fromOffset(SIZE, SIZE + 22), BackgroundTransparency = 1, Text = "", ZIndex = 12, Parent = holder })
@@ -314,6 +374,9 @@ local function buildPanel()
 		people[i] = dot(bigMap, C.White, 8)
 		people[i].ZIndex = 11
 	end
+	for i = 1, GEMS do
+		gemsBig[i] = gem(bigMap, 15, 13)
+	end
 	buildDoors(bigMap)
 	bigArrow = buildArrow(bigMap, 1.2)
 	bigArrow.ZIndex = 14
@@ -381,6 +444,15 @@ local function refreshBig(t: number, dt: number)
 		if at then
 			local n = norm(at)
 			bigDots[i].Position = UDim2.fromScale(n.X, n.Y)
+		end
+	end
+	for i, f in gemsBig do
+		local pz = prizes[i]
+		if pz then
+			local n = norm(pz.at)
+			placeGem(f, i, n.X, n.Y, 15, os.clock())
+		else
+			f.Visible = false
 		end
 	end
 	slowRows -= dt
@@ -466,6 +538,19 @@ local function frame(dt: number)
 			d.f.Position = UDim2.fromScale(0.5 + v.X, 0.5 + v.Y)
 		end
 	end
+	for i, f in gemsSmall do
+		local pz = prizes[i]
+		if pz then
+			local q = norm(pz.at)
+			local v = Vector2.new(q.X - cx, q.Y - cy) / half / 2
+			if v.Magnitude > 0.45 then
+				v = v.Unit * 0.45
+			end
+			placeGem(f, i, 0.5 + v.X, 0.5 + v.Y, 12, os.clock())
+		else
+			f.Visible = false
+		end
+	end
 	local t = Ceu.now()
 	if panel and Ui.isOpen(panel) then
 		refreshBig(t, dt)
@@ -475,6 +560,7 @@ local function frame(dt: number)
 		return
 	end
 	slow = 0.5
+	findPrizes()
 	clockText.Text = hourText(t)
 	clockIcon.Image = skyIcon(t)
 	local on = Ceu.eventsNow(t)

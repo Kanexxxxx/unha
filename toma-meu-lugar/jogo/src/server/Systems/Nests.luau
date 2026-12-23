@@ -22,6 +22,7 @@ local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Chocadeira = require(script.Parent.Parent.World.Chocadeira)
+local NestModel = require(script.Parent.Parent.World.NestModel)
 local Kit = require(script.Parent.Parent.World.Kit)
 local Economy = require(script.Parent.Economy)
 local Monetization = require(script.Parent.Monetization)
@@ -34,7 +35,7 @@ local N = Config.Nest
 local E = Config.Eggs
 
 local RETURN_HOME = 40 -- segundos no chão até coisa roubada voltar para casa
-local CARRY_OFFSET = CFrame.new(0, 3.4, 0)
+local CARRY_UP = 3.4 -- altura do que se carrega, para um corpo de tamanho normal
 
 export type Item = {
 	model: Model,
@@ -52,6 +53,9 @@ export type Item = {
 	wild: string?, -- brotou em qual ilha (nil = Chocadeira)
 	petAt: number,
 	since: number, -- quando entrou no estado atual (os.clock)
+	hot: number, -- disputa: até quando este ovo raro está "quente" (os.clock)
+	first: Player?, -- quem achou primeiro
+	chased: boolean, -- alguém chegou perto enquanto estava quente
 }
 
 type NestState = {
@@ -65,12 +69,14 @@ type NestState = {
 
 local Nests = {}
 
+Nests.Intercepted = Util.signal() :: Util.Signal<Player, Player> -- quem tomou, de quem
 Nests.Hatched = Util.signal() :: Util.Signal<Player, string, string> -- dono, id do Treco, raridade
 
 local items: { [Model]: Item } = {}
 local carrying: { [Model]: Item } = {} -- quem carrega → o que carrega
 local nests: { NestState } = {}
 local nestOf: { [Player]: number } = {}
+local sacks: { [Player]: { Types.SlotSave } } = {} -- ovos na sacola das costas (fora das mãos)
 local holding: Folder -- ovos em voo ficam aqui até pousar (o cliente desenha o voo)
 local rng = Random.new()
 
@@ -87,8 +93,9 @@ local function rootOf(m: Model): BasePart?
 	return if r and r:IsA("BasePart") then r else nil
 end
 
+local stand: { [Model]: Player } = {} -- só os testes usam: corpo de mentira -> pessoa
 local function playerOf(m: Model?): Player?
-	return if m then Players:GetPlayerFromCharacter(m) else nil
+	return if m then (stand[m] or Players:GetPlayerFromCharacter(m)) else nil
 end
 
 local function rarityOfTreco(id: string): string
@@ -180,6 +187,9 @@ local function newItem(kind: string, id: string): Item
 		wild = nil,
 		petAt = -999,
 		since = now(),
+		hot = 0,
+		first = nil,
+		chased = false,
 	}
 	items[m] = item
 	m.Destroying:Connect(function()
@@ -242,6 +252,15 @@ local function freeSlot(i: number): number?
 	return nil
 end
 
+-- nome, acessório e aura que o dono deu para a espécie: vão como atributos, o cliente desenha
+function Nests.dress(item: Item)
+	local p = if item.home then PlayerData.get(item.home) else nil
+	local pet = if p and item.kind == "treco" then p.pets[item.id] else nil
+	item.model:SetAttribute("Nome", if pet and pet.nome ~= "" then pet.nome else nil)
+	item.model:SetAttribute("Acess", if pet and pet.acess ~= "" then pet.acess else nil)
+	item.model:SetAttribute("AuraExtra", if pet and pet.aura ~= "" then pet.aura else nil)
+end
+
 local function putInSlot(item: Item, i: number, slot: number)
 	local st = nests[i]
 	local info = World.nests[i]
@@ -249,6 +268,8 @@ local function putInSlot(item: Item, i: number, slot: number)
 	item.slot = slot
 	item.home = st.owner
 	st.slots[slot] = item
+	item.hot = 0
+	Nests.dress(item)
 	item.core.Anchored = true
 	item.model:PivotTo(info.slots[slot])
 	item.model.Parent = World.items
@@ -286,7 +307,7 @@ local function attach(item: Item, carrier: Model)
 	item.carrier = carrier
 	carrying[carrier] = item
 	item.core.Anchored = false
-	item.model:PivotTo(root.CFrame * CARRY_OFFSET)
+	item.model:PivotTo(root.CFrame * CFrame.new(0, CARRY_UP * carrier:GetScale(), 0))
 	local weld = Kit.weld(item.core, root)
 	weld.Name = "Carga" -- o cliente leva o ovo até as mãos por esta solda
 	item.weld = weld
@@ -327,6 +348,35 @@ local function dropToGround(item: Item, at: Vector3)
 	item.slot = 0
 	setState(item, "ground")
 	fxAll("drop", { at = ground, rarity = item.rarity, kind = item.kind })
+end
+
+local function showSack(player: Player)
+	local list = sacks[player]
+	player:SetAttribute("Sacola", if list then #list else 0)
+	local ids: { string } = {}
+	for _, s in list or {} do
+		table.insert(ids, s.id)
+	end
+	player:SetAttribute("SacolaOvos", table.concat(ids, ","))
+end
+
+-- levou soco: tudo que estava na sacola rola pelo chão, em roda
+function Nests.spillSack(carrier: Model)
+	local player = playerOf(carrier)
+	local list = if player then sacks[player] else nil
+	local root = rootOf(carrier)
+	if not player or not list or #list == 0 or not root then
+		return
+	end
+	sacks[player] = {}
+	showSack(player)
+	for n, s in list do
+		local a = n / #list * math.pi * 2 + 0.7
+		local item = newItem("egg", s.id)
+		item.left = s.left
+		dropToGround(item, root.Position + Vector3.new(math.cos(a) * 5, 0, math.sin(a) * 5))
+	end
+	fxAll("sackSpill", { at = root.Position, n = #list, userId = player.UserId })
 end
 
 -- Soco ou queda: quem carregava solta (chamado pelo Combate e pelos gambás)
@@ -478,6 +528,33 @@ local function canTakeFrom(player: Player, item: Item): (boolean, string?)
 	return false, nil
 end
 
+-- Ovo Épico ou melhor achado no chão fica "quente": todo mundo por perto vê, e tomar dele paga bem.
+local D = Config.Dispute
+local function contest(player: Player, char: Model, item: Item)
+	if item.kind ~= "egg" or item.home or Config.RarityOrder[item.rarity] < 3 then
+		return
+	end
+	local order = Config.RarityOrder[item.rarity] - 2
+	local first = item.first
+	if first and first ~= player and item.hot > now() then
+		-- interceptou: a caça recomeça na mão de outra pessoa
+		Economy.addCoins(player, D.Steal * order, "Interceptou!", item.core.Position)
+		Economy.addForce(player, 15 * order)
+		PlayerData.bump(player, "intercepts")
+		Nests.Intercepted:Fire(player, first)
+		fxAll("intercept", { userId = player.UserId, name = player.DisplayName, from = first.UserId, fromName = first.DisplayName, rarity = item.rarity, id = item.id, at = item.core.Position })
+	else
+		fxAll("hunt", { userId = player.UserId, name = player.DisplayName, rarity = item.rarity, id = item.id, seconds = D.Seconds, at = item.core.Position })
+	end
+	item.first = player
+	item.hot = now() + D.Seconds
+	item.chased = false
+	char:SetAttribute("Cacado", Workspace:GetServerTimeNow() + D.Seconds)
+	-- um respiro para sair correndo antes do primeiro soco
+	local grace = char:GetAttribute("GraceUntil")
+	char:SetAttribute("GraceUntil", math.max(if typeof(grace) == "number" then grace else 0, now() + D.Shield))
+end
+
 local function pick(player: Player)
 	if not Util.allow(player, "Pick", 4, 6) then
 		return
@@ -488,7 +565,14 @@ local function pick(player: Player)
 	if not char or not root or not hum or hum.Health <= 0 then
 		return
 	end
-	if carrying[char] or char:GetAttribute("Ragdolled") then
+	if char:GetAttribute("Ragdolled") then
+		return
+	end
+	local p = PlayerData.get(player)
+	local full = carrying[char] ~= nil
+	local sack = sacks[player] or {}
+	local fits = if p then Formula.carryMax(p.sack, PlayerData.passes(player)) - 1 - #sack else 0
+	if full and fits <= 0 then
 		return
 	end
 	local best: Item? = nil
@@ -497,6 +581,10 @@ local function pick(player: Player)
 	for _, it in items do
 		local range = if it.state == "slot" then N.StealRange else E.PickupRange
 		local d = (it.core.Position - root.Position).Magnitude
+		-- com a mão cheia só cabe ovo do chão, e só o que não é de ninguém
+		if full and (it.kind ~= "egg" or it.state ~= "ground" or it.home) then
+			continue
+		end
 		if d <= range and d < bestD then
 			local ok, reason = canTakeFrom(player, it)
 			if ok then
@@ -514,6 +602,15 @@ local function pick(player: Player)
 	end
 	local fromNest = if best.state == "slot" then best.nest else 0
 	local victim = if fromNest > 0 then nests[fromNest].owner else nil
+	contest(player, char, best)
+	if full then
+		table.insert(sack, { kind = "egg", id = best.id, left = math.ceil(best.left) })
+		sacks[player] = sack
+		showSack(player)
+		fxAll("sack", { userId = player.UserId, at = best.core.Position, id = best.id, rarity = best.rarity, n = #sack })
+		destroyItem(best)
+		return
+	end
 	attach(best, char)
 	if victim then
 		syncProfile(victim)
@@ -584,6 +681,8 @@ function Nests.isLocked(i: number): boolean
 end
 
 ------------------------------------------------------------------ cofrinho, cadeado, vender
+-- ninho sem dono: cada placa é um recado de alguém que já passou por ali
+local VAGO = { "ALUGA-SE", "Volto já", "Em reforma", "Passo o ponto", "Fui à feira", "Cuidado: galo bravo", "Só de aluguel", "Mudei de galho" }
 local function refreshSign(i: number)
 	local st = nests[i]
 	local info = World.nests[i]
@@ -591,10 +690,10 @@ local function refreshSign(i: number)
 	if owner then
 		local p = PlayerData.get(owner)
 		info.nameLabel.Text = owner.DisplayName
-		info.subLabel.Text = if p then `Força {Formula.short(p.force)}` else ""
+		info.subLabel.Text = if p then `{Config.NestNames[p.nestLevel] or ""}  ·  Força {Formula.short(p.force)}` else ""
 	else
-		info.nameLabel.Text = "Ninho livre"
-		info.subLabel.Text = "entre e é seu"
+		info.nameLabel.Text = VAGO[(i - 1) % #VAGO + 1]
+		info.subLabel.Text = "vago"
 	end
 	info.model:SetAttribute("Owner", if owner then owner.UserId else 0)
 end
@@ -605,7 +704,14 @@ local function refreshSlots(i: number)
 	local open = if st.owner then PlayerData.slotCount(st.owner) else 0
 	for s, part in info.slotParts do
 		part:SetAttribute("Open", s <= open)
+		-- vaga que ainda não abriu nem aparece: o ninho cresce de verdade quando sobe de nível
+		local cup = info.cups[s]
+		if cup then
+			cup.Parent = if s <= open then info.model else holding
+		end
 	end
+	local p = if st.owner then PlayerData.get(st.owner) else nil
+	NestModel.level(info, if p then p.nestLevel else 0)
 end
 
 local function collect(player: Player)
@@ -716,8 +822,10 @@ local function assign(player: Player, p: Types.Profile)
 	nestOf[player] = chosen
 	PlayerData.setNestIndex(player, chosen)
 	World.nests[chosen].model:SetAttribute("LockedUntil", 0)
-	-- devolve o que estava salvo
+	-- devolve o que estava salvo; enquanto a pessoa dormia os ovos continuaram chocando
 	local open = PlayerData.slotCount(player)
+	local away = if p.seen > 0 then math.max(0, os.time() - p.seen) else 0
+	local income = 0
 	for key, s in p.nest do
 		local n = tonumber(key)
 		if n and n >= 1 and n <= open then
@@ -725,12 +833,27 @@ local function assign(player: Player, p: Types.Profile)
 			if valid then
 				local it = newItem(s.kind, s.id)
 				if s.kind == "egg" then
-					it.left = math.max(1, s.left)
+					it.left = math.max(1, s.left - away)
+				else
+					local def = Trecos.get(s.id)
+					income += if def then def.income else 0
 				end
 				putInSlot(it, chosen, n)
 			end
 		end
 	end
+	local O = Config.Offline
+	local slept = math.min(away, O.MaxHours * 3600)
+	if slept > 120 and income > 0 then
+		st.stored = income * slept * O.CoinShare
+		task.delay(6, function()
+			if player.Parent then
+				Economy.notify(player, "Enquanto você dormia o cofrinho juntou moeda. Passe lá!", C.Egg)
+			end
+		end)
+	end
+	sacks[player] = {}
+	showSack(player)
 	refreshSign(chosen)
 	refreshSlots(chosen)
 	-- o personagem nasce no ninho
@@ -776,41 +899,123 @@ function Nests.ownerOf(i: number): Player?
 	return if st then st.owner else nil
 end
 
------------------------------------------------------------------- produtos
-local function deliverLegendaryEgg(player: Player): boolean
+------------------------------------------------------------------ mochila
+local function bagRoom(player: Player): boolean
+	local p = PlayerData.get(player)
+	return p ~= nil and #p.bag < Formula.bagSize(PlayerData.passes(player))
+end
+
+-- guarda um ovo ou Treco: primeiro numa vaga do ninho, senão na mochila. Devolve onde ficou.
+function Nests.stow(player: Player, s: Types.SlotSave, quiet: boolean?): string?
+	local p = PlayerData.get(player)
+	if not p then
+		return nil
+	end
 	local i = nestOf[player]
-	if not i then
+	local slot = i and freeSlot(i)
+	if i and slot then
+		local it = newItem(s.kind, s.id)
+		if s.kind == "egg" then
+			it.left = math.max(1, s.left)
+		end
+		putInSlot(it, i, slot)
+		syncProfile(player)
+		if not quiet then
+			fxAll("place", { at = it.core.Position, rarity = it.rarity, userId = player.UserId, kind = s.kind })
+		end
+		return "ninho"
+	end
+	if not bagRoom(player) then
+		return nil
+	end
+	table.insert(p.bag, { kind = s.kind, id = s.id, left = s.left })
+	PlayerData.markChanged(player)
+	if not quiet then
+		fxAll("bagged", { userId = player.UserId, kind = s.kind, id = s.id })
+	end
+	return "mochila"
+end
+
+-- vaga do ninho → mochila
+function Nests.takeSlot(player: Player, slot: number): Types.SlotSave?
+	local i = nestOf[player]
+	local it = i and nests[i].slots[slot]
+	if not i or not it then
+		return nil
+	end
+	local s = { kind = it.kind, id = it.id, left = math.ceil(it.left) }
+	nests[i].slots[slot] = nil
+	destroyItem(it)
+	return s
+end
+
+function Nests.putSlot(player: Player, slot: number, s: Types.SlotSave): boolean
+	local i = nestOf[player]
+	if not i or nests[i].slots[slot] or slot < 1 or slot > PlayerData.slotCount(player) then
 		return false
 	end
-	local s = freeSlot(i)
-	if not s then
-		Economy.notify(player, "Ninho cheio! Venda um Treco para o Ovo Lendário caber.", C.Tomato)
-		return false
+	local it = newItem(s.kind, s.id)
+	if s.kind == "egg" then
+		it.left = math.max(1, s.left)
 	end
-	local it = newItem("egg", "lendario")
-	putInSlot(it, i, s)
-	syncProfile(player)
-	fxAll("place", { at = it.core.Position, rarity = "lendario", userId = player.UserId })
+	putInSlot(it, i, slot)
 	return true
+end
+
+function Nests.firstFree(player: Player): number?
+	local i = nestOf[player]
+	return if i then freeSlot(i) else nil
+end
+
+Nests.sync = syncProfile
+
+-- o dono mudou nome, acessório ou aura: atualiza quem está no ninho
+function Nests.redress(player: Player)
+	local i = nestOf[player]
+	if i then
+		for _, it in nests[i].slots do
+			Nests.dress(it)
+		end
+	end
+end
+
+-- o ninho subiu de nível (ou o passe abriu vagas)
+function Nests.reopen(player: Player)
+	local i = nestOf[player]
+	if i then
+		refreshSlots(i)
+	end
+end
+
+-- pombo-correio: tira das mãos e manda para casa
+function Nests.mailCarried(player: Player): (Types.SlotSave?, string?)
+	local char = player.Character
+	local item = if char then carrying[char] else nil
+	if not char or not item then
+		return nil, "Você não está carregando nada."
+	end
+	if item.home and item.home ~= player then
+		return nil, "O pombo não leva coisa roubada. Corra!"
+	end
+	if not Nests.hasRoom(player) then
+		return nil, "Ninho e mochila cheios."
+	end
+	local s = { kind = item.kind, id = item.id, left = math.ceil(item.left) }
+	destroyItem(item)
+	return s, nil
 end
 
 -- ovo comprado ou ganho na quermesse
 function Nests.hasRoom(player: Player): boolean
 	local i = nestOf[player]
-	return i ~= nil and freeSlot(i) ~= nil
+	return i ~= nil and (freeSlot(i) ~= nil or bagRoom(player))
 end
 
 function Nests.give(player: Player, eggId: string): boolean
-	local i = nestOf[player]
-	local s = i and freeSlot(i)
-	if not i or not s or not Ovos.get(eggId) then
+	if not nestOf[player] or not Ovos.get(eggId) then
 		return false
 	end
-	local it = newItem("egg", eggId)
-	putInSlot(it, i, s)
-	syncProfile(player)
-	fxAll("place", { at = it.core.Position, rarity = it.rarity, userId = player.UserId })
-	return true
+	return Nests.stow(player, { kind = "egg", id = eggId, left = Nests.hatchSeconds(eggId) }) ~= nil
 end
 
 local function egRain(player: Player): boolean
@@ -969,14 +1174,41 @@ local function fastTick()
 		if char and root then
 			local inNest = World.nestAt(root.Position)
 			local item = carrying[char]
+			if item and inNest ~= i and item.hot > now() and not item.chased then
+				for _, other in Players:GetPlayers() do
+					local r = if other ~= player and other.Character then rootOf(other.Character) else nil
+					if r and (r.Position - root.Position).Magnitude < D.Near then
+						item.chased = true
+					end
+				end
+			end
+			local sack = sacks[player]
+			if sack and #sack > 0 and inNest == i then
+				-- esvazia a sacola um por vez, para dar gosto de ver
+				if Nests.stow(player, sack[#sack]) then
+					table.remove(sack)
+					showSack(player)
+				end
+			end
 			if item and inNest == i then
 				local s = freeSlot(i)
-				if s then
-					releaseCarry(item)
+				if s or bagRoom(player) then
 					local wasStolen = item.home ~= nil and item.home ~= player
-					putInSlot(item, i, s)
-					syncProfile(player)
-					fxAll("place", { at = item.core.Position, rarity = item.rarity, userId = player.UserId, kind = item.kind })
+					if item.chased and item.hot > now() and item.first == player then
+						fxAll("escaped", { userId = player.UserId, rarity = item.rarity, id = item.id })
+						Economy.addCoins(player, D.Escape * (Config.RarityOrder[item.rarity] - 2), "Escapou!", item.core.Position)
+					end
+					char:SetAttribute("Cacado", nil)
+					if s then
+						releaseCarry(item)
+						putInSlot(item, i, s)
+						syncProfile(player)
+						fxAll("place", { at = item.core.Position, rarity = item.rarity, userId = player.UserId, kind = item.kind })
+					else
+						local save = { kind = item.kind, id = item.id, left = math.ceil(item.left) }
+						destroyItem(item)
+						Nests.stow(player, save)
+					end
 					if wasStolen then
 						PlayerData.bump(player, "stolen")
 						Economy.progress(player, "steal")
@@ -984,7 +1216,7 @@ local function fastTick()
 					end
 				elseif not char:GetAttribute("FullWarned") then
 					char:SetAttribute("FullWarned", true)
-					Economy.notify(player, "Ninho cheio! Venda um Treco ou renasça.", C.Tomato)
+					Economy.notify(player, "Ninho e mochila cheios! Venda alguém na mochila.", C.Tomato)
 					task.delay(6, function()
 						char:SetAttribute("FullWarned", nil)
 					end)
@@ -1067,6 +1299,16 @@ function Nests.init()
 		if char then
 			Nests.dropCarried(char)
 		end
+		local left = sacks[player]
+		local p = PlayerData.get(player)
+		if left and p then -- saiu com ovo na sacola: não perde
+			for _, s in left do
+				if #p.bag < Formula.bagSize(PlayerData.passes(player)) then
+					table.insert(p.bag, s)
+				end
+			end
+		end
+		sacks[player] = nil
 		unassign(player)
 	end)
 	local function hookSpawn(player: Player)
@@ -1086,7 +1328,6 @@ function Nests.init()
 		hookSpawn(player) -- quem entrou enquanto o quintal era montado
 	end
 
-	Monetization.onProduct("ovolendario", deliverLegendaryEgg)
 	Monetization.onProduct("chuva", egRain)
 	Monetization.onProduct("cadeadoja", function(player)
 		return lockNest(player, true)
@@ -1095,7 +1336,7 @@ function Nests.init()
 end
 
 function Nests.start()
-	-- Chocadeira: um tiro a cada 2,6–4,6 s, se não tiver ovo demais no chão
+	-- Chocadeira: um tiro a cada Config.Eggs.LaunchEvery, se não tiver ovo demais no chão
 	task.spawn(function()
 		task.wait(2)
 		while true do
@@ -1148,6 +1389,6 @@ function Nests.debugPlace(player: Player, kind: string, id: string, left: number
 	return it
 end
 
-Nests._internal = { hatch = hatch, attach = attach, items = items, nests = nests, assign = assign, unassign = unassign, pick = pick, tick = tick, fastTick = fastTick, lockNest = lockNest, sell = sell }
+Nests._internal = { stand = stand, hatch = hatch, attach = attach, items = items, nests = nests, assign = assign, unassign = unassign, pick = pick, tick = tick, fastTick = fastTick, lockNest = lockNest, sell = sell }
 
 return Nests

@@ -47,19 +47,34 @@ Catalog.DefaultShoe = "dedo"
 -- Passes (pagos uma vez). id 0 = ainda não criado.
 export type Pass = { key: string, name: string, blurb: string, robux: number, passId: number, color: Color3 }
 Catalog.Passes = {
-	{ key = "forca2x", name = "Luva de Ouro", blurb = "Força em dobro, para sempre.", robux = 149, passId = 0, color = Color3.fromRGB(255, 196, 40) },
-	{ key = "pique2x", name = "Tênis Turbo", blurb = "Pique em dobro: você vira um raio no quintal.", robux = 99, passId = 0, color = Color3.fromRGB(92, 190, 255) },
+	{ key = "patins", name = "Patins da Chica", blurb = "35% mais rápido, e o peso do ovo não segura mais você.", robux = 199, passId = 0, color = Color3.fromRGB(92, 190, 255) },
+	{ key = "sacolao", name = "Sacolão de Feira", blurb = "Carregue 3 ovos a mais em cada viagem.", robux = 129, passId = 0, color = Color3.fromRGB(242, 183, 5) },
+	{ key = "pombal", name = "Pombal", blurb = "Pombo-correio sem fim: achou, mandou para casa.", robux = 249, passId = 0, color = Color3.fromRGB(150, 160, 190) },
 	{ key = "vip", name = "Ninho VIP", blurb = "+2 vagas, ninho dourado e moedas +25%.", robux = 249, passId = 0, color = Color3.fromRGB(255, 120, 190) },
+	{ key = "forca2x", name = "Luva de Ouro", blurb = "Força em dobro, para sempre.", robux = 149, passId = 0, color = Color3.fromRGB(255, 196, 40) },
+	{ key = "pique2x", name = "Tênis Turbo", blurb = "Pique em dobro: sua corrida cresce duas vezes mais rápido.", robux = 99, passId = 0, color = Color3.fromRGB(255, 84, 70) },
+	{ key = "mochilao", name = "Mochilão", blurb = "80 lugares na mochila em vez de 40.", robux = 79, passId = 0, color = Color3.fromRGB(60, 141, 63) },
 	{ key = "cadeado", name = "Cadeado Reforçado", blurb = "Seu ninho fica fechado o dobro do tempo.", robux = 79, passId = 0, color = Color3.fromRGB(46, 214, 196) },
 } :: { Pass }
 
--- Produtos (compra que se repete)
+-- Produtos (compra que se repete). Nada de sorteio pago: quem compra vê antes o que leva.
 export type Product = { key: string, name: string, blurb: string, robux: number, productId: number, color: Color3 }
 Catalog.Products = {
-	{ key = "ovolendario", name = "Ovo Lendário", blurb = "Cai direto no seu ninho.", robux = 39, productId = 0, color = Color3.fromRGB(255, 186, 30) },
-	{ key = "chuva", name = "Chuva de Ovos", blurb = "Chove ovo raro no quintal para o servidor inteiro.", robux = 99, productId = 0, color = Color3.fromRGB(64, 170, 255) },
+	{ key = "encomenda_epico", name = "Encomenda Épica", blurb = "Você escolhe qual Épico quer. Ele chega já nascido.", robux = 149, productId = 0, color = Color3.fromRGB(140, 90, 200) },
+	{ key = "encomenda_lendario", name = "Encomenda Lendária", blurb = "Você escolhe qual Lendário quer. Sem sorte, sem espera.", robux = 399, productId = 0, color = Color3.fromRGB(255, 186, 30) },
+	{ key = "festa", name = "Festa no Quintal", blurb = "10 minutos de moeda e Força em dobro para todo mundo do servidor.", robux = 99, productId = 0, color = Color3.fromRGB(210, 59, 46) },
+	{ key = "chocaja", name = "Choca Já", blurb = "Todos os ovos do seu ninho nascem agora.", robux = 49, productId = 0, color = Color3.fromRGB(255, 120, 190) },
 	{ key = "cadeadoja", name = "Cadeado Já", blurb = "Fecha seu ninho agora, mesmo em recarga.", robux = 15, productId = 0, color = Color3.fromRGB(46, 214, 196) },
 } :: { Product }
+
+-- Assinatura mensal, barata de propósito. id "" = ainda não criada.
+Catalog.Clube = {
+	name = "Clube do Quintal",
+	blurb = "3 pombos por dia, moedas +10%, placa dourada no ninho e um enfeite novo todo mês.",
+	robux = 99,
+	subId = "",
+	color = Color3.fromRGB(31, 127, 134),
+}
 
 Catalog.VipCoinMultiplier = 1.25
 

@@ -6,7 +6,8 @@
 --   GUARDAR   recua o corpo e arremessa o ovo para a vaga
 --   SOCO      preparo → golpe → volta; o 3º do combo é o CRUZADO, gancho com o corpo inteiro
 --   VOO       a luva de mola te arremessa: corpo deitado, braço na frente, pernas batendo
---   CORRIDA   rápido demais = tronco inclinado e braços esticados para trás
+--   CORRIDA   rápido demais = tronco inclinado
+--   FRIO      parado na neve, se abraça e treme; VENTO: escora o corpo contra a rajada
 --   CARINHO   ajoelha, inclina a cabeça e passa a mão devagar
 --   PULO      braços jogados para cima na subida, abrem na queda
 --   MÃOS      punho fecha correndo, pulso solto andando; nunca duas tábuas paradas
@@ -30,6 +31,9 @@ Animate.PICK_TOTAL = 0.46
 Animate.TOSS_RELEASE = 0.13
 Animate.TOSS_TOTAL = 0.5
 Animate.PET_TOTAL = 1.7
+-- Sentir escreve aqui o que o tempo faz com o corpo de quem joga
+Animate.frio = 0 -- 0..1
+Animate.vento = Vector3.zero -- direção da rajada; o tamanho é a força
 
 type Joint = {
 	inst: Instance,
@@ -312,8 +316,9 @@ local function stepRig(rig: Rig, now: number, dt: number)
 		end
 		root = r
 		rig.root = r
-		rig.scale = math.clamp(r.Size.Y / 2, 0.5, 2)
 	end
+	-- medido sempre: o servidor ajusta o tamanho do corpo logo depois de ele nascer
+	rig.scale = math.clamp((root :: BasePart).Size.Y / 2, 0.3, 2)
 	local v = (root :: BasePart).AssemblyLinearVelocity
 	local speed = Vector3.new(v.X, 0, v.Z).Magnitude
 	local foot = math.floor(rig.phase / math.pi)
@@ -435,13 +440,40 @@ local function stepRig(rig: Rig, now: number, dt: number)
 		shift(rig, 0, 0.35 * go * out * (1 - smooth((tossT - r) / 0.25)), -0.3 * go * out)
 	end
 
+	-- correndo: só o tronco avança. Os braços ficam com a corrida do próprio avatar (cada pessoa tem a
+	-- sua); antes eles iam esticados para trás e, vistos de costas, pareciam abertos feito cruz.
 	if rig.run > 0.01 and not rig.npc then
 		local r = rig.run
-		local flap = math.sin(now * 18) * 6 * r
-		add(rig, "RightShoulder", -72 * r + flap, 0, 8 * r, 0.9 * r)
-		add(rig, "LeftShoulder", -72 * r - flap, 0, -8 * r, 0.9 * r)
-		add(rig, "Waist", -18 * r, 0, 0)
-		add(rig, "Neck", 12 * r, 0, 0)
+		add(rig, "Waist", -15 * r, 0, 0)
+		add(rig, "Neck", 11 * r, 0, 0)
+	end
+
+	local mine = model == (Players.LocalPlayer and Players.LocalPlayer.Character)
+	if mine and k < 0.4 and not flying then
+		-- vento: o corpo escora contra a rajada
+		local gust = Animate.vento
+		if gust.Magnitude > 0.05 then
+			local g = (root :: BasePart).CFrame:VectorToObjectSpace(gust)
+			local shake = 1 + math.sin(now * 13) * 0.12
+			add(rig, "Root", -g.Z * 13 * shake, 0, g.X * 13 * shake)
+			add(rig, "Neck", g.Z * 8, 0, -g.X * 6)
+		end
+		-- frio: parado, se abraça e treme; andando, encolhe o pescoço
+		local c = Animate.frio
+		if c > 0.02 then
+			local still = c * (1 - math.clamp(speed / 6, 0, 1)) * (1 - math.clamp(rig.air, 0, 1))
+			local tr = math.sin(now * 41) * 1.6 * c + math.sin(now * 57) * 0.9 * c
+			add(rig, "Neck", -7 * c + tr * 0.6, tr, 0)
+			add(rig, "Waist", -7 * c, tr * 0.8, 0)
+			if still > 0.02 and pickT > 1 and petT > Animate.PET_TOTAL then
+				-- esfrega os braços de vez em quando
+				local rub = math.sin(now * 9) * 9 * (if now % 5 < 1.6 then 1 else 0)
+				add(rig, "RightShoulder", (58 + rub) * still, 0, -34 * still, still)
+				add(rig, "LeftShoulder", (50 - rub) * still, 0, 34 * still, still)
+				add(rig, "RightElbow", (104 + tr) * still, 0, 0, still)
+				add(rig, "LeftElbow", (108 - tr) * still, 0, 0, still)
+			end
+		end
 	end
 
 	local ch = now - rig.cheerAt

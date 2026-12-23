@@ -137,11 +137,22 @@ end
 
 ------------------------------------------------------------------ pegar / soltar
 local function pickMode(): string?
-	if State.carrying() then
-		return "drop"
-	end
 	local _, _, root = State.character()
 	local itens = State.items()
+	if State.carrying() then
+		-- mão cheia, sacola com lugar e um ovo solto do lado: ensaca
+		local view = State.profile
+		local held = localPlayer:GetAttribute("Sacola")
+		if root and itens and view and (if typeof(held) == "number" then held else 0) < view.carryMax - 1 then
+			for _, m in itens:GetChildren() do
+				local core = if m:IsA("Model") then m.PrimaryPart else nil
+				if core and m:GetAttribute("State") == "ground" and m:GetAttribute("Kind") == "egg" and (core.Position - root.Position).Magnitude <= Config.Eggs.PickupRange then
+					return "sack"
+				end
+			end
+		end
+		return "drop"
+	end
 	if not root or not itens then
 		return nil
 	end
@@ -215,9 +226,10 @@ function Combat.action()
 	if not char or char:GetAttribute("Ragdolled") then
 		return
 	end
-	if State.carrying() then
+	local mode = pickMode()
+	if mode == "drop" then
 		Net.event("Drop"):FireServer()
-	elseif pickMode() == "pet" then
+	elseif mode == "pet" then
 		Combat.pet()
 	else
 		Net.event("Pick"):FireServer()

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Missions = require(ReplicatedStorage.Shared.Missions)
@@ -20,6 +21,7 @@ local Economy = {}
 
 Economy.Rebirthed = Util.signal() :: Util.Signal<Player, number>
 Economy.Equipped = Util.signal() :: Util.Signal<Player>
+Economy.NestUp = Util.signal() :: Util.Signal<Player, number>
 
 local function notify(player: Player, text: string, color: Color3?)
 	Net.event("Notify"):FireClient(player, text, color or C.Egg)
@@ -196,10 +198,39 @@ local function buyItem(player: Player, kind: unknown, id: unknown)
 			return
 		end
 		price, name = s.price, s.name
+	elseif kind == "acess" then
+		local a = Enfeites.acessorio(id)
+		if not a then
+			return
+		end
+		price, name = a.moeda, a.name
+	elseif kind == "aura" then
+		local a = Enfeites.aura(id)
+		if not a then
+			return
+		end
+		price, name = a.moeda, a.name
+	elseif kind == "ninho" then
+		price, name = Formula.nestCost(p.nestLevel), Config.NestNames[p.nestLevel + 1] or ""
+		if price == 0 then
+			return
+		end
+	elseif kind == "sacola" then
+		price, name = Formula.sackCost(p.sack), "Sacola maior"
+		if price == 0 then
+			return
+		end
+	elseif kind == "pombo" then
+		if p.correio >= Config.Courier.Max then
+			return
+		end
+		price, name = Config.Courier.Price * (1 + p.rebirths), "Pombo-correio"
 	else
 		return
 	end
-	if p.owned[id] then
+	-- acessório e aura moram no mesmo cofre das luvas, com prefixo para os nomes não baterem
+	local key = if kind == "acess" then "ac_" .. id elseif kind == "aura" then "au_" .. id else id
+	if (kind ~= "ninho" and kind ~= "sacola" and kind ~= "pombo") and p.owned[key] then
 		return
 	end
 	if p.coins < price then
@@ -207,16 +238,29 @@ local function buyItem(player: Player, kind: unknown, id: unknown)
 		return
 	end
 	p.coins -= price
-	p.owned[id] = true
-	if kind == "glove" then
-		p.glove = id
+	if kind == "ninho" then
+		p.nestLevel += 1
+	elseif kind == "sacola" then
+		p.sack += 1
+	elseif kind == "pombo" then
+		p.correio += 1
 	else
-		p.shoe = id
+		p.owned[key] = true
+		if kind == "glove" then
+			p.glove = id
+		elseif kind == "shoe" then
+			p.shoe = id
+		end
 	end
 	fx(player, "bought", { kind = kind, id = id, name = name })
 	PlayerData.markChanged(player)
-	Economy.Equipped:Fire(player)
+	if kind == "ninho" then
+		Economy.NestUp:Fire(player, p.nestLevel)
+	elseif kind == "glove" or kind == "shoe" then
+		Economy.Equipped:Fire(player)
+	end
 end
+Economy._buy = buyItem
 
 local function equipItem(player: Player, kind: unknown, id: unknown)
 	if not Util.allow(player, "EquipItem", 3, 6) then

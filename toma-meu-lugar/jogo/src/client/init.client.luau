@@ -33,7 +33,10 @@ local ORDER = {
 	"Aura",
 	"Combat",
 	"Cards",
+	"Vestir",
+	"Ficha",
 	"Shop",
+	"Mochila",
 	"Album",
 	"Daily",
 	"Tutorial",
@@ -48,6 +51,7 @@ local ORDER = {
 	"Casas",
 	"Clima",
 	"Passos",
+	"Sentir",
 }
 
 local loaded: { { name: string, mod: any } } = {}

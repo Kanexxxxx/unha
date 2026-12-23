@@ -104,7 +104,7 @@ local function renderRebirth(view: Types.ProfileView)
 	local now = 1 + view.rebirths * Config.Rebirth.MultPerRebirth
 	local after = now + Config.Rebirth.MultPerRebirth
 	multText.Text = `Força, Pique e moedas: ×{now}  →  ×{after}`
-	local slotsAfter = Formula.slotCount(view.rebirths + 1, view.passes)
+	local slotsAfter = Formula.slotCount(view.rebirths + 1, view.passes, view.nestLevel)
 	slotText.Text = if slotsAfter > view.slotCount then `Vagas no ninho: {view.slotCount} → {slotsAfter}` else `Vagas no ninho: {view.slotCount} (máximo por renascer)`
 	rebirthButton.setEnabled(view.coins >= cost and view.rebirths < Config.Rebirth.MaxRebirths)
 end
@@ -153,7 +153,7 @@ end
 ------------------------------------------------------------------ som
 local function toggleSound()
 	local on = Music.toggle()
-	Hud.toast(if on then "Música ligada: forró do quintal!" else "Música desligada.", if on then C.Turquoise else C.Cream)
+	Hud.toast(if on then "Música ligada." else "Música desligada.", if on then C.Turquoise else C.Cream)
 end
 
 function Daily.init()

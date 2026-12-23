@@ -9,6 +9,15 @@ local M = {}
 M.rot = CFrame.Angles(math.rad(0), math.rad(180), math.rad(0))
 M.list = {} :: { [string]: Entry }
 M.hubs = {} :: { [string]: { [string]: Vector3 } }
+M.list["ac_antena"] = { model = 70773155108133, image = 0, size = Vector3.new(2.264, 2.089, 0.696), center = Vector3.new(0.058, 1.024, -0.005) }
+M.list["ac_bone"] = { model = 126953679174145, image = 0, size = Vector3.new(2.187, 1.139, 3.167), center = Vector3.new(0.001, 0.568, -0.440) }
+M.list["ac_cangaceiro"] = { model = 124520697845945, image = 0, size = Vector3.new(3.239, 1.327, 2.324), center = Vector3.new(-0.001, 0.655, 0.001) }
+M.list["ac_coroa"] = { model = 92300520921524, image = 0, size = Vector3.new(2.099, 1.027, 2.060), center = Vector3.new(0.001, 0.543, 0.000) }
+M.list["ac_flor"] = { model = 75573430604329, image = 0, size = Vector3.new(1.866, 1.883, 0.531), center = Vector3.new(-0.112, 0.115, -0.052) }
+M.list["ac_laco"] = { model = 102652416233321, image = 0, size = Vector3.new(2.407, 1.464, 0.550), center = Vector3.new(0.000, 0.128, -0.021) }
+M.list["ac_oculos"] = { model = 95801635812642, image = 0, size = Vector3.new(2.359, 1.208, 1.040), center = Vector3.new(0.000, 0.020, 0.390) }
+M.list["ac_palha"] = { model = 121337605080977, image = 0, size = Vector3.new(3.728, 1.278, 3.676), center = Vector3.new(-0.038, 0.400, 0.036) }
+M.list["ac_panela"] = { model = 137261910573824, image = 0, size = Vector3.new(3.218, 1.095, 2.266), center = Vector3.new(0.476, 0.503, 0.001) }
 M.list["boitata"] = { model = 106428434961532, image = 0, size = Vector3.new(4.163, 5.047, 5.534), center = Vector3.new(-0.016, 2.874, -0.420) }
 M.list["boitata__Hair"] = { model = 139608716121563, image = 0, size = Vector3.new(1.298, 2.850, 2.506), center = Vector3.new(0.000, 4.955, -0.066) }
 M.list["boto"] = { model = 79550600922469, image = 0, size = Vector3.new(3.945, 4.494, 4.728), center = Vector3.new(-0.001, 2.309, -0.621) }

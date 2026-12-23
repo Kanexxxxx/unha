@@ -11,15 +11,16 @@ Config.Growth = {
 	ForcePerPunchHit = 2, -- soco que acerta alguém, gambá ou o saco de pancada
 	PiquePerStuds = 4, -- +1 de Pique a cada 4 studs andados
 	BaseWalkSpeed = 16,
-	MaxExtraSpeed = 26, -- velocidade máxima = 16 + 26
-	PiquePerSpeed = 60, -- a cada 60 de Pique, +1 de velocidade
+	MaxExtraSpeed = 22, -- velocidade máxima = 16 + 22
+	PiquePerSpeed = 160, -- a cada 160 de Pique, +1 de velocidade
+	SkateFactor = 1.35, -- passe Patins
 	CarrySpeedFactor = 0.72, -- carregando ovo ou Treco
 	TickSeconds = 1,
 }
 
 -- Soco: voo pela diferença de Força, corpo mole por um tempo
 Config.Punch = {
-	Range = 7.5,
+	Range = 6.2,
 	ConeDot = 0.35, -- precisa estar mais ou menos na frente (cos ~70°)
 	Cooldown = 0.42,
 	BaseLaunch = 62, -- studs/s de voo com Forças iguais
@@ -33,20 +34,20 @@ Config.Punch = {
 }
 
 Config.Eggs = {
-	LaunchEvery = { 2.6, 4.6 }, -- segundos entre tiros da Chocadeira (sorteio)
-	MaxOnGround = 14,
+	LaunchEvery = { 5.5, 9.5 }, -- segundos entre tiros da Chocadeira (sorteio)
+	MaxOnGround = 9,
 	Lifetime = 60,
 	WildLifetime = 160, -- ovo que brota nas ilhas
-	WildPerIsland = 6,
-	WildEvery = 10,
+	WildPerIsland = 5,
+	WildEvery = 16,
 	PickupRange = 8,
 	-- raridades: peso no sorteio e segundos para chocar
 	Rarities = {
-		{ id = "comum", name = "Comum", weight = 60, hatch = 15 },
-		{ id = "raro", name = "Raro", weight = 25, hatch = 30 },
-		{ id = "epico", name = "Épico", weight = 10, hatch = 45 },
-		{ id = "lendario", name = "Lendário", weight = 4, hatch = 70 },
-		{ id = "mitico", name = "Mítico", weight = 1, hatch = 90 },
+		{ id = "comum", name = "Comum", weight = 7445, hatch = 25 },
+		{ id = "raro", name = "Raro", weight = 2140, hatch = 90 },
+		{ id = "epico", name = "Épico", weight = 400, hatch = 300 },
+		{ id = "lendario", name = "Lendário", weight = 14, hatch = 1200 },
+		{ id = "mitico", name = "Mítico", weight = 1, hatch = 3600 },
 	},
 }
 
@@ -63,6 +64,24 @@ Config.Nest = {
 	StealRange = 7,
 }
 
+-- Ninho que sobe de nível: preço para chegar no nível 2, 3, 4…
+Config.NestLevels = { 2500, 12000, 50000, 220000, 1000000, 4500000 }
+Config.NestNames = { "Ninho de Palha", "Ninho de Chita", "Ninho de Azulejo", "Ninho de Madeira de Lei", "Ninho Junino", "Ninho Barroco", "Palácio do Ovo" }
+
+-- Sacola: quantos ovos a mais cabem na caminhada (o primeiro vai nas mãos)
+Config.Sack = { Prices = { 1800, 14000, 90000 }, Pass = 3 }
+Config.Bag = { Size = 40, PassSize = 80 }
+Config.Courier = { Price = 600, Start = 2, Max = 99, Cooldown = 12, Flight = 2.6 }
+
+-- Boneco: todo avatar entra no mundo com a mesma altura, seja qual for o corpo da pessoa
+Config.Avatar = { Height = 3.8, JumpHeight = 7, TrecoScale = 0.8 }
+
+-- Disputa: ovo Épico ou melhor recém-pego vira caça
+Config.Dispute = { Seconds = 30, Near = 90, Shield = 2, Steal = 400, Escape = 150 }
+
+-- Enquanto a pessoa dorme: os ovos chocam e o cofrinho junta um pouco
+Config.Offline = { CoinShare = 0.25, MaxHours = 4 }
+
 Config.Thieves = {
 	MaxActive = 5,
 	SpawnEvery = { 18, 34 },
@@ -73,8 +92,8 @@ Config.Thieves = {
 }
 
 Config.Rebirth = {
-	BaseCost = 5000,
-	CostGrowth = 3,
+	BaseCost = 30000,
+	CostGrowth = 3.4,
 	MultPerRebirth = 0.5,
 	MaxRebirths = 50,
 }

@@ -6,9 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
-local Net = require(ReplicatedStorage.Shared.Net)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Ui = require(script.Parent.Parent.Lib.Ui)
+local Ficha = require(script.Parent.Ficha)
 local Hud = require(script.Parent.Hud)
 local State = require(script.Parent.State)
 
@@ -56,12 +56,8 @@ local function build()
 				Ui.sfx("nao")
 				return
 			end
-			-- tocar de novo em quem já está com você manda ele de volta para o ninho
-			local id = if view.mate == def.id then "" else def.id
 			Ui.pop(paper, 1.08)
-			Ui.sfx("clique")
-			Net.event("Mate"):FireServer(id)
-			Hud.toast(if id == "" then `{def.name} voltou para casa.` else `{def.name} vai andar com você!`, color)
+			Ficha.open(def.id)
 		end)
 		built[def.id] = { vp = vp, name = name, count = count, paper = paper, known = false, with = with }
 	end
@@ -88,11 +84,12 @@ local function render()
 		-- silhueta: o quadro 3D pintado de tinta escura
 		b.vp.ImageColor3 = if isKnown then Color3.new(1, 1, 1) else C.Ink
 		b.vp.ImageTransparency = if isKnown then 0 else 0.2
-		b.name.Text = if isKnown then def.name else "???"
+		local pet = view.pets[def.id]
+		b.name.Text = if not isKnown then "???" elseif pet and pet.nome ~= "" then pet.nome else def.name
 		b.count.Text = if isKnown then `×{n}  ·  +{Formula.short(def.income)}/s` else "ainda não chocou"
 		b.count.TextColor3 = if isKnown then C.GrassDeep else C.InkSoft
 	end
-	counter.Text = `Toque em um para ele andar com você  ·  {known}/{#Trecos.List}`
+	counter.Text = `Toque em um: nome, enfeite, aura e passear  ·  {known}/{#Trecos.List}`
 end
 
 function Album.open()

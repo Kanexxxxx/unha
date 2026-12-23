@@ -33,7 +33,16 @@ export type Profile = {
 	mate: string, -- Treco que anda com a pessoa ("" = ninguém)
 	porao: { dia: number, abertas: { string }, ovo: boolean }, -- canastras abertas no dia
 	fichas: number, -- fichas da quermesse: só se ganha jogando
+	bag: { SlotSave }, -- mochila: ovos e Trecos fora do ninho
+	nestLevel: number, -- nível do ninho (mais vagas e outra cara)
+	sack: number, -- nível da sacola: quantos ovos a mais cabem na caminhada
+	pets: { [string]: PetSave }, -- nome, acessório e aura de cada bicho seu
+	aura: string, -- aura do seu boneco ("" = nenhuma)
+	correio: number, -- pombos-correio: mandam o que você carrega direto para casa
+	seen: number, -- última vez no jogo (os.time): os ovos continuam chocando enquanto você dorme
 }
+
+export type PetSave = { nome: string, acess: string, aura: string }
 
 -- O que o cliente recebe do próprio perfil
 export type ProfileView = {
@@ -60,6 +69,16 @@ export type ProfileView = {
 	doors: { [string]: boolean },
 	mate: string,
 	fichas: number,
+	bag: { SlotSave },
+	bagSize: number,
+	nestLevel: number,
+	nestCost: number, -- 0 = já está no máximo
+	sack: number,
+	sackCost: number,
+	carryMax: number,
+	pets: { [string]: PetSave },
+	aura: string,
+	correio: number,
 	nestIndex: number, -- qual ninho do quintal é seu (0 = nenhum)
 }
 

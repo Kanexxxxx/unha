@@ -1,15 +1,18 @@
 --!strict
--- A Vendinha da Dona Chica: luvas (soco mais forte), tênis (corre mais) e a aba de Robux.
+-- A Vendinha da Dona Chica: luvas, tênis, casa (ninho, sacola, pombo), enfeites, auras e a aba de Robux.
 -- O preço mostrado é o mesmo que o servidor confere. Robux com ID 0 aparece como "em breve".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
+local Formas = require(ReplicatedStorage.Shared.Formas)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Ui = require(script.Parent.Parent.Lib.Ui)
+local Ficha = require(script.Parent.Ficha)
 local Hud = require(script.Parent.Hud)
 local State = require(script.Parent.State)
 
@@ -113,26 +116,152 @@ local function itemCard(kind: string, e: Entry, view: Types.ProfileView, order: 
 	end
 end
 
-local function robuxCard(name: string, blurb: string, robux: number, color: Color3, order: number)
-	local holder: Frame = Ui.new("Frame", { Name = name, BackgroundTransparency = 1, LayoutOrder = order, Parent = grid })
-	local paper = Ui.sticker(holder, { size = UDim2.new(1, -8, 1, -10), position = UDim2.fromOffset(4, 4), color = C.Cream, rotation = ((order % 3) - 1) * 1.2, radius = 12, shadow = 4, zindex = 6 })
-	local band: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 26), BackgroundColor3 = color, ZIndex = 7, Parent = paper })
-	Ui.corner(band, 8)
-	Ui.stroke(band, C.Ink, 1.5, 0.3)
-	local n = Ui.label(band, { Size = UDim2.fromScale(1, 1), Text = name, Font = Ui.Display, TextSize = 16, TextColor3 = C.White, ZIndex = 8 })
-	Ui.textStroke(n, C.Ink, 2)
-	Ui.fit(n, 16, 10)
-	local bl = Ui.label(paper, { Position = UDim2.fromOffset(10, 38), Size = UDim2.new(1, -20, 0, 34), Text = blurb, Font = Ui.Body, TextSize = 12, TextWrapped = true, TextColor3 = C.InkSoft, ZIndex = 7 })
+-- cartão largo: faixa colorida, explicação e um botão
+type Offer = { name: string, blurb: string, color: Color3, text: string, button: Color3, on: boolean, click: (() -> ())?, picture: ((parent: Frame) -> ())? }
+local function offerCard(o: Offer, order: number)
+	local holder: Frame = Ui.new("Frame", { Name = o.name, BackgroundTransparency = 1, LayoutOrder = order, Parent = grid })
+	local paper = Ui.sticker(holder, { size = UDim2.new(1, -8, 1, -10), position = UDim2.fromOffset(4, 4), color = C.Cream, radius = 12, shadow = 4, zindex = 6 })
+	local left = 10
+	local pic = o.picture
+	if pic then
+		local show: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(62, 62), BackgroundColor3 = o.color:Lerp(C.White, 0.66), ClipsDescendants = true, ZIndex = 7, Parent = paper })
+		Ui.corner(show, 10)
+		Ui.stroke(show, C.Ink, 1.5, 0.3)
+		pic(show)
+		left = 78
+	else
+		local band: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(6, 8), Size = UDim2.new(0, 7, 0, 62), BackgroundColor3 = o.color, BorderSizePixel = 0, ZIndex = 7, Parent = paper })
+		Ui.corner(band, 3)
+		left = 20
+	end
+	local n = Ui.label(paper, { Position = UDim2.fromOffset(left, 6), Size = UDim2.new(1, -left - 8, 0, 20), Text = o.name, Font = Ui.Display, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
+	Ui.fit(n, 16, 9)
+	local bl = Ui.label(paper, { Position = UDim2.fromOffset(left, 26), Size = UDim2.new(1, -left - 8, 0, 46), Text = o.blurb, Font = Ui.Body, TextSize = 12, TextWrapped = true, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 7 })
 	Ui.fit(bl, 12, 8)
-	local b = Ui.button(paper, { text = `R$ {robux} · em breve`, color = C.InkSoft, size = UDim2.new(1, -16, 0, 34), position = UDim2.new(0, 8, 1, -42), textSize = 14, radius = 10, depth = 4, zindex = 8 })
-	b.setEnabled(false)
+	local b = Ui.button(paper, { text = o.text, color = o.button, size = UDim2.new(1, -16, 0, 34), position = UDim2.new(0, 8, 1, -42), textSize = 15, radius = 10, depth = 4, zindex = 8, onClick = o.click })
+	b.setEnabled(o.on)
 end
 
+local function robuxOffer(name: string, blurb: string, robux: number, color: Color3, suffix: string): Offer
+	return { name = name, blurb = blurb, color = color, text = `{robux} Robux{suffix} · em breve`, button = C.InkSoft, on = false, click = nil, picture = nil }
+end
+
+-- compra com moedas: o servidor confere tudo de novo
+local function coinOffer(name: string, blurb: string, price: number, color: Color3, kind: string, id: string, coins: number, picture: ((Frame) -> ())?): Offer
+	return {
+		name = name,
+		blurb = blurb,
+		color = color,
+		text = "$ " .. Formula.short(price),
+		button = if coins >= price then C.Grass else C.Tomato,
+		on = true,
+		picture = picture,
+		click = function()
+			local v = State.profile
+			if v and v.coins < price then
+				Hud.toast(`Faltam {Formula.short(price - v.coins)} moedas.`, C.Tomato)
+			else
+				Net.event("BuyItem"):FireServer(kind, id)
+			end
+		end,
+	}
+end
+
+local function drawCasa(view: Types.ProfileView)
+	if view.nestCost > 0 then
+		offerCard(coinOffer(Config.NestNames[view.nestLevel + 1] or "Ninho maior", `Reforma: +1 vaga e cara nova. Hoje: {Config.NestNames[view.nestLevel] or ""}.`, view.nestCost, C.Turquoise, "ninho", "", view.coins, function(p)
+			-- casinha de tijolo
+			Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.88), Size = UDim2.fromScale(0.6, 0.44), BackgroundColor3 = C.Cream, BorderSizePixel = 0, ZIndex = 8, Parent = p })
+			local roof: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), Size = UDim2.fromScale(0.5, 0.5), Rotation = 45, BackgroundColor3 = C.Tomato, ZIndex = 7, Parent = p })
+			Ui.corner(roof, 4)
+			Ui.egg(p, 22, C.Egg, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.88), ZIndex = 9 })
+		end), 1)
+	else
+		offerCard({ name = Config.NestNames[view.nestLevel] or "Ninho", blurb = "Seu ninho já chegou no topo. Não tem mais bonito no quintal.", color = C.Gold, text = "COMPLETO", button = C.InkSoft, on = false, click = nil, picture = nil }, 1)
+	end
+	local sack = function(p: Frame)
+		Hud.sackIcon(p, 42, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 8 })
+	end
+	if view.sackCost > 0 then
+		offerCard(coinOffer("Sacola maior", `Carregue {view.carryMax + 1} ovos por viagem. Hoje cabem {view.carryMax}.`, view.sackCost, C.Egg, "sacola", "", view.coins, sack), 2)
+	else
+		offerCard({ name = "Sacola maior", blurb = `A maior da feira: {view.carryMax} ovos por viagem.`, color = C.Egg, text = "COMPLETA", button = C.InkSoft, on = false, click = nil, picture = sack }, 2)
+	end
+	offerCard(coinOffer("Pombo-correio", `Com ovo na mão, solte o pombo: ele leva para casa e você continua. Você tem {view.correio}.`, Config.Courier.Price * (1 + view.rebirths), C.Sky, "pombo", "", view.coins, nil), 3)
+end
+
+local function drawAcess(view: Types.ProfileView)
+	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
+	for i, a in Enfeites.Acessorios do
+		local picture = function(p: Frame)
+			local src = moldes and moldes:FindFirstChild("ac_" .. a.id)
+			if src then
+				local m = Instance.new("Model")
+				src:Clone().Parent = m
+				Ui.viewport(p, m, { ZIndex = 8 }, false)
+				m:Destroy()
+			end
+		end
+		if view.owned["ac_" .. a.id] then
+			offerCard({ name = a.name, blurb = "É seu. Vista pela ficha de qualquer bicho, no Álbum.", color = C.Pink, text = "JÁ É SEU", button = C.InkSoft, on = false, click = nil, picture = picture }, i)
+		else
+			offerCard(coinOffer(a.name, "Serve em todos os seus bichos.", a.moeda, C.Pink, "acess", a.id, view.coins, picture), i)
+		end
+	end
+end
+
+local function drawAuras(view: Types.ProfileView)
+	for i, a in Enfeites.Auras do
+		local picture = function(p: Frame)
+			p.BackgroundColor3 = a.cor:Lerp(C.Ink, 0.7)
+			for k, s in { { 0.3, 0.34, 0.5 }, { 0.68, 0.58, 0.62 }, { 0.72, 0.18, 0.3 }, { 0.2, 0.78, 0.28 } } do
+				Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(s[1], s[2]), Size = UDim2.fromScale(s[3], s[3]), BackgroundTransparency = 1, Image = Formas.get(a.forma), ImageColor3 = if k % 2 == 0 then a.cor2 else a.cor, ZIndex = 8, Parent = p })
+			end
+		end
+		if view.owned["au_" .. a.id] then
+			offerCard({ name = a.name, blurb = a.line, color = a.cor, text = "USAR EM MIM", button = C.Turquoise, on = true, picture = picture, click = function()
+				Ficha.open("")
+			end }, i)
+		else
+			offerCard(coinOffer(a.name, a.line .. " Vale em você e nos bichos.", a.moeda, a.cor, "aura", a.id, view.coins, picture), i)
+		end
+	end
+end
+
+local drawn = ""
 local function render()
 	local view = State.profile
 	if not view or not grid then
 		return
 	end
+	-- só refaz quando algo que aparece aqui mudou: moeda pingando não pode apagar o botão embaixo do dedo
+	local sig = `{tab}|{view.glove}|{view.shoe}|{view.nestLevel}|{view.sack}|{view.correio}|{view.rebirths}`
+	for _, e in entries("glove") do
+		sig ..= if view.coins >= e.price then "1" else "0"
+	end
+	for _, e in entries("shoe") do
+		sig ..= if view.coins >= e.price then "1" else "0"
+	end
+	for _, a in Enfeites.Acessorios do
+		sig ..= if view.coins >= a.moeda then "1" else "0"
+	end
+	for _, a in Enfeites.Auras do
+		sig ..= if view.coins >= a.moeda then "1" else "0"
+	end
+	sig ..= (if view.coins >= view.nestCost then "a" else "b") .. (if view.coins >= view.sackCost then "a" else "b") .. (if view.coins >= Config.Courier.Price * (1 + view.rebirths) then "a" else "b")
+	local keys = {}
+	for k in view.owned do
+		table.insert(keys, k)
+	end
+	table.sort(keys)
+	sig ..= table.concat(keys, ",")
+	if sig == drawn then
+		return
+	end
+	if string.split(drawn, "|")[1] ~= tab then
+		grid.CanvasPosition = Vector2.zero
+	end
+	drawn = sig
 	for _, ch in grid:GetChildren() do
 		if ch:IsA("Frame") then
 			ch:Destroy()
@@ -145,11 +274,22 @@ local function render()
 	end
 	if tab == "robux" then
 		for i, p in Catalog.Passes do
-			robuxCard(p.name, p.blurb, p.robux, p.color, i)
+			offerCard(robuxOffer(p.name, p.blurb, p.robux, p.color, ""), i)
 		end
 		for i, p in Catalog.Products do
-			robuxCard(p.name, p.blurb, p.robux, p.color, 10 + i)
+			offerCard(robuxOffer(p.name, p.blurb, p.robux, p.color, ""), 20 + i)
 		end
+		local cl = Catalog.Clube
+		offerCard(robuxOffer(cl.name, cl.blurb, cl.robux, cl.color, "/mês"), 0)
+		return
+	elseif tab == "casa" then
+		drawCasa(view)
+		return
+	elseif tab == "acess" then
+		drawAcess(view)
+		return
+	elseif tab == "aura" then
+		drawAuras(view)
 		return
 	end
 	for i, e in entries(tab) do
@@ -157,29 +297,31 @@ local function render()
 	end
 end
 
-function Shop.open()
+function Shop.open(which: string?)
+	if which then
+		tab = which
+	end
 	render()
 	Ui.openModal(panel)
 end
 
 function Shop.init()
-	panel = Ui.panel("VENDINHA DA DONA CHICA", Vector2.new(620, 360), C.Egg)
+	panel = Ui.panel("VENDINHA DA DONA CHICA", Vector2.new(660, 380), C.Egg)
 	local body = panel.body
 	-- abas: etiquetas de fichário
 	local tabsRow: Frame = Ui.new("Frame", { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 4), BackgroundTransparency = 1, ZIndex = 7, Parent = body })
-	for i, spec in { { "glove", "LUVAS" }, { "shoe", "TÊNIS" }, { "robux", "ROBUX" } } do
+	for i, spec in { { "glove", "LUVAS" }, { "shoe", "TÊNIS" }, { "casa", "CASA" }, { "acess", "ENFEITES" }, { "aura", "AURAS" }, { "robux", "ROBUX" } } do
 		local key = spec[1]
 		tabButtons[key] = Ui.button(tabsRow, {
 			text = spec[2],
 			color = C.Paper,
 			textColor = C.InkSoft,
-			size = UDim2.fromOffset(110, 38),
-			position = UDim2.fromOffset((i - 1) * 118 + 20, 0),
-			textSize = 18,
+			size = UDim2.fromOffset(96, 38),
+			position = UDim2.fromOffset((i - 1) * 103 + 2, 0),
+			textSize = 16,
 			radius = 10,
 			depth = 4,
 			zindex = 8,
-			rotation = (i - 2) * 1.5,
 			onClick = function()
 				tab = key
 				render()
@@ -206,7 +348,9 @@ function Shop.init()
 		Parent = grid,
 	})
 	Ui.padding(grid, 4, 6)
-	Hud.menu.shop = Shop.open
+	Hud.menu.shop = function()
+		Shop.open()
+	end
 	State.ProfileChanged:connect(function()
 		if Ui.isOpen(panel) then
 			render()

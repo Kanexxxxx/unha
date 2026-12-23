@@ -20,6 +20,12 @@ local T: { [string]: string } = {
 	pena = "rbxassetid://124740055739980",
 	semente = "rbxassetid://73997798047070",
 	vento = "rbxassetid://122138351262911",
+	-- clima (ferramentas-teste/esculpir/climaimg.py)
+	risco = "rbxassetid://126410167016918",
+	cortina = "rbxassetid://139451778833674",
+	geada1 = "rbxassetid://101717013513274",
+	geada2 = "rbxassetid://121646644654600",
+	halo = "rbxassetid://94989284909506",
 }
 local Formas = {}
 Formas.list = T

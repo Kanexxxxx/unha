@@ -32,6 +32,7 @@ Clima.region = "quintal"
 local rgb = Color3.fromRGB
 local rng = Random.new()
 local folder: Folder
+local mixNow: Ceu.Mistura = { chuva = 0, vento = 0.25, nuvem = 0.35, raio = 0 }
 
 local function lerp(a: number, b: number, k: number): number
 	return a + (b - a) * k
@@ -66,7 +67,8 @@ type Luz = { amb: Color3, out: Color3, bri: number, exp: number, air: Color3, de
 local DIA: Luz = { amb = rgb(110, 100, 120), out = rgb(150, 150, 170), bri = 3, exp = 0.15, air = rgb(190, 225, 255), decay = rgb(120, 170, 230), haze = 0.8, dens = 0.26, cloud = rgb(255, 255, 255), top = rgb(0, 0, 0) }
 local OURO: Luz = { amb = rgb(122, 92, 104), out = rgb(176, 136, 134), bri = 2.7, exp = 0.12, air = rgb(255, 196, 140), decay = rgb(240, 110, 90), haze = 2, dens = 0.3, cloud = rgb(255, 196, 168), top = rgb(60, 26, 0) }
 -- noite de história: azul e clara o bastante para brincar
-local NOITE: Luz = { amb = rgb(66, 70, 118), out = rgb(96, 108, 172), bri = 1.6, exp = 0.42, air = rgb(74, 92, 168), decay = rgb(30, 36, 84), haze = 0.6, dens = 0.24, cloud = rgb(92, 104, 158), top = rgb(0, 0, 0) }
+-- (v81 no celular: o chão saía com brilho 15 de 255. A luz do céu some à noite, então quem ilumina é o ambiente)
+local NOITE: Luz = { amb = rgb(118, 124, 178), out = rgb(166, 178, 236), bri = 2.2, exp = 0.62, air = rgb(74, 92, 168), decay = rgb(30, 36, 84), haze = 0.6, dens = 0.24, cloud = rgb(92, 104, 158), top = rgb(0, 0, 0) }
 local FECHADO: Luz = { amb = rgb(86, 90, 112), out = rgb(120, 128, 148), bri = 1.3, exp = 0.2, air = rgb(150, 164, 184), decay = rgb(92, 104, 128), haze = 3, dens = 0.36, cloud = rgb(140, 146, 164), top = rgb(0, 0, 0) }
 local mixed: Luz = table.clone(DIA)
 local function blend(to: Luz, k: number)
@@ -90,6 +92,29 @@ local atm: Atmosphere?
 local clouds: Clouds?
 local flash = 0 -- clarão do raio, desce sozinho
 
+-- cada lugar revela a foto de um jeito. A neve devolve muita luz: no celular ela estourava em branco
+type Foto = { bri: number, exp: number, amb: number, tint: Color3, sat: number }
+local FOTO: { [string]: Foto } = {
+	quintal = { bri = 1, exp = 0, amb = 1, tint = rgb(255, 250, 240), sat = 0.18 },
+	freezer = { bri = 0.52, exp = -0.3, amb = 0.7, tint = rgb(232, 243, 255), sat = 0.1 },
+	panelao = { bri = 0.92, exp = 0, amb = 1, tint = rgb(255, 236, 218), sat = 0.24 },
+	sertao = { bri = 0.88, exp = -0.06, amb = 0.95, tint = rgb(255, 242, 222), sat = 0.2 },
+	mata = { bri = 0.9, exp = 0.06, amb = 1.05, tint = rgb(240, 255, 238), sat = 0.2 },
+	serra = { bri = 0.95, exp = 0, amb = 1, tint = rgb(246, 242, 255), sat = 0.14 },
+}
+local foto: Foto = table.clone(FOTO.quintal)
+local grade: ColorCorrectionEffect?
+local function reveal(dt: number)
+	local to = FOTO[Clima.region] or FOTO.quintal
+	local k = math.min(1, dt * 0.9)
+	local inside = Clima.indoors and Clima.region == "freezer" -- dentro do iglu tudo é branco
+	foto.bri = lerp(foto.bri, if inside then 0.3 else to.bri, k)
+	foto.exp = lerp(foto.exp, if inside then -0.55 else to.exp, k)
+	foto.amb = lerp(foto.amb, if inside then 0.6 else to.amb, k)
+	foto.tint = foto.tint:Lerp(to.tint, k)
+	foto.sat = lerp(foto.sat, to.sat, k)
+end
+
 local function light(t: number, mix: Ceu.Mistura)
 	local h = Ceu.hour(t)
 	local dark = Ceu.dark(t)
@@ -102,10 +127,22 @@ local function light(t: number, mix: Ceu.Mistura)
 	blend(NOITE, dark)
 	local m = mixed
 	Lighting.ClockTime = h
-	Lighting.Ambient = m.amb
-	Lighting.OutdoorAmbient = m.out:Lerp(rgb(214, 224, 255), flash * 0.8)
-	Lighting.Brightness = m.bri + flash * 2.5
-	Lighting.ExposureCompensation = m.exp + flash * 0.75
+	-- à noite não há o que estourar: a correção do lugar só vale com luz
+	local f = foto
+	local day = 1 - dark * 0.75
+	local fa = lerp(1, f.amb, day)
+	Lighting.Ambient = Color3.new(m.amb.R * fa, m.amb.G * fa, m.amb.B * fa)
+	Lighting.OutdoorAmbient = Color3.new(m.out.R * fa, m.out.G * fa, m.out.B * fa):Lerp(rgb(214, 224, 255), flash * 0.6)
+	Lighting.Brightness = m.bri * lerp(1, f.bri, day) + flash * 1.6
+	Lighting.ExposureCompensation = m.exp + f.exp * day + flash * 0.4
+	local g = grade
+	if g then
+		-- chuva lava a cor, noite esfria, e a poça de luz do poste continua quente
+		g.TintColor = f.tint:Lerp(rgb(216, 226, 255), dark * 0.55):Lerp(rgb(226, 236, 246), mix.chuva * 0.5)
+		g.Saturation = f.sat - mix.chuva * 0.16 - dark * 0.04
+		g.Contrast = 0.08 - dark * 0.03
+		g.Brightness = 0.02 + dark * 0.03
+	end
 	Lighting.ColorShift_Top = m.top
 	local a = atm
 	if a then
@@ -117,7 +154,7 @@ local function light(t: number, mix: Ceu.Mistura)
 	end
 	local c = clouds
 	if c then
-		c.Cover = lerp(0.42, 0.86, mix.nuvem)
+		c.Cover = lerp(0.42, 0.86, mix.nuvem) - dark * 0.3 * (1 - mix.chuva) -- noite limpa mostra a lua
 		c.Density = lerp(0.4, 0.85, mix.nuvem)
 		c.Color = m.cloud:Lerp(rgb(255, 255, 255), flash)
 	end
@@ -127,6 +164,7 @@ end
 local rainBox: Part
 local rainFall: ParticleEmitter
 local rainFar: ParticleEmitter
+local rainWall: Part
 type Drop = { at: Attachment, crown: ParticleEmitter, ring: ParticleEmitter, steam: ParticleEmitter, hail: ParticleEmitter }
 local drops: { Drop } = {}
 local dropN = 0
@@ -135,26 +173,30 @@ local under = RaycastParams.new()
 under.FilterType = Enum.RaycastFilterType.Exclude
 
 local function buildRain()
-	rainBox = hidden("Chuva", Vector3.new(74, 1, 74))
-	local function fall(size: number, alpha: number): ParticleEmitter
+	rainBox = hidden("Chuva", Vector3.new(70, 1, 70))
+	-- O risco fica SEMPRE em pé (gira só em volta do eixo vertical) e tomba o tanto que o vento empurra.
+	-- Antes ele seguia a velocidade da gota e, no celular, saía deitado: parecia defeito da tela.
+	local function fall(parent: Instance, forma: string, size: number, alpha: number, speed: number, life: number): ParticleEmitter
 		local e = Instance.new("ParticleEmitter")
-		e.Texture = Formas.get("pingo")
-		e.Orientation = Enum.ParticleOrientation.VelocityParallel
+		e.Texture = Formas.get(forma)
+		e.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
 		e.EmissionDirection = Enum.NormalId.Bottom
-		e.Speed = NumberRange.new(78, 96)
-		e.Lifetime = NumberRange.new(0.42, 0.52)
+		e.Speed = NumberRange.new(speed * 0.9, speed * 1.1)
+		e.Lifetime = NumberRange.new(life * 0.9, life * 1.1)
 		e.Size = NumberSequence.new(size)
-		e.Transparency = NumberSequence.new(alpha)
-		e.Color = ColorSequence.new(rgb(206, 226, 255))
-		e.LightInfluence = 0.5
-		e.LightEmission = 0.2
-		e.SpreadAngle = Vector2.new(2, 2)
+		e.Transparency = seq(0, 1, 0.12, alpha, 0.85, alpha, 1, 1)
+		e.Color = ColorSequence.new(rgb(214, 232, 255))
+		e.LightInfluence = 0.55
+		e.LightEmission = 0.15
+		e.SpreadAngle = Vector2.zero
 		e.Enabled = false
-		e.Parent = rainBox
+		e.Parent = parent
 		return e
 	end
-	rainFall = fall(3.4, 0.25)
-	rainFar = fall(6.5, 0.6) -- risco comprido e apagado: dá profundidade com poucas partículas
+	rainFall = fall(rainBox, "risco", 2.6, 0.2, 82, 0.5)
+	-- cortinas: pancadas de água ao longe, que é o que faz a chuva ter tamanho
+	rainWall = hidden("Cortina", Vector3.new(130, 1, 60))
+	rainFar = fall(rainWall, "cortina", 30, 0.62, 62, 0.95)
 	for i = 1, 12 do
 		local at = Instance.new("Attachment")
 		at.Parent = Workspace.Terrain
@@ -229,6 +271,38 @@ local function splash(eye: Vector3, look: Vector3)
 			s.ring:Emit(1)
 		end
 	end
+end
+
+------------------------------------------------------------------ chão que escurece quando molha
+local TERRA = { "Grass", "LeafyGrass", "Ground", "Mud", "Sand", "Sandstone", "Rock", "Slate", "Pavement", "Cobblestone", "Limestone", "Basalt" }
+local dry: { [Enum.Material]: Color3 } = {}
+local soak = 0
+local soakShown = 0
+local soakTurn = 0
+local function wetGround(rain: number, dt: number)
+	soak = math.clamp(soak + (if rain > 0.2 then dt / 16 else -dt / 40), 0, 1)
+	local want = math.floor(soak * 10 + 0.5) / 10
+	if want == soakShown and soakTurn == 0 then
+		return
+	end
+	soakShown = want
+	-- um material por vez: nada de tranco
+	soakTurn += 1
+	if soakTurn > #TERRA then
+		soakTurn = 0
+		return
+	end
+	local mat = (Enum.Material :: any)[TERRA[soakTurn]] :: Enum.Material
+	local base = dry[mat]
+	if not base then
+		base = Workspace.Terrain:GetMaterialColor(mat)
+		dry[mat] = base
+	end
+	local h, s, v = base:ToHSV()
+	Workspace.Terrain:SetMaterialColor(mat, Color3.fromHSV(h, math.min(1, s * (1 + 0.22 * want)), v * (1 - 0.34 * want)))
+end
+Clima.wet = function(): number
+	return soak
 end
 
 ------------------------------------------------------------------ poças: nascem na chuva e secam depois
@@ -357,71 +431,70 @@ end
 local WINDDIR = Vector3.new(0.86, 0, 0.5).Unit
 Clima.windDir = WINDDIR
 
--- fiapo de vento: um risco branco que corre, dá uma volta no ar e some
-type Fiapo = { a: Attachment, b: Attachment, trail: Trail, host: Part, t0: number, dur: number, from: Vector3, loop: number, on: boolean }
-local wisps: { Fiapo } = {}
-local wispAt = 0
-local function buildWisps()
-	for i = 1, 3 do
-		local host = hidden("Fiapo" .. i, Vector3.one * 0.2)
-		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
-		a.Position = Vector3.new(0, 0.16, 0)
-		b.Position = Vector3.new(0, -0.16, 0)
-		a.Parent = host
-		b.Parent = host
-		local tr = Instance.new("Trail")
-		tr.Attachment0 = a
-		tr.Attachment1 = b
-		tr.Lifetime = 0.7
-		tr.FaceCamera = true
-		tr.LightEmission = 0.4
-		tr.Color = ColorSequence.new(rgb(255, 255, 255))
-		tr.Transparency = seq(0, 0.45, 0.5, 0.6, 1, 1)
-		tr.WidthScale = seq(0, 0.2, 0.3, 1, 1, 0)
-		tr.Enabled = false
-		tr.Parent = host
-		table.insert(wisps, { a = a, b = b, trail = tr, host = host, t0 = 0, dur = 1, from = Vector3.zero, loop = 0, on = false })
+-- A rajada passa rente ao chão levando o que é daquele lugar (folha, neve, areia, palha). Antes o vento
+-- era uma fita branca solta no ar, que colava na câmera e parecia arranhão na tela.
+Clima.gust = 0
+local gustBox: Part
+local sweep: ParticleEmitter
+local sweepDust: ParticleEmitter
+local gustOn = false
+local function buildGust()
+	gustBox = hidden("Rajada", Vector3.new(70, 5, 6))
+	local function e(): ParticleEmitter
+		local p = Instance.new("ParticleEmitter")
+		p.EmissionDirection = Enum.NormalId.Front
+		p.SpreadAngle = Vector2.new(7, 5)
+		p.Speed = NumberRange.new(26, 44)
+		p.RotSpeed = NumberRange.new(-420, 420)
+		p.Rotation = NumberRange.new(0, 360)
+		p.Lifetime = NumberRange.new(1.5, 2.3)
+		p.LightInfluence = 0.9
+		p.Enabled = false
+		p.Parent = gustBox
+		return p
 	end
+	sweep = e()
+	sweepDust = e()
+	sweepDust.Texture = Formas.get("fumaca")
+	sweepDust.RotSpeed = NumberRange.new(-40, 40)
+	sweepDust.Transparency = seq(0, 1, 0.25, 0.84, 0.7, 0.9, 1, 1)
+	sweepDust.Size = seq(0, 3, 1, 9)
 end
-local function stepWisps(t: number, eye: Vector3, look: Vector3, wind: number)
-	if t > wispAt then
-		wispAt = t + rng:NextNumber(0.5, 1.6) / math.max(0.12, wind)
-		for _, w in wisps do
-			if not w.on then
-				local side = Vector3.new(-look.Z, 0, look.X)
-				w.from = eye + look * rng:NextNumber(16, 42) + side * rng:NextNumber(-20, 20) - WINDDIR * 26 + Vector3.new(0, rng:NextNumber(-3, 9), 0)
-				w.t0 = t
-				w.dur = 2.1 - wind * 0.7
-				w.loop = if rng:NextNumber() < 0.6 then rng:NextNumber(0.35, 0.6) else 9
-				w.on = true
-				w.host.CFrame = CFrame.new(w.from)
-				w.trail:Clear()
-				w.trail.Enabled = true
-				break
-			end
-		end
+local SOPRO: { [string]: { f: string, c1: Color3, c2: Color3, dust: Color3, size: number } } = {
+	quintal = { f = "folha", c1 = rgb(166, 200, 84), c2 = rgb(232, 186, 66), dust = rgb(232, 226, 196), size = 0.6 },
+	feira = { f = "folha", c1 = rgb(255, 150, 80), c2 = rgb(160, 200, 84), dust = rgb(240, 220, 190), size = 0.6 },
+	mata = { f = "folha", c1 = rgb(92, 160, 74), c2 = rgb(200, 164, 60), dust = rgb(210, 230, 210), size = 0.8 },
+	igarape = { f = "pena", c1 = rgb(255, 255, 255), c2 = rgb(176, 232, 220), dust = rgb(220, 246, 240), size = 0.6 },
+	serra = { f = "semente", c1 = rgb(250, 244, 226), c2 = rgb(226, 206, 250), dust = rgb(230, 226, 246), size = 0.55 },
+	freezer = { f = "floco", c1 = rgb(255, 255, 255), c2 = rgb(206, 232, 255), dust = rgb(255, 255, 255), size = 0.5 },
+	panelao = { f = "brasa", c1 = rgb(255, 190, 70), c2 = rgb(255, 80, 34), dust = rgb(240, 170, 140), size = 0.5 },
+	sertao = { f = "semente", c1 = rgb(224, 164, 104), c2 = rgb(170, 106, 70), dust = rgb(236, 170, 116), size = 0.5 },
+	milharal = { f = "folha", c1 = rgb(240, 210, 116), c2 = rgb(214, 170, 74), dust = rgb(244, 224, 170), size = 0.8 },
+}
+local function stepGust(eye: Vector3, look: Vector3)
+	local g = if Clima.sheltered then 0 else Clima.gust
+	if g > 0.16 and not gustOn then
+		gustOn = true
+		local k = SOPRO[Clima.region] or SOPRO.quintal
+		sweep.Texture = Formas.get(k.f)
+		sweep.Color = ColorSequence.new(k.c1, k.c2)
+		sweep.Size = seq(0, 0, 0.12, k.size, 0.85, k.size, 1, 0)
+		sweep.LightEmission = if k.f == "brasa" then 1 else 0.1
+		sweepDust.Color = ColorSequence.new(k.dust)
+		Audio.play("Rajada", { volume = 0.16 + 0.3 * g, vary = 0.12, stopAfter = 5 })
+	elseif g < 0.05 then
+		gustOn = false
 	end
-	for _, w in wisps do
-		if w.on then
-			local u = (t - w.t0) / w.dur
-			if u > 1 then
-				w.trail.Enabled = false
-				if u > 1.4 then
-					w.on = false
-				end
-			else
-				local p = w.from + WINDDIR * (56 * u) + Vector3.new(0, math.sin(u * 7) * 1.1, 0)
-				local v = (u - w.loop) / 0.22
-				if v > 0 and v < 1 then
-					local an = v * 6.283
-					p += WINDDIR * (math.sin(an) * 3 - 9 * v) + Vector3.new(0, (1 - math.cos(an)) * 2.6, 0)
-				elseif v >= 1 then
-					p -= WINDDIR * 9
-				end
-				w.host.CFrame = CFrame.new(p)
-			end
-		end
+	sweep.Enabled = gustOn
+	sweepDust.Enabled = gustOn and Clima.wet() < 0.4
+	if not gustOn then
+		return
 	end
+	sweep.Rate = 34 * g
+	sweepDust.Rate = 9 * g
+	local at = eye + look * 24 - WINDDIR * 34
+	local ground = Continente.height(at.X, at.Z)
+	gustBox.CFrame = CFrame.lookAlong(Vector3.new(at.X, math.max(ground, -1) + 3.2, at.Z), WINDDIR)
 end
 
 ------------------------------------------------------------------ noite: vaga-lume solto e estrela cadente
@@ -791,10 +864,68 @@ local function sounds(dark: number, mix: Ceu.Mistura, dt: number)
 	end
 end
 
+------------------------------------------------------------------ sol e lua
+-- São placas penduradas no céu, longe, sempre em pé e de frente para você. O sol e a lua do próprio
+-- Roblox giravam o desenho e ficavam atrás da nuvem: no celular a lua nem apareceu.
+type Astro = { host: Part, bb: BillboardGui, face: ImageLabel, halo: ImageLabel, img: string }
+local sunOrb: Astro
+local moonOrb: Astro
+local function orb(name: string, size: number, haloColor: Color3): Astro
+	local host = hidden(name, Vector3.one)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromScale(size, size)
+	bb.LightInfluence = 0
+	bb.AlwaysOnTop = false
+	bb.MaxDistance = math.huge
+	bb.Adornee = host
+	bb.Parent = host
+	local function pic(z: number, k: number): ImageLabel
+		local i = Instance.new("ImageLabel")
+		i.BackgroundTransparency = 1
+		i.AnchorPoint = Vector2.new(0.5, 0.5)
+		i.Position = UDim2.fromScale(0.5, 0.5)
+		i.Size = UDim2.fromScale(k, k)
+		i.ZIndex = z
+		i.Parent = bb
+		return i
+	end
+	local halo = pic(1, 1)
+	halo.Image = Formas.get("halo")
+	halo.ImageColor3 = haloColor
+	return { host = host, bb = bb, face = pic(2, 0.42), halo = halo, img = "" }
+end
+local SKY = 1500
+local function place(o: Astro, eye: Vector3, dir: Vector3, img: string, alpha: number, haloAlpha: number)
+	if o.img ~= img then
+		o.img = img
+		o.face.Image = Formas.icon(img)
+	end
+	local on = alpha > 0.01 and dir.Y > -0.12
+	o.bb.Enabled = on
+	if on then
+		o.host.CFrame = CFrame.new(eye + dir * SKY)
+		o.face.ImageTransparency = 1 - alpha
+		o.halo.ImageTransparency = 1 - alpha * haloAlpha
+	end
+end
+local function stepOrbs(t: number, eye: Vector3)
+	local dark, h = Ceu.dark(t), Ceu.hour(t)
+	local thick = math.clamp((mixNow.nuvem - 0.62) / 0.36, 0, 1) -- céu fechado esconde os dois
+	place(sunOrb, eye, Lighting:GetSunDirection(), Ceu.sun(t), (1 - dark) * (1 - thick), 0.5)
+	-- a lua cruza o céu de um lado ao outro, baixa o bastante para caber na tela do celular
+	local night = (24 - Ceu.NIGHT_FROM) + Ceu.NIGHT_TO + 1.4
+	local u = ((h - (Ceu.NIGHT_FROM - 0.7)) % 24) / night
+	if u <= 1 then
+		local az, el = math.rad(-150 + 210 * u), math.rad(7 + 30 * math.sin(u * math.pi))
+		local dir = Vector3.new(math.cos(az) * math.cos(el), math.sin(el), math.sin(az) * math.cos(el))
+		place(moonOrb, eye, dir, `lua_{Ceu.moon(t)}`, math.clamp(dark * 1.6, 0, 1) * (1 - thick * 0.9), 0.55 + 0.06 * math.sin(t * 0.8))
+	else
+		moonOrb.bb.Enabled = false
+	end
+end
+
 ------------------------------------------------------------------ ligar
 local slow = 0
-local sky_: Sky? = nil
-local mixNow: Ceu.Mistura = { chuva = 0, vento = 0.25, nuvem = 0.35, raio = 0 }
 
 -- parte devagar: 8 vezes por segundo
 local function tick(t: number, eye: Vector3, dt: number)
@@ -811,46 +942,45 @@ local function tick(t: number, eye: Vector3, dt: number)
 	local char = root and root.Parent
 	under.FilterDescendantsInstances = if char then { folder, char } else { folder }
 	Clima.sheltered = Clima.indoors or Workspace:Raycast(me + Vector3.new(0, 2, 0), Vector3.new(0, 70, 0), under) ~= nil
+	reveal(dt)
 	light(t, mixNow)
 	local cold = Clima.region == "freezer" -- no freezer a chuva vira neve grossa
-	local rain = if Clima.sheltered or cold then 0 else mixNow.chuva
-	rainFall.Rate = 230 * rain
-	rainFar.Rate = 70 * rain
-	rainFall.Enabled = rain > 0.03
-	rainFar.Enabled = rain > 0.03
-	local lean = WINDDIR * (4 + 26 * mixNow.vento)
-	rainFall.Acceleration = lean * 2
-	rainFar.Acceleration = lean * 2
+	local rain0 = if cold then 0 else mixNow.chuva
+	local rain = if Clima.sheltered then 0 else rain0
 	local w = mixNow.vento
-	Workspace.GlobalWind = WINDDIR * (3 + 26 * w)
+	local puff = Ceu.gust(t) * (0.25 + 0.75 * w)
+	Clima.gust = puff
+	rainFall.Rate = 260 * rain
+	rainFar.Rate = 14 * if cold then 0 else mixNow.chuva * (if Clima.indoors then 0 else 1)
+	rainFall.Enabled = rain > 0.03
+	rainFar.Enabled = rainFar.Rate > 0.5
+	-- o vento leva a gota, e o risco tomba junto, visto de onde você está
+	local push = 3 + 12 * w + 12 * puff
+	local cam = Workspace.CurrentCamera
+	local side = if cam then WINDDIR:Dot(cam.CFrame.RightVector) else 0
+	for _, e in { rainFall, rainFar } do
+		e.Acceleration = WINDDIR * push * 2
+		local tilt = -math.deg(math.atan2(push * side, e.Speed.Min))
+		e.Rotation = NumberRange.new(tilt - 1, tilt + 1)
+	end
+	Workspace.GlobalWind = WINDDIR * (2 + 11 * w + 30 * puff)
+	wetGround(rain0, dt)
 	for i, e in carry do
 		local c = carryNow[i]
 		if c then
-			local rate = c.rate + c.windy * w + (if cold and i == 1 then mixNow.chuva * 60 else 0)
+			local rate = c.rate + c.windy * (0.35 * w + 1.5 * puff) + (if cold and i == 1 then mixNow.chuva * 60 else 0)
 			if mixNow.chuva > 0.3 and (c.f == "fumaca" or c.f == "semente") and not cold then
 				rate *= 0.3 -- poeira assenta na chuva
 			end
 			e.Rate = if Clima.sheltered then rate * 0.15 else rate
 			e.Enabled = true
-			e.Acceleration = WINDDIR * (0.8 + 7 * w) + Vector3.new(0, c.up * 0.5, 0)
+			e.Acceleration = WINDDIR * (0.6 + 4 * w + 16 * puff) + Vector3.new(0, c.up * 0.5 + puff * 2.5, 0)
 		end
 	end
 	local nice = Clima.region ~= "freezer" and Clima.region ~= "panelao"
 	glow.Rate = if nice then 9 * dark * (1 - mixNow.chuva) else 0
 	glow.Enabled = glow.Rate > 0.3
 	stepBow(t)
-	local sky = sky_
-	if sky then
-		-- o sol é desenho animado; a lua, um queijo que vai sumindo
-		local sun = Formas.icon(Ceu.sun(t))
-		if sky.SunTextureId ~= sun then
-			sky.SunTextureId = sun
-		end
-		local moon = Formas.icon(`lua_{Ceu.moon(t)}`)
-		if sky.MoonTextureId ~= moon then
-			sky.MoonTextureId = moon
-		end
-	end
 	puddles(me, if cold then 0 else mixNow.chuva, dt)
 	sounds(dark, mixNow, dt)
 end
@@ -875,6 +1005,7 @@ local function frame(dt: number)
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.zAxis
 	rainBox.CFrame = CFrame.new(eye + flat * 16 + Vector3.new(0, 24, 0) - WINDDIR * (4 + 8 * mixNow.vento))
+	rainWall.CFrame = CFrame.lookAlong(eye + flat * 88 + Vector3.new(0, 30, 0) - WINDDIR * 8, flat)
 	windBox.CFrame = CFrame.new(eye + flat * 26 + Vector3.new(0, 3, 0))
 	if rainFall.Enabled then
 		dropAcc += dt * 34 * mixNow.chuva
@@ -884,7 +1015,8 @@ local function frame(dt: number)
 		end
 	end
 	local now = os.clock()
-	stepWisps(now, eye, look, if Clima.sheltered then 0.05 else mixNow.vento)
+	stepGust(eye, flat)
+	stepOrbs(t, eye)
 	stepStar(now, eye, Ceu.dark(t), mixNow.nuvem)
 	stepStorm(t, eye)
 end
@@ -900,10 +1032,12 @@ function Clima.init()
 	buildRain()
 	buildPuddles()
 	buildWind()
-	buildWisps()
+	buildGust()
 	buildNight()
 	buildBolt()
 	buildBow()
+	sunOrb = orb("Sol", 520, rgb(255, 226, 150))
+	moonOrb = orb("Lua", 400, rgb(206, 220, 255))
 	dress("quintal")
 end
 
@@ -917,10 +1051,10 @@ function Clima.start()
 	end
 	local s = sky :: Sky
 	s.StarCount = 4200
-	s.SunAngularSize = 17
-	s.MoonAngularSize = 15
+	s.SunAngularSize = 0 -- quem desenha os dois é stepOrbs
+	s.MoonAngularSize = 0
 	s.Parent = Lighting
-	sky_ = s
+	grade = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 	-- carrega todas as caras antes, senão a troca pisca
 	task.spawn(function()
 		local list: { string } = {}

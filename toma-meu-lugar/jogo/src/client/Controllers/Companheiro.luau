@@ -10,9 +10,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Audio = require(script.Parent.Audio)
 local Fx = require(script.Parent.Fx)
+local Vestir = require(script.Parent.Vestir)
 local Vida = require(script.Parent.Vida)
 
 local Companheiro = {}
@@ -39,12 +41,21 @@ type Mate = {
 	eggUntil: number,
 	side: number,
 	turn: number, -- ângulo da volta (quem voa)
+	ghost: number, -- 0 = inteiro, 1 = vulto
+	shown: number,
 }
 
 local mates: { [Player]: Mate } = {}
 local folder: Folder
 local rng = Random.new()
-local SIZE = 0.68
+local SIZE = 0.55
+-- do centro do corpo até o chão, no tamanho desta pessoa
+local function hipOf(p: Player?): number
+	local char = p and p.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local r = hum and hum.RootPart
+	return if hum and r then hum.HipHeight + r.Size.Y / 2 else 2.2
+end
 local FAR = 220 -- companheiro de gente mais longe que isto nem existe
 
 -- o tucano no ninho anda aos pulinhos, mas solto no mundo ele voa
@@ -110,6 +121,10 @@ function Companheiro.make(id: string, at: Vector3, player: Player?): Mate?
 	m:SetAttribute("Kind", "treco")
 	m:SetAttribute("Id", id)
 	m:SetAttribute("State", "mate")
+	-- roupa, nome e aura que a pessoa escolheu para ele (o servidor avisa por atributos do jogador)
+	if player then
+		m:SetAttribute("Rarity", if Trecos.get(id) then (Trecos.get(id) :: any).rarity else "comum")
+	end
 	m.Parent = folder
 	local b = Vida.adopt(m)
 	if not b then
@@ -127,8 +142,20 @@ function Companheiro.make(id: string, at: Vector3, player: Player?): Mate?
 	return {
 		player = player, id = id, being = b, pos = at, vel = Vector3.zero, yaw = 0, air = air, floor = at.Y, floorAt = 0, water = false,
 		hop = 0, up = 0, wasAir = false, still = 0, spot = nil, spotAt = 0, sniffAt = os.clock() + rng:NextNumber(3, 7), egg = nil, eggUntil = 0,
-		side = if rng:NextNumber() < 0.5 then -1 else 1, turn = rng:NextNumber(0, 6.28),
+		side = if rng:NextNumber() < 0.5 then -1 else 1, turn = rng:NextNumber(0, 6.28), ghost = 0, shown = 0,
 	}
+end
+
+local LOOK: { [string]: string } = { MateNome = "Nome", MateAcess = "Acess", MateAura = "AuraExtra" }
+local function mirror(m: Mate, p: Player)
+	local model = m.being.model
+	for from, to in LOOK do
+		local v = p:GetAttribute(from)
+		local want = if typeof(v) == "string" and v ~= "" then v else nil
+		if model:GetAttribute(to) ~= want then
+			model:SetAttribute(to, want)
+		end
+	end
 end
 
 local function vanish(m: Mate, quiet: boolean?)
@@ -192,13 +219,13 @@ local function floorAt(p: Vector3, feet: number): (number?, boolean)
 end
 
 -- `root` = corpo da pessoa. Separado do laço para dar para testar sem gente.
-function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean, t: number, dt: number)
+function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean, t: number, dt: number, hip: number?)
 	local b = m.being
 	local me = root.Position
-	local feet = me - Vector3.new(0, 3, 0)
+	local feet = me - Vector3.new(0, hip or 2.2, 0)
 	local away = ((m.pos - me) * Vector3.new(1, 0, 1)).Magnitude
 	if away > 70 or math.abs(m.pos.Y - me.Y) > 45 then
-		arrive(m, feet + root.RightVector * m.side * 4 + root.LookVector * -3)
+		arrive(m, feet + root.RightVector * m.side * 3 + root.LookVector * -2.4)
 		return
 	end
 	m.still = if speed < 2 then m.still + dt else 0
@@ -211,7 +238,7 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 			m.egg = e
 			m.eggUntil = t + 3.4
 			Vida.mood(b, "cheer")
-			Fx.comic(m.pos + Vector3.new(0, 5, 0), "OVO!", Color3.fromRGB(250, 205, 60), 0.8, 1.3)
+			Fx.comic(m.pos + Vector3.new(0, 3.4, 0), "OVO!", Color3.fromRGB(250, 205, 60), 0.7, 1.3)
 			Audio.voice(b.id, 2, m.pos, 0.8)
 		end
 	end
@@ -228,7 +255,7 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 		face = if t > m.eggUntil - 1.6 then me else egg
 	elseif m.air then
 		-- volta em torno da pessoa; correndo, a volta estica para trás
-		local wide = 5.2 + math.sin(t * 0.37 + m.turn) * 1.6
+		local wide = 4 + math.sin(t * 0.37 + m.turn) * 1.2
 		m.turn += dt * (if speed > 6 then 1.1 else 0.85) * m.side
 		local trail = root.LookVector * -math.clamp(speed * 0.16, 0, 5)
 		goal = me + trail + Vector3.new(math.cos(m.turn) * wide, 0, math.sin(m.turn) * wide)
@@ -238,7 +265,7 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 			-- parado: passeia por perto, para, olha
 			if not spot or t > m.spotAt then
 				local a = rng:NextNumber(0, 6.28)
-				local r = rng:NextNumber(3.5, 8)
+				local r = rng:NextNumber(2.8, 6.5)
 				spot = me + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
 				m.spot = spot
 				m.spotAt = t + rng:NextNumber(2.6, 6)
@@ -254,7 +281,7 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 			face = me
 		else
 			m.spot = nil
-			goal = me + root.RightVector * m.side * 3.6 + root.LookVector * -3.4
+			goal = me + root.RightVector * m.side * 2.9 + root.LookVector * -2.2
 		end
 	end
 
@@ -277,7 +304,7 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 	local y = m.pos.Y - m.up
 	y += (m.floor - y) * math.min(1, dt * 14)
 	if m.air then
-		local high = math.max(m.floor + 2.4, me.Y + 0.4 + math.sin(t * 0.9 + m.turn) * 1.5)
+		local high = math.max(m.floor + 1.8, me.Y + 0.6 + math.sin(t * 0.9 + m.turn) * 1.5)
 		y = m.pos.Y + (high - m.pos.Y) * math.min(1, dt * 3.2)
 		m.up = 0
 	else
@@ -333,15 +360,43 @@ local function sync()
 		local id = p:GetAttribute("Companheiro")
 		local r = rootOf(p)
 		if typeof(id) == "string" and id ~= "" and r and not mates[p] and (r.Position - eye).Magnitude < FAR then
-			local at = r.Position - Vector3.new(0, 3, 0) + r.CFrame.RightVector * 4
+			local at = r.Position - Vector3.new(0, hipOf(p), 0) + r.CFrame.RightVector * 3
 			local m = Companheiro.make(id, at, p)
 			if m then
 				mates[p] = m
+				mirror(m, p)
+				Vestir.watch(m.being.model)
 				arrive(m, at)
 			end
 		end
 	end
+	for p, m in mates do
+		mirror(m, p)
+	end
 	refreshRay()
+end
+
+-- bicho entre a câmera e a pessoa vira vulto: nunca tampa a tela
+local function fade(m: Mate, eye: Vector3, me: Vector3)
+	local to = me - eye
+	local len = to.Magnitude
+	local c = m.pos + Vector3.new(0, 1.3, 0)
+	local along = math.clamp((c - eye):Dot(to) / math.max(1, len * len), 0, 1)
+	local off = (eye + to * along - c).Magnitude
+	local want = if along < 0.92 and (off < 1.9 or (c - eye).Magnitude < 5) then 0.78 else 0
+	m.ghost += (want - m.ghost) * 0.2
+	if m.ghost < 0.01 then
+		m.ghost = 0
+	end
+	local g = math.floor(m.ghost * 20) / 20
+	if g ~= m.shown then
+		m.shown = g
+		for _, d in m.being.model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.LocalTransparencyModifier = g
+			end
+		end
+	end
 end
 
 function Companheiro.cheer(userId: number)
@@ -382,7 +437,10 @@ function Companheiro.start()
 				local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 				local v = r.AssemblyLinearVelocity
 				local jumping = hum ~= nil and hum.FloorMaterial == Enum.Material.Air and v.Y > 4
-				Companheiro.step(m, r.CFrame, Vector2.new(v.X, v.Z).Magnitude, jumping, t, math.min(dt, 1 / 15))
+				Companheiro.step(m, r.CFrame, Vector2.new(v.X, v.Z).Magnitude, jumping, t, math.min(dt, 1 / 15), hipOf(p))
+				if p == Players.LocalPlayer and Workspace.CurrentCamera then
+					fade(m, Workspace.CurrentCamera.CFrame.Position, r.Position)
+				end
 			end
 		end
 	end)

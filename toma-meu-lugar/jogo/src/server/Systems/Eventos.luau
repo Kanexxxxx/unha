@@ -22,7 +22,7 @@ local Viagem = require(script.Parent.Viagem)
 
 local Eventos = {}
 
-local MAX = { noite = 6, luar = 2, chuva = 6 } :: { [string]: number }
+local MAX = { noite = 4, luar = 1, chuva = 5 } :: { [string]: number }
 local NEAR = 450 -- metade dos ovos nasce até esta distância de alguém
 local STRIKE_EGG = 0.28 -- chance de ovo por raio que cai no chão (o primeiro da tempestade é certo)
 local ZAP_RADIUS = 9
@@ -198,7 +198,7 @@ end
 local function eggTick(t: number)
 	local on = Ceu.eventsNow(t)
 	for event, max in MAX do
-		if on[event] and Nests.wildCount(event) < max and rng:NextNumber() < 0.35 then
+		if on[event] and Nests.wildCount(event) < max and rng:NextNumber() < (if event == "luar" then 0.02 else 0.12) then
 			Eventos.sprout(event)
 		end
 	end

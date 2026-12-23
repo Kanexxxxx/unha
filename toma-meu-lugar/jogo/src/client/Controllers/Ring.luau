@@ -48,14 +48,14 @@ local function buildPlate(root: Frame)
 		Name = "ReiDaBacia",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.fromOffset(250, 48),
+		Size = UDim2.fromOffset(212, 42),
 		BackgroundTransparency = 1,
 		Parent = root,
 	})
 	plate = Ui.sticker(plateHolder, { size = UDim2.new(1, 0, 1, 0), color = C.SkyDeep, radius = 8, shadow = 3 })
 	title = Ui.label(plate, {
-		Position = UDim2.fromOffset(12, 4),
-		Size = UDim2.new(1, -24, 0, 24),
+		Position = UDim2.fromOffset(12, 3),
+		Size = UDim2.new(1, -24, 0, 21),
 		Text = "REI DA BACIA",
 		Font = Ui.Display,
 		TextSize = 20,
@@ -64,8 +64,8 @@ local function buildPlate(root: Frame)
 		ZIndex = 4,
 	})
 	sub = Ui.label(plate, {
-		Position = UDim2.fromOffset(12, 27),
-		Size = UDim2.new(1, -24, 0, 16),
+		Position = UDim2.fromOffset(12, 23),
+		Size = UDim2.new(1, -24, 0, 15),
 		Text = "",
 		Font = Ui.Body,
 		TextSize = 12,
@@ -74,7 +74,7 @@ local function buildPlate(root: Frame)
 		ZIndex = 4,
 	})
 	plateScale = Ui.scaleOf(plateHolder)
-	Ui.fit(title, 20, 12)
+	Ui.fit(title, 18, 11)
 	Ui.fit(sub, 12, 9)
 	joinButton = Ui.button(plateHolder, {
 		text = "ENTRAR",
@@ -116,15 +116,15 @@ local function buildPadSign()
 	padAnchor = a
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "PuleAqui"
-	bb.Size = UDim2.fromOffset(190, 90)
+	bb.Size = UDim2.fromOffset(104, 50)
 	bb.AlwaysOnTop = true
-	bb.MaxDistance = 400
+	bb.MaxDistance = 160
 	bb.Adornee = a
 	bb.Enabled = false
 	bb.Parent = a
-	local p = Ui.sticker(bb, { size = UDim2.new(1, 0, 0, 56), color = C.Tomato, radius = 8, shadow = 3 })
-	Ui.label(p, { Size = UDim2.fromScale(1, 1), Text = "PULE AQUI", Font = Ui.Display, TextSize = 30, TextColor3 = C.Cream, ZIndex = 4 })
-	local arrow = Ui.label(bb, { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 0, 36), Text = "▼", Font = Ui.Display, TextSize = 34, TextColor3 = C.Tomato })
+	local p = Ui.sticker(bb, { size = UDim2.new(1, 0, 0, 28), color = C.Tomato, radius = 7, shadow = 3 })
+	Ui.label(p, { Size = UDim2.fromScale(1, 1), Text = "PULE AQUI", Font = Ui.Display, TextSize = 17, TextColor3 = C.Cream, ZIndex = 4 })
+	local arrow = Ui.label(bb, { Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, 0, 0, 20), Text = "▼", Font = Ui.Display, TextSize = 19, TextColor3 = C.Tomato })
 	Ui.textStroke(arrow, C.Ink, 1.5)
 	padSign = bb
 end
@@ -134,21 +134,21 @@ local function kingBanner(name: string, knocks: number, coins: number, mine: boo
 	local layer = Hud.layer()
 	local holder: Frame = Ui.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.46),
-		Size = UDim2.fromOffset(440, 120),
+		Position = UDim2.new(0.5, 0, 0, 84),
+		Size = UDim2.fromOffset(300, 74),
 		BackgroundTransparency = 1,
 		ZIndex = 60,
 		Parent = layer,
 	})
 	local p = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Gold, radius = 9, shadow = 6, zindex = 60 })
-	Ui.label(p, { Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 24), Text = "REI DA BACIA", Font = Ui.Display, TextSize = 22, TextColor3 = C.Ink, ZIndex = 62 })
-	local n = Ui.label(p, { Position = UDim2.fromOffset(12, 36), Size = UDim2.new(1, -24, 0, 46), Text = string.upper(name), Font = Ui.Display, TextSize = 44, TextColor3 = C.Ink, ZIndex = 62 })
-	Ui.fit(n, 44, 20)
+	Ui.label(p, { Position = UDim2.fromOffset(0, 5), Size = UDim2.new(1, 0, 0, 15), Text = "REI DA BACIA", Font = Ui.Display, TextSize = 14, TextColor3 = C.Ink, ZIndex = 62 })
+	local n = Ui.label(p, { Position = UDim2.fromOffset(12, 20), Size = UDim2.new(1, -24, 0, 30), Text = Ui.upper(name), Font = Ui.Display, TextSize = 28, TextColor3 = C.Ink, ZIndex = 62 })
+	Ui.fit(n, 28, 14)
 	local line = if knocks > 0 then `{knocks} derrubado(s)` else "ficou de pé até o fim"
 	if mine and coins > 0 then
 		line ..= ` · +{coins} moedas`
 	end
-	Ui.label(p, { Position = UDim2.fromOffset(0, 84), Size = UDim2.new(1, 0, 0, 22), Text = line, Font = Ui.Body, TextSize = 16, TextColor3 = C.Ink, ZIndex = 62 })
+	Ui.label(p, { Position = UDim2.fromOffset(0, 51), Size = UDim2.new(1, 0, 0, 17), Text = line, Font = Ui.Body, TextSize = 13, TextColor3 = C.Ink, ZIndex = 62 })
 	local s = Ui.scaleOf(holder)
 	s.Scale = 0.2
 	Ui.tween(s, Ui.BOUNCY, { Scale = 1 })

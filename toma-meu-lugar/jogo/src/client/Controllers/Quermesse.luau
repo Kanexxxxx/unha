@@ -308,7 +308,7 @@ local function celebrate(prize: Regra.Prize)
 end
 
 local function where(prize: Regra.Prize): string
-	return if prize.kind == "egg" then "Já está no seu ninho, chocando." else "Já é seu."
+	return if prize.kind == "egg" then "Foi para o ninho. Se não coube, está na mochila." else "Já é seu."
 end
 
 ------------------------------------------------------------------ tela 1: carroça
@@ -540,7 +540,7 @@ local function buildPanels()
 	Ui.label(how, { Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -20, 0, 20), Text = "COMO GANHAR FICHA", Font = Ui.Display, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
 	Ui.label(how, { Position = UDim2.fromOffset(12, 26), Size = UDim2.new(1, -20, 0, 68), Text = "Missão cumprida: 1\nPresente do dia: 2\nEspantar 4 gambás: 1\nSer Rei da Bacia: 3", Font = Ui.BodyBold, TextSize = 13, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 8 })
 	prizeBox = Ui.new("Frame", { Name = "Premio", Position = UDim2.fromOffset(306, 98), Size = UDim2.new(1, -302, 0, 82), BackgroundTransparency = 1, Visible = false, ZIndex = 10, Parent = body })
-	spinButton = Ui.button(body, { text = "GIRAR: 1 ficha", color = C.Tomato, size = UDim2.new(1, -310, 0, 58), position = UDim2.new(0, 310, 1, -62), textSize = 24, zindex = 9, sound = "None", onClick = spinPressed })
+	spinButton = Ui.button(body, { text = `GIRAR: {Regra.SPIN_COST} fichas`, color = C.Tomato, size = UDim2.new(1, -310, 0, 58), position = UDim2.new(0, 310, 1, -62), textSize = 24, zindex = 9, sound = "None", onClick = spinPressed })
 
 	potPanel = Ui.panel("MORINGA BANGUELA", Vector2.new(600, 290), Color3.fromRGB(158, 74, 46))
 	potBody = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = potPanel.body })
@@ -585,7 +585,7 @@ function Quermesse.init()
 			local o = Ovos.get(tostring(d.egg))
 			Audio.play("gasta", { volume = 0.9 })
 			Audio.play("ninho", { volume = 0.7 })
-			Hud.toast(`{if o then o.name else "Ovo"} comprado! Já está no seu ninho.`, C.Grass)
+			Hud.toast(`{if o then o.name else "Ovo"} comprado! Ninho ou, se não coube, mochila.`, C.Grass)
 		elseif kind == "moringa" then
 			local def = Regra.pot(tostring(d.id))
 			local prize: Regra.Prize? = nil

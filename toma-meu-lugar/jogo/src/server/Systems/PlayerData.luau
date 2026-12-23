@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -44,7 +45,14 @@ local DEFAULT: Profile = {
 	doors = {},
 	mate = "",
 	porao = { dia = 0, abertas = {}, ovo = false },
-	fichas = 1, -- a primeira é da casa
+	fichas = 3, -- as primeiras são da casa
+	bag = {},
+	nestLevel = 1,
+	sack = 0,
+	pets = {},
+	aura = "",
+	correio = Config.Courier.Start,
+	seen = 0,
 }
 
 local PlayerData = {}
@@ -123,7 +131,7 @@ end
 
 function PlayerData.slotCount(player: Player): number
 	local p = profiles[player]
-	return Formula.slotCount(if p then p.rebirths else 0, PlayerData.passes(player))
+	return Formula.slotCount(if p then p.rebirths else 0, PlayerData.passes(player), if p then p.nestLevel else 1)
 end
 
 function PlayerData.bump(player: Player, stat: string, amount: number?)
@@ -151,7 +159,17 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		rebirthCost = Formula.rebirthCost(p.rebirths),
 		mult = Formula.forceMult(p.rebirths, passes),
 		piqueMult = Formula.piqueMult(p.rebirths, passes, if shoe then shoe.pique else 1),
-		slotCount = Formula.slotCount(p.rebirths, passes),
+		slotCount = Formula.slotCount(p.rebirths, passes, p.nestLevel),
+		bag = p.bag,
+		bagSize = Formula.bagSize(passes),
+		nestLevel = p.nestLevel,
+		nestCost = Formula.nestCost(p.nestLevel),
+		sack = p.sack,
+		sackCost = Formula.sackCost(p.sack),
+		carryMax = Formula.carryMax(p.sack, passes),
+		pets = p.pets,
+		aura = p.aura,
+		correio = p.correio,
 		glove = p.glove,
 		shoe = p.shoe,
 		owned = p.owned,
@@ -266,6 +284,7 @@ local function save(player: Player, release: boolean): boolean
 	end
 	local key = `u_{player.UserId}`
 	local jobId = game.JobId
+	p.seen = os.time()
 	local snapshot = deepCopy(p)
 	local lost = false
 	local ok = Util.withRetry(3, "PlayerData.save", function()

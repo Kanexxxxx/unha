@@ -30,6 +30,8 @@ Hud.menu = {} :: { [string]: () -> () }
 -- Combat registra o que os botões de ação fazem
 Hud.onPunch = nil :: (() -> ())?
 Hud.onAction = nil :: (() -> ())?
+Hud.closeDrawer = nil :: (() -> ())?
+Hud.onPigeon = nil :: (() -> ())? -- pombo-correio (Mochila)
 Hud.onDrawer = nil :: ((boolean) -> ())? -- Mapa recolhe os avisos enquanto a gaveta está aberta
 
 local screen: Ui.Screen
@@ -255,6 +257,26 @@ local function noteIcon(parent: Instance, size: number): Frame
 	return f
 end
 
+-- sacola de feira: corpo listrado e duas alças
+function Hud.sackIcon(parent: Instance, size: number, props: { [string]: any }): Frame
+	local f: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, ZIndex = 6, Parent = parent })
+	for k, v in props do
+		(f :: any)[k] = v
+	end
+	for _, x in { 0.3, 0.7 } do
+		local h: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(x, 0), Size = UDim2.fromScale(0.3, 0.5), BackgroundTransparency = 1, ZIndex = 6, Parent = f })
+		Ui.corner(h, 6)
+		Ui.stroke(h, C.Cream, 2, 0)
+	end
+	local body: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.04, 0.32), Size = UDim2.fromScale(0.92, 0.66), BackgroundColor3 = C.Egg, ClipsDescendants = true, ZIndex = 7, Parent = f })
+	Ui.corner(body, 4)
+	Ui.stroke(body, C.Ink, 1.5, 0.3)
+	for i = 0, 2 do
+		Ui.new("Frame", { Position = UDim2.fromScale(0.12 + i * 0.32, 0), Size = UDim2.fromScale(0.13, 1), BackgroundColor3 = C.Tomato, BorderSizePixel = 0, ZIndex = 8, Parent = body })
+	end
+	return f
+end
+
 -- cada botão é pequeno e só com o desenho; o nome aparece nos que ficam dentro do "+"
 local function menuButton(parent: Frame, key: string, text: string?, order: number, color: Color3?): MenuButton
 	local wide = text ~= nil
@@ -269,6 +291,9 @@ local function menuButton(parent: Frame, key: string, text: string?, order: numb
 			local fn = Hud.menu[key]
 			if fn then
 				fn()
+			end
+			if text and Hud.closeDrawer then
+				Hud.closeDrawer()
 			end
 		end,
 	})
@@ -287,8 +312,18 @@ end
 
 local drawer: Frame
 local drawerOpen = false
+local drawerTurn = 0
 local function setDrawer(on: boolean)
 	drawerOpen = on
+	drawerTurn += 1
+	local mine = drawerTurn
+	if on then
+		task.delay(5, function() -- esqueceu aberta? fecha sozinha
+			if drawerOpen and drawerTurn == mine then
+				setDrawer(false)
+			end
+		end)
+	end
 	if Hud.onDrawer then
 		Hud.onDrawer(on)
 	end
@@ -310,13 +345,20 @@ end
 local MID = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 6 }
 local SIDE = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 22, 0.5, 0), ZIndex = 6 }
 local function buildMenu(root: Frame)
-	local row: Frame = Ui.new("Frame", { Name = "Menu", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -122, 0, 6), Size = UDim2.fromOffset(150, 48), BackgroundTransparency = 1, Parent = root })
+	local row: Frame = Ui.new("Frame", { Name = "Menu", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -122, 0, 6), Size = UDim2.fromOffset(200, 48), BackgroundTransparency = 1, Parent = root })
 	Ui.list(row, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Right)
+	Hud.closeDrawer = function()
+		if drawerOpen then
+			setDrawer(false)
+		end
+	end
 	local shop = menuButton(row, "shop", nil, 1)
 	Ui.fist(shop.button.face, 26, C.Tomato, MID)
 	local album = menuButton(row, "album", nil, 2)
 	Ui.egg(album.button.face, 26, C.Cream, MID)
-	local more = menuButton(row, "more", nil, 3, C.Ink)
+	local bag = menuButton(row, "bag", nil, 3, C.Turquoise)
+	Hud.sackIcon(bag.button.face, 24, MID)
+	local more = menuButton(row, "more", nil, 4, C.Ink)
 	Ui.label(more.button.face, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, -2), Text = "+", Font = Ui.Display, TextSize = 32, TextColor3 = C.Cream, ZIndex = 7 })
 	Hud.menu.more = function()
 		setDrawer(not drawerOpen)
@@ -362,6 +404,32 @@ local actionHolder: Frame
 local comboPips: { Frame } = {}
 local actionMode: string? = nil
 local keyHints: { GuiObject } = {}
+local pigeonHolder: Frame
+local pigeonText: TextLabel
+
+local function pigeonIcon(parent: Instance)
+	local f: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(34, 26), BackgroundTransparency = 1, ZIndex = 6, Parent = parent })
+	local function blob(x: number, y: number, w: number, h: number, c: Color3, r: number, z: number)
+		local b: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h), Rotation = r, BackgroundColor3 = c, ZIndex = z, Parent = f })
+		Ui.round(b)
+		Ui.stroke(b, C.Ink, 1.2, 0.2)
+	end
+	local cinza = Color3.fromRGB(150, 160, 178)
+	blob(0.2, 0.62, 0.42, 0.2, cinza, -12, 6)
+	blob(0.52, 0.6, 0.62, 0.52, C.Cream, -8, 7)
+	blob(0.48, 0.34, 0.24, 0.7, cinza, -30, 8)
+	blob(0.94, 0.4, 0.18, 0.13, C.Egg, 8, 6)
+	blob(0.8, 0.34, 0.27, 0.36, Color3.fromRGB(96, 150, 138), 0, 8)
+	Ui.new("Frame", { Position = UDim2.fromScale(0.8, 0.26), Size = UDim2.fromOffset(3, 3), BackgroundColor3 = C.Ink, BorderSizePixel = 0, ZIndex = 9, Parent = f })
+end
+
+-- n = quantos pombos restam; nil = esconde; math.huge = passe Pombal
+function Hud.setPigeon(n: number?)
+	pigeonHolder.Visible = n ~= nil
+	if n then
+		pigeonText.Text = if n == math.huge then "∞" else tostring(n)
+	end
+end
 
 local function keyCap(parent: Instance, key: string, position: UDim2)
 	local cap = Ui.sticker(parent, { size = UDim2.fromOffset(26, 26), position = position, color = C.Cream, radius = 6, shadow = 3, stroke = 2, zindex = 12 })
@@ -426,6 +494,17 @@ local function buildActions(root: Frame)
 	actionButton.label.Position = UDim2.new(0, 6, 0.18, 0)
 	actionButton.label.Size = UDim2.new(1, -12, 0.64, 0)
 
+	-- pombo-correio: só aparece com as mãos ocupadas, em cima do SOLTAR
+	pigeonHolder = Ui.new("Frame", { Name = "Pombo", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -106, 1, -84), Size = UDim2.fromOffset(58, 54), BackgroundTransparency = 1, Visible = false, Parent = corner })
+	local pg = Ui.button(pigeonHolder, { text = "", color = C.Sky, size = UDim2.fromOffset(56, 52), radius = 26, depth = 4, sound = "None", onClick = function()
+		if Hud.onPigeon then
+			Hud.onPigeon()
+		end
+	end })
+	pigeonIcon(pg.face)
+	pigeonText = Ui.label(pg.face, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.fromOffset(40, 15), Text = "", Font = Ui.Display, TextSize = 13, TextColor3 = C.White, ZIndex = 9 })
+	Ui.textStroke(pigeonText, C.Ink, 1.8)
+
 	if UserInputService.KeyboardEnabled then
 		keyCap(punchButton.root, "F", UDim2.new(0, -6, 0, -6))
 		keyCap(actionButton.root, "E", UDim2.new(0, -6, 0, -6))
@@ -443,7 +522,7 @@ function Hud.setCombo(n: number)
 	end
 end
 
--- "pick" | "steal" | "drop" | nil
+-- "pick" | "sack" | "steal" | "drop" | "pet" | nil
 function Hud.setActionMode(mode: string?)
 	if mode == actionMode then
 		return
@@ -463,6 +542,8 @@ function Hud.setActionMode(mode: string?)
 		text, color = "ROUBAR!", C.Lilac
 	elseif mode == "drop" then
 		text, color = "SOLTAR", C.Cream
+	elseif mode == "sack" then
+		text, color = "ENSACAR", C.Egg
 	elseif mode == "pet" then
 		text, color = "CARINHO", C.Pink
 	end
@@ -488,13 +569,18 @@ end
 local toastColumn: Frame
 local toastCount = 0
 
+-- a faixa do alto (Fx.banner) empurra os recadinhos para baixo enquanto está aberta
+function Hud.bannerRoom(on: boolean)
+	Ui.tween(toastColumn, Ui.SMOOTH, { Position = UDim2.new(0.5, 0, 0, if on then 106 else 56) })
+end
+
 function Hud.toast(text: string, color: Color3?)
 	toastCount += 1
 	local id = toastCount
 	local col = color or C.Egg
 	local lightText = col == C.Tomato or col == C.Lilac or col == C.SkyDeep or col == C.TurquoiseDeep
-	local width = math.clamp(80 + (utf8.len(text) or #text) * 7.4, 150, 440)
-	local holder: Frame = Ui.new("Frame", { Name = "Recado" .. id, BackgroundTransparency = 1, Size = UDim2.fromOffset(width, 30), LayoutOrder = -id, Parent = toastColumn })
+	local width = math.clamp(44 + (utf8.len(text) or #text) * 6.6, 120, 400)
+	local holder: Frame = Ui.new("Frame", { Name = "Recado" .. id, BackgroundTransparency = 1, Size = UDim2.fromOffset(width, 26), LayoutOrder = -id, Parent = toastColumn })
 	local paper = Ui.sticker(holder, {
 		size = UDim2.fromScale(1, 1),
 		color = col,
@@ -506,11 +592,11 @@ function Hud.toast(text: string, color: Color3?)
 		Size = UDim2.new(1, -28, 1, 0),
 		Text = text,
 		Font = Ui.Display,
-		TextSize = 16,
+		TextSize = 14,
 		TextColor3 = if lightText then C.White else C.Ink,
 		ZIndex = 4,
 	})
-	Ui.fit(l, 16, 10)
+	Ui.fit(l, 14, 9)
 	if lightText then
 		Ui.textStroke(l, C.Ink, 2)
 	end
@@ -566,6 +652,7 @@ local function buildCompass(root: Frame)
 	end
 	local tag = Ui.sticker(compass, { size = UDim2.fromOffset(116, 30), position = UDim2.new(0, 2, 1, -32), color = C.Cream, radius = 8, shadow = 3, stroke = 2, zindex = 20 })
 	compassText = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = "SEU NINHO", Font = Ui.Display, TextSize = 15, ZIndex = 22 })
+	Ui.scaleOf(compass).Scale = 0.72
 end
 
 local function nestCenter(): Vector3?
@@ -673,7 +760,7 @@ function Hud.init()
 	toastColumn = Ui.new("Frame", {
 		Name = "Recados",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 62),
+		Position = UDim2.new(0.5, 0, 0, 56),
 		Size = UDim2.fromOffset(460, 70),
 		BackgroundTransparency = 1,
 		Parent = root,

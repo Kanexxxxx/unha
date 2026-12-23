@@ -55,47 +55,55 @@ local function limb(char: Model, names: { string }): BasePart?
 	return nil
 end
 
--- Luva: bola acolchoada + punho de outra cor + costura
+-- Luva: bola acolchoada + punho de outra cor + costura. `k` acompanha o tamanho da mão da pessoa
 local function glove(folder: Instance, hand: BasePart, g: Catalog.Glove, side: number)
-	local cf = hand.CFrame * CFrame.new(0, -0.15, 0)
-	local fist = Kit.ellipsoid(folder, Vector3.new(1.25, 1.35, 1.35), cf, g.color, Enum.Material.SmoothPlastic, nc())
+	local k = math.clamp(hand.Size.X / 0.98, 0.42, 1.1)
+	local cf = hand.CFrame * CFrame.new(0, -0.12 * k, 0)
+	local fist = Kit.ellipsoid(folder, Vector3.new(1.14, 1.22, 1.24) * k, cf, g.color, Enum.Material.SmoothPlastic, nc())
 	weld(fist, hand)
-	local cuff = Kit.cyl(folder, 0.5, 1.15, cf * CFrame.new(0, 0.62, 0) * CFrame.Angles(0, 0, math.rad(90)), g.trim, Enum.Material.Fabric, nc())
+	-- punho: um rolinho macio, sem quina
+	local cuff = Kit.ellipsoid(folder, Vector3.new(1.12, 0.56, 1.12) * k, cf * CFrame.new(0, 0.52 * k, 0), g.trim, Enum.Material.Fabric, nc())
 	weld(cuff, hand)
-	local thumb = Kit.ellipsoid(folder, Vector3.new(0.45, 0.7, 0.45), cf * CFrame.new(side * -0.55, 0.1, -0.3) * CFrame.Angles(0, 0, side * 0.4), g.color, Enum.Material.SmoothPlastic, nc())
+	local thumb = Kit.ellipsoid(folder, Vector3.new(0.42, 0.66, 0.42) * k, cf * CFrame.new(side * -0.5 * k, 0.1 * k, -0.28 * k) * CFrame.Angles(0, 0, side * 0.4), g.color, Enum.Material.SmoothPlastic, nc())
 	weld(thumb, hand)
 	if g.id == "trovao" or g.id == "feira" then
-		local glow = Kit.ellipsoid(folder, Vector3.new(1.45, 1.55, 1.55), cf, g.trim, Enum.Material.ForceField, nc())
+		local glow = Kit.ellipsoid(folder, Vector3.new(1.32, 1.4, 1.42) * k, cf, g.trim, Enum.Material.ForceField, nc())
 		weld(glow, hand)
 	end
 	if g.id == "panodeprato" then
 		-- xadrez: duas faixas brancas
 		for _, y in { -0.25, 0.2 } do
-			local band = Kit.cyl(folder, 0.12, 1.3, cf * CFrame.new(0, y, 0) * CFrame.Angles(0, 0, math.rad(90)), g.trim, Enum.Material.Fabric, nc())
+			local band = Kit.cyl(folder, 0.1 * k, 1.19 * k, cf * CFrame.new(0, y * k, 0) * CFrame.Angles(0, 0, math.rad(90)), g.trim, Enum.Material.Fabric, nc())
 			weld(band, hand)
 		end
 	end
 end
 
--- Tênis: caixa arredondada por cima do pé + sola
+-- Tênis: cano e bico arredondados, com sola de ponta redonda (dois discos e um miolo)
+local UP = CFrame.Angles(0, 0, math.rad(90))
 local function shoe(folder: Instance, foot: BasePart, s: Catalog.Shoe)
-	local cf = foot.CFrame * CFrame.new(0, -0.05, -0.15)
-	for _, p in Kit.pillBox(folder, Vector3.new(1.05, 0.6, 1.5), cf, 0.25, s.color, Enum.Material.SmoothPlastic, nc()) do
-		weld(p, foot)
+	local k = math.clamp(foot.Size.X / 1, 0.42, 1.1)
+	-- a sola encosta no chão: a base do pé é a referência, não o centro
+	local cf = foot.CFrame * CFrame.new(0, -foot.Size.Y / 2, -0.12 * k)
+	local function put(x: BasePart)
+		weld(x, foot)
 	end
-	local sole = Kit.part(folder, Vector3.new(1.1, 0.18, 1.6), cf * CFrame.new(0, -0.32, 0), s.trim, Enum.Material.Rubber, nc())
-	weld(sole, foot)
+	put(Kit.ellipsoid(folder, Vector3.new(1.02, 0.98, 1.06) * k, cf * CFrame.new(0, 0.3 * k, 0.22 * k), s.color, Enum.Material.Fabric, nc()))
+	put(Kit.ellipsoid(folder, Vector3.new(1.06, 0.66, 1.1) * k, cf * CFrame.new(0, 0.24 * k, -0.36 * k), s.color, Enum.Material.SmoothPlastic, nc()))
+	put(Kit.ellipsoid(folder, Vector3.new(0.34, 0.2, 0.62) * k, cf * CFrame.new(0, 0.56 * k, -0.2 * k) * CFrame.Angles(math.rad(-24), 0, 0), s.trim, Enum.Material.Fabric, nc()))
+	for _, z in { -0.36, 0.26 } do
+		put(Kit.cyl(folder, 0.17 * k, 1.12 * k, cf * CFrame.new(0, 0.07 * k, z * k) * UP, s.trim, Enum.Material.Rubber, nc()))
+	end
+	put(Kit.part(folder, Vector3.new(1.12, 0.17, 0.62) * k, cf * CFrame.new(0, 0.07 * k, -0.05 * k), s.trim, Enum.Material.Rubber, nc()))
 	if s.id == "mola" then
-		local spring = Kit.cyl(folder, 0.5, 0.5, cf * CFrame.new(0, -0.6, 0.3) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(190, 190, 205), Enum.Material.DiamondPlate, nc())
-		weld(spring, foot)
+		put(Kit.cyl(folder, 0.3 * k, 0.5 * k, cf * CFrame.new(0, -0.14 * k, 0.24 * k) * UP, Color3.fromRGB(190, 190, 205), Enum.Material.DiamondPlate, nc()))
 	elseif s.id == "foguete" then
-		local nozzle = Kit.cyl(folder, 0.5, 0.45, cf * CFrame.new(0, 0, 0.9) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(80, 80, 96), Enum.Material.Metal, nc())
+		local nozzle = Kit.cyl(folder, 0.5 * k, 0.42 * k, cf * CFrame.new(0, 0.3 * k, 0.84 * k) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(80, 80, 96), Enum.Material.Metal, nc())
 		nozzle.Name = "Nozzle"
-		weld(nozzle, foot)
+		put(nozzle)
 	elseif s.id == "nuvem" then
 		for i = -1, 1 do
-			local puff = Kit.ball(folder, 0.7, (cf * CFrame.new(i * 0.35, -0.4, i * 0.4)).Position, Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, nc())
-			weld(puff, foot)
+			put(Kit.ball(folder, 0.62 * k, (cf * CFrame.new(i * 0.34 * k, 0.02 * k, i * 0.4 * k)).Position, Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, nc()))
 		end
 	end
 end
@@ -167,15 +175,60 @@ local function dress(player: Player)
 	char:SetAttribute("Shoe", p.shoe)
 end
 
+-- Todo mundo do mesmo tamanho no quintal, seja o boneco padrão, um gigante ou um miudinho: assim as
+-- casas e as árvores ficam grandes para qualquer um, e ninguém leva vantagem no soco.
+local function heightOf(char: Model, hum: Humanoid): number?
+	local root = char:FindFirstChild("HumanoidRootPart")
+	local head = char:FindFirstChild("Head")
+	if not root or not root:IsA("BasePart") or not head or not head:IsA("BasePart") then
+		return nil
+	end
+	local s = char:GetScale()
+	if hum.RigType == Enum.HumanoidRigType.R6 then
+		return 5 * s
+	end
+	local up = root.CFrame:PointToObjectSpace(head.Position).Y
+	-- corpo ainda desmontado: usa a medida do boneco padrão
+	if up < 0.4 * s or up > 6 * s then
+		up = 1.73 * s
+	end
+	return hum.HipHeight + root.Size.Y / 2 + up + math.min(head.Size.Y, 2 * s) / 2
+end
+
+function Body.fit(char: Model): number
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local h = hum and heightOf(char, hum)
+	if not hum or not h or h < 0.5 then
+		return 1
+	end
+	local k = math.clamp(Config.Avatar.Height / h, 0.25, 1.6)
+	if math.abs(k - 1) > 0.02 then
+		char:ScaleTo(char:GetScale() * k)
+	end
+	-- o pulo e o passo não encolhem junto
+	hum.UseJumpPower = false
+	hum.JumpHeight = Config.Avatar.JumpHeight
+	char:SetAttribute("Escala", char:GetScale())
+	return char:GetScale()
+end
+
 onCharacterRef = function(player: Player, char: Model)
 	tracks[player] = { last = nil, carry = 0 }
 	local hum = char:WaitForChild("Humanoid", 10)
 	if not hum or not hum:IsA("Humanoid") then
 		return
 	end
-	Ragdoll.prepare(char)
-	-- espera o corpo montar (mãos e pés)
+	-- espera o corpo montar (mãos, pés, cabelo e roupa) antes de medir
 	char:WaitForChild("RightHand", 5)
+	local t0 = os.clock()
+	while not player:HasAppearanceLoaded() and os.clock() - t0 < 6 and char.Parent do
+		task.wait(0.1)
+	end
+	if not char.Parent then
+		return
+	end
+	Body.fit(char)
+	Ragdoll.prepare(char)
 	dress(player)
 end
 
@@ -192,7 +245,7 @@ local function sample()
 			if last and not char:GetAttribute("Ragdolled") then
 				local d = (pos - last).Magnitude
 				-- teto: no máximo a velocidade atual com folga (teleporte/trapaça não conta)
-				local cap = (G.BaseWalkSpeed + G.MaxExtraSpeed) * SAMPLE * 1.25
+				local cap = (G.BaseWalkSpeed + G.MaxExtraSpeed) * SAMPLE * 1.25 * G.SkateFactor
 				if d > 0.4 and d <= cap then
 					tr.carry += d
 					local whole = math.floor(tr.carry / G.PiquePerStuds)
@@ -203,7 +256,7 @@ local function sample()
 				end
 			end
 			local carrying = Nests.isCarrying(char)
-			local speed = Formula.walkSpeed(p.pique, carrying)
+			local speed = Formula.walkSpeed(p.pique, carrying, PlayerData.passes(player))
 			if math.abs(hum.WalkSpeed - speed) > 0.05 then
 				hum.WalkSpeed = speed
 			end

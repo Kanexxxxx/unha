@@ -30,26 +30,26 @@ end
 
 -- Dez fatias do mesmo tamanho: cada uma sai 1 vez em 10. Na ordem do desenho (Formas.icon "roda"),
 -- a partir do alto, no sentido do relógio.
-Quermesse.SPIN_COST = 1
+Quermesse.SPIN_COST = 2
 Quermesse.SPIN_TIME = 5.2
 Quermesse.Wheel = { coins(150), egg("comum"), force(80), coins(400), fichas(2), egg("raro"), force(250), coins(1000), egg("epico"), fichas(1) } :: { Prize }
 
 Quermesse.SMASH_TIME = 2.4
 Quermesse.Pots = {
-	{ id = "moringa1", name = "SONECA", line = "Dorme em cima do que guarda.", cost = 2, color = Color3.fromRGB(200, 104, 60), odds = {
+	{ id = "moringa1", name = "SONECA", line = "Dorme em cima do que guarda.", cost = 4, color = Color3.fromRGB(200, 104, 60), odds = {
 		{ w = 55, prize = coins(500) },
-		{ w = 33, prize = egg("raro") },
-		{ w = 12, prize = egg("epico") },
+		{ w = 41, prize = egg("raro") },
+		{ w = 4, prize = egg("epico") },
 	} },
-	{ id = "moringa2", name = "VAIDOSA", line = "Só guarda coisa que combina com ela.", cost = 5, color = Color3.fromRGB(224, 164, 92), odds = {
-		{ w = 40, prize = coins(2500) },
-		{ w = 45, prize = egg("epico") },
-		{ w = 15, prize = egg("lendario") },
+	{ id = "moringa2", name = "VAIDOSA", line = "Só guarda coisa que combina com ela.", cost = 10, color = Color3.fromRGB(224, 164, 92), odds = {
+		{ w = 74, prize = coins(2500) },
+		{ w = 24, prize = egg("epico") },
+		{ w = 2, prize = egg("lendario") },
 	} },
-	{ id = "moringa3", name = "BANGUELA", line = "Engoliu, tá guardado.", cost = 12, color = Color3.fromRGB(150, 62, 54), odds = {
-		{ w = 55, prize = egg("epico") },
-		{ w = 38, prize = egg("lendario") },
-		{ w = 7, prize = egg("mitico") },
+	{ id = "moringa3", name = "BANGUELA", line = "Engoliu, tá guardado.", cost = 25, color = Color3.fromRGB(150, 62, 54), odds = {
+		{ w = 89, prize = egg("epico") },
+		{ w = 10, prize = egg("lendario") },
+		{ w = 1, prize = egg("mitico") },
 	} },
 } :: { Pot }
 
@@ -120,10 +120,14 @@ function Quermesse.worth(eggId: string): number
 	return sum / math.max(total, 1)
 end
 
+-- quanto mais raro, mais caro é o atalho de não ir caçar
+local MARKUP: { [string]: number } = { comum = 1.8, raro = 4, epico = 12, lendario = 45, mitico = 90 }
+
 -- Preço sempre acima do que rende revender (senão comprar e vender vira fábrica de moeda).
 -- `mult` é o multiplicador de moedas da pessoa, o mesmo que vale na venda.
 function Quermesse.price(eggId: string, mult: number): number
-	local raw = Quermesse.worth(eggId) * 1.6 * mult
+	local o = Ovos.get(eggId)
+	local raw = Quermesse.worth(eggId) * (if o then MARKUP[o.rarity] or 1.6 else 1.6) * mult
 	local step = 10 ^ math.max(0, math.floor(math.log10(raw)) - 1)
 	return math.ceil(raw / step) * step
 end

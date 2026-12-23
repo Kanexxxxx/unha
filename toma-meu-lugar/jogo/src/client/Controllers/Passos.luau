@@ -138,7 +138,7 @@ local function buildPrints()
 		p.Shape = Enum.PartType.Cylinder
 		p.Material = Enum.Material.SmoothPlastic
 		p.Transparency = 1
-		p.Size = Vector3.new(0.05, 0.62, 1.05)
+		p.Size = Vector3.new(0.05, 0.44, 0.74)
 		p.Parent = Workspace.Terrain
 		prints[i] = { p = p, gone = 0, stay = 1 }
 	end
@@ -154,7 +154,7 @@ local function stamp(c: Chao, at: Vector3, normal: Vector3, dir: Vector3, side: 
 		return
 	end
 	local cf = CFrame.lookAlong(at + normal * 0.03, flat.Unit, normal)
-	q.p.CFrame = cf * CFrame.new(0.42 * side, 0, 0) * CFrame.Angles(0, 0, math.rad(90))
+	q.p.CFrame = cf * CFrame.new(0.3 * side, 0, 0) * CFrame.Angles(0, 0, math.rad(90))
 	q.p.Color = c.mark
 	q.p.Transparency = 0.45
 	q.stay = c.stay

@@ -8,8 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local InsertService = game:GetService("InsertService")
 
-local _Config = require(ReplicatedStorage.Shared.Config)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(script.Parent.Kit)
+local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Ovos = require(game:GetService("ReplicatedStorage").Shared.Ovos)
 local MeshIds = require(script.Parent.TrecoMeshIds)
 
@@ -913,6 +914,8 @@ function TrecoModels.eggOf(id: string, rarity: string): Model
 	return m
 end
 
+-- o boneco ficou menor no mundo: ovo e bicho acompanham, senão viram gigantes ao lado dele
+local SMALL = Config.Avatar.TrecoScale
 function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 	local old = ReplicatedStorage:FindFirstChild("Moldes")
 	if old then
@@ -922,18 +925,30 @@ function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 	folder.Name = "Moldes"
 	for _, id in ids do
 		local t = TrecoModels.build(id)
+		t:ScaleTo(SMALL)
 		t.Parent = folder
 	end
 	for _, id in eggs do
 		local o = Ovos.get(id)
 		local e = TrecoModels.eggOf(id, if o then o.rarity else "comum")
 		e.Name = "Ovo_" .. id
+		e:ScaleTo(SMALL)
 		e.Parent = folder
 	end
 	for _, key in { "racha1", "racha2", "racha3", "casca_topo", "casca_base", "casca_caco" } do
 		local mp, cf = TrecoModels.meshClone(key)
 		if mp and cf then
 			mp.CFrame = cf
+			mp.Size *= SMALL
+			mp.CFrame = cf.Rotation + cf.Position * SMALL
+			mp:SetAttribute("Center", cf.Position * SMALL)
+			mp.Parent = folder
+		end
+	end
+	-- acessórios: o cliente põe na cabeça de cada um (Controllers/Vestir)
+	for _, a in Enfeites.Acessorios do
+		local mp, cf = TrecoModels.meshClone("ac_" .. a.id)
+		if mp and cf then
 			mp:SetAttribute("Center", cf.Position)
 			mp.Parent = folder
 		end

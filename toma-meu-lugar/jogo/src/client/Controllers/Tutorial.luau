@@ -85,14 +85,14 @@ end
 
 function Tutorial.init()
 	screen = Ui.screen("Bilhete", 12)
-	holder = Ui.new("Frame", { Name = "Bilhete", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, -20, 1, -10), Size = UDim2.fromOffset(350, 54), BackgroundTransparency = 1, Visible = false, Parent = screen.root })
+	holder = Ui.new("Frame", { Name = "Bilhete", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, -30, 1, -8), Size = UDim2.fromOffset(300, 46), BackgroundTransparency = 1, Visible = false, Parent = screen.root })
 	note = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Paper, radius = 8, shadow = 3 })
 	Ui.notebook(note, 20)
 	local from = Ui.label(note, { Position = UDim2.fromOffset(12, 2), Size = UDim2.new(1, -90, 0, 12), Text = "bilhete da Dona Chica", Font = Ui.Hand, TextSize = 10, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
 	from.TextTransparency = 0.2
-	title = Ui.label(note, { Position = UDim2.fromOffset(12, 14), Size = UDim2.new(1, -24, 0, 20), Text = "", Font = Ui.BodyBold, TextSize = 15, TextColor3 = C.Ink, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	title = Ui.label(note, { Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 0, 18), Text = "", Font = Ui.BodyBold, TextSize = 15, TextColor3 = C.Ink, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
 	Ui.fit(title, 15, 9)
-	small = Ui.label(note, { Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -24, 0, 16), Text = "", Font = Ui.Body, TextSize = 11, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	small = Ui.label(note, { Position = UDim2.fromOffset(12, 29), Size = UDim2.new(1, -24, 0, 14), Text = "", Font = Ui.Body, TextSize = 11, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
 	Ui.fit(small, 11, 8)
 	local dotRow: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 4), Size = UDim2.fromOffset(70, 12), BackgroundTransparency = 1, ZIndex = 4, Parent = note })
 	Ui.list(dotRow, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right)
@@ -114,7 +114,7 @@ function Tutorial.init()
 			return
 		end
 		local d = data :: { [string]: any }
-		if kind == "place" and localPlayer ~= nil and d.userId == localPlayer.UserId then
+		if (kind == "place" or kind == "bagged") and localPlayer ~= nil and d.userId == localPlayer.UserId then
 			advance("place")
 		elseif kind == "hatch" and localPlayer ~= nil and d.userId == localPlayer.UserId then
 			advance("hatch")

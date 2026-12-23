@@ -42,10 +42,10 @@ room=true Q.request(fake,"ovo",1) t("compra certa: cobra e entrega",given[1]==st
 for _,x in {0,4,1.5,0/0,"1",-1} do prof.coins=1e9 Q.request(fake,"ovo",x) end t("número torto é ignorado",#given==1 and prof.coins==1e9)
 prof.coins=0 root.CFrame=CFrame.new(info.wheel) Q.request(fake,"roda") t("sem ficha não gira",last().ok==false and prof.fichas==0)
 prof.fichas=3 room=false Q.request(fake,"roda") t("ninho cheio não gasta ficha",prof.fichas==3)
-room=true local n0=#ans Q.request(fake,"roda") local sl=last().slice t("gira e cobra 1 ficha",last().ok==true and sl>=1 and sl<=10,sl) local f1=prof.fichas
-local w=R.Wheel[sl] t("ficha certa depois do prêmio",f1==2+(w.kind=="ficha" and w.n or 0),f1)
+room=true local n0=#ans Q.request(fake,"roda") local sl=last().slice t("gira e cobra 2 fichas",last().ok==true and sl>=1 and sl<=10,sl) local f1=prof.fichas
+local w=R.Wheel[sl] t("ficha certa depois do prêmio",f1==1+(w.kind=="ficha" and w.n or 0),f1)
 local n1=#ans Q.request(fake,"roda") t("não gira duas ao mesmo tempo",#ans==n1 and prof.fichas==f1)
-Q._busy[fake]=nil prof.fichas=12 root.CFrame=CFrame.new(info.pots.moringa3) Q.request(fake,"moringa","moringa3") t("quebra a Banguela",last().ok==true and prof.fichas==0,prof.fichas)
+Q._busy[fake]=nil prof.fichas=R.pot("moringa3").cost root.CFrame=CFrame.new(info.pots.moringa3) Q.request(fake,"moringa","moringa3") t("quebra a Banguela",last().ok==true and prof.fichas==0,prof.fichas)
 Q._busy[fake]=nil prof.fichas=99 Q.request(fake,"moringa","moringa9") Q.request(fake,"moringa",{}) t("moringa inventada é ignorada",prof.fichas==99)
 local c={} for i=1,4000 do Q._busy[fake]=nil prof.fichas=9 Q.request(fake,"roda") if i==1 then root.CFrame=CFrame.new(info.wheel) else local s=last().slice c[s]=(c[s] or 0)+1 end end
 local mi,ma=1e9,0 for i=1,10 do mi=math.min(mi,c[i] or 0) ma=math.max(ma,c[i] or 0) end t("fatias saem por igual",mi>320 and ma<480,mi.." a "..ma)

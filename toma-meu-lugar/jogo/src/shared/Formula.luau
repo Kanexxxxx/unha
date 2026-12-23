@@ -37,18 +37,34 @@ function Formula.rebirthCost(rebirths: number): number
 	return math.floor(Config.Rebirth.BaseCost * Config.Rebirth.CostGrowth ^ rebirths)
 end
 
-function Formula.slotCount(rebirths: number, passes: Passes): number
-	local n = Config.Nest.BaseSlots + math.min(rebirths, 4)
+function Formula.slotCount(rebirths: number, passes: Passes, level: number?): number
+	local n = Config.Nest.BaseSlots + math.min(rebirths, 2) + ((level or 1) - 1)
 	if passes.vip then
 		n += Config.Nest.VipSlots
 	end
 	return math.min(n, Config.Nest.MaxSlots)
 end
 
-function Formula.walkSpeed(pique: number, carrying: boolean): number
+-- 0 = não há próximo nível
+function Formula.nestCost(level: number): number
+	return Config.NestLevels[level] or 0
+end
+function Formula.sackCost(level: number): number
+	return Config.Sack.Prices[level + 1] or 0
+end
+function Formula.carryMax(level: number, passes: Passes): number
+	return 1 + level + (if passes.sacolao then Config.Sack.Pass else 0)
+end
+function Formula.bagSize(passes: Passes): number
+	return if passes.mochilao then Config.Bag.PassSize else Config.Bag.Size
+end
+
+function Formula.walkSpeed(pique: number, carrying: boolean, passes: Passes?): number
 	local G = Config.Growth
 	local speed = G.BaseWalkSpeed + math.min(pique / G.PiquePerSpeed, G.MaxExtraSpeed)
-	if carrying then
+	if passes and passes.patins then
+		speed *= G.SkateFactor -- patins: mais rápido, e o peso do ovo não segura
+	elseif carrying then
 		speed *= G.CarrySpeedFactor
 	end
 	return speed

@@ -197,10 +197,7 @@ function Viagem.sprout(id: string): boolean
 	for _ = 1, 6 do
 		local at = spots[rng:NextInteger(1, #spots)]
 		if not Nests.wildNear(at, 5) then
-			local pool: { { id: string, w: number } } = {}
-			for _, o in Ovos.ofIlha(id) do
-				table.insert(pool, { id = o.id, w = o.weight })
-			end
+			local pool = Ovos.brota(id)
 			if #pool == 0 then
 				return false
 			end

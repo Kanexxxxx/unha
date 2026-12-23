@@ -115,6 +115,21 @@ function Ceu.mix(t: number): Mistura
 	}
 end
 
+-- a rajada: de tempos em tempos o vento respira fundo. 0..1, igual para todo mundo. Capim, copa,
+-- folha solta e som leem a MESMA rajada, por isso dá para ver o vento chegando.
+local BREATH = 8
+function Ceu.gust(t: number): number
+	local n = t // BREATH
+	local r = Random.new(n * 7349 + 11)
+	local start, long = r:NextNumber(0, 2.4), r:NextNumber(3.2, 5)
+	local u = (t % BREATH - start) / long
+	if u <= 0 or u >= 1 then
+		return 0
+	end
+	local up = if u < 0.3 then sm(u / 0.3) else 1 - sm((u - 0.3) / 0.7)
+	return up * r:NextNumber(0.55, 1)
+end
+
 -- "chuva com sol, casamento de viúva": metade das chuvas de dia cai com o céu aberto
 function Ceu.wedding(t: number): boolean
 	local s = t // Ceu.SLOT

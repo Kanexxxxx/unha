@@ -21,6 +21,7 @@ export type Info = {
 	color: Color3,
 	slots: { CFrame }, -- onde o ovo/Treco fica (base apoiada)
 	slotParts: { BasePart },
+	cups: { Model }, -- o ninho de graveto de cada vaga (some enquanto a vaga não abre)
 	piggy: BasePart,
 	bag: BasePart,
 	lockButton: BasePart,
@@ -154,7 +155,7 @@ local function piggyBank(parent: Instance, cf: CFrame): BasePart
 end
 
 -- Ninho de gravetos com palha no fundo e a plaquinha de número de casa
-local function strawCup(parent: Instance, cf: CFrame, index: number): BasePart
+local function strawCup(parent: Instance, cf: CFrame, index: number): (BasePart, Model)
 	local m = Kit.model(parent, "Vaga" .. index)
 	local rng = Random.new(index * 31 + 5)
 	local pad = Kit.cyl(m, 0.5, 4.4, cf * CFrame.new(0, 0.25, 0) * CFrame.Angles(0, 0, math.rad(90)), P.StrawDark, Enum.Material.Grass, { Name = "Pad" })
@@ -189,7 +190,7 @@ local function strawCup(parent: Instance, cf: CFrame, index: number): BasePart
 	t.TextColor3 = CREAM
 	t.Parent = f
 	pad:SetAttribute("Slot", index)
-	return pad
+	return pad, m
 end
 
 local function punchingBag(parent: Instance, cf: CFrame): BasePart
@@ -344,12 +345,14 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 	-- vagas em volta do cofrinho, deixando livre a frente (caminho do portão)
 	local slots: { CFrame } = {}
 	local slotParts: { BasePart } = {}
+	local cups: { Model } = {}
 	local maxSlots = Config.Nest.MaxSlots
 	for i = 1, maxSlots do
 		local a = math.rad(48 + (i - 1) * (264 / (maxSlots - 1)))
 		local x, z = math.sin(a) * 13.2, -math.cos(a) * 13.2
 		local cf = frame * CFrame.new(x, FLOOR, z) * CFrame.Angles(0, -a + math.pi, 0)
-		local pad = strawCup(m, cf, i)
+		local pad, cup = strawCup(m, cf, i)
+		table.insert(cups, cup)
 		table.insert(slotParts, pad)
 		table.insert(slots, cf * CFrame.new(0, 0.6, 0))
 	end
@@ -373,6 +376,7 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 		color = color,
 		slots = slots,
 		slotParts = slotParts,
+		cups = cups,
 		piggy = piggy,
 		bag = bag,
 		lockButton = lock,
@@ -382,6 +386,161 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 		spawn = frame * CFrame.new(0, FLOOR + 3, -9) * CFrame.Angles(0, 0, 0),
 		floorY = (frame * CFrame.new(0, FLOOR, 0)).Position.Y,
 	}
+end
+
+------------------------------------------------------------------ níveis
+-- Cada nível acrescenta uma camada à anterior. Quem passa na frente vê até onde a pessoa chegou:
+--   2 CHITA      varal de bandeirinha florida em volta
+--   3 AZULEJO    roda de azulejo azul no chão e bancos ladrilhados
+--   4 MADEIRA    pérgola de madeira de lei com vaso de ipê
+--   5 JUNINO     cordão de luz cruzando por cima e balões
+--   6 BARROCO    colunas torcidas douradas no portão
+--   7 PALÁCIO    cúpula de ouro com um ovo enorme em cima
+local CHITA = { Color3.fromRGB(214, 52, 70), Color3.fromRGB(244, 190, 40), Color3.fromRGB(40, 120, 176), Color3.fromRGB(230, 110, 160), Color3.fromRGB(58, 150, 84) }
+local GILT = Color3.fromRGB(226, 172, 62)
+local IPE = Color3.fromRGB(104, 58, 36)
+
+local function rim(frame: CFrame, deg: number, r: number, y: number): CFrame
+	local a = math.rad(deg)
+	return frame * CFrame.new(math.sin(a) * r, y, -math.cos(a) * r) * CFrame.Angles(0, -a, 0)
+end
+
+local function bunting(m: Instance, a: Vector3, b: Vector3, sag: number, n: number, seed: number, bulbs: boolean)
+	local last = a
+	for k = 1, n do
+		local t = k / n
+		local p = a:Lerp(b, t) - Vector3.new(0, math.sin(t * math.pi) * sag, 0)
+		Kit.tube(m, last, p, 0.07, Color3.fromRGB(230, 222, 200), Enum.Material.Fabric, nc({ CastShadow = false }))
+		local mid = (last + p) / 2
+		local c = CHITA[(k + seed) % #CHITA + 1]
+		if bulbs then
+			Kit.ellipsoid(m, Vector3.new(0.42, 0.55, 0.42), CFrame.new(mid - Vector3.new(0, 0.35, 0)), c:Lerp(Color3.new(1, 0.95, 0.8), 0.55), Enum.Material.Neon, nc({ CastShadow = false }))
+		else
+			-- bandeirinha com o corte em V de festa: duas metades
+			local face = CFrame.lookAt(mid, p)
+			for _, s in { -1, 1 } do
+				Kit.wedge(m, Vector3.new(0.05, 0.42, 0.36), face * CFrame.new(0, -0.86, s * 0.18) * CFrame.Angles(0, if s > 0 then 0 else math.pi, 0) * CFrame.Angles(math.pi, 0, 0), c, Enum.Material.Fabric, nc({ CastShadow = false }))
+				Kit.part(m, Vector3.new(0.05, 0.62, 0.36), face * CFrame.new(0, -0.35, s * 0.18), if (k + seed) % 2 == 0 then c else c:Lerp(CREAM, 0.12), Enum.Material.Fabric, nc({ CastShadow = false }))
+			end
+		end
+		last = p
+	end
+end
+
+function NestModel.level(info: Info, level: number)
+	if info.model:GetAttribute("Nivel") == level then
+		return
+	end
+	info.model:SetAttribute("Nivel", level)
+	local old = info.model:FindFirstChild("Enfeite")
+	if old then
+		old:Destroy()
+	end
+	if level < 2 then
+		return
+	end
+	local m = Instance.new("Model")
+	m.Name = "Enfeite"
+	local f = info.frame
+	-- chita: mastros e varal
+	local posts: { Vector3 } = {}
+	for i = 0, 7 do
+		local at = rim(f, 32 + i * 42.3, FENCE_R - 0.5, FLOOR)
+		Kit.part(m, Vector3.new(0.34, 9, 0.34), at * CFrame.new(0, 4.5, 0), if level >= 4 then IPE else WOOD_RAW, Enum.Material.Wood, nc())
+		Kit.ball(m, 0.6, (at * CFrame.new(0, 9.1, 0)).Position, if level >= 6 then GILT else CHITA[i % #CHITA + 1], if level >= 6 then Enum.Material.Metal else Enum.Material.SmoothPlastic, nc())
+		table.insert(posts, (at * CFrame.new(0, 8.6, 0)).Position)
+	end
+	for i = 1, #posts - 1 do
+		bunting(m, posts[i], posts[i + 1], 1.5, 8, i, false)
+	end
+	if level >= 3 then
+		-- azulejo: roda no chão (fora do tapete, por dentro das vagas) e três bancos
+		local blue, white = Color3.fromRGB(38, 88, 164), Color3.fromRGB(240, 240, 234)
+		for i = 0, 35 do
+			local at = rim(f, i * 10, 8.6, FLOOR + 0.05)
+			Kit.part(m, Vector3.new(1.46, 0.1, 1.5), at, if i % 2 == 0 then blue else white, Enum.Material.SmoothPlastic, nc({ Reflectance = 0.06, CastShadow = false }))
+			Kit.part(m, Vector3.new(0.62, 0.12, 0.62), at * CFrame.Angles(0, math.rad(45), 0), if i % 2 == 0 then white else blue, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
+		end
+		for _, d in { 118, 180, 242 } do
+			local at = rim(f, d, 18.6, FLOOR)
+			Kit.part(m, Vector3.new(5, 1.2, 1.5), at * CFrame.new(0, 0.6, 0), white, Enum.Material.SmoothPlastic, { Reflectance = 0.05 })
+			Kit.part(m, Vector3.new(5.3, 0.22, 1.8), at * CFrame.new(0, 1.3, 0), blue, Enum.Material.SmoothPlastic, { Reflectance = 0.06 })
+			for k = -2, 2 do
+				Kit.part(m, Vector3.new(0.5, 0.5, 0.06), at * CFrame.new(k, 0.6, -0.76) * CFrame.Angles(0, 0, math.rad(45)), blue, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
+			end
+		end
+	end
+	if level >= 4 then
+		-- pérgola de madeira de lei no fundo, com vaso de ipê dos dois lados
+		for _, d in { 150, 210 } do
+			local at = rim(f, d, 17.4, FLOOR)
+			Kit.part(m, Vector3.new(0.8, 9.6, 0.8), at * CFrame.new(0, 4.8, 0), IPE, Enum.Material.Wood)
+			local pot = at * CFrame.new(if d < 180 then 2.4 else -2.4, 0, 0)
+			Kit.cyl(m, 1.6, 1.9, pot * CFrame.new(0, 0.8, 0) * CFrame.Angles(0, 0, math.rad(90)), CLAY, Enum.Material.SmoothPlastic, nc())
+			Kit.tube(m, (pot * CFrame.new(0, 1.4, 0)).Position, (pot * CFrame.new(0.2, 3.6, 0)).Position, 0.26, WOOD_OLD, Enum.Material.Wood, nc())
+			for k = 0, 8 do
+				local a = k * 2.4
+				Kit.ball(m, 0.95, (pot * CFrame.new(math.cos(a) * 0.8, 3.9 + (k % 3) * 0.42, math.sin(a) * 0.8)).Position, Color3.fromRGB(250, 206, 44):Lerp(Color3.fromRGB(255, 232, 130), (k % 3) / 3), Enum.Material.SmoothPlastic, nc())
+			end
+		end
+		local a, b = rim(f, 150, 17.4, FLOOR + 9.6), rim(f, 210, 17.4, FLOOR + 9.6)
+		local mid = CFrame.lookAt((a.Position + b.Position) / 2, b.Position)
+		for _, side in { -0.6, 0.6 } do
+			Kit.part(m, Vector3.new(0.4, 0.8, (a.Position - b.Position).Magnitude + 3), mid * CFrame.new(side, 0, 0), IPE, Enum.Material.Wood, nc())
+		end
+		for k = -4, 4 do
+			Kit.part(m, Vector3.new(5, 0.4, 0.4), mid * CFrame.new(0, 0.55, k * 2), IPE:Lerp(WOOD_RAW, 0.3), Enum.Material.Wood, nc())
+		end
+	end
+	if level >= 5 then
+		-- noite de São João: luz cruzando o terreiro e balão de papel
+		for i, pair in { { 1, 5 }, { 2, 7 }, { 4, 8 } } do
+			bunting(m, posts[pair[1]] + Vector3.new(0, 0.6, 0), posts[pair[2]] + Vector3.new(0, 0.6, 0), 2.2, 16, i, true)
+		end
+		for i, d in { 70, 180, 290 } do
+			local at = rim(f, d, 15, FLOOR + 15 + i)
+			local c = CHITA[i]
+			Kit.ellipsoid(m, Vector3.new(2.4, 2.8, 2.4), at, c, Enum.Material.Fabric, nc())
+			Kit.ellipsoid(m, Vector3.new(2.5, 0.9, 2.5), at, CHITA[i % #CHITA + 2], Enum.Material.Fabric, nc())
+			Kit.cyl(m, 0.7, 0.9, at * CFrame.new(0, -1.6, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 190, 90), Enum.Material.Neon, nc({ CastShadow = false }))
+		end
+	end
+	if level >= 6 then
+		-- colunas torcidas douradas, como altar de igreja mineira
+		for _, sx in { -1, 1 } do
+			local post = f * CFrame.new(sx * (GATE_HALF + 0.8), 0, -FENCE_R - 1.9)
+			Kit.part(m, Vector3.new(2, 0.7, 2), post * CFrame.new(0, 0.35 + FLOOR * 0.5, 0), GILT, Enum.Material.Metal, nc())
+			for k = 0, 15 do
+				local a = k * 0.62
+				Kit.ball(m, 1.05, (post * CFrame.new(math.cos(a) * 0.24, 1.6 + k * 0.62, math.sin(a) * 0.24)).Position, if k % 2 == 0 then GILT else GILT:Lerp(CREAM, 0.35), Enum.Material.Metal, nc({ Reflectance = 0.12 }))
+			end
+			Kit.part(m, Vector3.new(1.9, 0.6, 1.9), post * CFrame.new(0, 11.7, 0), GILT, Enum.Material.Metal, nc())
+			-- voluta em caracol
+			for k = 0, 11 do
+				local a, r = k * 0.55, 1.5 - k * 0.11
+				Kit.ball(m, 0.62 - k * 0.02, (post * CFrame.new(-sx * (1.5 - math.cos(a) * r), 13 + math.sin(a) * r, 0)).Position, GILT, Enum.Material.Metal, nc({ Reflectance = 0.12 }))
+			end
+		end
+	end
+	if level >= 7 then
+		-- cúpula sobre o portão com o ovo de ouro
+		local c = f * CFrame.new(0, 12.6, -FENCE_R - 0.4)
+		for k = 0, 12 do
+			local a = k / 12 * math.pi
+			Kit.ball(m, 1.1, (c * CFrame.new(math.cos(a) * 5.2, math.sin(a) * 3.6, 0)).Position, GILT, Enum.Material.Metal, nc({ Reflectance = 0.14 }))
+		end
+		Kit.ellipsoid(m, Vector3.new(3.2, 4.2, 3.2), c * CFrame.new(0, 5.6, 0), Color3.fromRGB(255, 206, 80), Enum.Material.Metal, nc({ Reflectance = 0.25 }))
+		for k = 0, 11 do
+			local a = k / 12 * math.pi * 2
+			Kit.part(m, Vector3.new(0.18, 2.2 + (k % 2) * 0.9, 0.18), c * CFrame.new(0, 5.6, 0.4) * CFrame.Angles(0, 0, a) * CFrame.new(0, 3.4, 0), GILT, Enum.Material.Metal, nc())
+		end
+		local l = Instance.new("PointLight")
+		l.Color = Color3.fromRGB(255, 206, 110)
+		l.Range = 18
+		l.Brightness = 1
+		l.Parent = m:FindFirstChildWhichIsA("BasePart")
+	end
+	m.Parent = info.model
 end
 
 return NestModel

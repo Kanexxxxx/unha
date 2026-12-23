@@ -979,7 +979,7 @@ local function step(b: Being, t: number, dt: number, eye: Vector3?)
 			end
 			local hands = Animate.handsOf(char)
 			local since = Animate.pickTime(char)
-			local top = if hands then hands + Vector3.new(0, 0.1, 0) else root.Position + Vector3.new(0, 3.4, 0)
+			local top = if hands then hands + Vector3.new(0, 0.1, 0) else root.Position + Vector3.new(0, 1.7 * root.Size.Y, 0)
 			local _, ry = root.CFrame:ToOrientation()
 			local target = CFrame.new(top) * CFrame.Angles(0, ry, 0)
 			local k = 1

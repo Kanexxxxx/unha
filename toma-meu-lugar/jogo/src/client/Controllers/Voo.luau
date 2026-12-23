@@ -126,7 +126,7 @@ local function finish(char: Model, hum: Humanoid, root: BasePart, landed: boolea
 	if landed then
 		root.AssemblyLinearVelocity = Vector3.new(0, -50, 0)
 		Shake.add(0.3)
-		Fx.puff(root.Position - Vector3.new(0, 2.6, 0), 18)
+		Fx.puff(root.Position - Vector3.new(0, 1.7, 0), 18)
 		Audio.play("pouso", { volume = 1, pitch = 0.75 })
 	end
 	hum:ChangeState(Enum.HumanoidStateType.GettingUp)

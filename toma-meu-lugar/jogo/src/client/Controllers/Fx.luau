@@ -229,25 +229,46 @@ end
 local CONFETTI = { C.Tomato, C.Egg, C.Turquoise, C.Sky, C.Pink, C.Grass, C.Lilac }
 
 ------------------------------------------------------------------ palavra de gibi
+-- Tamanho em pixels, nunca em studs: de perto a placa antiga virava um outdoor na frente do boneco.
+-- No máximo três ao mesmo tempo, e a mesma palavra não se repete em cima da outra.
+local COMIC_MAX = 3
+local comics: { Instance } = {}
+local comicAt: { [string]: number } = {}
 function Fx.comic(at: Vector3, word: string, color: Color3, scale: number?, life: number?)
-	local s = scale or 1
+	local s = math.clamp(scale or 1, 0.7, 1.35)
+	local now = os.clock()
+	if near(at, 85) <= 0 or now - (comicAt[word] or -9) < 0.35 then
+		return
+	end
+	comicAt[word] = now
+	for i = #comics, 1, -1 do
+		if not comics[i].Parent then
+			table.remove(comics, i)
+		end
+	end
+	if #comics >= COMIC_MAX then
+		(table.remove(comics, 1) :: Instance):Destroy()
+	end
 	local holder = fxPart(Vector3.one * 0.1, CFrame.new(at), C.White)
 	holder.Transparency = 1
+	table.insert(comics, holder)
+	local high = 30 * s
+	local wide = math.clamp(22 + (utf8.len(word) or #word) * 12.5, 48, 128) * s
 	local bb: BillboardGui = Ui.new("BillboardGui", {
-		Size = UDim2.fromScale(7 * s, 4.4 * s),
-		StudsOffsetWorldSpace = Vector3.new(0, 1.5, 0),
+		Size = UDim2.fromOffset(wide + 14, high + 14),
+		StudsOffsetWorldSpace = Vector3.new(0, 0.8, 0),
 		AlwaysOnTop = true,
 		LightInfluence = 0,
-		MaxDistance = 160,
+		MaxDistance = 90,
 		Adornee = holder,
 		Parent = holder,
 	})
 	-- uma plaquinha de esmalte que "bate" no ar: chapa da cor do golpe, letra condensada creme
-	local box: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.62), BackgroundTransparency = 1, Rotation = rng:NextNumber(-7, 7), Parent = bb })
-	local plate = Ui.sticker(box, { size = UDim2.fromScale(1, 1), color = color, radius = 8, shadow = 6, zindex = 2 })
+	local box: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(wide, high), BackgroundTransparency = 1, Rotation = rng:NextNumber(-7, 7), Parent = bb })
+	local plate = Ui.sticker(box, { size = UDim2.fromScale(1, 1), color = color, radius = 7, shadow = 3, zindex = 2 })
 	Ui.label(plate, {
-		Size = UDim2.new(1, -16, 0.86, 0),
-		Position = UDim2.new(0, 8, 0.07, 0),
+		Size = UDim2.new(1, -12, 0.8, 0),
+		Position = UDim2.new(0, 6, 0.1, 0),
 		Text = word,
 		Font = Ui.Comic,
 		TextScaled = true,
@@ -256,13 +277,13 @@ function Fx.comic(at: Vector3, word: string, color: Color3, scale: number?, life
 	})
 	-- entra grande e torto, assenta, sobe e some
 	local sc: UIScale = Ui.new("UIScale", { Scale = 0.2, Parent = box })
-	Ui.tween(sc, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.15 })
+	Ui.tween(sc, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.12 })
 	task.delay(0.16, function()
 		Ui.tween(sc, TweenInfo.new(0.12), { Scale = 1 })
 	end)
 	local l = life or 0.8
 	task.delay(l * 0.6, function()
-		tween(bb, l * 0.4, { StudsOffsetWorldSpace = Vector3.new(0, 4, 0) })
+		tween(bb, l * 0.4, { StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0) })
 		Ui.tween(sc, TweenInfo.new(l * 0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 })
 	end)
 	Debris:AddItem(holder, l + 0.1)
@@ -274,7 +295,7 @@ local function floatNumber(at: Vector3, text: string, color: Color3, size: numbe
 	holder.Transparency = 1
 	local s = size or 1
 	local bb: BillboardGui = Ui.new("BillboardGui", {
-		Size = UDim2.fromOffset(140 * s, 50 * s),
+		Size = UDim2.fromOffset(92 * s, 30 * s),
 		AlwaysOnTop = true,
 		LightInfluence = 0,
 		MaxDistance = 90,
@@ -502,27 +523,55 @@ end
 
 Fx.reveal = reveal
 
------------------------------------------------------------------- faixa grande na tela
-function Fx.banner(text: string, sub: string?, color: Color3, seconds: number?)
-	local root = overlay.root
-	local holder: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(520, 96), BackgroundTransparency = 1, ZIndex = 65, Parent = root })
-	local paper = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = color, rotation = -2, radius = 14, shadow = 7, zindex = 65 })
-	Ui.tape(paper, UDim2.new(0, 8, 0, 6), -35, C.Cream)
-	Ui.tape(paper, UDim2.new(1, -8, 1, -6), -35, C.Cream)
-	local t = Ui.label(paper, { Position = UDim2.fromOffset(16, 4), Size = UDim2.new(1, -32, 0, if sub then 58 else 88), Text = text, Font = Ui.Comic, TextSize = 52, TextColor3 = C.White, ZIndex = 68 })
-	Ui.fit(t, 52, 20)
-	Ui.textStroke(t, C.Ink, 4)
-	if sub then
-		local s = Ui.label(paper, { Position = UDim2.fromOffset(16, 60), Size = UDim2.new(1, -32, 0, 26), Text = sub, Font = Ui.Display, TextSize = 20, TextColor3 = C.Ink, ZIndex = 68 })
-		Ui.fit(s, 20, 11)
+------------------------------------------------------------------ faixa do alto
+-- Uma tira fina presa no alto da tela, uma de cada vez: quem chega depois espera a vez.
+type Faixa = { text: string, sub: string?, color: Color3, secs: number }
+local faixas: { Faixa } = {}
+local faixaOn: string? = nil
+local function nextBanner()
+	local f = table.remove(faixas, 1)
+	if not f then
+		faixaOn = nil
+		Hud.bannerRoom(false)
+		return
 	end
-	holder.Position = UDim2.new(-0.5, 0, 0.3, 0)
-	Ui.tween(holder, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0.5, 0.3) })
-	task.delay(seconds or 2.2, function()
-		local tw = Ui.tween(holder, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Position = UDim2.new(1.5, 0, 0.3, 0) })
+	Hud.bannerRoom(true)
+	faixaOn = f.text
+	local up = UDim2.new(0.5, 0, 0, -70)
+	local down = UDim2.new(0.5, 0, 0, 54)
+	local holder: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = up, Size = UDim2.fromOffset(300, if f.sub then 46 else 32), BackgroundTransparency = 1, ZIndex = 65, Parent = overlay.root })
+	local paper = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = f.color, rotation = -1, radius = 9, shadow = 4, zindex = 65 })
+	local t = Ui.label(paper, { Position = UDim2.fromOffset(10, 2), Size = UDim2.new(1, -20, 0, 26), Text = f.text, Font = Ui.Comic, TextSize = 23, TextColor3 = C.White, ZIndex = 68 })
+	Ui.fit(t, 23, 13)
+	Ui.textStroke(t, C.Ink, 2)
+	if f.sub then
+		local s = Ui.label(paper, { Position = UDim2.fromOffset(10, 27), Size = UDim2.new(1, -20, 0, 15), Text = f.sub, Font = Ui.Display, TextSize = 13, TextColor3 = if Ui.luminance(f.color) > 0.5 then C.Ink else C.Cream, ZIndex = 68 })
+		Ui.fit(s, 13, 9)
+	end
+	Ui.tween(holder, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = down })
+	task.delay(if #faixas > 0 then math.min(f.secs, 1.6) else f.secs, function()
+		local tw = Ui.tween(holder, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = up })
 		tw.Completed:Wait()
 		holder:Destroy()
+		nextBanner()
 	end)
+end
+function Fx.banner(text: string, sub: string?, color: Color3, seconds: number?)
+	if faixaOn == text then
+		return
+	end
+	for _, f in faixas do
+		if f.text == text then
+			return
+		end
+	end
+	table.insert(faixas, { text = text, sub = sub, color = color, secs = seconds or 2.2 })
+	if #faixas > 3 then
+		table.remove(faixas, 1)
+	end
+	if not faixaOn then
+		nextBanner()
+	end
 end
 
 ------------------------------------------------------------------ borda vermelha (alarme)
@@ -682,24 +731,19 @@ local function onLand(d: { [string]: any })
 	end
 	local rank = rarityRank(rarity)
 	if rank >= 3 then
-		-- facho de luz até o céu: dá para ver de longe onde caiu o ovo bom
-		local beam = fxPart(Vector3.new(220, 3.5, 3.5), CFrame.new(at + Vector3.new(0, 110, 0)) * CFrame.Angles(0, 0, math.rad(90)), color, Enum.Material.Neon, Enum.PartType.Cylinder)
-		beam.Transparency = 0.35
-		tween(beam, 0.2, { Size = Vector3.new(220, 2.2, 2.2) })
-		local life = if rank >= 5 then 8 elseif rank == 4 then 6 else 4
+		-- fio de luz até o céu, fino: mostra onde caiu sem tomar a tela. Quem está longe vê no mapinha
+		local w = if rank >= 4 then 0.9 else 0.5
+		local beam = fxPart(Vector3.new(160, w, w), CFrame.new(at + Vector3.new(0, 80, 0)) * CFrame.Angles(0, 0, math.rad(90)), color, Enum.Material.Neon, Enum.PartType.Cylinder)
+		beam.Transparency = 0.5
+		local life = if rank >= 4 then 6 else 3.5
 		task.delay(life - 1, function()
 			if beam.Parent then
-				tween(beam, 1, { Transparency = 1, Size = Vector3.new(220, 0.2, 0.2) })
+				tween(beam, 1, { Transparency = 1, Size = Vector3.new(160, 0.05, 0.05) })
 			end
 		end)
 		Debris:AddItem(beam, life)
-		sparkles(at + Vector3.new(0, 2, 0), color, 20)
-		Audio.at("estrela", at, { volume = 1 }, 300)
-		if rank >= 4 then
-			Fx.comic(at + Vector3.new(0, 4, 0), if rank >= 5 then "MÍTICO!" else "LENDÁRIO!", color, 1.3, 1.6)
-			Music.excite(14)
-			Hud.toast(if rank >= 5 then "Caiu um ovo MÍTICO no quintal! Corre!" else "Caiu um ovo LENDÁRIO! Corre!", color)
-		end
+		sparkles(at + Vector3.new(0, 1.4, 0), color, 14)
+		Audio.at("estrela", at, { volume = 0.8 }, 220)
 	end
 end
 
@@ -753,8 +797,8 @@ local function onPunch(d: { [string]: any })
 	local hitPos = at + Vector3.new(0, 1, 0)
 	local color = if cruzado then C.Gold elseif glove == "trovao" then C.Sky else C.Tomato
 	Fx.comic(hitPos + Vector3.new(0, 1.5, 0), word, color, if cruzado then 1.35 else 0.9 + strength * 0.4)
-	flash(hitPos, C.White, 1, 5 + strength * 4, 0.16)
-	ring(Vector3.new(at.X, at.Y - 2.6, at.Z), C.Cream, 2, 10 + strength * 14, 0.4, 0.2)
+	flash(hitPos, C.White, 0.7, 3 + strength * 3, 0.14)
+	ring(Vector3.new(at.X, at.Y - 1.8, at.Z), C.Cream, 1.4, 7 + strength * 10, 0.4, 0.2)
 	sparkles(hitPos, if cruzado then C.Gold else C.Egg, if cruzado then 26 else 12)
 	Audio.at(if cruzado or strength > 0.6 then "socoforte" else "soco", at, { volume = 1, pitch = 1.12 - strength * 0.2, vary = 0.07 })
 	if d.kind == "bag" then
@@ -900,7 +944,7 @@ local function onAlarm(d: { [string]: any })
 				Audio.at("sirene", pos + Vector3.new(0, 4, 0), { volume = 0.9, vary = 0 }, 220)
 			end)
 		end
-		Fx.comic(pos + Vector3.new(0, 9, 0), "LADRÃO!", C.Tomato, 1.4, 1.6)
+		Fx.comic(pos + Vector3.new(0, 5, 0), "LADRÃO!", C.Tomato, 1.2, 1.6)
 	end
 	if d.victim == myId() then
 		alarmUntil = os.clock() + 3.5
@@ -1234,10 +1278,10 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 			-- o som é do instante em que as mãos encostam, não do botão
 			task.delay(Animate.PICK_CONTACT, function()
 				Audio.at("pega", r.Position, { volume = 0.9 }, 90)
-				dust(r.Position + r.CFrame.LookVector * 1.6 - Vector3.new(0, 2.6, 0), 5)
+				dust(r.Position + r.CFrame.LookVector * 1.1 - Vector3.new(0, 1.8, 0), 4)
 			end)
 			if d.stolen then
-				Fx.comic(r.Position + Vector3.new(0, 6, 0), "ROUBOU!", C.Lilac, 1.1, 1.2)
+				Fx.comic(r.Position + Vector3.new(0, 3.6, 0), "ROUBOU!", C.Lilac, 1.1, 1.2)
 				if d.userId == myId() then
 					Music.excite(12)
 					Hud.toast("Roubou! Agora leva pro SEU ninho antes que te soquem!", C.Lilac)
@@ -1277,7 +1321,7 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 			Audio.voice(tostring(d.id), 2, at, 0.9)
 		end)
 		local word = PET_WORD[tostring(d.id)] or "♥"
-		task.delay(0.3, Fx.comic, at + Vector3.new(0, 6.4, 0), word, C.Pink, 0.75, 1.2)
+		task.delay(0.3, Fx.comic, at + Vector3.new(0, 4.4, 0), word, C.Pink, 0.75, 1.2)
 	end,
 	danger = function(d)
 		if typeof(d.at) ~= "Vector3" then
@@ -1350,6 +1394,184 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		Hud.toast(`{tostring(d.name or "Item")} é seu!`, C.Grass)
 	end,
 }
+------------------------------------------------------------------ sacola, mochila, caça ao ovo, ninho novo
+local function nameOf(id: unknown): string
+	local o = Ovos.get(tostring(id))
+	local t = Trecos.get(tostring(id))
+	return if o then o.name elseif t then t.name else "ovo"
+end
+local PAPELAO = Color3.fromRGB(214, 172, 116)
+handlers.sack = function(d)
+	local r = rootOf(charOf(d.userId))
+	if r then
+		Audio.at("saco", r.Position, { volume = 0.7, pitch = 1.25 }, 60)
+		Fx.shapes(r.Position + Vector3.new(0, 0.6, 0), "folha", PAPELAO, 5)
+	end
+	if d.userId == myId() then
+		local view = State.profile
+		Hud.toast(`{nameOf(d.id)} na sacola ({tostring(d.n)} de {if view then math.max(1, view.carryMax - 1) else tostring(d.n)})`, C.Egg)
+	end
+end
+handlers.sackSpill = function(d)
+	if typeof(d.at) ~= "Vector3" then
+		return
+	end
+	-- o fundo da sacola rasga: papel voa e os ovos rolam
+	Audio.at("saco", d.at, { volume = 1, pitch = 0.75 }, 110)
+	chunks(d.at + Vector3.new(0, 1, 0), 9, { PAPELAO, PAPELAO:Lerp(C.White, 0.3) }, Vector3.new(0.5, 0.05, 0.4), 18, 1.6)
+	Fx.comic(d.at + Vector3.new(0, 2.4, 0), "RASGOU!", C.Tomato, 0.9, 1)
+	if d.userId == myId() then
+		Hud.toast("A sacola rasgou! Cata os ovos antes que alguém pegue.", C.Tomato)
+	end
+end
+handlers.bagged = function(d)
+	if d.userId ~= myId() then
+		return
+	end
+	local _, _, root = State.character()
+	if root then
+		Audio.play("ninho", { volume = 0.7, pitch = 1.15 })
+		Fx.shapes(root.Position + Vector3.new(0, 1, 0), "estrela", C.Egg, 6)
+	end
+	Hud.toast(`Ninho cheio: {nameOf(d.id)} foi para a mochila.`, C.Egg)
+	Hud.badge("bag", true)
+end
+-- alguém achou um ovo dos bons antes de você: a caça começa e todo mundo por perto pode interceptar
+handlers.hunt = function(d)
+	local r = rootOf(charOf(d.userId))
+	local color = rarityColor(d.rarity)
+	if r then
+		Audio.at("gongo", r.Position, { volume = 0.8, vary = 0 }, 160)
+		for i = 0, 2 do
+			task.delay(i * 0.12, function()
+				ring(r.Position - Vector3.new(0, 1.8, 0), color, 2, 14 + i * 6, 0.5, 0.2)
+			end)
+		end
+	end
+	if d.userId == myId() then
+		Fx.banner("VOCÊ É A CAÇA!", `{nameOf(d.id)}: segure {tostring(d.seconds or 30)} s ou leve ao ninho`, color, 2.6)
+	elseif r and near(r.Position, 170) > 0 then
+		Fx.banner("INTERCEPTE!", `{tostring(d.name or "Alguém")} achou {nameOf(d.id)}. Derrube e fique com ele`, color, 2.6)
+	end
+end
+handlers.intercept = function(d)
+	local r = rootOf(charOf(d.userId))
+	if r then
+		Audio.at("socoforte", r.Position, { volume = 0.9, pitch = 1.1 }, 120)
+		Fx.shapes(r.Position + Vector3.new(0, 1, 0), "raio", C.Egg, 12, C.Tomato)
+		Fx.comic(r.Position + Vector3.new(0, 3, 0), "INTERCEPTOU!", C.Lilac, 1.05, 1.3)
+	end
+	if d.userId == myId() then
+		Fx.banner("INTERCEPTADO!", `{nameOf(d.id)} é seu. Agora a caça é você`, C.Lilac, 2.4)
+		Music.excite(12)
+	elseif d.from == myId() then
+		Fx.banner("TOMARAM SEU OVO!", "Vai atrás: ainda dá para derrubar", C.Tomato, 2.2)
+	end
+end
+handlers.escaped = function(d)
+	if d.userId == myId() then
+		Fx.banner("ESCAPOU!", `Ninguém te pegou com {nameOf(d.id)}`, C.Grass, 2.2)
+		Audio.play("torcida", { volume = 0.6 })
+	end
+end
+handlers.nestUp = function(d)
+	local pos = nestPos(d.nest)
+	if pos then
+		Audio.at("renasce", pos, { volume = 0.8, vary = 0 }, 160)
+		for i = 1, 5 do
+			task.delay(i * 0.1, function()
+				ring(pos + Vector3.new(0, i * 1.1, 0), CONFETTI[i], 6, 34 - i * 3, 0.6, 0.3)
+			end)
+		end
+		chunks(pos + Vector3.new(0, 6, 0), 26, CONFETTI, Vector3.new(0.35, 0.05, 0.25), 26, 2.4)
+	end
+	if d.userId == myId() then
+		Fx.banner("NINHO REFORMADO!", `{Config.NestNames[tonumber(d.level) or 1] or "Ninho maior"}: mais um lugar para chocar`, C.Turquoise, 2.8)
+	end
+end
+-- pombo-correio: sobe com o ovo no bico, faz a volta e vai embora para o ninho
+handlers.pombo = function(d)
+	local origin = d.at
+	local home: Vector3? = nil
+	local owner = if typeof(d.userId) == "number" then Players:GetPlayerByUserId(d.userId) else nil
+	for _, n in State.nests() do
+		if owner and n:GetAttribute("Owner") == owner.UserId then
+			home = nestPos(n:GetAttribute("NestIndex"))
+		end
+	end
+	if typeof(origin) ~= "Vector3" then
+		return
+	end
+	local from: Vector3 = origin
+	local to: Vector3 = (home or from + Vector3.new(90, 0, 0)) + Vector3.new(0, 5, 0)
+	-- longe demais para ver chegar: some no céu, na direção certa
+	if (to - from).Magnitude > 130 then
+		to = from + (to - from).Unit * 130 + Vector3.new(0, 34, 0)
+	end
+	local secs = Config.Courier.Flight
+	local bird = fxPart(Vector3.new(0.7, 0.6, 1.2), CFrame.new(from), Color3.fromRGB(196, 202, 214), Enum.Material.SmoothPlastic)
+	bird.Transparency = 1
+	local parts: { { p: BasePart, off: CFrame, wing: number } } = {}
+	local function add(size: Vector3, off: CFrame, c: Color3, wing: number?)
+		local p = fxPart(size, bird.CFrame * off, c, Enum.Material.SmoothPlastic)
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+		table.insert(parts, { p = p, off = off, wing = wing or 0 })
+	end
+	local cinza, claro = Color3.fromRGB(150, 160, 178), Color3.fromRGB(214, 220, 230)
+	add(Vector3.new(0.8, 0.7, 1.3), CFrame.new(), claro)
+	add(Vector3.new(0.52, 0.52, 0.52), CFrame.new(0, 0.36, -0.62), Color3.fromRGB(96, 130, 120))
+	add(Vector3.new(0.14, 0.14, 0.32), CFrame.new(0, 0.32, -0.94), Color3.fromRGB(240, 170, 60))
+	add(Vector3.new(0.6, 0.1, 0.7), CFrame.new(0, 0.05, 0.85), cinza)
+	add(Vector3.new(1.5, 0.1, 0.7), CFrame.new(0.8, 0.12, 0), cinza, 1)
+	add(Vector3.new(1.5, 0.1, 0.7), CFrame.new(-0.8, 0.12, 0), cinza, -1)
+	local egg = eggModel(tostring(d.id))
+	if egg then
+		egg:ScaleTo(egg:GetScale() * 0.6)
+	end
+	Audio.at("voo", from, { volume = 0.9, pitch = 1.2 }, 90)
+	Fx.shapes(from, "pena", claro, 7, cinza)
+	local t0 = os.clock()
+	local flat: Vector3 = to - from
+	local side: Vector3 = Vector3.new(-flat.Z, 0, flat.X)
+	side = if side.Magnitude > 0.1 then side.Unit else Vector3.xAxis
+	local high = math.max(from.Y, to.Y) + 22
+	local last = from
+	local conn: RBXScriptConnection
+	conn = Ui.renderStep():Connect(function()
+		local u = math.min(1, (os.clock() - t0) / secs)
+		local e = u * u * (3 - 2 * u)
+		local a, b2 = from:Lerp(Vector3.new(from.X, high, from.Z) + side * 14, e), (Vector3.new(from.X, high, from.Z) + side * 14):Lerp(to, e)
+		local pos = a:Lerp(b2, e)
+		local dir = pos - last
+		local cf = if dir.Magnitude > 0.01 then CFrame.lookAlong(pos, dir.Unit) else CFrame.new(pos)
+		last = pos
+		local flap = math.sin(os.clock() * 26) * 0.8
+		for _, q in parts do
+			q.p.CFrame = if q.wing ~= 0 then cf * CFrame.Angles(0, 0, flap * q.wing) * q.off else cf * q.off
+		end
+		if egg then
+			egg:PivotTo(CFrame.new(pos - Vector3.new(0, 1.7, 0)) * CFrame.Angles(math.sin(os.clock() * 6) * 0.2, 0, 0))
+		end
+		if u >= 1 then
+			conn:Disconnect()
+			for _, q in parts do
+				q.p:Destroy()
+			end
+			bird:Destroy()
+			if egg then
+				egg:Destroy()
+			end
+			Fx.shapes(to, "pena", claro, 6, cinza)
+			dust(to, 5)
+		end
+	end)
+	if d.userId == myId() then
+		Hud.toast(if d.where == "mochila" then "O pombo leva! Ninho cheio: vai para a mochila." else "O pombo-correio leva para o seu ninho!", C.Sky)
+	end
+end
+
 handlers.arcoiris = function(d)
 	if typeof(d.at) ~= "Vector3" then
 		return
