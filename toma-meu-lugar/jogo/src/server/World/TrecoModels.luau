@@ -837,6 +837,7 @@ function TrecoModels.meshClone(key: string): (MeshPart?, CFrame?)
 	mp.CanTouch = false
 	mp.Massless = true
 	mp.Name = key
+	mp:SetAttribute("MeshKey", key)
 	return mp, CFrame.new(e.center) * MeshIds.rot
 end
 
