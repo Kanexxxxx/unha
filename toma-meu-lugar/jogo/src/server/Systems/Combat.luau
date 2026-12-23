@@ -13,6 +13,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Economy = require(script.Parent.Economy)
 local Nests = require(script.Parent.Nests)
 local PlayerData = require(script.Parent.PlayerData)
+local Ring = require(script.Parent.Ring)
 local Thieves = require(script.Parent.Thieves)
 local World = require(script.Parent.World)
 local Ragdoll = require(script.Parent.Parent.Lib.Ragdoll)
@@ -79,7 +80,7 @@ local function findTarget(attacker: Player, root: BasePart): Target?
 		if npc:IsA("Model") and alive(npc) and not npc:GetAttribute("Ragdolled") then
 			local r = rootOf(npc)
 			if r then
-				consider({ kind = "gamba", model = npc, part = r })
+				consider({ kind = if npc:GetAttribute("Espantalho") then "espantalho" else "gamba", model = npc, part = r })
 			end
 		end
 	end
@@ -174,9 +175,14 @@ local function punch(player: Player, _dir: unknown)
 		model:SetAttribute("GraceUntil", os.clock() + duration + P.GetUpGrace)
 		Net.event("Ragdoll"):FireClient(target.player, velocity, duration)
 		PlayerData.bump(player, "hits")
+		Ring.noteHit(char, model)
 	else
 		Ragdoll.apply(model, duration, velocity, true)
-		Thieves.punched(model, player)
+		if model:GetAttribute("Espantalho") then
+			Ring.punched(model, player)
+		else
+			Thieves.punched(model, player)
+		end
 	end
 	Economy.addForce(player, G.ForcePerPunchHit * (if cruzado then 2 else 1))
 	Economy.progress(player, "hit")

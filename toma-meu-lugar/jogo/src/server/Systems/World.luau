@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
+local Bacia = require(script.Parent.Parent.World.Bacia)
 local Chocadeira = require(script.Parent.Parent.World.Chocadeira)
 local NestModel = require(script.Parent.Parent.World.NestModel)
 local TrecoModels = require(script.Parent.Parent.World.TrecoModels)
@@ -18,6 +19,7 @@ World.choc = (nil :: any) :: Chocadeira.Info
 World.items = (nil :: any) :: Folder -- ovos e Trecos soltos ou nos ninhos
 World.npcs = (nil :: any) :: Folder
 World.ringPad = CFrame.new()
+World.bacia = (nil :: any) :: Bacia.Info
 
 function World.init()
 	local layout = Yard.build()
@@ -26,6 +28,7 @@ function World.init()
 		World.nests[i] = NestModel.build(layout.root, i, frame)
 	end
 	World.ringPad = layout.ringPad
+	World.bacia = Bacia.build(layout.root, layout.ringPad)
 
 	local items = Instance.new("Folder")
 	items.Name = "Itens"

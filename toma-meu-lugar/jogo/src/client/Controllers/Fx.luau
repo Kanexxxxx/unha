@@ -730,6 +730,8 @@ local function onPunch(d: { [string]: any })
 		end
 	elseif d.kind == "gamba" then
 		Audio.at("Squeak", at, { volume = 1, pitch = 1.2 })
+	elseif d.kind == "espantalho" then
+		Audio.at("Bag", at, { volume = 0.9, pitch = 0.8 })
 	end
 	if cruzado then
 		Music.excite(10)

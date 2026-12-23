@@ -36,6 +36,7 @@ local ORDER = {
 	"Daily",
 	"Tutorial",
 	"Fx",
+	"Ring",
 }
 
 local loaded: { { name: string, mod: any } } = {}

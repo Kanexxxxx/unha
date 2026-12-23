@@ -100,6 +100,30 @@ local function shoe(folder: Instance, foot: BasePart, s: Catalog.Shoe)
 	end
 end
 
+-- Coroa do Rei da Bacia: tampinhas de garrafa amassadas presas num arame em volta da cabeça
+local CAPS = { Color3.fromRGB(196, 44, 40), Color3.fromRGB(226, 170, 40), Color3.fromRGB(40, 110, 70), Color3.fromRGB(230, 230, 226), Color3.fromRGB(40, 80, 150) }
+local function crown(folder: Instance, head: BasePart)
+	local top = head.CFrame * CFrame.new(0, head.Size.Y * 0.5 + 0.05, 0)
+	local r = math.max(head.Size.X, head.Size.Z) * 0.42
+	local wire = Kit.ring(folder, top * CFrame.Angles(0, 0, math.rad(90)), r, 0.08, Color3.fromRGB(200, 170, 90), Enum.Material.Metal, 20)
+	for _, w in wire do
+		w.CanCollide = false
+		w.CanQuery = false
+		w.CanTouch = false
+		w.Massless = true
+		w.CastShadow = false
+		weld(w, head)
+	end
+	for i = 0, 9 do
+		local a = i / 10 * math.pi * 2
+		local cf = top * CFrame.Angles(0, -a, 0) * CFrame.new(0, 0.28 + (i % 2) * 0.12, -r) * CFrame.Angles(math.rad(-15), 0, 0)
+		local cap = Kit.cyl(folder, 0.16, 0.58, cf * CFrame.Angles(0, math.rad(90), 0), CAPS[i % #CAPS + 1], Enum.Material.Metal, nc())
+		weld(cap, head)
+		local inner = Kit.cyl(folder, 0.17, 0.4, cf * CFrame.Angles(0, math.rad(90), 0), CAPS[(i + 2) % #CAPS + 1], Enum.Material.SmoothPlastic, nc())
+		weld(inner, head)
+	end
+end
+
 local function dress(player: Player)
 	local char = player.Character
 	local p = PlayerData.get(player)
@@ -133,6 +157,10 @@ local function dress(player: Player)
 		if lf then
 			shoe(folder, lf, s)
 		end
+	end
+	local head = limb(char, { "Head" })
+	if head and player:GetAttribute("RingKing") == true then
+		crown(folder, head)
 	end
 	folder.Parent = char
 	char:SetAttribute("Glove", p.glove)
@@ -185,6 +213,16 @@ local function sample()
 end
 
 function Body.init()
+	Players.PlayerAdded:Connect(function(player)
+		player:GetAttributeChangedSignal("RingKing"):Connect(function()
+			dress(player)
+		end)
+	end)
+	for _, player in Players:GetPlayers() do
+		player:GetAttributeChangedSignal("RingKing"):Connect(function()
+			dress(player)
+		end)
+	end
 	Players.PlayerAdded:Connect(hook)
 	Players.PlayerRemoving:Connect(function(player)
 		tracks[player] = nil
