@@ -17,6 +17,8 @@ local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Ovos = require(ReplicatedStorage.Shared.Ovos)
+local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Chocadeira = require(script.Parent.Parent.World.Chocadeira)
@@ -38,7 +40,7 @@ export type Item = {
 	model: Model,
 	core: BasePart,
 	kind: string, -- "egg" | "treco"
-	id: string, -- raridade (ovo) ou id do Treco
+	id: string, -- id do ovo (shared/Ovos) ou id do Treco
 	rarity: string,
 	left: number, -- ovo: segundos para chocar
 	state: string, -- "flying" | "ground" | "carried" | "slot"
@@ -47,6 +49,8 @@ export type Item = {
 	home: Player?, -- de quem é (para voltar para casa); nil = ovo novo da Chocadeira
 	carrier: Model?,
 	weld: Weld?,
+	wild: string?, -- brotou em qual ilha (nil = Chocadeira)
+	petAt: number,
 	since: number, -- quando entrou no estado atual (os.clock)
 }
 
@@ -143,24 +147,21 @@ local function setState(item: Item, state: string)
 	item.model:SetAttribute("Home", if item.home then item.home.UserId else 0)
 	if item.kind == "egg" and state == "slot" then
 		item.model:SetAttribute("HatchAt", Workspace:GetServerTimeNow() + item.left)
-		item.model:SetAttribute("HatchTotal", Nests.hatchSeconds(item.rarity))
+		item.model:SetAttribute("HatchTotal", Nests.hatchSeconds(item.id))
 	else
 		item.model:SetAttribute("HatchAt", nil)
 	end
 end
 
-function Nests.hatchSeconds(rarity: string): number
-	for _, r in E.Rarities do
-		if r.id == rarity then
-			return r.hatch
-		end
-	end
-	return 15
+function Nests.hatchSeconds(id: string): number
+	local o = Ovos.get(id)
+	return if o then o.hatch else 15
 end
 
 local function newItem(kind: string, id: string): Item
 	local m, core = makeModel(kind, id)
-	local rarity = if kind == "egg" then id else rarityOfTreco(id)
+	local egg = if kind == "egg" then Ovos.get(id) else nil
+	local rarity = if kind == "egg" then (if egg then egg.rarity else "comum") else rarityOfTreco(id)
 	m.Name = if kind == "egg" then "Ovo" else id
 	m:SetAttribute("Rarity", rarity)
 	local item: Item = {
@@ -176,6 +177,8 @@ local function newItem(kind: string, id: string): Item
 		home = nil,
 		carrier = nil,
 		weld = nil,
+		wild = nil,
+		petAt = -999,
 		since = now(),
 	}
 	items[m] = item
@@ -284,7 +287,9 @@ local function attach(item: Item, carrier: Model)
 	carrying[carrier] = item
 	item.core.Anchored = false
 	item.model:PivotTo(root.CFrame * CARRY_OFFSET)
-	item.weld = Kit.weld(item.core, root)
+	local weld = Kit.weld(item.core, root)
+	weld.Name = "Carga" -- o cliente leva o ovo até as mãos por esta solda
+	item.weld = weld
 	carrier:SetAttribute("Carrying", item.kind)
 	local pl = playerOf(carrier)
 	if pl then
@@ -355,15 +360,19 @@ end
 local function hatch(item: Item)
 	local owner = item.home
 	local i, slot = item.nest, item.slot
-	local list = Trecos.ofRarity(item.rarity)
-	if #list == 0 or not owner then
+	local egg = Ovos.get(item.id)
+	if not egg or not owner then
 		return
 	end
-	local def = list[rng:NextInteger(1, #list)]
+	local def = Trecos.get(Ovos.pickFrom(egg.pool, rng:NextNumber()))
+	if not def then
+		return
+	end
 	local pos = item.core.Position
 	destroyItem(item)
 	nests[i].slots[slot] = nil
 	local t = newItem("treco", def.id)
+	t.model:SetAttribute("Born", Workspace:GetServerTimeNow()) -- o cliente faz o Treco pular da casca
 	putInSlot(t, i, slot)
 	local p = PlayerData.get(owner)
 	if p then
@@ -374,7 +383,7 @@ local function hatch(item: Item)
 		if Config.RarityOrder[def.rarity] >= Config.RarityOrder["epico"] then
 			Economy.progress(owner, "rare")
 		end
-		fxAll("hatch", { at = pos, nest = i, slot = slot, id = def.id, rarity = def.rarity, userId = owner.UserId, first = first })
+		fxAll("hatch", { egg = egg.id, at = pos, nest = i, slot = slot, id = def.id, rarity = def.rarity, userId = owner.UserId, first = first })
 	end
 	syncProfile(owner)
 	Nests.Hatched:Fire(owner, def.id, def.rarity)
@@ -399,7 +408,7 @@ end
 local function groundEggCount(): number
 	local n = 0
 	for _, it in items do
-		if it.kind == "egg" and (it.state == "ground" or it.state == "flying") and not it.home then
+		if it.kind == "egg" and (it.state == "ground" or it.state == "flying") and not it.home and not it.wild then
 			n += 1
 		end
 	end
@@ -437,7 +446,7 @@ function Nests.launchEgg(rarity: string?, target: Vector3?): boolean
 	local item = newItem("egg", r)
 	setState(item, "flying")
 	item.model.Parent = holding
-	fxAll("launch", { from = from, to = to, t = flight, rarity = r, yaw = yaw })
+	fxAll("launch", { egg = r, from = from, to = to, t = flight, rarity = r, yaw = yaw })
 	task.delay(flight, function()
 		if items[item.model] ~= item or item.state ~= "flying" then
 			return
@@ -511,6 +520,7 @@ local function pick(player: Player)
 		Economy.notify(victim, `{player.DisplayName} está roubando do seu ninho!`, C.Tomato)
 		fxAll("alarm", { nest = fromNest, thief = player.UserId, victim = victim.UserId })
 	end
+	best.wild = nil
 	fxAll("pick", { userId = player.UserId, kind = best.kind, rarity = best.rarity, id = best.id, stolen = victim ~= nil })
 end
 
@@ -632,6 +642,7 @@ local function lockNest(player: Player, free: boolean?): boolean
 		return false
 	end
 	local dur = if PlayerData.hasPass(player, "cadeado") then N.VipLockSeconds else N.LockSeconds
+	dur += Nests.powers(i).cadeado
 	st.lockedUntil = t + dur
 	st.lockReadyAt = t + N.LockCooldown
 	local info = World.nests[i]
@@ -710,7 +721,7 @@ local function assign(player: Player, p: Types.Profile)
 	for key, s in p.nest do
 		local n = tonumber(key)
 		if n and n >= 1 and n <= open then
-			local valid = if s.kind == "egg" then Config.RarityOrder[s.id] ~= nil else Trecos.get(s.id) ~= nil
+			local valid = if s.kind == "egg" then Ovos.get(s.id) ~= nil else Trecos.get(s.id) ~= nil
 			if valid then
 				local it = newItem(s.kind, s.id)
 				if s.kind == "egg" then
@@ -794,6 +805,76 @@ local function egRain(player: Player): boolean
 	return true
 end
 
+------------------------------------------------------------------ poderes, carinho e ovos das ilhas
+function Nests.powers(i: number): { [string]: number }
+	local ids: { string } = {}
+	for _, it in nests[i].slots do
+		if it.kind == "treco" then
+			table.insert(ids, it.id)
+		end
+	end
+	return Poderes.sum(ids)
+end
+
+local PET_RANGE = 11
+local PET_EVERY = 40 -- segundos até o mesmo Treco dar moeda de novo
+local function pet(player: Player, model: unknown)
+	if not Util.allow(player, "Pet", 2, 3) then
+		return
+	end
+	if typeof(model) ~= "Instance" or not model:IsA("Model") then
+		return
+	end
+	local it = items[model]
+	local char = player.Character
+	local root = char and rootOf(char)
+	if not it or it.kind ~= "treco" or it.state ~= "slot" or not char or not root then
+		return
+	end
+	if carrying[char] or char:GetAttribute("Ragdolled") or (it.core.Position - root.Position).Magnitude > PET_RANGE then
+		return
+	end
+	local coins = 0
+	local def = Trecos.get(it.id)
+	if def and it.home == player and now() - it.petAt > PET_EVERY then
+		it.petAt = now()
+		coins = Economy.addCoins(player, math.max(5, def.income * 6), "Carinho", it.core.Position)
+	end
+	fxAll("pet", { model = it.model, userId = player.UserId, id = it.id, coins = coins })
+end
+
+Nests.groundEggCount = groundEggCount
+function Nests.wildCount(ilha: string): number
+	local n = 0
+	for _, it in items do
+		if it.wild == ilha then
+			n += 1
+		end
+	end
+	return n
+end
+
+function Nests.wildNear(at: Vector3, r: number): boolean
+	for _, it in items do
+		if it.wild and (it.core.Position - at).Magnitude < r then
+			return true
+		end
+	end
+	return false
+end
+
+-- um ovo brota do chão numa ilha
+function Nests.spawnWild(ilha: string, eggId: string, at: Vector3): Item
+	local item = newItem("egg", eggId)
+	item.wild = ilha
+	item.core.Anchored = true
+	item.model:PivotTo(CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0))
+	item.model:SetAttribute("Wild", ilha)
+	setState(item, "ground")
+	item.model.Parent = World.items
+	return item
+end
+
 ------------------------------------------------------------------ ciclo
 local function tick(dt: number)
 	-- chocar e render
@@ -803,9 +884,13 @@ local function tick(dt: number)
 			local p = PlayerData.get(owner)
 			local income = 0
 			local ready: { Item } = {}
+			local buff = Nests.powers(i)
 			for _, it in st.slots do
 				if it.kind == "egg" then
-					it.left -= dt
+					it.left -= dt * (1 + buff.choca)
+					if buff.choca > 0 then -- o relógio que o cliente mostra acompanha o poder
+						it.model:SetAttribute("HatchAt", Workspace:GetServerTimeNow() + it.left / (1 + buff.choca))
+					end
 					if it.left <= 0 then
 						table.insert(ready, it)
 					end
@@ -818,6 +903,10 @@ local function tick(dt: number)
 			end
 			for _, it in ready do
 				hatch(it)
+			end
+			income *= 1 + buff.renda
+			if buff.forca > 0 then
+				Economy.addForce(owner, buff.forca * dt)
 			end
 			if income > 0 and p then
 				st.stored += income * dt
@@ -845,7 +934,7 @@ local function tick(dt: number)
 						destroyItem(it)
 					end
 				end
-			elseif age > E.Lifetime then
+			elseif age > (if it.wild then E.WildLifetime else E.Lifetime) then
 				fxAll("poof", { at = it.core.Position })
 				destroyItem(it)
 			end
@@ -876,7 +965,7 @@ local function fastTick()
 					end
 				elseif not char:GetAttribute("FullWarned") then
 					char:SetAttribute("FullWarned", true)
-					Economy.notify(player, "Ninho cheio! Venda um Treco no cofrinho ou renasça para mais vagas.", C.Tomato)
+					Economy.notify(player, "Ninho cheio! Venda um Treco ou renasça.", C.Tomato)
 					task.delay(6, function()
 						char:SetAttribute("FullWarned", nil)
 					end)
@@ -928,6 +1017,7 @@ function Nests.init()
 
 	Net.event("Pick").OnServerEvent:Connect(pick)
 	Net.event("Drop").OnServerEvent:Connect(drop)
+	Net.event("Pet").OnServerEvent:Connect(pet)
 	Net.event("Sell").OnServerEvent:Connect(sell)
 	Net.event("Collect").OnServerEvent:Connect(function(player)
 		if Util.allow(player, "Collect", 2, 3) then

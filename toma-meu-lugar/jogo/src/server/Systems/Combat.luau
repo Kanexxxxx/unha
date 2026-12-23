@@ -12,6 +12,7 @@ local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Economy = require(script.Parent.Economy)
 local Nests = require(script.Parent.Nests)
+local Viagem = require(script.Parent.Viagem)
 local PlayerData = require(script.Parent.PlayerData)
 local Ring = require(script.Parent.Ring)
 local Thieves = require(script.Parent.Thieves)
@@ -120,6 +121,9 @@ local function punch(player: Player, _dir: unknown)
 
 	local target = findTarget(player, root)
 	if not target then
+		if Viagem.punchProp(player, root.Position, root.CFrame.LookVector) then
+			return
+		end
 		Net.event("Fx"):FireAllClients("swing", { userId = player.UserId })
 		return
 	end

@@ -1,12 +1,19 @@
 --!strict
--- Movimento feito à mão, sem arquivo de animação: a cada quadro, depois das animações padrão do
--- Roblox, somamos uma rotação em cada junta (Motor6D.Transform). Assim dá para misturar:
---   SOCO     preparo (braço vai para trás, tronco torce) → golpe (braço estica, corpo avança) → volta
---   CRUZADO  o 3º soco do combo: gancho de baixo para cima com o corpo inteiro
---   CARREGAR braços para cima segurando o ovo/Treco sobre a cabeça, tronco um pouco para trás
---   CORRIDA  rápido demais = corrida de anime: tronco inclinado e braços esticados para trás
--- Também dá vida aos Trecos: pás do ventilador giram, válvula da panela gira, redemoinho do
--- Orelhão roda, cabelo de fogo do Curupira balança, e ovo perto de chocar treme.
+-- Movimento do corpo feito à mão, sem arquivo de animação. A cada quadro, depois da animação
+-- padrão do Roblox, somamos uma rotação em cada junta (`Transform`).
+--   PEGAR     agacha, mergulha os braços, encosta (0,15 s) e sobe com o peso
+--   CARREGAR  braços para cima travados no que está sendo levado; anda gingando com o peso
+--   GUARDAR   recua o corpo e arremessa o ovo para a vaga
+--   SOCO      preparo → golpe → volta; o 3º do combo é o CRUZADO, gancho com o corpo inteiro
+--   VOO       a luva de mola te arremessa: corpo deitado, braço na frente, pernas batendo
+--   CORRIDA   rápido demais = tronco inclinado e braços esticados para trás
+--   CARINHO   ajoelha, inclina a cabeça e passa a mão devagar
+--   PULO      braços jogados para cima na subida, abrem na queda
+--   MÃOS      punho fecha correndo, pulso solto andando; nunca duas tábuas paradas
+--   POUSO     caiu de alto? os joelhos dobram
+--   GAMBÁ     anda na ponta do pé espiando para os lados; com ovo na mão, corre de perna aberta
+-- IMPORTANTE: o Roblox trocou as juntas dos bonecos de Motor6D para AnimationConstraint. As duas
+-- têm `Transform`, e aqui aceitamos as duas. Procurar só Motor6D = nenhuma animação aparece.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -15,23 +22,68 @@ local Workspace = game:GetService("Workspace")
 local Animate = {}
 
 local rad = math.rad
+local SIDES: { [string]: number } = { Right = 1, Left = -1 }
 
-type Rig = {
+-- segundo em que as mãos encostam no ovo; Vida (item) e Fx (som) usam o mesmo número
+Animate.PICK_CONTACT = 0.15
+Animate.PICK_TOTAL = 0.46
+Animate.TOSS_RELEASE = 0.13
+Animate.TOSS_TOTAL = 0.5
+Animate.PET_TOTAL = 1.7
+
+type Joint = {
+	inst: Instance,
+	base: CFrame, -- o que a animação do Roblox pediu
+	last: CFrame?, -- o que nós escrevemos por último
+	ang: Vector3,
+	pos: Vector3,
+	mute: number, -- 0..1: quanto apagar da animação do Roblox nesta junta
+}
+
+export type Rig = {
 	model: Model,
 	root: BasePart?,
-	motors: { [string]: Motor6D },
+	joints: { [string]: Joint },
+	npc: boolean,
+	scale: number,
 	punchAt: number,
 	punchDur: number,
 	punchSide: number, -- 1 = direita, -1 = esquerda
 	heavy: boolean,
+	pickAt: number,
+	tossAt: number,
+	petAt: number,
+	air: number,
+	landAt: number,
+	landK: number,
+	cheerAt: number,
 	carry: number,
+	carryV: number,
 	run: number,
-	cheer: number,
+	fly: number,
+	phase: number,
+	lastPos: Vector3?,
+	lastVy: number,
+	born: number,
 }
 
 local rigs: { [Model]: Rig } = {}
 
-local MOTORS = { "RightShoulder", "LeftShoulder", "RightElbow", "LeftElbow", "Waist", "Neck", "Root", "RightHip", "LeftHip" }
+local NAMES = {
+	RightShoulder = true, LeftShoulder = true, RightElbow = true, LeftElbow = true, RightWrist = true, LeftWrist = true,
+	Waist = true, Neck = true, Root = true, RightHip = true, LeftHip = true, RightKnee = true, LeftKnee = true,
+	RightAnkle = true, LeftAnkle = true,
+} :: { [string]: boolean }
+
+local function isJoint(d: Instance): boolean
+	return NAMES[d.Name] == true and (d:IsA("AnimationConstraint") or d:IsA("Motor6D"))
+end
+
+local function addJoint(rig: Rig, d: Instance)
+	if isJoint(d) then
+		rig.joints[d.Name] = { inst = d, base = CFrame.identity, last = nil, ang = Vector3.zero, pos = Vector3.zero, mute = 0 }
+	end
+end
 
 local function track(model: Model): Rig?
 	local existing = rigs[model]
@@ -41,25 +93,39 @@ local function track(model: Model): Rig?
 	if not model:FindFirstChildOfClass("Humanoid") then
 		return nil
 	end
-	local motors: { [string]: Motor6D } = {}
-	for _, d in model:GetDescendants() do
-		if d:IsA("Motor6D") and table.find(MOTORS, d.Name) then
-			motors[d.Name] = d
-		end
-	end
-	local root = model:FindFirstChild("HumanoidRootPart")
 	local rig: Rig = {
 		model = model,
-		root = if root and root:IsA("BasePart") then root else nil,
-		motors = motors,
+		root = nil,
+		joints = {},
+		npc = Players:GetPlayerFromCharacter(model) == nil,
+		scale = 1,
 		punchAt = -10,
 		punchDur = 0.34,
 		punchSide = 1,
 		heavy = false,
+		pickAt = -10,
+		tossAt = -10,
+		petAt = -10,
+		air = 0,
+		landAt = -10,
+		landK = 0,
+		cheerAt = -10,
 		carry = 0,
+		carryV = 0,
 		run = 0,
-		cheer = 0,
+		fly = 0,
+		phase = math.random() * 6,
+		lastPos = nil,
+		lastVy = 0,
+		born = os.clock(),
 	}
+	for _, d in model:GetDescendants() do
+		addJoint(rig, d)
+	end
+	-- o corpo pode chegar aos pedaços, e trocar de roupa refaz as juntas
+	model.DescendantAdded:Connect(function(d)
+		addJoint(rig, d)
+	end)
 	rigs[model] = rig
 	model.Destroying:Connect(function()
 		rigs[model] = nil
@@ -67,6 +133,21 @@ local function track(model: Model): Rig?
 	return rig
 end
 
+Animate.track = track
+
+-- Quantas juntas o boneco tem ligadas (os testes conferem que não é zero)
+function Animate.jointCount(model: Model): number
+	local rig = track(model)
+	local n = 0
+	if rig then
+		for _ in rig.joints do
+			n += 1
+		end
+	end
+	return n
+end
+
+------------------------------------------------------------------ gatilhos
 -- Dispara o soco no boneco. `heavy` = Cruzado.
 function Animate.punch(model: Model, heavy: boolean?)
 	local rig = track(model)
@@ -82,13 +163,42 @@ end
 function Animate.cheer(model: Model)
 	local rig = track(model)
 	if rig then
-		rig.cheer = 1.6
+		rig.cheerAt = os.clock()
 	end
 end
 
+function Animate.pick(model: Model)
+	local rig = track(model)
+	if rig then
+		rig.pickAt = os.clock()
+		rig.carry = 0
+		rig.carryV = 0
+	end
+end
+
+function Animate.toss(model: Model)
+	local rig = track(model)
+	if rig then
+		rig.tossAt = os.clock()
+	end
+end
+
+function Animate.pet(model: Model)
+	local rig = track(model)
+	if rig then
+		rig.petAt = os.clock()
+	end
+end
+
+------------------------------------------------------------------ curvas
 local function smooth(x: number): number
 	x = math.clamp(x, 0, 1)
 	return x * x * (3 - 2 * x)
+end
+
+local function outBack(x: number): number
+	x = math.clamp(x, 0, 1) - 1
+	return 1 + 2.7 * x * x * x + 1.7 * x * x
 end
 
 -- curva do soco: 0..1 de "golpe" e -1..0 de "preparo"
@@ -103,200 +213,333 @@ local function punchCurve(u: number): number
 	return 1 - smooth((u - 0.6) / 0.4)
 end
 
-local function apply(motor: Motor6D?, offset: CFrame)
-	if motor then
-		motor.Transform = motor.Transform * offset
+------------------------------------------------------------------ pose
+-- soma graus na junta; `mute` apaga a animação padrão naquela junta (0..1)
+local function add(rig: Rig, name: string, x: number, y: number, z: number, mute: number?)
+	local j = rig.joints[name]
+	if j then
+		j.ang += Vector3.new(rad(x), rad(y), rad(z))
+		if mute then
+			j.mute = math.max(j.mute, mute)
+		end
+	end
+end
+
+local function shift(rig: Rig, x: number, y: number, z: number)
+	local j = rig.joints.Root
+	if j then
+		j.pos += Vector3.new(x, y, z) * rig.scale
+	end
+end
+
+-- agacha dobrando quadril, joelho e tornozelo; o tronco desce o mesmo tanto que a perna encolhe
+local function crouch(rig: Rig, k: number, mute: number)
+	local a = 58 * k
+	for _, s in { "Right", "Left" } do
+		add(rig, s .. "Hip", a, 0, 0, mute)
+		add(rig, s .. "Knee", -2 * a, 0, 0, mute)
+		add(rig, s .. "Ankle", a, 0, 0, mute)
+	end
+	shift(rig, 0, -2 * (1 - math.cos(rad(a))), 0)
+end
+
+local function flush(j: Joint)
+	local inst = j.inst :: any
+	local cur: CFrame = inst.Transform
+	local base = if j.last and cur == j.last then j.base else cur
+	j.base = base
+	if j.mute > 0 then
+		base = base:Lerp(CFrame.identity, math.min(1, j.mute))
+	end
+	local a = j.ang
+	if a ~= Vector3.zero or j.pos ~= Vector3.zero or j.mute > 0 or j.last then
+		inst.Transform = base * CFrame.new(j.pos) * CFrame.Angles(a.X, a.Y, a.Z)
+		j.last = inst.Transform
+	end
+	j.ang = Vector3.zero
+	j.pos = Vector3.zero
+	j.mute = 0
+end
+
+local function gait(rig: Rig, speed: number, carrying: boolean, now: number)
+	-- só para quem não tem animação do Roblox (gambás)
+	local k = math.clamp(speed / 10, 0, 1)
+	local s = math.sin(rig.phase)
+	local c = math.cos(rig.phase)
+	local amp = if carrying then 46 else 38
+	for side, sg in SIDES do
+		local sw = s * sg
+		local lift = math.max(0, c * sg)
+		add(rig, side .. "Hip", sw * amp * k + lift * 22 * k, 0, sg * (if carrying then 12 else 2) * k)
+		add(rig, side .. "Knee", -lift * 70 * k - 6 * k, 0, 0)
+		add(rig, side .. "Ankle", -18 * k + lift * 14 * k, 0, 0)
+		if not carrying then
+			-- patas encolhidas na frente do peito, mexendo os dedos
+			add(rig, side .. "Shoulder", 52 - sw * 14 * k, 0, sg * -10)
+			add(rig, side .. "Elbow", 78 + math.sin(now * 9 + sg) * 8, 0, 0)
+			add(rig, side .. "Wrist", -35 + math.sin(now * 11 + sg * 2) * 14, 0, 0)
+		end
+	end
+	shift(rig, 0, math.abs(s) * 0.22 * k - 0.1, 0)
+	add(rig, "Waist", (if carrying then 4 else -20) - 4 * k, s * 8 * k, 0)
+	add(rig, "Root", 0, 0, s * 5 * k)
+	-- espia: cabeça para um lado, para, e para o outro
+	local look = math.sin(now * 1.3 + rig.phase * 0.05)
+	look = math.sign(look) * smooth(math.abs(look) * 1.8)
+	add(rig, "Neck", if carrying then 0 else 14, look * (if carrying then 12 else 34) * (1 - 0.5 * k), 0)
+	-- parado: respira
+	if k < 0.2 then
+		add(rig, "Waist", math.sin(now * 3) * 3, 0, 0)
 	end
 end
 
 local function stepRig(rig: Rig, now: number, dt: number)
 	local model = rig.model
 	if model:GetAttribute("Ragdolled") then
+		for _, j in rig.joints do
+			j.last = nil
+		end
 		return
 	end
-	local m = rig.motors
-	-- carregar
-	local carrying = model:GetAttribute("Carrying") ~= nil
-	rig.carry += ((if carrying then 1 else 0) - rig.carry) * math.min(1, dt * 10)
-	-- corrida de anime
-	local speed = 0
 	local root = rig.root
-	if root then
-		local v = root.AssemblyLinearVelocity
-		speed = Vector3.new(v.X, 0, v.Z).Magnitude
+	if not root then
+		local r = model:FindFirstChild("HumanoidRootPart")
+		if not r or not r:IsA("BasePart") then
+			return
+		end
+		root = r
+		rig.root = r
+		rig.scale = math.clamp(r.Size.Y / 2, 0.5, 2)
 	end
-	local runTarget = if carrying then 0 else math.clamp((speed - 24) / 10, 0, 1)
+	local v = (root :: BasePart).AssemblyLinearVelocity
+	local speed = Vector3.new(v.X, 0, v.Z).Magnitude
+	rig.phase += math.min(speed, 40) * dt * 0.62
+
+	local pickT = now - rig.pickAt
+	local tossT = now - rig.tossAt
+	local picking = pickT < Animate.PICK_TOTAL
+	local carrying = model:GetAttribute("Carrying") ~= nil
+	-- mola do carregar: passa um pouco do ponto e assenta (peso)
+	local want = if carrying and pickT > Animate.PICK_CONTACT then 1 else 0
+	local h = math.min(dt, 1 / 30)
+	rig.carryV += ((want - rig.carry) * 260 - rig.carryV * 20) * h
+	rig.carry += rig.carryV * h
+	local flying = model:GetAttribute("Voando") == true
+	rig.fly += ((if flying then 1 else 0) - rig.fly) * math.min(1, dt * (if flying then 9 else 14))
+	local runTarget = if carrying or flying then 0 else math.clamp((speed - 24) / 10, 0, 1)
 	rig.run += (runTarget - rig.run) * math.min(1, dt * 6)
-	rig.cheer = math.max(0, rig.cheer - dt)
 
-	local rs, ls, re, le = CFrame.identity, CFrame.identity, CFrame.identity, CFrame.identity
-	local waist, neck, rootOff = CFrame.identity, CFrame.identity, CFrame.identity
+	-- pouso
+	if rig.lastVy < -46 and v.Y > -8 and not flying then
+		rig.landAt = now
+		rig.landK = math.clamp(-rig.lastVy / 110, 0.4, 1)
+	end
+	rig.lastVy = v.Y
 
-	if rig.carry > 0.01 then
-		local k = rig.carry
-		local bob = math.sin(now * 9) * 0.05 * math.clamp(speed / 16, 0, 1)
-		rs *= CFrame.Angles(rad(168) * k, 0, rad(-14) * k)
-		ls *= CFrame.Angles(rad(168) * k, 0, rad(14) * k)
-		re *= CFrame.Angles(rad(28) * k + bob, 0, 0)
-		le *= CFrame.Angles(rad(28) * k - bob, 0, 0)
-		waist *= CFrame.Angles(rad(8) * k, 0, 0)
-		neck *= CFrame.Angles(rad(-6) * k, 0, 0)
+	if rig.npc then
+		gait(rig, speed, carrying, now)
 	end
-	if rig.run > 0.01 then
-		local k = rig.run
-		local flap = math.sin(now * 18) * rad(6) * k
-		rs *= CFrame.Angles(rad(-72) * k + flap, 0, rad(8) * k)
-		ls *= CFrame.Angles(rad(-72) * k - flap, 0, rad(-8) * k)
-		waist *= CFrame.Angles(rad(-18) * k, 0, 0)
-		neck *= CFrame.Angles(rad(10) * k, 0, 0)
+
+	local k = math.clamp(rig.carry, 0, 1.25)
+	if k > 0.01 then
+		local walk = math.clamp(speed / 14, 0, 1)
+		local w = math.sin(now * 11)
+		for s, sg in SIDES do
+			add(rig, s .. "Shoulder", 158 * k, 0, sg * -9 * k, math.min(1, k))
+			add(rig, s .. "Elbow", 26 * k + w * sg * 3 * walk, 0, 0, math.min(1, k))
+			add(rig, s .. "Wrist", -28 * k, 0, 0, math.min(1, k))
+		end
+		add(rig, "Waist", 7 * k, 0, w * 4 * walk * k)
+		add(rig, "Neck", -7 * k, 0, -w * 3 * walk * k)
+		add(rig, "Root", 0, 0, w * 5 * walk * k)
+		shift(rig, 0, (-0.12 + math.abs(w) * 0.12 * walk) * k, 0)
 	end
-	if rig.cheer > 0 then
-		local k = math.min(1, rig.cheer * 2)
-		local wave = math.sin(now * 14) * rad(18)
-		rs *= CFrame.Angles(rad(160) * k, 0, rad(-20) * k + wave)
-		ls *= CFrame.Angles(rad(160) * k, 0, rad(20) * k - wave)
+
+	-- mãos vivas: o pulso acompanha o braço com atraso, e no ar os braços abrem
+	if not rig.npc and k < 0.5 and not flying then
+		local w = math.clamp(speed / 16, 0, 1)
+		local s = math.sin(rig.phase)
+		local idle = (1 - w)
+		for sd, sg in SIDES do
+			add(rig, sd .. "Wrist", -s * sg * 26 * w + math.sin(now * 1.7 + sg) * 9 * idle, math.sin(now * 1.1 + sg * 2) * 8 * idle, sg * (6 * w + 5 * idle))
+			add(rig, sd .. "Elbow", (26 + s * sg * 12) * w + (8 + math.sin(now * 1.4) * 3) * idle, 0, 0)
+			add(rig, sd .. "Shoulder", 0, 0, sg * (3 + math.sin(now * 1.4) * 2) * idle)
+		end
+		add(rig, "Waist", 0, s * 7 * w, 0)
+		local up = math.abs(v.Y) > 9
+		rig.air += ((if up then 1 else 0) - rig.air) * math.min(1, dt * 11)
+		if rig.air > 0.02 then
+			local a = rig.air
+			local rise = smooth((v.Y + 20) / 50)
+			for sd, sg in SIDES do
+				add(rig, sd .. "Shoulder", (150 * rise + 34 * (1 - rise)) * a, 0, sg * (-10 * rise + 62 * (1 - rise)) * a, a)
+				add(rig, sd .. "Elbow", (18 + math.sin(now * 16 + sg) * 10 * (1 - rise)) * a, 0, 0, a)
+				add(rig, sd .. "Wrist", math.sin(now * 16 + sg) * 20 * a, 0, 0)
+			end
+			add(rig, "RightHip", 34 * a, 0, 0, a * 0.7)
+			add(rig, "RightKnee", -58 * a, 0, 0, a * 0.7)
+			add(rig, "LeftHip", -10 * a, 0, 0, a * 0.7)
+			add(rig, "LeftKnee", -24 * a, 0, 0, a * 0.7)
+		end
+	end
+
+	local petT = now - rig.petAt
+	if petT >= 0 and petT < Animate.PET_TOTAL then
+		local e = smooth(petT / 0.22) * (1 - smooth((petT - Animate.PET_TOTAL + 0.3) / 0.3))
+		local stroke = math.sin(petT * 9)
+		crouch(rig, 0.62 * e, e)
+		add(rig, "Waist", -24 * e, 0, stroke * 3 * e, e)
+		add(rig, "Neck", 8 * e, 0, 13 * e)
+		-- mão direita alisa; a esquerda apoia no joelho
+		add(rig, "RightShoulder", (72 + stroke * 11) * e, 0, (-6 + stroke * 12) * e, e)
+		add(rig, "RightElbow", (14 - stroke * 9) * e, 0, 0, e)
+		add(rig, "RightWrist", (-18 + math.sin(petT * 9 - 0.7) * 26) * e, 0, 0, e)
+		add(rig, "LeftShoulder", 26 * e, 0, -10 * e, e)
+		add(rig, "LeftElbow", 46 * e, 0, 0, e)
+	end
+
+	if picking and pickT >= 0 then
+		local c = Animate.PICK_CONTACT
+		-- desce rápido, segura um tantinho no contato, sobe com força
+		local d = if pickT < c then smooth(pickT / c) elseif pickT < c + 0.05 then 1 else 1 - smooth((pickT - c - 0.05) / (Animate.PICK_TOTAL - c - 0.05))
+		local q = d * (if speed > 20 then 0.6 else 1)
+		crouch(rig, q, d * 0.8)
+		add(rig, "Waist", -52 * d, 0, 0, d)
+		add(rig, "Neck", 26 * d, 0, 0)
+		local arm = if pickT < c then d else d * (1 - rig.carry)
+		for s, sg in SIDES do
+			add(rig, s .. "Shoulder", 74 * arm, 0, sg * -14 * arm, d)
+			add(rig, s .. "Elbow", 14 * arm, 0, 0, d)
+		end
+	end
+
+	if tossT >= 0 and tossT < Animate.TOSS_TOTAL then
+		local r = Animate.TOSS_RELEASE
+		local wind = if tossT < r then smooth(tossT / r) else math.max(0, 1 - (tossT - r) / 0.08)
+		local go = if tossT < r then 0 else outBack((tossT - r) / 0.14)
+		local out = 1 - smooth((tossT - 0.32) / (Animate.TOSS_TOTAL - 0.32))
+		for s, sg in SIDES do
+			add(rig, s .. "Shoulder", (176 * wind + 78 * go * (1 - wind)) * out, 0, sg * -6 * out, out)
+			add(rig, s .. "Elbow", (54 * wind + 4 * go) * out, 0, 0, out)
+		end
+		add(rig, "Waist", 20 * wind - 34 * go * out * (1 - wind), 0, 0)
+		add(rig, "Neck", 12 * go * out, 0, 0)
+		shift(rig, 0, 0.35 * go * out * (1 - smooth((tossT - r) / 0.25)), -0.3 * go * out)
+	end
+
+	if rig.run > 0.01 and not rig.npc then
+		local r = rig.run
+		local flap = math.sin(now * 18) * 6 * r
+		add(rig, "RightShoulder", -72 * r + flap, 0, 8 * r, 0.9 * r)
+		add(rig, "LeftShoulder", -72 * r - flap, 0, -8 * r, 0.9 * r)
+		add(rig, "Waist", -18 * r, 0, 0)
+		add(rig, "Neck", 12 * r, 0, 0)
+	end
+
+	local ch = now - rig.cheerAt
+	if ch >= 0 and ch < 1.5 then
+		local e = smooth(ch / 0.12) * (1 - smooth((ch - 1.25) / 0.25))
+		local wave = math.sin(ch * 16) * 16
+		add(rig, "RightShoulder", 162 * e, 0, (-20 + wave) * e, e)
+		add(rig, "LeftShoulder", 162 * e, 0, (20 - wave) * e, e)
+		local hop = math.abs(math.sin(ch * 8.4))
+		shift(rig, 0, hop * 0.9 * e, 0)
+		crouch(rig, (1 - hop) * 0.3 * e, 0.6 * e)
+	end
+
+	local ld = now - rig.landAt
+	if ld >= 0 and ld < 0.34 then
+		local d = if ld < 0.07 then smooth(ld / 0.07) else 1 - smooth((ld - 0.07) / 0.27)
+		crouch(rig, 0.7 * rig.landK * d, 0.5 * d)
+		add(rig, "Waist", -24 * rig.landK * d, 0, 0)
+		if k < 0.5 then
+			add(rig, "RightShoulder", 0, 0, 38 * rig.landK * d)
+			add(rig, "LeftShoulder", 0, 0, -38 * rig.landK * d)
+		end
+	end
+
+	if rig.fly > 0.01 then
+		local f = rig.fly
+		local kick = math.sin(now * 15) * 16
+		-- inclina na direção do voo: sobe de peito, desce de cabeça
+		local pitch = math.clamp(math.deg(math.atan2(v.Y, math.max(speed, 1))), -60, 60)
+		add(rig, "Root", (-76 + pitch * 0.7) * f, math.sin(now * 2.2) * 14 * f, 0, f)
+		add(rig, "Neck", 46 * f, 0, 0, f)
+		add(rig, "Waist", 8 * f, 0, 0, f)
+		if k < 0.5 then
+			add(rig, "RightShoulder", 172 * f, 0, -8 * f, f)
+			add(rig, "LeftShoulder", (-24 + kick * 0.5) * f, 0, -28 * f, f)
+			add(rig, "LeftElbow", 30 * f, 0, 0, f)
+		end
+		add(rig, "RightHip", (-6 + kick) * f, 0, 4 * f, f)
+		add(rig, "LeftHip", (-6 - kick) * f, 0, -4 * f, f)
+		add(rig, "RightKnee", (-22 - kick) * f, 0, 0, f)
+		add(rig, "LeftKnee", (-22 + kick) * f, 0, 0, f)
 	end
 
 	local u = (now - rig.punchAt) / rig.punchDur
 	if u >= 0 and u <= 1 then
 		local p = punchCurve(u)
-		local side = rig.punchSide
+		local hit, wind = math.max(p, 0), math.max(-p, 0) / 0.45
+		local on = math.clamp(math.abs(p) * 2.2, 0, 1)
+		local sd = rig.punchSide
+		local S, G = if sd > 0 then "Right" else "Left", if sd > 0 then "Left" else "Right"
 		if rig.heavy then
 			-- gancho: braço vem de baixo/trás e sobe na frente, corpo gira e sobe junto
-			local arm = if p < 0 then CFrame.Angles(rad(-40) * -p / 0.45, 0, 0) else CFrame.Angles(rad(150) * p, 0, rad(-10) * p)
-			rs = arm * CFrame.identity
-			re = CFrame.Angles(rad(40) * math.abs(p), 0, 0)
-			waist *= CFrame.Angles(rad(-12) * p, rad(48) * p, 0)
-			rootOff *= CFrame.new(0, 0.5 * math.max(p, 0), -0.9 * math.max(p, 0))
-			ls *= CFrame.Angles(rad(50) * math.abs(p), 0, rad(18) * math.abs(p))
-			le *= CFrame.Angles(rad(70) * math.abs(p), 0, 0)
+			add(rig, S .. "Shoulder", -50 * wind + 150 * hit, 0, -10 * hit, on)
+			add(rig, S .. "Elbow", 40 * wind + 34 * hit, 0, 0, on)
+			add(rig, G .. "Shoulder", 50 * on, 0, 18 * on, on)
+			add(rig, G .. "Elbow", 80 * on, 0, 0, on)
+			add(rig, "Waist", -14 * hit, -34 * wind + 52 * hit, 0)
+			crouch(rig, 0.45 * wind, 0.5 * wind)
+			shift(rig, 0, 0.7 * hit, -0.9 * hit)
 		else
-			-- direto: o braço do lado `side` estica para frente; o outro guarda o rosto
-			local strike = CFrame.Angles(rad(92) * math.max(p, 0) + rad(-40) * math.min(p, 0) / 0.45 * -1, 0, rad(-6) * side * math.max(p, 0))
-			local guard = CFrame.Angles(rad(70) * math.abs(p), 0, rad(22) * side * math.abs(p))
-			local bendStrike = CFrame.Angles(rad(60) * (1 - math.max(p, 0)) * math.abs(p), 0, 0)
-			local bendGuard = CFrame.Angles(rad(95) * math.abs(p), 0, 0)
-			if side > 0 then
-				rs, re = strike, bendStrike
-				ls, le = ls * guard, le * bendGuard
-			else
-				ls, le = strike, bendStrike
-				rs, re = rs * guard, re * bendGuard
-			end
-			waist *= CFrame.Angles(0, rad(28) * p * side, 0)
-			neck *= CFrame.Angles(0, rad(-18) * p * side, 0)
-			rootOff *= CFrame.new(0, 0, -0.6 * math.max(p, 0))
+			-- direto: um braço estica com o ombro junto; o outro guarda o rosto
+			add(rig, S .. "Shoulder", -38 * wind + 92 * hit, 0, -6 * sd * hit, on)
+			add(rig, S .. "Elbow", 78 * wind, 0, 0, on)
+			add(rig, G .. "Shoulder", 62 * on, 0, 20 * sd * on, on)
+			add(rig, G .. "Elbow", 95 * on, 0, 0, on)
+			add(rig, "Waist", -6 * hit, (-20 * wind + 32 * hit) * sd, 0)
+			add(rig, "Neck", 0, (14 * wind - 22 * hit) * sd, 0)
+			shift(rig, 0, -0.1 * hit, -0.6 * hit)
 		end
 	end
 
-	apply(m.RightShoulder, rs)
-	apply(m.LeftShoulder, ls)
-	apply(m.RightElbow, re)
-	apply(m.LeftElbow, le)
-	apply(m.Waist, waist)
-	apply(m.Neck, neck)
-	apply(m.Root, rootOff)
+	for _, j in rig.joints do
+		if j.inst.Parent then
+			flush(j)
+		end
+	end
 end
 
------------------------------------------------------------------- Trecos vivos
-type Spinner = { welds: { Weld }, base: { CFrame }, hub: CFrame, kind: string, phase: number }
-type Living = { model: Model, core: BasePart, spinners: { Spinner }, all: { Weld }?, allBase: { CFrame }? }
-local living: { [Model]: Living } = {}
+Animate._step = stepRig -- usado pelos testes de foto
 
-local ANIMATED: { [string]: string } = { Blades = "spin", Valve = "valve", Swirl = "swirl", Hair = "sway" }
-
-local function weldsOf(container: Instance): ({ Weld }, { CFrame })
-	local welds: { Weld } = {}
-	local base: { CFrame } = {}
-	for _, d in container:GetDescendants() do
-		if d:IsA("Weld") then
-			table.insert(welds, d)
-			table.insert(base, d.C0)
-		end
+------------------------------------------------------------------ onde as mãos estão
+-- ponto entre as duas mãos (é onde o ovo apoia); nil se o corpo não carregou
+function Animate.handsOf(model: Model): Vector3?
+	local r, l = model:FindFirstChild("RightHand"), model:FindFirstChild("LeftHand")
+	if r and l and r:IsA("BasePart") and l:IsA("BasePart") then
+		return (r.Position + l.Position) / 2 + Vector3.new(0, math.min(r.Size.Y, l.Size.Y) * 0.4, 0)
 	end
-	return welds, base
+	return nil
 end
 
-local function watchItem(model: Instance)
-	if not model:IsA("Model") or living[model] then
-		return
-	end
-	local core = model.PrimaryPart
-	if not core then
-		return
-	end
-	local entry: Living = { model = model, core = core, spinners = {} }
-	for name, kind in ANIMATED do
-		local sub = model:FindFirstChild(name)
-		if sub and sub:IsA("Model") then
-			local hubPart = sub.PrimaryPart
-			local welds, base = weldsOf(sub)
-			if hubPart and #welds > 0 then
-				local hub = core.CFrame:ToObjectSpace(hubPart.CFrame)
-				table.insert(entry.spinners, { welds = welds, base = base, hub = hub, kind = kind, phase = math.random() * 6 })
-			end
-		end
-	end
-	living[model] = entry
-	model.Destroying:Connect(function()
-		living[model] = nil
-	end)
+function Animate.carryAmount(model: Model): number
+	local rig = rigs[model]
+	return if rig then rig.carry else 1
 end
 
-local function stepLiving(now: number, camPos: Vector3)
-	for model, e in living do
-		if not model.Parent then
-			living[model] = nil
-			continue
-		end
-		if (e.core.Position - camPos).Magnitude > 140 then
-			continue
-		end
-		for _, s in e.spinners do
-			local rot: CFrame
-			if s.kind == "spin" then
-				rot = CFrame.Angles(0, now * 7 + s.phase, 0)
-			elseif s.kind == "valve" then
-				rot = CFrame.Angles(0, now * 11, 0) * CFrame.new(0, math.abs(math.sin(now * 5)) * 0.15, 0)
-			elseif s.kind == "swirl" then
-				rot = CFrame.Angles(0, -now * 4, 0)
-			else
-				rot = CFrame.Angles(math.sin(now * 3 + s.phase) * 0.12, 0, math.cos(now * 2.3) * 0.1)
-			end
-			local pivot = s.hub * rot * s.hub:Inverse()
-			for i, w in s.welds do
-				w.C0 = pivot * s.base[i]
-			end
-		end
-		-- ovo quase chocando: treme cada vez mais
-		if model:GetAttribute("Kind") == "egg" and model:GetAttribute("State") == "slot" then
-			local at = model:GetAttribute("HatchAt")
-			if typeof(at) == "number" then
-				local left = at - Workspace:GetServerTimeNow()
-				if left < 4 and left > -1 then
-					if not e.all then
-						local w, b = weldsOf(model)
-						e.all, e.allBase = w, b
-					end
-					local k = math.clamp(1 - left / 4, 0, 1)
-					local shake = CFrame.Angles(math.sin(now * (20 + 30 * k)) * 0.12 * k, 0, math.cos(now * (23 + 30 * k)) * 0.12 * k)
-					local all, allBase = e.all :: { Weld }, e.allBase :: { CFrame }
-					for i, w in all do
-						w.C0 = shake * allBase[i]
-					end
-				end
-			end
-		end
-	end
+function Animate.pickTime(model: Model): number
+	local rig = rigs[model]
+	return if rig then os.clock() - rig.pickAt else 10
 end
 
 ------------------------------------------------------------------ início
 function Animate.init()
 	local function hookPlayer(p: Player)
 		p.CharacterAdded:Connect(function(c)
-			task.defer(function()
-				track(c)
-			end)
+			c:WaitForChild("Humanoid", 10)
+			track(c)
 		end)
 		if p.Character then
 			track(p.Character)
@@ -310,51 +553,39 @@ function Animate.init()
 	task.spawn(function()
 		local gambas = Workspace:WaitForChild("Gambas", 30)
 		if gambas then
-			for _, g in gambas:GetChildren() do
+			local function hook(g: Instance)
 				if g:IsA("Model") then
-					task.defer(track, g)
-				end
-			end
-			gambas.ChildAdded:Connect(function(g)
-				if g:IsA("Model") then
-					task.wait(0.2)
+					g:WaitForChild("Humanoid", 10)
 					track(g)
 				end
-			end)
-		end
-		local itens = Workspace:WaitForChild("Itens", 30)
-		if itens then
-			for _, it in itens:GetChildren() do
-				watchItem(it)
 			end
-			itens.ChildAdded:Connect(function(it)
-				task.wait()
-				watchItem(it)
-			end)
+			for _, g in gambas:GetChildren() do
+				task.spawn(hook, g)
+			end
+			gambas.ChildAdded:Connect(hook)
 		end
 	end)
 end
 
 function Animate.start()
-	RunService.Stepped:Connect(function(_, dt)
+	-- PreSimulation: depois da animação do Roblox, antes de o corpo ser posicionado
+	RunService.PreSimulation:Connect(function(dt)
 		local now = os.clock()
+		local cam = Workspace.CurrentCamera
+		local eye = if cam then cam.CFrame.Position else nil
 		for model, rig in rigs do
 			if not model.Parent then
-				rigs[model] = nil
+				if now - rig.born > 5 then
+					rigs[model] = nil
+				end
+				continue
+			end
+			local root = rig.root
+			if eye and root and (root.Position - eye).Magnitude > 260 then
 				continue
 			end
 			stepRig(rig, now, dt)
 		end
-	end)
-	local acc = 0
-	RunService.Heartbeat:Connect(function(dt)
-		acc += dt
-		if acc < 1 / 30 then
-			return
-		end
-		acc = 0
-		local cam = Workspace.CurrentCamera
-		stepLiving(os.clock(), if cam then cam.CFrame.Position else Vector3.zero)
 	end)
 end
 

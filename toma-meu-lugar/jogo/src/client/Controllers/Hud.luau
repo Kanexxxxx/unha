@@ -509,7 +509,9 @@ function Hud.setActionMode(mode: string?)
 	if mode == "steal" then
 		text, color = "ROUBAR!", C.Lilac
 	elseif mode == "drop" then
-		text, color = "SOLTAR", C.Sky
+		text, color = "SOLTAR", C.Cream
+	elseif mode == "pet" then
+		text, color = "CARINHO", C.Pink
 	end
 	actionButton.setText(text)
 	actionButton.setColor(color)

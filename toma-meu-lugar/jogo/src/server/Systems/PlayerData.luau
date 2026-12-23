@@ -40,6 +40,7 @@ local DEFAULT: Profile = {
 	dailyLastDay = 0,
 	tutorialDone = false,
 	receipts = {},
+	islands = {},
 }
 
 local PlayerData = {}
@@ -157,6 +158,7 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		dailyNextReward = Levels.dailyReward(nextStreak),
 		tutorialDone = p.tutorialDone,
 		passes = passes,
+		islands = p.islands,
 		nestIndex = PlayerData.nestIndex(player),
 	}
 end

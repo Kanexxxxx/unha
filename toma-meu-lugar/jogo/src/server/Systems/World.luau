@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
+local Ovos = require(ReplicatedStorage.Shared.Ovos)
+local Arquipelago = require(script.Parent.Parent.World.Arquipelago)
 local Bacia = require(script.Parent.Parent.World.Bacia)
 local Chocadeira = require(script.Parent.Parent.World.Chocadeira)
 local NestModel = require(script.Parent.Parent.World.NestModel)
@@ -22,7 +24,9 @@ World.ringPad = CFrame.new()
 World.bacia = (nil :: any) :: Bacia.Info
 
 function World.init()
+	TrecoModels.loadMeshes() -- primeiro: as ilhas usam as mesmas malhas
 	local layout = Yard.build()
+	Arquipelago.build()
 	World.choc = Chocadeira.build(layout.root)
 	for i, frame in layout.nestFrames do
 		World.nests[i] = NestModel.build(layout.root, i, frame)
@@ -55,8 +59,11 @@ function World.init()
 	for _, def in Trecos.List do
 		table.insert(ids, def.id)
 	end
-	TrecoModels.loadMeshes()
-	TrecoModels.publishTemplates(ids)
+	local eggs: { string } = {}
+	for _, o in Ovos.List do
+		table.insert(eggs, o.id)
+	end
+	TrecoModels.publishTemplates(ids, eggs)
 end
 
 -- Altura do chão num ponto (raio para baixo contra o quintal)
@@ -67,8 +74,8 @@ function World.groundAt(pos: Vector3): Vector3?
 	if not q then
 		return nil
 	end
-	rayParams.FilterDescendantsInstances = { q, Workspace.Terrain }
-	local hit = Workspace:Raycast(Vector3.new(pos.X, pos.Y + 40, pos.Z), Vector3.new(0, -120, 0), rayParams)
+	rayParams.FilterDescendantsInstances = { q, Workspace:FindFirstChild("Ilhas") or q, Workspace.Terrain }
+	local hit = Workspace:Raycast(Vector3.new(pos.X, pos.Y + (if pos.Magnitude > 200 then 6 else 40), pos.Z), Vector3.new(0, -120, 0), rayParams)
 	return if hit then hit.Position else nil
 end
 

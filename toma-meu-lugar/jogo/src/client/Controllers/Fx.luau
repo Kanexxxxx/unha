@@ -21,11 +21,15 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
+local Ovos = require(ReplicatedStorage.Shared.Ovos)
+local Formas = require(ReplicatedStorage.Shared.Formas)
+local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Shake = require(script.Parent.Parent.Lib.Shake)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Animate = require(script.Parent.Animate)
 local Audio = require(script.Parent.Audio)
 local Combat = require(script.Parent.Combat)
+local Vida = require(script.Parent.Vida)
 local Hud = require(script.Parent.Hud)
 local Music = require(script.Parent.Music)
 local State = require(script.Parent.State)
@@ -342,11 +346,57 @@ local function coinsToCounter(fromScreen: Vector2, count: number)
 	end
 end
 
+------------------------------------------------------------------ peças que outros controladores usam
+-- as formas próprias (coração, nota, folha…) saltando de um ponto
+function Fx.shapes(at: Vector3, forma: string, color: Color3, count: number, color2: Color3?)
+	burst(at, {
+		texture = Formas.get(forma),
+		color = color,
+		color2 = color2 or color,
+		count = count,
+		speed = NumberRange.new(5, 11),
+		size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(0.25, 1.2), NumberSequenceKeypoint.new(1, 0.5) }),
+		life = NumberRange.new(0.8, 1.5),
+		spread = 60,
+		drag = 2,
+		accel = Vector3.new(0, 4, 0),
+		light = 0.3,
+		rot = NumberRange.new(-70, 70),
+	})
+end
+function Fx.puff(at: Vector3, count: number)
+	dust(at, count)
+	ring(at + Vector3.new(0, 0.2, 0), Color3.fromRGB(240, 226, 196), 2, 14, 0.45, 0.3, Enum.Material.SmoothPlastic)
+end
+function Fx.splash(at: Vector3, k: number)
+	if near(at, 110) <= 0 then
+		return
+	end
+	Fx.shapes(at, "gota", Color3.fromRGB(150, 220, 255), math.floor(10 * k), Color3.new(1, 1, 1))
+	ring(at + Vector3.new(0, 0.1, 0), Color3.fromRGB(210, 240, 255), 1, 9, 0.5, 0.15)
+end
+function Fx.boom(at: Vector3, color: Color3)
+	local k = near(at, 90)
+	flash(at, color, 2, 8, 0.2)
+	ring(at - Vector3.new(0, 1.4, 0), color, 2, 16, 0.4, 0.3)
+	dust(at, 8)
+	Fx.shapes(at, "chama", color, 6, Color3.fromRGB(255, 220, 110))
+	Audio.at("Cannon", at, { volume = 0.5, pitch = 1.1 }, 130)
+	if k > 0 then
+		Shake.add(0.16 * k)
+	end
+end
+
 ------------------------------------------------------------------ cartão "NASCEU!"
 local revealBusy = false
 local revealQueue: { { id: string, rarity: string, first: boolean } } = {}
 
 local RARITY_NAME: { [string]: string } = { comum = "COMUM", raro = "RARO", epico = "ÉPICO", lendario = "LENDÁRIO", mitico = "MÍTICO" }
+
+local function powerText(id: string): string?
+	local t = Poderes.get(id)
+	return if t and t.poder then t.poder.text else nil
+end
 
 local function showReveal(id: string, rarity: string, first: boolean)
 	local def = Trecos.get(id)
@@ -404,7 +454,7 @@ local function showReveal(id: string, rarity: string, first: boolean)
 	Ui.textStroke(tagText, C.Ink, 2)
 	local inc = Ui.label(card, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 242), Size = UDim2.fromOffset(110, 28), Text = `+{Formula.short(def.income)}/s`, Font = Ui.Display, TextSize = 22, TextColor3 = C.GrassDeep, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 76 })
 	Ui.textStroke(inc, C.Cream, 1.5)
-	local blurb = Ui.label(card, { Position = UDim2.fromOffset(16, 272), Size = UDim2.new(1, -32, 0, 20), Text = def.blurb, Font = Ui.Hand, TextSize = 14, TextColor3 = C.InkSoft, ZIndex = 76 })
+	local blurb = Ui.label(card, { Position = UDim2.fromOffset(16, 272), Size = UDim2.new(1, -32, 0, 20), Text = powerText(id) or def.blurb, Font = Ui.Hand, TextSize = 14, TextColor3 = C.InkSoft, ZIndex = 76 })
 	Ui.fit(blurb, 14, 9)
 	if first then
 		local stamp = Ui.sticker(card, { size = UDim2.fromOffset(120, 40), position = UDim2.new(1, -14, 0, 196), anchor = Vector2.new(0.5, 0.5), color = C.Tomato, rotation = 14, radius = 8, shadow = 4, zindex = 80 })
@@ -494,9 +544,9 @@ local function buildVignette()
 end
 
 ------------------------------------------------------------------ ovo voando
-local function eggModel(rarity: string): Model?
+local function eggModel(id: string): Model?
 	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
-	local m = moldes and moldes:FindFirstChild("Ovo_" .. rarity)
+	local m = moldes and moldes:FindFirstChild("Ovo_" .. id)
 	if not m or not m:IsA("Model") then
 		return nil
 	end
@@ -567,7 +617,7 @@ local function onLaunch(d: { [string]: any })
 	Debris:AddItem(target, t + 0.05)
 	Debris:AddItem(inner, t + 0.05)
 
-	local egg = eggModel(rarity)
+	local egg = eggModel(if typeof(d.egg) == "string" then d.egg else rarity)
 	if not egg then
 		return
 	end
@@ -739,6 +789,47 @@ local function onPunch(d: { [string]: any })
 end
 
 ------------------------------------------------------------------ chocar
+-- a casca abre ao meio: a tampa voa girando, a metade de baixo tomba, os cacos espalham
+local function shellBurst(at: Vector3, color: Color3)
+	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
+	if not moldes then
+		return
+	end
+	local function piece(key: string, vel: Vector3, life: number, jitter: number)
+		local src = moldes:FindFirstChild(key)
+		if not src or not src:IsA("BasePart") then
+			return
+		end
+		local p = src:Clone()
+		local c = src:GetAttribute("Center")
+		p.Anchored = false
+		p.CanCollide = true
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CollisionGroup = "Default"
+		p.Color = color:Lerp(C.Cream, 0.45)
+		if p:IsA("MeshPart") then
+			p.TextureID = ""
+		end
+		p.Material = Enum.Material.SmoothPlastic
+		p.CFrame = CFrame.new(at + (if typeof(c) == "Vector3" then c else Vector3.new(0, 1.6, 0)) + Vector3.new(rng:NextNumber(-jitter, jitter), rng:NextNumber(0, jitter), rng:NextNumber(-jitter, jitter))) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
+		p.Parent = folder
+		p.AssemblyLinearVelocity = vel
+		p.AssemblyAngularVelocity = Vector3.new(rng:NextNumber(-12, 12), rng:NextNumber(-6, 6), rng:NextNumber(-12, 12))
+		task.delay(life - 0.35, function()
+			if p.Parent then
+				tween(p, 0.35, { Size = p.Size * 0.05, Transparency = 0.6 })
+			end
+		end)
+		Debris:AddItem(p, life)
+	end
+	piece("casca_topo", Vector3.new(rng:NextNumber(-9, 9), 46, rng:NextNumber(-9, 9)), 2.2, 0)
+	piece("casca_base", Vector3.new(rng:NextNumber(-3, 3), 7, rng:NextNumber(-3, 3)), 2.4, 0)
+	for _ = 1, 7 do
+		piece("casca_caco", Vector3.new(rng:NextNumber(-20, 20), rng:NextNumber(18, 36), rng:NextNumber(-20, 20)), 1.7, 0.8)
+	end
+end
+
 local function onHatch(d: { [string]: any })
 	local at = d.at
 	if typeof(at) ~= "Vector3" then
@@ -753,12 +844,20 @@ local function onHatch(d: { [string]: any })
 	end)
 	flash(at + Vector3.new(0, 2, 0), color, 2, 9, 0.35)
 	ring(at + Vector3.new(0, 0.3, 0), color, 2, 12, 0.5, 0.3)
-	chunks(at + Vector3.new(0, 2, 0), 9, { C.Cream, color, Color3.fromRGB(255, 240, 220) }, Vector3.new(0.7, 0.18, 0.6), 22, 1.6)
+	shellBurst(at, color)
+	for i = 1, rank do -- cada raridade acima solta mais uma onda
+		task.delay(i * 0.09, ring, at + Vector3.new(0, 0.3 + i * 0.5, 0), color, 2 + i, 12 + i * 5, 0.5, 0.25)
+	end
+	local traje = if typeof(d.id) == "string" then Poderes.get(d.id) else nil
+	if traje then
+		task.delay(0.45, Fx.shapes, at + Vector3.new(0, 3, 0), traje.forma, traje.cor, 8 + rank * 3, traje.cor2)
+	end
 	chunks(at + Vector3.new(0, 3, 0), 10 + rank * 6, CONFETTI, Vector3.new(0.35, 0.05, 0.25), 26, 2.2)
 	sparkles(at + Vector3.new(0, 2.5, 0), color, 10 + rank * 6)
 	if d.userId == myId() then
 		local id = if typeof(d.id) == "string" then d.id else ""
-		reveal(id, rarity, d.first == true)
+		-- primeiro a pessoa vê o Treco pular da casca; o cartão vem depois
+		task.delay(1.05, reveal, id, rarity, d.first == true)
 		if rank >= 3 then
 			Music.excite(10)
 		end
@@ -818,6 +917,9 @@ local function onCollect(d: { [string]: any })
 	Audio.at("Coins", at, { volume = 1 })
 	chunks(at, math.clamp(math.floor((d.amount or 0) / 40), 4, 18), { C.Gold, C.Egg }, Vector3.new(0.9, 0.9, 0.2), 20, 1.4, Enum.PartType.Cylinder)
 	sparkles(at, C.Gold, 10)
+	if typeof(d.nest) == "number" then
+		Vida.cheerNest(d.nest)
+	end
 end
 
 local function onCoins(d: { [string]: any })
@@ -931,6 +1033,57 @@ local function onRebirth(d: { [string]: any })
 	end
 end
 
+------------------------------------------------------------------ carinho, perigos, pouso do ovo
+local PET_WORD: { [string]: string } = {
+	chinelo = "FLAP FLAP!", coxinha = "HMPF… MAIS UM.", paodequeijo = "ESTIIICA", brigadeiro = "DERRETI", ventilador = "VRRRUM",
+	panela = "PSSSS!", orelhao = "ALÔ? É AMOR?", galinha = "CÓ-CÓ ♥", picole = "PINGA…", melancia = "HAHAHA!", calhambeque = "BI-BI!",
+	capivara = "…", tucano = "TÁC TÁC!", pastel = "AI, QUE VENTO", piranha = "NHAC! (BRINCOU)", mandacaru = "SEM ESPINHO!",
+	saci = "HIHIHI!", boto = "CHUÁ!", caixadagua = "GLUB", potefeijao = "SOU SORVETE!", sanfona = "FÓM-FÓOOM", feijoada = "BLUP. OBRIGADO.",
+	mula = "RIIINCH!", curupira = "PÉ PRA TRÁS!", boitata = "TÁ QUENTINHO",
+}
+local DANGER_WORD: { [string]: string } = {
+	melancia = "PLOFT!", piranha = "NHAC!", gelo = "ESCORREGOU!", redemoinho = "VUUUSH!", feijao = "QUENTE!", caldo = "TÁ FERVENDO!",
+}
+local myPlace = { at = Vector3.zero, t = -10 }
+
+Vida.onLand = function(b, pos)
+	local color = rarityColor(b.model:GetAttribute("Rarity"))
+	Audio.at("Place", pos, { volume = 0.9 })
+	ring(pos + Vector3.new(0, 0.2, 0), color, 1, 8, 0.4, 0.2)
+	dust(pos, 5)
+	if b.state == "slot" then
+		sparkles(pos + Vector3.new(0, 1, 0), color, 8)
+		if os.clock() - myPlace.t < 1.5 and (pos - myPlace.at).Magnitude < 8 then
+			myPlace.t = -10
+			Fx.comic(pos + Vector3.new(0, 5, 0), "GUARDADO!", C.GrassDeep, 0.8, 0.9)
+			Shake.add(0.06)
+		end
+	end
+end
+Vida.onCrack = function(b, stage)
+	local pos = b.core.Position
+	if stage > 0 and near(pos, 70) > 0 then
+		Audio.at("Crack", pos, { volume = 0.35 + stage * 0.15, pitch = 1.5 - stage * 0.15 })
+		chunks(pos + Vector3.new(0, 2.4, 0), 1 + stage, { C.Cream }, Vector3.new(0.3, 0.1, 0.25), 10, 0.8)
+	end
+end
+Vida.onStep = function(b, pos)
+	-- pegada: só de quem pisa pesado, e só de perto
+	if (b.style.gait == "stomp" or b.style.gait == "gallop") and near(pos, 45) > 0 then
+		burst(pos + Vector3.new(0, 0.2, 0), {
+			texture = SMOKE,
+			color = Color3.fromRGB(226, 206, 170),
+			count = 2,
+			speed = NumberRange.new(1, 3),
+			size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 1.3) }),
+			life = NumberRange.new(0.3, 0.5),
+			spread = 70,
+			light = 0,
+			transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }),
+		})
+	end
+end
+
 ------------------------------------------------------------------ roteador
 local handlers: { [string]: (d: { [string]: any }) -> () } = {
 	launch = onLaunch,
@@ -968,7 +1121,11 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		local c = charOf(d.userId)
 		local r = rootOf(c)
 		if r then
-			Audio.at("Pick", r.Position, { volume = 1 })
+			-- o som é do instante em que as mãos encostam, não do botão
+			task.delay(Animate.PICK_CONTACT, function()
+				Audio.at("Pick", r.Position, { volume = 1 })
+				dust(r.Position + r.CFrame.LookVector * 1.6 - Vector3.new(0, 2.6, 0), 5)
+			end)
 			if d.stolen then
 				Fx.comic(r.Position + Vector3.new(0, 6, 0), "ROUBOU!", C.Lilac, 1.1, 1.2)
 				if d.userId == myId() then
@@ -982,11 +1139,57 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		if typeof(d.at) ~= "Vector3" then
 			return
 		end
-		Audio.at("Place", d.at, { volume = 1 })
-		ring(d.at + Vector3.new(0, 0.2, 0), rarityColor(d.rarity), 1, 7, 0.4, 0.2)
-		sparkles(d.at + Vector3.new(0, 1, 0), rarityColor(d.rarity), 8)
+		local c = charOf(d.userId)
+		if c then
+			Animate.toss(c)
+		end
 		if d.userId == myId() then
-			Fx.comic(d.at + Vector3.new(0, 4, 0), "GUARDADO!", C.GrassDeep, 0.8, 0.9)
+			myPlace = { at = d.at, t = os.clock() }
+		end
+	end,
+	pet = function(d)
+		local m = d.model
+		if typeof(m) ~= "Instance" or not (m :: any):IsA("Model") or not (m :: any).PrimaryPart then
+			return
+		end
+		local c = charOf(d.userId)
+		local r = rootOf(c)
+		if c and d.userId ~= myId() then
+			Animate.pet(c)
+		end
+		Vida.pet(m, if r then r.Position else nil)
+		local at = m.PrimaryPart.Position + Vida.offsetOf(m)
+		for i = 0, 2 do
+			task.delay(0.25 + i * 0.4, Fx.shapes, at + Vector3.new(0, 3.4, 0), "coracao", Color3.fromRGB(255, 90, 130), 3, Color3.fromRGB(255, 170, 190))
+		end
+		Audio.at("Toy", at, { volume = 0.5, pitch = 1.3 + rng:NextNumber(-0.15, 0.25) })
+		local word = PET_WORD[tostring(d.id)] or "♥"
+		task.delay(0.3, Fx.comic, at + Vector3.new(0, 6.4, 0), word, C.Pink, 0.75, 1.2)
+	end,
+	danger = function(d)
+		if typeof(d.at) ~= "Vector3" then
+			return
+		end
+		local word = DANGER_WORD[tostring(d.kind)] or "OPA!"
+		Fx.comic(d.at + Vector3.new(0, 4, 0), word, C.Tomato, 1.3, 1.1)
+		flash(d.at, C.White, 2, 7, 0.16)
+		Audio.at("PunchHeavy", d.at, { volume = 0.9 })
+		if d.kind == "piranha" or d.kind == "caldo" then
+			Fx.splash(d.at, 1.4)
+		end
+	end,
+	sprout = function(d)
+		if typeof(d.at) == "Vector3" and near(d.at, 150) > 0 then
+			local o = Ovos.get(tostring(d.id))
+			dust(d.at, 8)
+			sparkles(d.at + Vector3.new(0, 1.5, 0), rarityColor(if o then o.rarity else "comum"), 10)
+			Audio.at("Pick", d.at, { volume = 0.6, pitch = 0.7 })
+		end
+	end,
+	island = function(d)
+		if d.userId == myId() then
+			Fx.banner("CAMINHO ABERTO!", `{tostring(d.name)} agora é sua para sempre`, C.Turquoise, 2.6)
+			Audio.play("Purchase")
 		end
 	end,
 	unlock = function(d)
@@ -1017,6 +1220,10 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		Hud.toast(`{tostring(d.name or "Item")} é seu!`, C.Grass)
 	end,
 }
+-- outros controladores (Voo, Mundo) registram o que é deles
+function Fx.on(kind: string, f: (d: { [string]: any }) -> ())
+	handlers[kind] = f
+end
 Fx._handlers = handlers -- usado pelos testes de foto
 
 for _, k in { "gambaIn", "gambaGrab", "gambaLeap" } do

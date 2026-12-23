@@ -4,7 +4,7 @@
 -- Uma vaga do ninho: vazia, um ovo chocando ou um Treco rendendo
 export type SlotSave = {
 	kind: string, -- "egg" | "treco"
-	id: string, -- raridade (ovo) ou id do Treco
+	id: string, -- id do ovo (shared/Ovos) ou id do Treco
 	left: number, -- segundos que faltam para chocar (ovo); 0 para Treco
 }
 
@@ -28,6 +28,7 @@ export type Profile = {
 	dailyLastDay: number,
 	tutorialDone: boolean,
 	receipts: { string },
+	islands: { [string]: boolean }, -- luvas de mola já liberadas
 }
 
 -- O que o cliente recebe do próprio perfil
@@ -51,6 +52,7 @@ export type ProfileView = {
 	dailyNextReward: number,
 	tutorialDone: boolean,
 	passes: { [string]: boolean },
+	islands: { [string]: boolean },
 	nestIndex: number, -- qual ninho do quintal é seu (0 = nenhum)
 }
 

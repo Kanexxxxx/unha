@@ -6,6 +6,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const meshLoads = []; const gl = new GLTFLoader();
 import { drawTree, loadFonts } from './gui.js';
 await loadFonts();
 const W = innerWidth, H = innerHeight;
@@ -21,11 +23,11 @@ const indoor = !!data.indoor;
 const hexc = h => new THREE.Color('#' + h);
 scene.background = hexc(data.sky || (indoor ? '0d0c1c' : 'f0b585'));
 if (data.fog) scene.fog = new THREE.Fog(hexc(data.fog[0]), data.fog[1], data.fog[2]);
-scene.add(new THREE.AmbientLight(hexc(L.amb || '404040'), indoor ? 2.2 : 1.0));
+scene.add(new THREE.AmbientLight(hexc(L.amb || '404040'), indoor ? 2.2 : (data.frame ? 2.4 : 1.0)));
 scene.add(new THREE.HemisphereLight(hexc(L.oamb || 'ffe2c0'), '#2a2238', indoor ? 0.5 : 0.9));
 if (!indoor) {
-  const sun = new THREE.DirectionalLight(data.sunColor ? hexc(data.sunColor) : '#ffc98a', data.sunPower || 2.4); sun.position.set(...(data.sunPos || [-300,160,120])); sun.castShadow = true;
-  sun.shadow.mapSize.set(4096,4096); Object.assign(sun.shadow.camera,{left:-500,right:500,top:500,bottom:-500,far:2000});
+  const sun = new THREE.DirectionalLight(data.sunColor ? hexc(data.sunColor) : '#ffc98a', data.sunPower || 2.4); sun.position.set(...(data.sunPos || [-300,160,120])); sun.castShadow = true; if (data.frame) { sun.target.position.set(data.frame[0],data.frame[1],data.frame[2]); scene.add(sun.target); }
+  sun.shadow.mapSize.set(4096,4096); Object.assign(sun.shadow.camera,data.frame?{left:-190,right:190,top:190,bottom:-190,far:2000}:{left:-500,right:500,top:500,bottom:-500,far:2000});
   scene.add(sun);
 }
 if (data.water) { const w = new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshStandardMaterial({color:'#3f7f8f', roughness:0.25})); w.rotation.x=-Math.PI/2; w.position.y=data.water; scene.add(w); }
@@ -46,6 +48,14 @@ function mat(p){
 }
 function m4(c){ return new THREE.Matrix4().set(c[3],c[4],c[5],c[0], c[6],c[7],c[8],c[1], c[9],c[10],c[11],c[2], 0,0,0,1); }
 for (const p of data.parts){
+  if (p.mk) { meshLoads.push(new Promise(res => gl.load('../mesh/out/'+p.mk+'.glb', g => {
+      const box = new THREE.Box3().setFromObject(g.scene); const c = box.getCenter(new THREE.Vector3());
+      const bs = box.getSize(new THREE.Vector3()); const inner = new THREE.Group(); inner.scale.set(p.z[0]/bs.x, p.z[1]/bs.y, p.z[2]/bs.z); g.scene.position.copy(c).multiplyScalar(-1); inner.add(g.scene);
+      const holder = new THREE.Group(); holder.matrixAutoUpdate = false;
+      holder.matrix.copy(m4(p.c)).multiply(new THREE.Matrix4().makeRotationY(Math.PI)); holder.add(inner);
+      g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.roughness = 0.5; o.material.metalness = 0;
+        if (p.t > 0) { o.material.transparent = true; o.material.opacity = 1 - p.t; } } });
+      scene.add(holder); res(); }, undefined, () => res()))); continue; }
   const [sx,sy,sz] = p.z; let g;
   if (p.s==='Ellipsoid'){ g = new THREE.SphereGeometry(0.5, 32, 20); g.scale(sx,sy,sz); }
   else if (p.s==='Ball'){ const d=Math.min(sx,sy,sz); g = new THREE.SphereGeometry(d/2, 32, 20); }
@@ -62,7 +72,7 @@ for (const p of data.parts){
 // ---- terreno (alturas por coluna -> malha de cima e de baixo, com cor por material e ruído) ----
 if (data.terrain) {
   const T = data.terrain, nx=T.nx, nz=T.nz, c=T.cell;
-  const TC = {Grass:['6a8a3e','5d7d36'], LeafyGrass:['587a34','4b6c2c'], Ground:['76593f','684c35'], Mud:['5f4a36','54402e'], Rock:['7a746c','6a655e'], Slate:['605e5c','555352'], Sand:['c4b084','b3a073'], Water:['3a6860','3a6860']};
+  const TC = {Grass:['6a8a3e','5d7d36'], LeafyGrass:['587a34','4b6c2c'], Ground:['76593f','684c35'], Mud:['5f4a36','54402e'], Rock:['7a746c','6a655e'], Slate:['605e5c','555352'], Sand:['c4b084','b3a073'], Water:['3a6860','3a6860'], Cobblestone:['a8927a','94806a'], Pavement:['ceb084','c0a378'], Limestone:['d6ba78','c8ac6c'], Snow:['f0f8ff','e6f0fa'], Ice:['8ccdf0','9ad6f4'], Glacier:['6eb2e0','62a4d4'], Sandstone:['c4542c','b44a26'], Salt:['f0dcb2','e6d0a4'], Basalt:['7c5046','6e463e'], CrackedLava:['e2541e','ff7a2a'], Asphalt:['9e6044','8e543c']};
   const idx=(x,z)=>x*nz+z;
   const solid=(x,z)=> x>=0&&z>=0&&x<nx&&z<nz && T.mat[idx(x,z)]>0;
   const top=new Float32Array(nx*nz), bot=new Float32Array(nx*nz);
@@ -76,7 +86,7 @@ if (data.terrain) {
     for (let x=0;x<nx;x++) for (let z=0;z<nz;z++){ const i=idx(x,z); if (isNaN(top[i])) continue;
       vid[i]=pos.length/3; pos.push(T.min[0]+x*c+c/2, H[i], T.min[1]+z*c+c/2);
       let name = T.names[(T.mat[i]||0)-1] || 'Ground'; if (!isTop) name = (H[i] < -60 ? 'Rock' : 'Ground');
-      if (!solid(x,z)) name = isTop ? 'Grass' : 'Ground';
+      if (!solid(x,z)) name = 'Ground';
       const pal = TC[name] || TC.Ground; const k = new THREE.Color('#'+(rnd(x,z)>0.5?pal[0]:pal[1]));
       k.offsetHSL(0,0,(rnd(z,x)-0.5)*0.05); col.push(k.r,k.g,k.b); }
     for (let x=0;x<nx-1;x++) for (let z=0;z<nz-1;z++){ const a=vid[idx(x,z)], b=vid[idx(x+1,z)], d=vid[idx(x,z+1)], e=vid[idx(x+1,z+1)];
@@ -125,5 +135,5 @@ const cam = new THREE.PerspectiveCamera(70, W/H, 0.5, 6000);
 const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(W,H), 0.55, 0.5, 0.82)); composer.addPass(new OutputPass());
 window.view = (px,py,pz,lx,ly,lz,fov) => { cam.fov = fov||70; cam.updateProjectionMatrix(); cam.position.set(px,py,pz); cam.lookAt(lx,ly,lz); composer.render(); };
-window.ready = true;
+Promise.all(meshLoads).then(() => { window.ready = true; });
 </script></body></html>

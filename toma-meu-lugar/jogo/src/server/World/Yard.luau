@@ -9,7 +9,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Kit = require(script.Parent.Kit)
+local TrecoModels = require(script.Parent.TrecoModels)
 
 local P = Kit.P
 
@@ -102,8 +104,8 @@ local function island(parent: Instance)
 		local base = Vector3.new(math.cos(a), 0, math.sin(a))
 		local r = rng:NextNumber(150, 162)
 		local c = base * r
-		if k == 5 then
-			continue -- ali fica a casa da Dona Chica
+		if k == 5 or k % 2 == 0 then
+			continue -- casa da Dona Chica (5) e luvas de mola para as ilhas (pares)
 		end
 		terrain:FillBall(c + Vector3.new(0, -16, 0), rng:NextNumber(20, 25), Enum.Material.Grass)
 		terrain:FillBall(c + base * 8 + Vector3.new(rng:NextNumber(-8, 8), -14, rng:NextNumber(-8, 8)), rng:NextNumber(12, 16), Enum.Material.LeafyGrass)
@@ -119,6 +121,18 @@ local function island(parent: Instance)
 		local pos = Vector3.new(math.cos(a) * r, -2, math.sin(a) * r)
 		local sz = rng:NextNumber(10, 22)
 		terrain:FillBlock(CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), Vector3.new(sz, 4, sz * rng:NextNumber(0.5, 1)), if i % 4 == 0 then Enum.Material.Ground else Enum.Material.LeafyGrass)
+	end
+
+	-- capim alto é bonito, mas não em cima de ninho, caminho e luva: ali a grama é aparada
+	for k = 0, n - 1 do
+		local a = k * math.pi * 2 / n
+		local d = Vector3.new(math.cos(a), 0, math.sin(a))
+		terrain:FillCylinder(CFrame.new(d * Config.Nest.Radius + Vector3.new(0, -2, 0)), 4, 29, Enum.Material.LeafyGrass)
+		terrain:FillBlock(CFrame.lookAt(d * 60 + Vector3.new(0, -2, 0), Vector3.new(0, -2, 0)), Vector3.new(14, 4, 72), Enum.Material.LeafyGrass)
+	end
+	for _, i in Ilhas.List do
+		local c = Ilhas.padOut(i).Position
+		terrain:FillCylinder(CFrame.new(c.X, -2, c.Z), 4, 20, Enum.Material.LeafyGrass)
 	end
 
 	-- laguinho com borda de areia, entre dois ninhos, perto do pátio
@@ -234,7 +248,27 @@ local function trunk(m: Instance, a: Vector3, b: Vector3, d0: number, d1: number
 	end
 end
 
+-- árvore esculpida; devolve false se a malha não carregou (aí entra a versão de peças)
+local function meshTree(parent: Instance, key: string, base: Vector3, k: number, yaw: number): boolean
+	local mp, cf = TrecoModels.meshClone("ilha_" .. key)
+	if not mp or not cf then
+		return false
+	end
+	mp.Size *= k
+	mp.CFrame = CFrame.new(base) * CFrame.Angles(0, yaw, 0) * CFrame.new(cf.Position * k) * cf.Rotation
+	mp.CanCollide = true
+	mp.CanQuery = true
+	mp.CastShadow = true
+	mp.Name = key
+	mp:SetAttribute("Bob", "folha")
+	mp.Parent = parent
+	return true
+end
+
 local function mangoTree(parent: Instance, base: Vector3)
+	if meshTree(parent, "mangueira", base, 3.1, base.X * 0.1) then
+		return
+	end
 	local m = Kit.model(parent, "Mangueira")
 	local bark = Color3.fromRGB(88, 70, 56)
 	-- tronco grosso com raiz saltada e duas forquilhas
@@ -287,6 +321,9 @@ end
 
 -- Ipê: tronco fino e torto, copa rala TODA de flor (amarelo ou roxo) e o chão forrado de flor caída
 local function ipeTree(parent: Instance, base: Vector3, purple: boolean, seed: number)
+	if meshTree(parent, if purple then "iperoxo" else "ipeamarelo", base, 2.9, seed) then
+		return
+	end
 	local m = Kit.model(parent, if purple then "IpeRoxo" else "IpeAmarelo")
 	local rng = Random.new(seed)
 	local bark = Color3.fromRGB(104, 92, 80)

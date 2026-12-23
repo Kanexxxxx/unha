@@ -8,8 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local InsertService = game:GetService("InsertService")
 
-local Config = require(ReplicatedStorage.Shared.Config)
+local _Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(script.Parent.Kit)
+local Ovos = require(game:GetService("ReplicatedStorage").Shared.Ovos)
 local MeshIds = require(script.Parent.TrecoMeshIds)
 
 local P = Kit.P
@@ -817,7 +818,7 @@ function TrecoModels.loadMeshes()
 		end)
 	end
 	local t0 = os.clock()
-	while pending > 0 and os.clock() - t0 < 20 do
+	while pending > 0 and os.clock() - t0 < 45 do
 		task.wait(0.1)
 	end
 end
@@ -895,7 +896,24 @@ function TrecoModels.build(id: string): Model
 end
 
 -- Moldes para o cliente (cards, álbum): um de cada Treco e um ovo de cada raridade
-function TrecoModels.publishTemplates(ids: { string })
+-- ovo esculpido (um desenho por ovo); se a malha não carregou, usa o ovo de peças da raridade
+function TrecoModels.eggOf(id: string, rarity: string): Model
+	local body, cf = TrecoModels.meshClone("ovo_" .. id)
+	if not body or not cf then
+		return TrecoModels.egg(rarity)
+	end
+	local m = Instance.new("Model")
+	body.Name = "Corpo"
+	body.CFrame = cf
+	body.CastShadow = true
+	body.Parent = m
+	local core = Kit.part(m, Vector3.new(1, 0.2, 1), at(0, 0.1, 0), P.White, SP, nc({ Name = "Core", Transparency = 1 }))
+	m.PrimaryPart = core
+	m:SetAttribute("Rarity", rarity)
+	return m
+end
+
+function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 	local old = ReplicatedStorage:FindFirstChild("Moldes")
 	if old then
 		old:Destroy()
@@ -906,10 +924,28 @@ function TrecoModels.publishTemplates(ids: { string })
 		local t = TrecoModels.build(id)
 		t.Parent = folder
 	end
-	for _, r in Config.Eggs.Rarities do
-		local e = TrecoModels.egg(r.id)
-		e.Name = "Ovo_" .. r.id
+	for _, id in eggs do
+		local o = Ovos.get(id)
+		local e = TrecoModels.eggOf(id, if o then o.rarity else "comum")
+		e.Name = "Ovo_" .. id
 		e.Parent = folder
+	end
+	for _, key in { "racha1", "racha2", "racha3", "casca_topo", "casca_base", "casca_caco" } do
+		local mp, cf = TrecoModels.meshClone(key)
+		if mp and cf then
+			mp.CFrame = cf
+			mp:SetAttribute("Center", cf.Position)
+			mp.Parent = folder
+		end
+	end
+	-- perigos das ilhas, no tamanho em que aparecem
+	for key, spec in { per_melancia = { "ilha_perigomelancia", 1.7 }, per_piranha = { "piranha", 1.5 }, per_gelo = { "ilha_cubogelo", 1 }, per_feijao = { "ilha_feijaozao", 1.1 } } :: { [string]: { any } } do
+		local mp = TrecoModels.meshClone(spec[1])
+		if mp then
+			mp.Size *= spec[2]
+			mp.Name = key
+			mp.Parent = folder
+		end
 	end
 	folder.Parent = ReplicatedStorage
 end

@@ -28,6 +28,8 @@ local lastPunch = 0
 local combo = 0
 local lastHit = 0
 local ragdollUntil = 0
+local petTarget: Model? = nil
+local lastPet = 0
 
 ------------------------------------------------------------------ mira
 local function candidates(): { BasePart }
@@ -171,7 +173,41 @@ local function pickMode(): string?
 			end
 		end
 	end
+	if not best then
+		-- nada para pegar: tem um Treco por perto querendo carinho?
+		petTarget = nil
+		local pd = 8.5
+		for _, m in itens:GetChildren() do
+			local core = if m:IsA("Model") then m.PrimaryPart else nil
+			if core and m:GetAttribute("Kind") == "treco" and m:GetAttribute("State") == "slot" then
+				local d = (core.Position - root.Position).Magnitude
+				if d < pd then
+					pd = d
+					petTarget = m :: Model
+				end
+			end
+		end
+		if petTarget then
+			return "pet"
+		end
+	end
 	return best
+end
+
+function Combat.pet()
+	local char, _, root = State.character()
+	local m = petTarget
+	local core = m and m.PrimaryPart
+	if not char or not root or not m or not core or os.clock() - lastPet < 1.3 then
+		return
+	end
+	lastPet = os.clock()
+	local flat = (core.Position - root.Position) * Vector3.new(1, 0, 1)
+	if flat.Magnitude > 0.1 then
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + flat)
+	end
+	Animate.pet(char)
+	Net.event("Pet"):FireServer(m)
 end
 
 function Combat.action()
@@ -181,6 +217,8 @@ function Combat.action()
 	end
 	if State.carrying() then
 		Net.event("Drop"):FireServer()
+	elseif pickMode() == "pet" then
+		Combat.pet()
 	else
 		Net.event("Pick"):FireServer()
 	end

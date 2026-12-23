@@ -19,6 +19,8 @@ export type RemoteName =
 	| "TutorialDone" -- C→S
 	| "RequestProfile" -- C→S
 	| "JoinRing" -- C→S
+	| "Pet" -- C→S: carinho no Treco (o modelo)
+	| "Fly" -- S→C: a luva te arremessou (ilha, volta?, de, para, segundos)
 	| "Profile" -- S→C: retrato do seu progresso
 	| "Notify" -- S→C: aviso curto (texto, cor)
 	| "Fx" -- S→todos: efeito (tipo, dados)
@@ -38,6 +40,8 @@ local NAMES: { RemoteName } = {
 	"TutorialDone",
 	"RequestProfile",
 	"JoinRing",
+	"Pet",
+	"Fly",
 	"Profile",
 	"Notify",
 	"Fx",

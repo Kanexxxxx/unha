@@ -1,12 +1,13 @@
 --!strict
--- Corpo mole: troca cada junta (Motor6D) por uma junta de bola com limites (BallSocketConstraint).
+-- Corpo mole: troca cada junta por uma junta de bola com limites (BallSocketConstraint). Bonecos
+-- novos do Roblox usam AnimationConstraint e já vêm com a junta de bola; os antigos usam Motor6D.
 -- O servidor liga/desliga as juntas (vale para todos verem). Para jogadores, o próprio cliente
 -- muda o estado do Humanoid e aplica o voo (ele é o dono da física do personagem); para gambás e
 -- bots, o servidor faz tudo.
 
 local Ragdoll = {}
 
-type Joint = { motor: Motor6D, socket: BallSocketConstraint }
+type Joint = { motor: Motor6D | AnimationConstraint, socket: BallSocketConstraint }
 type Rig = { joints: { Joint }, limbs: { BasePart }, until_: number, token: number }
 
 local rigs: { [Model]: Rig } = {}
@@ -43,7 +44,32 @@ local function build(character: Model): Rig?
 	local joints: { Joint } = {}
 	local limbs: { BasePart } = {}
 	for _, d in character:GetDescendants() do
-		if d:IsA("Motor6D") and d.Part0 and d.Part1 and d.Name ~= "Root" and d.Name ~= "RootJoint" then
+		if d:IsA("AnimationConstraint") and LIMITS[d.Name] and d.Attachment0 and d.Attachment1 then
+			local s = character:FindFirstChild(d.Name .. "BallSocket", true)
+			if not s or not s:IsA("BallSocketConstraint") then
+				local new = Instance.new("BallSocketConstraint")
+				new.Name = "Rag_" .. d.Name
+				new.Attachment0 = d.Attachment0
+				new.Attachment1 = d.Attachment1
+				new.Enabled = false
+				new.Parent = d.Parent
+				s = new
+			end
+			local sock = s :: BallSocketConstraint
+			local lim = LIMITS[d.Name]
+			sock.LimitsEnabled = true
+			sock.UpperAngle = lim.cone
+			sock.TwistLimitsEnabled = true
+			sock.TwistLowerAngle = -lim.twist
+			sock.TwistUpperAngle = lim.twist
+			sock.Restitution = 0
+			table.insert(joints, { motor = d, socket = sock })
+			local a1 = d.Attachment1
+			local p1 = a1 and a1.Parent
+			if p1 and p1:IsA("BasePart") and not table.find(limbs, p1) then
+				table.insert(limbs, p1)
+			end
+		elseif d:IsA("Motor6D") and d.Part0 and d.Part1 and d.Name ~= "Root" and d.Name ~= "RootJoint" then
 			local a0 = Instance.new("Attachment")
 			a0.Name = "RagA0_" .. d.Name
 			a0.CFrame = d.C0
@@ -134,7 +160,8 @@ function Ragdoll.clear(character: Model)
 	end
 	rig.until_ = 0
 	for _, j in rig.joints do
-		j.socket.Enabled = false
+		-- a junta de bola do Roblox pode ficar ligada junto com a de animação; a nossa, não
+		j.socket.Enabled = j.motor:IsA("AnimationConstraint") and not string.find(j.socket.Name, "^Rag_")
 		j.motor.Enabled = true
 	end
 	for _, limb in rig.limbs do

@@ -36,6 +36,9 @@ Config.Eggs = {
 	LaunchEvery = { 2.6, 4.6 }, -- segundos entre tiros da Chocadeira (sorteio)
 	MaxOnGround = 14,
 	Lifetime = 60,
+	WildLifetime = 160, -- ovo que brota nas ilhas
+	WildPerIsland = 5,
+	WildEvery = 9,
 	PickupRange = 8,
 	-- raridades: peso no sorteio e segundos para chocar
 	Rarities = {

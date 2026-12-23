@@ -23,17 +23,26 @@ local LIST: { TrecoDef } = {
 	{ id = "panela", name = "Panela de Pressão Apitona", rarity = "raro", income = 7, blurb = "Apita quando fica com raiva. Fica sempre." },
 	{ id = "orelhao", name = "Orelhão Fofoqueiro", rarity = "raro", income = 8, blurb = "Sabe de tudo. Conta tudo." },
 	{ id = "galinha", name = "Galinha de Botina", rarity = "raro", income = 10, blurb = "Ciscou, chutou, ciscou de novo." },
+	{ id = "picole", name = "Picolé Friorento", rarity = "raro", income = 11, blurb = "É de gelo e morre de frio." },
+	{ id = "melancia", name = "Melancia Banguela", rarity = "raro", income = 13, blurb = "Cospe caroço quando fala." },
 	-- épicos
 	{ id = "calhambeque", name = "Calhambeque Valente", rarity = "epico", income = 25, blurb = "Pega no tranco e não para mais." },
 	{ id = "capivara", name = "Capivara de Óculos", rarity = "epico", income = 32, blurb = "Calma. Muito calma. Calma demais." },
 	{ id = "tucano", name = "Tucano DJ", rarity = "epico", income = 40, blurb = "Solta o grave no bico." },
+	{ id = "pastel", name = "Pastel de Vento", rarity = "epico", income = 30, blurb = "Prometeu recheio. Entregou sopro." },
+	{ id = "piranha", name = "Piranha de Aparelho", rarity = "epico", income = 37, blurb = "Sorri torto. Morde reto." },
+	{ id = "mandacaru", name = "Mandacaru Abraçador", rarity = "epico", income = 46, blurb = "Só quer um abraço. Ninguém quer dar." },
 	-- lendários
 	{ id = "saci", name = "Saci de Pijama", rarity = "lendario", income = 100, blurb = "Pula numa perna só, de pantufa." },
 	{ id = "boto", name = "Boto de Boné", rarity = "lendario", income = 125, blurb = "Aparece nas festas. Some antes do bolo." },
 	{ id = "caixadagua", name = "Caixa-d'Água Gigante", rarity = "lendario", income = 150, blurb = "Guarda um oceano e uma opinião." },
+	{ id = "potefeijao", name = "Pote de Sorvete (É Feijão)", rarity = "lendario", income = 135, blurb = "A maior decepção do congelador." },
+	{ id = "sanfona", name = "Sanfona Bocejona", rarity = "lendario", income = 145, blurb = "Cada bocejo é um forró inteiro." },
+	{ id = "feijoada", name = "Caldeirão Ranzinza", rarity = "lendario", income = 180, blurb = "Ferve por qualquer coisa." },
 	-- míticos
 	{ id = "mula", name = "Mula de Fogo", rarity = "mitico", income = 450, blurb = "Sem cabeça, com estilo, pegando fogo." },
 	{ id = "curupira", name = "Curupira Bebê", rarity = "mitico", income = 600, blurb = "Pés para trás, coração pra frente." },
+	{ id = "boitata", name = "Boitatá Lanterninha", rarity = "mitico", income = 800, blurb = "Cobra de fogo com medo do escuro." },
 }
 
 local Trecos = {}

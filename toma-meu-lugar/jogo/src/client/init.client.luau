@@ -13,7 +13,7 @@ if not game:IsLoaded() then
 	game.Loaded:Wait()
 end
 local t0 = os.clock()
-while not ReplicatedStorage:GetAttribute("ServerReady") and os.clock() - t0 < 30 do
+while not ReplicatedStorage:GetAttribute("ServerReady") and os.clock() - t0 < 70 do
 	task.wait(0.2)
 end
 
@@ -29,6 +29,8 @@ local ORDER = {
 	"Music",
 	"Hud",
 	"Animate",
+	"Vida",
+	"Aura",
 	"Combat",
 	"Cards",
 	"Shop",
@@ -37,6 +39,8 @@ local ORDER = {
 	"Tutorial",
 	"Fx",
 	"Ring",
+	"Voo",
+	"Mundo",
 }
 
 local loaded: { { name: string, mod: any } } = {}

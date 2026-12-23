@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Ovos = require(ReplicatedStorage.Shared.Ovos)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local State = require(script.Parent.State)
@@ -65,6 +66,11 @@ local function billboard(adornee: BasePart, size: Vector2, offset: Vector3, maxD
 end
 
 ------------------------------------------------------------------ ovo no chão
+local function eggName(model: Model, rarity: string): string
+	local o = Ovos.get(tostring(model:GetAttribute("Id") or ""))
+	return if o then o.name else (RARITY_NAME[rarity] or rarity)
+end
+
 local function groundEggCard(model: Model, core: BasePart): Card
 	local rarity = tostring(model:GetAttribute("Rarity") or "comum")
 	local color = rarityColor(rarity)
@@ -72,7 +78,7 @@ local function groundEggCard(model: Model, core: BasePart): Card
 	local bb = billboard(core, Vector2.new(120, 40), Vector3.new(0, 4.2, 0), if rank >= 4 then 260 elseif rank >= 3 then 140 else 70)
 	local paper = Ui.sticker(bb, { size = UDim2.fromOffset(110, 32), position = UDim2.fromOffset(5, 2), color = color, rotation = (math.random() - 0.5) * 8, radius = 16, shadow = 3, stroke = 2.5 })
 	Ui.egg(paper, 22, C.Cream, { Position = UDim2.fromOffset(6, 4), ZIndex = 4 })
-	local t = Ui.label(paper, { Position = UDim2.fromOffset(28, 0), Size = UDim2.new(1, -32, 1, 0), Text = RARITY_NAME[rarity] or rarity, Font = Ui.Display, TextSize = 17, TextColor3 = if lightOn(color) then C.White else C.Ink, ZIndex = 4 })
+	local t = Ui.label(paper, { Position = UDim2.fromOffset(28, 0), Size = UDim2.new(1, -32, 1, 0), Text = eggName(model, rarity), Font = Ui.Display, TextSize = 15, TextColor3 = if lightOn(color) then C.White else C.Ink, ZIndex = 4 })
 	if lightOn(color) then
 		Ui.textStroke(t, C.Ink, 2)
 	end
@@ -103,7 +109,7 @@ local function slotEggCard(model: Model, core: BasePart): Card
 	local tag: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(6, 4), Size = UDim2.new(1, -12, 0, 16), BackgroundColor3 = color, ZIndex = 4, Parent = paper })
 	Ui.corner(tag, 8)
 	Ui.stroke(tag, C.Ink, 1.5)
-	local tt = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = (RARITY_NAME[rarity] or rarity):upper(), Font = Ui.Display, TextSize = 12, TextColor3 = if lightOn(color) then C.White else C.Ink, ZIndex = 5 })
+	local tt = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = eggName(model, rarity):upper(), Font = Ui.Display, TextSize = 11, TextColor3 = if lightOn(color) then C.White else C.Ink, ZIndex = 5 })
 	if lightOn(color) then
 		Ui.textStroke(tt, C.Ink, 1.2)
 	end
