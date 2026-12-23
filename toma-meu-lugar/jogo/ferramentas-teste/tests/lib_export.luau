@@ -222,3 +222,41 @@ local function exportScene(roots: { Instance }): any
 		},
 	}
 end
+
+-- Terreno: para cada coluna de 4 studs, altura de cima, de baixo e material do topo
+local function exportTerrain(half: number, y0: number, y1: number): any
+	local T = workspace.Terrain
+	local region = Region3.new(Vector3.new(-half, y0, -half), Vector3.new(half, y1, half)):ExpandToGrid(4)
+	local mats, occ = T:ReadVoxels(region, 4)
+	local size = mats.Size
+	local minC = region.CFrame.Position - region.Size / 2
+	local top, bot, mt = {}, {}, {}
+	local names: { [string]: number } = {}
+	local list = {}
+	for x = 1, size.X do
+		for z = 1, size.Z do
+			local t, b, m = nil, nil, 0
+			for y = size.Y, 1, -1 do
+				local mm = mats[x][y][z]
+				local o = occ[x][y][z]
+				if mm ~= Enum.Material.Air and o > 0.05 then
+					local base = minC.Y + (y - 1) * 4
+					if not t then
+						t = base + o * 4
+						local nm = mm.Name
+						if not names[nm] then
+							table.insert(list, nm)
+							names[nm] = #list
+						end
+						m = names[nm]
+					end
+					b = base + (1 - o) * 4
+				end
+			end
+			table.insert(top, if t then rr(t) else 0)
+			table.insert(bot, if b then rr(b) else 0)
+			table.insert(mt, m)
+		end
+	end
+	return { min = { rr(minC.X), rr(minC.Z) }, nx = size.X, nz = size.Z, cell = 4, top = top, bot = bot, mat = mt, names = list }
+end

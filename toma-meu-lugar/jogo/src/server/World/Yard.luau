@@ -17,6 +17,7 @@ local Yard = {}
 
 Yard.IslandRadius = 182
 Yard.PatioRadius = 26
+Yard.Pond = Vector3.zero
 
 export type Layout = {
 	root: Folder,
@@ -44,82 +45,139 @@ end
 -- Ilha: grama por cima, barranco de terra e pedra por baixo, raízes penduradas
 ------------------------------------------------------------------------------------------
 local function island(parent: Instance)
+	-- A ilha agora é TERRENO de verdade (grama que balança, morrinhos, barranco de terra e pedra,
+	-- um laguinho), não um disco de peça lisa. O chão onde se joga continua plano em Y = 0.
 	local f = Kit.model(parent, "Ilha")
+	local terrain = Workspace.Terrain
+	terrain:Clear()
+	pcall(function()
+		(terrain :: any).Decoration = true
+	end)
+	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(104, 138, 62))
+	terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(86, 122, 52))
+	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(118, 90, 64))
+	terrain:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(96, 74, 54))
+	terrain:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(122, 116, 108))
+	terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(96, 94, 92))
+	terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(196, 176, 132))
+	terrain.WaterColor = Color3.fromRGB(58, 104, 96)
+	terrain.WaterTransparency = 0.55
+	terrain.WaterWaveSize = 0.06
+	terrain.WaterWaveSpeed = 6
+	terrain.WaterReflectance = 0.6
+
 	local R = Yard.IslandRadius
-	-- tampo de grama (onde se anda)
-	flatDisc(f, Vector3.new(0, -3, 0), R * 2, 6, P.Grass, Enum.Material.Grass, { Name = "Ground" })
-	-- borda irregular: discos menores deslocados, com a grama descendo um pouco no barranco
-	for i = 1, 22 do
-		local a = (i / 22) * math.pi * 2 + rng:NextNumber(-0.08, 0.08)
-		local r = R - rng:NextNumber(4, 14)
-		local d = rng:NextNumber(26, 46)
-		flatDisc(f, Vector3.new(math.cos(a) * r, -3.6, math.sin(a) * r), d, 6, P.Grass, Enum.Material.Grass)
+	local down = CFrame.Angles(0, 0, 0)
+	-- tampo: grama até Y = 0 (múltiplo de 4, então o chão fica liso e exato)
+	terrain:FillCylinder(CFrame.new(0, -6, 0) * down, 12, R, Enum.Material.Grass)
+	-- borda irregular: bolhas de grama que avançam um pouco e descem no barranco
+	for i = 1, 30 do
+		local a = (i / 30) * math.pi * 2 + rng:NextNumber(-0.07, 0.07)
+		local r = R + rng:NextNumber(-8, 4)
+		terrain:FillBall(Vector3.new(math.cos(a) * r, -15, math.sin(a) * r), rng:NextNumber(10, 15), Enum.Material.Grass)
 	end
-	-- barranco: camadas de terra que afinam para baixo (cone em degraus) e pedras salientes
+	-- barranco: cone de terra que afina para baixo, com pedra aparecendo
 	local layers = {
-		{ r = R + 1, y = -9, h = 8, c = P.Dirt },
-		{ r = R - 10, y = -18, h = 12, c = P.DirtDark },
-		{ r = R - 34, y = -32, h = 18, c = P.Dirt },
-		{ r = R - 64, y = -50, h = 20, c = P.Rock },
-		{ r = R - 100, y = -70, h = 22, c = P.DirtDark },
-		{ r = R - 130, y = -88, h = 18, c = P.Rock },
-		{ r = R - 152, y = -102, h = 14, c = P.Dirt },
+		{ r = R - 6, y = -18, h = 16, m = Enum.Material.Ground },
+		{ r = R - 30, y = -34, h = 18, m = Enum.Material.Ground },
+		{ r = R - 62, y = -52, h = 20, m = Enum.Material.Rock },
+		{ r = R - 98, y = -70, h = 18, m = Enum.Material.Ground },
+		{ r = R - 128, y = -86, h = 16, m = Enum.Material.Slate },
 	}
 	for _, l in layers do
-		flatDisc(f, Vector3.new(0, l.y, 0), l.r * 2, l.h, l.c, Enum.Material.Ground, nc())
+		terrain:FillCylinder(CFrame.new(0, l.y, 0), l.h, l.r, l.m)
 	end
-	for i = 1, 30 do
+	for i = 1, 70 do
 		local a = rng:NextNumber(0, math.pi * 2)
-		local depth = rng:NextNumber(10, 80)
-		local r = (R - 6) * (1 - depth / 120)
-		local s = rng:NextNumber(10, 24)
-		local rock = Kit.part(f, Vector3.new(s, s * 0.8, s * 1.1), CFrame.new(math.cos(a) * r, -depth, math.sin(a) * r) * CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), rng:NextNumber(0, 6)), if i % 3 == 0 then P.Rock else P.DirtDark, Enum.Material.Slate, nc())
-		local _ = rock
+		local depth = rng:NextNumber(12, 92)
+		local r = (R - 4) * (1 - depth / 118)
+		local m = if i % 3 == 0 then Enum.Material.Rock elseif i % 3 == 1 then Enum.Material.Ground else Enum.Material.Slate
+		terrain:FillBall(Vector3.new(math.cos(a) * r, -depth, math.sin(a) * r), rng:NextNumber(8, 20), m)
 	end
-	-- raízes penduradas na borda (fios grossos marrons, alguns com folhinha na ponta)
-	for i = 1, 40 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local top = Vector3.new(math.cos(a) * (R - 2), -6, math.sin(a) * (R - 2))
-		local len = rng:NextNumber(8, 26)
-		local bottom = top + Vector3.new(rng:NextNumber(-3, 3), -len, rng:NextNumber(-3, 3))
-		Kit.tube(f, top, bottom, rng:NextNumber(0.4, 0.9), P.WoodDark, Enum.Material.Wood, nc())
-		if i % 3 == 0 then
-			Kit.ball(f, 1.6, bottom, P.Leaf, Enum.Material.Grass, nc())
+	-- ponta de baixo: uma lasca de pedra
+	terrain:FillBall(Vector3.new(4, -104, -6), 18, Enum.Material.Slate)
+	terrain:FillBall(Vector3.new(-6, -116, 4), 10, Enum.Material.Rock)
+
+	-- morrinhos de grama perto da borda, entre os ninhos (onde não se joga)
+	local n = Config.Nest.Count
+	for k = 0, n - 1 do
+		local a = (k + 0.5) * math.pi * 2 / n
+		local base = Vector3.new(math.cos(a), 0, math.sin(a))
+		local r = rng:NextNumber(150, 162)
+		local c = base * r
+		if k == 5 then
+			continue -- ali fica a casa da Dona Chica
+		end
+		terrain:FillBall(c + Vector3.new(0, -16, 0), rng:NextNumber(20, 25), Enum.Material.Grass)
+		terrain:FillBall(c + base * 8 + Vector3.new(rng:NextNumber(-8, 8), -14, rng:NextNumber(-8, 8)), rng:NextNumber(12, 16), Enum.Material.LeafyGrass)
+		-- uma pedra grande aparecendo no morro
+		if k % 2 == 1 then
+			terrain:FillBall(c + Vector3.new(rng:NextNumber(-6, 6), 2, rng:NextNumber(-6, 6)), rng:NextNumber(4, 6), Enum.Material.Rock)
 		end
 	end
-	-- tufos de grama alta e florzinhas espalhados (cor e altura variadas quebram o tapete liso)
-	local flowerColors = { P.Egg, P.Pink, P.White, P.Lilac, P.Tomato }
-	for i = 1, 170 do
+	-- manchas de grama mais escura e de terra batida (o chão de quintal nunca é um tapete só)
+	for i = 1, 60 do
 		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(Yard.PatioRadius + 6, R - 4)
+		local r = rng:NextNumber(Yard.PatioRadius + 8, R - 14)
+		local pos = Vector3.new(math.cos(a) * r, -2, math.sin(a) * r)
+		local sz = rng:NextNumber(10, 22)
+		terrain:FillBlock(CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), Vector3.new(sz, 4, sz * rng:NextNumber(0.5, 1)), if i % 4 == 0 then Enum.Material.Ground else Enum.Material.LeafyGrass)
+	end
+
+	-- laguinho com borda de areia, entre dois ninhos, perto do pátio
+	local pa = 3.5 * math.pi * 2 / n
+	local pond = Vector3.new(math.cos(pa), 0, math.sin(pa)) * 62
+	Yard.Pond = pond
+	terrain:FillCylinder(CFrame.new(pond + Vector3.new(0, -2, 0)), 4, 15, Enum.Material.Sand)
+	terrain:FillBall(pond + Vector3.new(0, 3, 0), 11.5, Enum.Material.Air)
+	terrain:FillCylinder(CFrame.new(pond + Vector3.new(0, -4.6, 0)), 6.4, 10.5, Enum.Material.Water)
+	terrain:FillBall(pond + Vector3.new(0, -9, 0), 6, Enum.Material.Mud)
+	-- pedras de beira de lago
+	for i = 1, 9 do
+		local a = i / 9 * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
+		local rr = rng:NextNumber(11.5, 13.5)
+		local s = rng:NextNumber(1.6, 3)
+		Kit.part(f, Vector3.new(s * 1.3, s * 0.7, s), CFrame.new(pond + Vector3.new(math.cos(a) * rr, 0.1, math.sin(a) * rr)) * CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)), P.Rock:Lerp(P.Concrete, rng:NextNumber(0, 0.3)), Enum.Material.Slate, nc())
+	end
+	-- taboas na beira (caule fino + espiga marrom)
+	for i = 1, 14 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local rr = rng:NextNumber(9, 11)
+		local base = pond + Vector3.new(math.cos(a) * rr, -1.2, math.sin(a) * rr)
+		local h = rng:NextNumber(3.5, 5.5)
+		local top = base + Vector3.new(rng:NextNumber(-0.4, 0.4), h, rng:NextNumber(-0.4, 0.4))
+		Kit.tube(f, base, top, 0.16, P.LeafDeep, Enum.Material.Grass, nc({ CastShadow = false }))
+		Kit.ellipsoid(f, Vector3.new(0.42, 1.2, 0.42), CFrame.new(top - Vector3.new(0, 0.9, 0)), P.WoodDark, Enum.Material.Fabric, nc())
+	end
+	-- vitórias-régias
+	for i = 1, 5 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local rr = rng:NextNumber(2, 7)
+		Kit.cyl(f, 0.12, rng:NextNumber(1.6, 2.4), CFrame.new(pond + Vector3.new(math.cos(a) * rr, -1.35, math.sin(a) * rr)) * CFrame.Angles(0, 0, math.rad(90)), P.Leaf, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
+	end
+
+	-- florzinhas soltas: poucas e pequenas (a grama do terreno já faz o volume)
+	local flowerColors = { P.Egg, P.Cream, P.Lilac, P.Tomato }
+	for i = 1, 70 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(Yard.PatioRadius + 6, R - 20)
 		local pos = Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
-		-- não poluir dentro dos ninhos
 		local inNest = false
-		for k = 0, Config.Nest.Count - 1 do
-			local na = k * math.pi * 2 / Config.Nest.Count
-			local np = Vector3.new(math.cos(na), 0, math.sin(na)) * Config.Nest.Radius
-			if (pos - np).Magnitude < 25 then
+		for k = 0, n - 1 do
+			local na = k * math.pi * 2 / n
+			if (pos - Vector3.new(math.cos(na), 0, math.sin(na)) * Config.Nest.Radius).Magnitude < 25 then
 				inNest = true
 				break
 			end
 		end
-		if inNest then
+		if inNest or (pos - pond).Magnitude < 16 then
 			continue
 		end
-		if i % 4 == 0 then
-			local c = flowerColors[(i // 4) % #flowerColors + 1]
-			Kit.tube(f, pos, pos + Vector3.new(0, 1.4, 0), 0.15, P.LeafDeep, Enum.Material.Grass, nc())
-			for p = 0, 4 do
-				local pa = p * math.pi * 2 / 5
-				Kit.ellipsoid(f, Vector3.new(0.55, 0.16, 0.38), CFrame.new(pos + Vector3.new(math.cos(pa) * 0.32, 1.45, math.sin(pa) * 0.32)) * CFrame.Angles(0, -pa, 0), c, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
-			end
-			Kit.ball(f, 0.32, pos + Vector3.new(0, 1.5, 0), P.Egg, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
-		else
-			for b = 1, 3 do
-				local h = rng:NextNumber(0.9, 2.2)
-				local lean = Vector3.new(rng:NextNumber(-0.5, 0.5), h, rng:NextNumber(-0.5, 0.5))
-				Kit.tube(f, pos + Vector3.new(b * 0.25 - 0.5, 0, 0), pos + lean, rng:NextNumber(0.16, 0.26), if b == 2 then P.LeafDeep else P.Leaf, Enum.Material.Grass, nc({ CastShadow = false }))
-			end
+		local c = flowerColors[i % #flowerColors + 1]
+		Kit.tube(f, pos, pos + Vector3.new(0, 1.1, 0), 0.1, P.LeafDeep, Enum.Material.Grass, nc({ CastShadow = false }))
+		for q = 0, 4 do
+			local qa = q * math.pi * 2 / 5
+			Kit.ellipsoid(f, Vector3.new(0.4, 0.1, 0.26), CFrame.new(pos + Vector3.new(math.cos(qa) * 0.22, 1.15, math.sin(qa) * 0.22)) * CFrame.Angles(0, -qa, 0), c, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
 		end
 	end
 end
@@ -165,34 +223,69 @@ end
 ------------------------------------------------------------------------------------------
 -- Peças do quintal
 ------------------------------------------------------------------------------------------
+-- tronco afinando em gomos levemente tortos, de a até b
+local function trunk(m: Instance, a: Vector3, b: Vector3, d0: number, d1: number, color: Color3)
+	local n = 4
+	local prev = a
+	for i = 1, n do
+		local t = i / n
+		local p = a:Lerp(b, t) + (if i < n then Vector3.new(rng:NextNumber(-0.6, 0.6), 0, rng:NextNumber(-0.6, 0.6)) else Vector3.zero)
+		local d = d0 + (d1 - d0) * (t - 0.5 / n)
+		Kit.tube(m, prev, p, d, color, Enum.Material.Wood, nc())
+		Kit.ball(m, d * 0.98, p, color, Enum.Material.Wood, nc())
+		prev = p
+	end
+end
+
 local function mangoTree(parent: Instance, base: Vector3)
 	local m = Kit.model(parent, "Mangueira")
-	-- tronco que se divide em três galhos
-	local top = base + Vector3.new(0, 11, 0)
-	Kit.tube(m, base, top, 3.2, P.WoodDark, Enum.Material.Wood)
-	Kit.tube(m, base + Vector3.new(0, 0.6, 0), base + Vector3.new(2.2, -0.2, 1.4), 1.4, P.WoodDark, Enum.Material.Wood, nc())
-	Kit.tube(m, base + Vector3.new(0, 0.6, 0), base + Vector3.new(-2, -0.2, -1.6), 1.3, P.WoodDark, Enum.Material.Wood, nc())
-	local branches = { Vector3.new(6, 7, 2), Vector3.new(-5, 8, 3), Vector3.new(1, 9, -6) }
-	for _, b in branches do
-		Kit.tube(m, top, top + b, 1.6, P.WoodDark, Enum.Material.Wood, nc())
+	local bark = Color3.fromRGB(88, 70, 56)
+	-- tronco grosso com raiz saltada e duas forquilhas
+	local fork = base + Vector3.new(0.6, 9, -0.4)
+	Kit.tube(m, base + Vector3.new(0, -1, 0), fork, 3.4, bark, Enum.Material.Wood)
+	for i = 0, 4 do
+		local a = i / 5 * math.pi * 2 + 0.3
+		Kit.tube(m, base + Vector3.new(0, 1.6, 0), base + Vector3.new(math.cos(a) * 3.2, -0.3, math.sin(a) * 3.2), 1.3, bark, Enum.Material.Wood, nc())
 	end
-	-- copa: bolas de folha em três tons, uma em cima da outra (copa cheia, não pirulito)
-	local tones = { P.LeafDeep, P.Leaf, P.Grass }
-	for i = 1, 16 do
-		local off = Vector3.new(rng:NextNumber(-9, 9), rng:NextNumber(4, 13), rng:NextNumber(-9, 9))
-		Kit.ball(m, rng:NextNumber(8, 12), top + off, tones[(i % 3) + 1], Enum.Material.Grass, nc())
+	local tips = { Vector3.new(7, 7, 3), Vector3.new(-6, 8, 4), Vector3.new(2, 9, -7), Vector3.new(-3, 10, -2) }
+	for _, t in tips do
+		trunk(m, fork, fork + t, 2, 0.8, bark)
 	end
-	-- mangas penduradas
-	for i = 1, 9 do
-		local a = i / 9 * math.pi * 2
-		local p = top + Vector3.new(math.cos(a) * 9.5, rng:NextNumber(2, 6), math.sin(a) * 9.5)
-		Kit.ellipsoid(m, Vector3.new(1.2, 1.6, 1.2), CFrame.new(p) * CFrame.Angles(0, 0, 0.3), if i % 3 == 0 then P.Tomato else P.Mango, Enum.Material.SmoothPlastic, nc())
+	-- copa de mangueira: cúpula larga e escura, mais larga do que alta, feita de tufos achatados
+	local center = fork + Vector3.new(0, 9, 0)
+	local greens = { Color3.fromRGB(58, 86, 40), Color3.fromRGB(70, 100, 46), Color3.fromRGB(50, 76, 36), Color3.fromRGB(84, 114, 52) }
+	local N = 30
+	for i = 0, N - 1 do
+		-- pontos espalhados numa meia-esfera (espiral de Fibonacci)
+		local y = 1 - (i / (N - 1)) * 1.15
+		local r = math.sqrt(math.max(0, 1 - y * y))
+		local th = i * 2.39996
+		local pos = center + Vector3.new(math.cos(th) * r * 13, y * 7.5, math.sin(th) * r * 13)
+		local size = Vector3.new(rng:NextNumber(8, 11), rng:NextNumber(5, 7), rng:NextNumber(8, 11))
+		local tone = if y > 0.5 then greens[4] elseif y < -0.05 then greens[3] else greens[rng:NextInteger(1, 2)]
+		Kit.ellipsoid(m, size, CFrame.new(pos) * CFrame.Angles(rng:NextNumber(-0.25, 0.25), rng:NextNumber(0, 6.28), rng:NextNumber(-0.25, 0.25)), tone, Enum.Material.LeafyGrass, nc())
+	end
+	Kit.ellipsoid(m, Vector3.new(24, 12, 24), CFrame.new(center + Vector3.new(0, -0.5, 0)), greens[3], Enum.Material.LeafyGrass, nc())
+	-- mangas penduradas no cabinho, entre verdes e rosadas
+	local mangoTones = { Color3.fromRGB(132, 150, 60), Color3.fromRGB(206, 150, 54), Color3.fromRGB(190, 82, 60) }
+	for i = 1, 12 do
+		local a = i / 12 * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
+		local rr = rng:NextNumber(8, 12)
+		local p = center + Vector3.new(math.cos(a) * rr, rng:NextNumber(-6.5, -4.5), math.sin(a) * rr)
+		Kit.tube(m, p + Vector3.new(0, 1.6, 0), p + Vector3.new(0, 0.6, 0), 0.08, Color3.fromRGB(70, 60, 40), Enum.Material.Wood, nc())
+		Kit.ellipsoid(m, Vector3.new(1, 1.5, 0.9), CFrame.new(p) * CFrame.Angles(0, a, 0.25), mangoTones[i % 3 + 1], Enum.Material.SmoothPlastic, nc())
+	end
+	-- mangas caídas no chão (uma bicada)
+	for i = 1, 4 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		Kit.ellipsoid(m, Vector3.new(1, 0.8, 1.4), CFrame.new(base + Vector3.new(math.cos(a) * rng:NextNumber(4, 10), 0.35, math.sin(a) * rng:NextNumber(4, 10))) * CFrame.Angles(0, a, 0), mangoTones[i % 3 + 1], Enum.Material.SmoothPlastic, nc())
 	end
 	-- balanço de pneu num galho
-	local hang = top + Vector3.new(6, 7, 2)
-	local tire = hang + Vector3.new(0, -12, 0)
-	Kit.tube(m, hang, tire + Vector3.new(0, 1.5, 0), 0.2, P.Paper, Enum.Material.Fabric, nc())
-	Kit.cyl(m, 1, 3.4, CFrame.new(tire) * CFrame.Angles(0, math.rad(90), 0), P.Ink, Enum.Material.Rubber, nc())
+	local hang = fork + tips[1] * 0.75
+	local tire = Vector3.new(hang.X, base.Y + 3.2, hang.Z)
+	Kit.tube(m, hang, tire + Vector3.new(0, 1.6, 0), 0.2, Color3.fromRGB(196, 180, 140), Enum.Material.Fabric, nc())
+	Kit.cyl(m, 1.1, 3.6, CFrame.new(tire) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(34, 34, 36), Enum.Material.Rubber, nc())
+	Kit.cyl(m, 1.15, 1.8, CFrame.new(tire) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(20, 20, 22), Enum.Material.Rubber, nc())
 end
 
 local function clothesline(parent: Instance, a: Vector3, b: Vector3)
@@ -338,50 +431,113 @@ local function laje(parent: Instance, base: Vector3, facing: number)
 	end
 end
 
+local function scarecrow(m: Instance, at: Vector3, yaw: number)
+	local cf = CFrame.new(at) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(0, 0, math.rad(4))
+	local wood = Color3.fromRGB(110, 90, 66)
+	Kit.part(m, Vector3.new(0.45, 8.4, 0.45), cf * CFrame.new(0, 4.2, 0), wood, Enum.Material.Wood, nc())
+	Kit.part(m, Vector3.new(5.8, 0.4, 0.4), cf * CFrame.new(0, 5.6, 0), wood, Enum.Material.Wood, nc())
+	-- camisa xadrez velha: corpo e mangas, com listras cruzadas
+	local shirt = Color3.fromRGB(128, 54, 44)
+	local stripe = Color3.fromRGB(70, 36, 34)
+	Kit.part(m, Vector3.new(2.3, 2.8, 1.1), cf * CFrame.new(0, 4.4, 0) * CFrame.Angles(0, 0, math.rad(-3)), shirt, Enum.Material.Fabric, nc())
+	Kit.part(m, Vector3.new(5, 0.95, 0.95), cf * CFrame.new(0, 5.6, 0), shirt, Enum.Material.Fabric, nc())
+	for i = -2, 2 do
+		Kit.part(m, Vector3.new(0.12, 2.8, 1.14), cf * CFrame.new(i * 0.45, 4.4, 0), stripe, Enum.Material.Fabric, nc())
+		Kit.part(m, Vector3.new(0.12, 0.99, 0.99), cf * CFrame.new(1.3 + i * 0.55, 5.6, 0), stripe, Enum.Material.Fabric, nc())
+		Kit.part(m, Vector3.new(0.12, 0.99, 0.99), cf * CFrame.new(-1.3 + i * 0.55, 5.6, 0), stripe, Enum.Material.Fabric, nc())
+	end
+	for k = 0, 3 do
+		Kit.part(m, Vector3.new(2.34, 0.12, 1.14), cf * CFrame.new(0, 3.3 + k * 0.7, 0), stripe, Enum.Material.Fabric, nc())
+	end
+	-- calça jeans pendurada e palha saindo das mangas e da barra
+	local jeans = Color3.fromRGB(62, 80, 108)
+	for _, sx in { -1, 1 } do
+		Kit.part(m, Vector3.new(0.9, 2.6, 0.9), cf * CFrame.new(sx * 0.55, 1.9, 0) * CFrame.Angles(0, 0, sx * 0.05), jeans, Enum.Material.Fabric, nc())
+		for q = 0, 3 do
+			local base = cf * CFrame.new(sx * 2.5, 5.6, 0)
+			Kit.tube(m, base.Position, (base * CFrame.new(sx * 0.9, -0.3 - q * 0.2, (q - 1.5) * 0.25)).Position, 0.08, P.Straw, Enum.Material.Fabric, nc())
+		end
+	end
+	-- cabeça de saco de estopa com cara costurada
+	local burlap = Color3.fromRGB(176, 152, 112)
+	local head = cf * CFrame.new(0, 7.1, 0)
+	Kit.ellipsoid(m, Vector3.new(1.9, 2.1, 1.8), head, burlap, Enum.Material.Fabric, nc())
+	Kit.cyl(m, 0.25, 1.1, cf * CFrame.new(0, 6.1, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(150, 120, 80), Enum.Material.Fabric, nc())
+	local thread = Color3.fromRGB(40, 32, 28)
+	for _, x in { -0.42, 0.42 } do
+		for _, r in { 0.7, -0.7 } do
+			Kit.part(m, Vector3.new(0.45, 0.08, 0.05), head * CFrame.new(x, 0.25, -0.88) * CFrame.Angles(0, 0, r), thread, Enum.Material.Fabric, nc())
+		end
+	end
+	for i = -2, 2 do
+		Kit.part(m, Vector3.new(0.22, 0.07, 0.05), head * CFrame.new(i * 0.24, -0.42 + math.abs(i) * 0.05, -0.85), thread, Enum.Material.Fabric, nc())
+	end
+	-- chapéu de palha torto com fita vermelha
+	local hat = head * CFrame.new(0.1, 1, 0) * CFrame.Angles(0, 0, math.rad(-9))
+	Kit.cyl(m, 0.15, 3.8, hat * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(214, 184, 116), Enum.Material.Fabric, nc())
+	Kit.cyl(m, 1, 1.9, hat * CFrame.new(0, 0.5, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(214, 184, 116), Enum.Material.Fabric, nc())
+	Kit.cyl(m, 0.3, 1.95, hat * CFrame.new(0, 0.25, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(160, 40, 34), Enum.Material.Fabric, nc())
+end
+
 local function veggieGarden(parent: Instance, base: Vector3, facing: number)
 	local m = Kit.model(parent, "Horta")
 	local cf = CFrame.new(base) * CFrame.Angles(0, facing, 0)
+	local soil = Color3.fromRGB(74, 56, 42)
+	local plank = Color3.fromRGB(128, 108, 84)
+	local bamboo = Color3.fromRGB(182, 162, 104)
 	for row = -1, 1 do
-		local bed = cf * CFrame.new(row * 4.2, 0, 0)
-		-- canteiro com borda de tábua
-		Kit.part(m, Vector3.new(3, 0.8, 12), bed * CFrame.new(0, 0.4, 0), P.DirtDark, Enum.Material.Ground)
-		for _, sx in { -1.6, 1.6 } do
-			Kit.part(m, Vector3.new(0.3, 1, 12.4), bed * CFrame.new(sx, 0.5, 0), P.WoodLight, Enum.Material.Wood, nc())
+		local bed = cf * CFrame.new(row * 4.4, 0, 0)
+		-- canteiro de terra fofa, levantado com tábua velha
+		Kit.part(m, Vector3.new(3.2, 0.9, 12), bed * CFrame.new(0, 0.45, 0), soil, Enum.Material.Ground)
+		for _, sx in { -1.75, 1.75 } do
+			Kit.part(m, Vector3.new(0.3, 1.1, 12.5), bed * CFrame.new(sx, 0.55, 0), plank, Enum.Material.WoodPlanks, nc())
 		end
-		for i = -2, 2 do
-			local p = (bed * CFrame.new(0, 0.8, i * 2.3)).Position
-			if row == 0 then
-				-- couve: folhas largas em roseta
-				for k = 1, 5 do
-					local a = k / 5 * math.pi * 2
-					Kit.ellipsoid(m, Vector3.new(1.4, 0.3, 0.9), CFrame.new(p + Vector3.new(math.cos(a) * 0.5, 0.5, math.sin(a) * 0.5)) * CFrame.Angles(0, -a, 0.4), P.LeafDeep, Enum.Material.SmoothPlastic, nc())
-				end
-			else
-				-- tomate: hastes com bolinhas vermelhas e estaca
-				Kit.tube(m, p, p + Vector3.new(0, 3, 0), 0.15, P.WoodLight, Enum.Material.Wood, nc())
-				Kit.ball(m, 1.6, p + Vector3.new(0, 1.4, 0), P.Leaf, Enum.Material.Grass, nc())
-				for k = 1, 3 do
-					Kit.ball(m, 0.55, p + Vector3.new(math.cos(k * 2) * 0.7, 1 + k * 0.4, math.sin(k * 2) * 0.7), P.Tomato, Enum.Material.SmoothPlastic, nc())
+		for _, sz in { -6.2, 6.2 } do
+			Kit.part(m, Vector3.new(3.8, 1.1, 0.3), bed * CFrame.new(0, 0.55, sz), plank, Enum.Material.WoodPlanks, nc())
+		end
+		if row == 0 then
+			-- couve: rosetas de folha larga verde-azulada, abertas para cima
+			for i = -2, 2 do
+				local p = bed * CFrame.new(rng:NextNumber(-0.3, 0.3), 0.9, i * 2.3)
+				for k = 0, 6 do
+					local a = k / 7 * math.pi * 2
+					local outer = k < 5
+					local len = if outer then 1.9 else 1.1
+					Kit.ellipsoid(m, Vector3.new(len, 0.18, len * 0.75), p * CFrame.Angles(0, a, 0) * CFrame.new(len * 0.42, 0.35, 0) * CFrame.Angles(0, 0, if outer then 0.55 else 1.0), Color3.fromRGB(86, 120, 92):Lerp(Color3.fromRGB(110, 140, 100), rng:NextNumber()), Enum.Material.SmoothPlastic, nc())
 				end
 			end
+		else
+			-- tomateiro amarrado em bambu (armação em A), folhagem miúda e cachos de tomate
+			for i = -2, 2 do
+				local p = bed * CFrame.new(0, 0.9, i * 2.3)
+				local top = p * CFrame.new(0, 4.2, 0)
+				for _, sx in { -1, 1 } do
+					Kit.tube(m, (p * CFrame.new(sx * 1, 0, 0)).Position, (top * CFrame.new(sx * 0.15, 0, 0)).Position, 0.16, bamboo, Enum.Material.Wood, nc())
+				end
+				for k = 0, 5 do
+					local h = 0.6 + k * 0.6
+					local off = p * CFrame.new(rng:NextNumber(-0.6, 0.6), h, rng:NextNumber(-0.5, 0.5))
+					Kit.ellipsoid(m, Vector3.new(rng:NextNumber(1, 1.4), 0.5, rng:NextNumber(0.8, 1.1)), off * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 6), rng:NextNumber(-0.4, 0.4)), Color3.fromRGB(64, 100, 50):Lerp(Color3.fromRGB(90, 126, 60), rng:NextNumber()), Enum.Material.LeafyGrass, nc())
+				end
+				local tones = { Color3.fromRGB(196, 50, 36), Color3.fromRGB(216, 110, 50), Color3.fromRGB(120, 150, 60) }
+				for k = 0, 2 do
+					local c = p * CFrame.new(rng:NextNumber(-0.5, 0.5), 1.3 + k * 0.9, -0.55)
+					for q = 0, 2 do
+						Kit.ball(m, 0.5, (c * CFrame.new((q - 1) * 0.35, -math.abs(q - 1) * 0.2, 0)).Position, tones[(k + q) % 3 + 1], Enum.Material.SmoothPlastic, nc({ Reflectance = 0.05 }))
+					end
+				end
+			end
+			Kit.tube(m, (bed * CFrame.new(0, 5.1, -6)).Position, (bed * CFrame.new(0, 5.1, 6)).Position, 0.14, bamboo, Enum.Material.Wood, nc())
 		end
 	end
-	-- regador
-	local w = (cf * CFrame.new(7, 0, 3)).Position
-	Kit.cyl(m, 1.8, 1.6, CFrame.new(w + Vector3.new(0, 0.9, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Turquoise, Enum.Material.Metal, nc())
-	Kit.tube(m, w + Vector3.new(0.5, 0.8, 0), w + Vector3.new(1.8, 1.8, 0), 0.3, P.Turquoise, Enum.Material.Metal, nc())
-	-- espantalho de camisa xadrez e chapéu de palha
-	local s = (cf * CFrame.new(-7.5, 0, -4)).Position
-	Kit.tube(m, s, s + Vector3.new(0, 7.5, 0), 0.4, P.WoodDark, Enum.Material.Wood, nc())
-	Kit.tube(m, s + Vector3.new(-2.6, 5.2, 0), s + Vector3.new(2.6, 5.2, 0), 0.35, P.WoodDark, Enum.Material.Wood, nc())
-	Kit.part(m, Vector3.new(2.2, 2.6, 1), CFrame.new(s + Vector3.new(0, 4.6, 0)), P.Tomato, Enum.Material.Fabric, nc())
-	Kit.part(m, Vector3.new(5.2, 0.9, 0.9), CFrame.new(s + Vector3.new(0, 5.2, 0)), P.Tomato, Enum.Material.Fabric, nc())
-	Kit.ball(m, 1.8, s + Vector3.new(0, 6.8, 0), P.Paper, Enum.Material.Fabric, nc())
-	Kit.cyl(m, 0.2, 3.4, CFrame.new(s + Vector3.new(0, 7.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Straw, Enum.Material.Fabric, nc())
-	Kit.cyl(m, 0.9, 1.8, CFrame.new(s + Vector3.new(0, 8.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Straw, Enum.Material.Fabric, nc())
-	for _, x in { -0.35, 0.35 } do
-		Kit.ball(m, 0.3, s + Vector3.new(x, 6.95, -0.85), P.Ink, Enum.Material.SmoothPlastic, nc())
-	end
+	-- regador de zinco
+	local w = (cf * CFrame.new(7.4, 0, 3)).Position
+	local zinc = Color3.fromRGB(150, 156, 160)
+	Kit.cyl(m, 1.9, 1.7, CFrame.new(w + Vector3.new(0, 0.95, 0)) * CFrame.Angles(0, 0, math.rad(90)), zinc, Enum.Material.Metal, nc({ Reflectance = 0.08 }))
+	Kit.tube(m, w + Vector3.new(0.6, 0.6, 0), w + Vector3.new(2.2, 1.9, 0), 0.28, zinc, Enum.Material.Metal, nc())
+	Kit.cyl(m, 0.25, 0.6, CFrame.new(w + Vector3.new(2.3, 2, 0)) * CFrame.Angles(0, 0, math.rad(40)), zinc, Enum.Material.Metal, nc())
+	Kit.ring(m, CFrame.new(w + Vector3.new(-0.2, 2, 0)) * CFrame.Angles(0, math.rad(90), 0), 0.7, 0.16, zinc, Enum.Material.Metal, 8)
+	scarecrow(m, (cf * CFrame.new(-7.8, 0, -4)).Position, facing + math.rad(20))
 end
 
 -- Bandeirinhas de festa junina: fio com barriga e triângulos coloridos alternados
@@ -410,21 +566,6 @@ local function flags(parent: Instance, a: Vector3, b: Vector3, sag: number)
 end
 
 -- Nuvens fofas embaixo e em volta da ilha (vende a ideia de "flutuando")
-local function clouds(parent: Instance)
-	local f = Kit.model(parent, "Nuvens")
-	for i = 1, 26 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(200, 520)
-		local y = rng:NextNumber(-140, 60)
-		local center = Vector3.new(math.cos(a) * r, y, math.sin(a) * r)
-		local puffs = rng:NextInteger(4, 7)
-		for k = 1, puffs do
-			local s = rng:NextNumber(20, 42)
-			Kit.ball(f, s, center + Vector3.new(rng:NextNumber(-26, 26), rng:NextNumber(-4, 8), rng:NextNumber(-16, 16)), P.White, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
-		end
-	end
-end
-
 local function lighting()
 	Lighting.ClockTime = 14.3
 	Lighting.Brightness = 3
@@ -473,6 +614,164 @@ local function lighting()
 	Workspace.FallenPartsDestroyHeight = -220
 end
 
+------------------------------------------------------------------------------------------
+-- Muro do quintal: bloco com chapisco, mancha de umidade embaixo, caco de vidro em cima e,
+-- num trecho, o letreiro pintado à mão da Dona Chica. Tem buraco onde o muro caiu.
+------------------------------------------------------------------------------------------
+Yard.WallRadius = 177
+local function wall(parent: Instance)
+	local f = Kit.model(parent, "Muro")
+	local R = Yard.WallRadius
+	local seg = 10
+	local n = math.floor(2 * math.pi * R / seg)
+	local plaster = Color3.fromRGB(200, 192, 176)
+	local gaps = { [11] = true, [12] = true, [47] = true, [80] = true, [81] = true }
+	local glass = { Color3.fromRGB(70, 120, 70), Color3.fromRGB(120, 84, 40), Color3.fromRGB(180, 200, 190) }
+	for i = 0, n - 1 do
+		local a = (i + 0.5) / n * math.pi * 2
+		local pos = Vector3.new(math.cos(a) * R, 0, math.sin(a) * R)
+		local cf = CFrame.lookAt(pos, Vector3.new(0, 0, 0)) -- frente para o centro
+		local len = 2 * math.pi * R / n + 0.15
+		if gaps[i] then
+			-- pedaço caído: só a base e uns blocos no chão
+			Kit.part(f, Vector3.new(len, 1.2, 1.2), cf * CFrame.new(0, -0.2, 0), plaster, Enum.Material.Plaster)
+			for k = 0, 2 do
+				Kit.part(f, Vector3.new(2.6, 1.3, 1.2), cf * CFrame.new(rng:NextNumber(-3, 3), 0.4, rng:NextNumber(-3, -0.5)) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 3), rng:NextNumber(-0.3, 0.3)), Color3.fromRGB(150, 146, 140), Enum.Material.Concrete, nc())
+				local _ = k
+			end
+			continue
+		end
+		local h = 4.6 + (if i % 7 == 3 then -0.4 else 0)
+		local tone = plaster:Lerp(Color3.fromRGB(176, 168, 152), rng:NextNumber(0, 0.6))
+		Kit.part(f, Vector3.new(len, h + 1, 1.2), cf * CFrame.new(0, h / 2 - 0.5, 0), tone, Enum.Material.Plaster)
+		-- mancha de umidade (verde-escuro sujo) na base, dos dois lados
+		for _, sz in { -0.62, 0.62 } do
+			Kit.part(f, Vector3.new(len, rng:NextNumber(0.6, 1.3), 0.04), cf * CFrame.new(0, 0.3, sz), Color3.fromRGB(96, 98, 80), Enum.Material.Concrete, nc({ Transparency = 0.35 }))
+		end
+		-- pilar a cada segmento e capa de cimento
+		Kit.part(f, Vector3.new(1.4, h + 1.3, 1.6), cf * CFrame.new(len / 2, h / 2 - 0.35, 0), tone:Lerp(Color3.fromRGB(150, 146, 140), 0.25), Enum.Material.Concrete, nc())
+		Kit.part(f, Vector3.new(len, 0.3, 1.5), cf * CFrame.new(0, h + 0.15, 0), Color3.fromRGB(160, 156, 150), Enum.Material.Concrete, nc())
+		-- caco de vidro cimentado em cima
+		for k = 0, 3 do
+			Kit.wedge(f, Vector3.new(0.1, rng:NextNumber(0.5, 0.9), rng:NextNumber(0.3, 0.6)), cf * CFrame.new(-len / 2 + 1.2 + k * 2.3, h + 0.6, rng:NextNumber(-0.3, 0.3)) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), glass[(i + k) % 3 + 1], Enum.Material.Glass, nc({ Transparency = 0.3, CastShadow = false }))
+		end
+		-- reboco caído mostrando o bloco
+		if i % 5 == 2 then
+			Kit.part(f, Vector3.new(rng:NextNumber(1.5, 3), rng:NextNumber(0.8, 1.6), 0.05), cf * CFrame.new(rng:NextNumber(-2.5, 2.5), rng:NextNumber(1.5, 3.4), -0.62), Color3.fromRGB(146, 142, 138), Enum.Material.Concrete, nc())
+		end
+	end
+	-- letreiro pintado à mão no muro, virado para dentro, perto da casa
+	local a = 5.5 * math.pi * 2 / Config.Nest.Count + 0.2
+	local pos = Vector3.new(math.cos(a) * (R - 0.9), 0, math.sin(a) * (R - 0.9))
+	local cf = CFrame.lookAt(pos, Vector3.new(0, 0, 0))
+	local board = Kit.part(f, Vector3.new(22, 3.8, 0.05), cf * CFrame.new(0, 2.5, 0), Color3.fromRGB(236, 228, 206), Enum.Material.Plaster, nc())
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 24
+	sg.LightInfluence = 0.9
+	sg.Parent = board
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.fromScale(0.96, 0.66)
+	t.Position = UDim2.fromScale(0.02, 0.04)
+	t.TextScaled = true
+	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+	t.TextColor3 = Color3.fromRGB(168, 36, 30)
+	t.Text = "VENDE-SE OVO CAIPIRA"
+	t.Parent = sg
+	local t2 = t:Clone()
+	t2.Size = UDim2.fromScale(0.9, 0.26)
+	t2.Position = UDim2.fromScale(0.05, 0.7)
+	t2.TextColor3 = Color3.fromRGB(40, 70, 130)
+	t2.Text = "TRATAR C/ DONA CHICA  ·  NÃO FIAMOS"
+	t2.Parent = sg
+end
+
+------------------------------------------------------------------------------------------
+-- Casa da Dona Chica: frente de reboco ocre, janelas de madeira azul, telhado de barro,
+-- varanda com cadeira de plástico, tanque de lavar roupa e o número 47 esmaltado.
+------------------------------------------------------------------------------------------
+local function house(parent: Instance)
+	local m = Kit.model(parent, "CasaDaDonaChica")
+	local a = 5.5 * math.pi * 2 / Config.Nest.Count
+	local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * 150
+	local cf = CFrame.lookAt(pos, Vector3.new(0, 0, 0)) -- frente (-Z) para o centro
+	local W, H, D = 30, 12, 16
+	local ochre = Color3.fromRGB(214, 180, 110)
+	local blue = Color3.fromRGB(52, 98, 130)
+	local tile = Color3.fromRGB(168, 86, 52)
+	-- piso e degrau
+	Kit.part(m, Vector3.new(W + 8, 1, D + 10), cf * CFrame.new(0, 0.2, -3), Color3.fromRGB(150, 70, 50), Enum.Material.CeramicTiles)
+	Kit.part(m, Vector3.new(10, 0.5, 2), cf * CFrame.new(0, 0.25, -D / 2 - 6.6), Color3.fromRGB(170, 166, 158), Enum.Material.Concrete)
+	-- paredes
+	Kit.part(m, Vector3.new(W, H, D), cf * CFrame.new(0, H / 2 + 0.7, 0), ochre, Enum.Material.Plaster)
+	Kit.part(m, Vector3.new(W + 0.1, 1.6, D + 0.1), cf * CFrame.new(0, 1.5, 0), Color3.fromRGB(110, 96, 74), Enum.Material.Plaster, nc())
+	-- porta de madeira e janelas com folhas abertas
+	local front = -D / 2 - 0.05
+	Kit.part(m, Vector3.new(4.2, 8, 0.3), cf * CFrame.new(-2, 4.7, front), blue, Enum.Material.WoodPlanks, nc())
+	Kit.ball(m, 0.4, (cf * CFrame.new(-0.4, 4.6, front - 0.2)).Position, P.Gold, Enum.Material.Metal, nc())
+	for _, x in { -10, 7.5 } do
+		Kit.part(m, Vector3.new(5, 4.6, 0.2), cf * CFrame.new(x, 6.6, front), Color3.fromRGB(40, 36, 32), Enum.Material.SmoothPlastic, nc())
+		Kit.part(m, Vector3.new(4.6, 0.5, 1), cf * CFrame.new(x, 4.1, front - 0.4), Color3.fromRGB(200, 196, 186), Enum.Material.Concrete, nc())
+		for _, sx in { -1, 1 } do
+			Kit.part(m, Vector3.new(2.5, 4.6, 0.25), cf * CFrame.new(x + sx * 3.75, 6.6, front - 0.3) * CFrame.Angles(0, sx * math.rad(-15), 0), blue, Enum.Material.WoodPlanks, nc())
+		end
+		-- cortina de chita
+		Kit.part(m, Vector3.new(4.6, 1.6, 0.1), cf * CFrame.new(x, 8.1, front + 0.05), Color3.fromRGB(196, 66, 60), Enum.Material.Fabric, nc())
+	end
+	-- número esmaltado
+	local np = Kit.part(m, Vector3.new(1.8, 1.4, 0.12), cf * CFrame.new(2, 8.8, front - 0.06), Color3.fromRGB(47, 95, 168), Enum.Material.SmoothPlastic, nc())
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 60
+	sg.Parent = np
+	local tl = Instance.new("TextLabel")
+	tl.BackgroundTransparency = 1
+	tl.Size = UDim2.fromScale(0.8, 0.8)
+	tl.Position = UDim2.fromScale(0.1, 0.1)
+	tl.TextScaled = true
+	tl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+	tl.TextColor3 = Color3.fromRGB(243, 238, 226)
+	tl.Text = "47"
+	tl.Parent = sg
+	-- telhado de duas águas com telha de barro e beiral
+	local roofY = H + 0.7
+	Kit.wedge(m, Vector3.new(W + 3, 5, D / 2 + 2), cf * CFrame.new(0, roofY + 2.5, -D / 4 - 1), tile, Enum.Material.ClayRoofTiles)
+	Kit.wedge(m, Vector3.new(W + 3, 5, D / 2 + 2), cf * CFrame.new(0, roofY + 2.5, D / 4 + 1) * CFrame.Angles(0, math.rad(180), 0), tile, Enum.Material.ClayRoofTiles)
+	Kit.cyl(m, W + 3.4, 0.9, cf * CFrame.new(0, roofY + 5, 0), tile:Lerp(P.Ink, 0.15), Enum.Material.ClayRoofTiles, nc())
+	-- varanda: duas colunas, cadeira de plástico branca e um vaso de samambaia pendurado
+	for _, x in { -14, 10 } do
+		Kit.part(m, Vector3.new(0.9, 9, 0.9), cf * CFrame.new(x, 4.7, -D / 2 - 5), Color3.fromRGB(226, 220, 206), Enum.Material.Plaster, nc())
+	end
+	Kit.part(m, Vector3.new(W + 3, 0.5, 6), cf * CFrame.new(0, 9.4, -D / 2 - 3) * CFrame.Angles(math.rad(-8), 0, 0), tile, Enum.Material.ClayRoofTiles, nc())
+	local chair = cf * CFrame.new(5, 0.7, -D / 2 - 2.6) * CFrame.Angles(0, math.rad(160), 0)
+	local white = Color3.fromRGB(236, 236, 230)
+	Kit.part(m, Vector3.new(2.6, 0.3, 2.4), chair * CFrame.new(0, 2.1, 0), white, Enum.Material.Plastic, nc())
+	Kit.part(m, Vector3.new(2.6, 2.8, 0.3), chair * CFrame.new(0, 3.6, 1.2) * CFrame.Angles(math.rad(10), 0, 0), white, Enum.Material.Plastic, nc())
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			Kit.tube(m, (chair * CFrame.new(sx * 1.1, 2, sz * 1)).Position, (chair * CFrame.new(sx * 1.35, 0, sz * 1.25)).Position, 0.3, white, Enum.Material.Plastic, nc())
+		end
+	end
+	local fern = cf * CFrame.new(-12, 7.4, -D / 2 - 5)
+	Kit.tube(m, (fern * CFrame.new(0, 1.8, 0)).Position, (fern * CFrame.new(0, 0.6, 0)).Position, 0.08, Color3.fromRGB(80, 80, 80), Enum.Material.Metal, nc())
+	Kit.cyl(m, 1, 1.4, fern * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(150, 70, 44), Enum.Material.Sandstone, nc())
+	for i = 0, 6 do
+		local fa = i / 7 * math.pi * 2
+		Kit.ellipsoid(m, Vector3.new(0.5, 0.15, 2.4), fern * CFrame.Angles(0, fa, 0) * CFrame.new(0, -0.2, 1) * CFrame.Angles(math.rad(35), 0, 0), Color3.fromRGB(80, 120, 56), Enum.Material.LeafyGrass, nc())
+	end
+	-- tanque de lavar roupa encostado na lateral, com balde e sabão em barra
+	local tq = cf * CFrame.new(W / 2 + 3, 0.7, -2)
+	Kit.part(m, Vector3.new(3.4, 3.4, 5), tq * CFrame.new(0, 1.7, 0), Color3.fromRGB(176, 172, 164), Enum.Material.Concrete)
+	Kit.part(m, Vector3.new(3.6, 0.4, 5.4), tq * CFrame.new(0, 3.6, 0), Color3.fromRGB(190, 186, 178), Enum.Material.Concrete, nc())
+	Kit.part(m, Vector3.new(2.6, 0.1, 2), tq * CFrame.new(0, 3.82, -1.2), Color3.fromRGB(150, 146, 138), Enum.Material.Concrete, nc())
+	Kit.part(m, Vector3.new(0.9, 0.35, 0.5), tq * CFrame.new(0.6, 3.95, 1.4), Color3.fromRGB(110, 160, 200), Enum.Material.SmoothPlastic, nc())
+	Kit.tube(m, (tq * CFrame.new(-1.4, 3.6, 0)).Position, (tq * CFrame.new(-1.4, 6, 0)).Position, 0.3, Color3.fromRGB(200, 200, 196), Enum.Material.Metal, nc())
+	Kit.cyl(m, 2, 2, tq * CFrame.new(0, -0.7 + 1, -4) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(230, 100, 60), Enum.Material.Plastic, nc())
+end
+
 function Yard.build(): Layout
 	local old = Workspace:FindFirstChild("Quintal")
 	if old then
@@ -483,7 +782,8 @@ function Yard.build(): Layout
 	lighting()
 	island(root)
 	patio(root)
-	clouds(root)
+	wall(root)
+	house(root)
 
 	local nestFrames: { CFrame } = {}
 	local decor = Kit.model(root, "Decoracao")

@@ -35,7 +35,8 @@ function mat(p){
   const o = {color: hexc(p.k), roughness: 0.75, metalness: 0};
   const m = p.m;
   if (m==='Neon'){ o.emissive = hexc(p.k); o.emissiveIntensity = 2.2; }
-  if (['Metal','DiamondPlate','CorrodedMetal','Foil'].includes(m)){ o.metalness=0.75; o.roughness=0.3; }
+  if (['Metal','DiamondPlate','Foil'].includes(m)){ o.metalness=0.35; o.roughness=0.4; }
+  if (m==='CorrodedMetal'){ o.metalness=0.2; o.roughness=0.9; }
   if (['Marble','Glass','SmoothPlastic','Ice','Granite'].includes(m)) o.roughness = 0.35;
   if (m==='SmoothPlastic') o.roughness = 0.25;
   if (m==='Fabric') o.roughness = 1;
@@ -56,6 +57,36 @@ for (const p of data.parts){
   const mesh = new THREE.Mesh(g, mat(p));
   mesh.matrixAutoUpdate = false; mesh.matrix.copy(m4(p.c));
   mesh.castShadow = p.m!=='Neon' && p.t<0.5; mesh.receiveShadow = true; scene.add(mesh);
+}
+
+// ---- terreno (alturas por coluna -> malha de cima e de baixo, com cor por material e ruído) ----
+if (data.terrain) {
+  const T = data.terrain, nx=T.nx, nz=T.nz, c=T.cell;
+  const TC = {Grass:['6a8a3e','5d7d36'], LeafyGrass:['587a34','4b6c2c'], Ground:['76593f','684c35'], Mud:['5f4a36','54402e'], Rock:['7a746c','6a655e'], Slate:['605e5c','555352'], Sand:['c4b084','b3a073'], Water:['3a6860','3a6860']};
+  const idx=(x,z)=>x*nz+z;
+  const solid=(x,z)=> x>=0&&z>=0&&x<nx&&z<nz && T.mat[idx(x,z)]>0;
+  const top=new Float32Array(nx*nz), bot=new Float32Array(nx*nz);
+  for (let x=0;x<nx;x++) for (let z=0;z<nz;z++){ const i=idx(x,z);
+    if (solid(x,z)) { top[i]=T.top[i]; bot[i]=T.bot[i]; continue; }
+    let st=0,sb=0,n=0; for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) if (solid(x+dx,z+dz)){ const j=idx(x+dx,z+dz); st+=T.top[j]; sb+=T.bot[j]; n++; }
+    if (n){ const mid=(st/n+sb/n)/2; top[i]=mid; bot[i]=mid; } else { top[i]=NaN; } }
+  const rnd=(x,z)=>{ const s=Math.sin(x*12.9898+z*78.233)*43758.5453; return s-Math.floor(s); };
+  function sheet(H, isTop){
+    const pos=[], col=[], ind=[]; const vid=new Int32Array(nx*nz).fill(-1);
+    for (let x=0;x<nx;x++) for (let z=0;z<nz;z++){ const i=idx(x,z); if (isNaN(top[i])) continue;
+      vid[i]=pos.length/3; pos.push(T.min[0]+x*c+c/2, H[i], T.min[1]+z*c+c/2);
+      let name = T.names[(T.mat[i]||0)-1] || 'Ground'; if (!isTop) name = (H[i] < -60 ? 'Rock' : 'Ground');
+      if (!solid(x,z)) name = isTop ? 'Grass' : 'Ground';
+      const pal = TC[name] || TC.Ground; const k = new THREE.Color('#'+(rnd(x,z)>0.5?pal[0]:pal[1]));
+      k.offsetHSL(0,0,(rnd(z,x)-0.5)*0.05); col.push(k.r,k.g,k.b); }
+    for (let x=0;x<nx-1;x++) for (let z=0;z<nz-1;z++){ const a=vid[idx(x,z)], b=vid[idx(x+1,z)], d=vid[idx(x,z+1)], e=vid[idx(x+1,z+1)];
+      if (a<0||b<0||d<0||e<0) continue; if (isTop) ind.push(a,d,b, b,d,e); else ind.push(a,b,d, b,e,d); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.setIndex(ind); g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true, roughness:0.95, side:THREE.DoubleSide})); m.receiveShadow=true; m.castShadow=true; scene.add(m);
+  }
+  sheet(top,true); sheet(bot,false);
+  // água
+  for (let x=0;x<nx;x++) for (let z=0;z<nz;z++){ const i=idx(x,z); if (T.names[(T.mat[i]||0)-1]==='Water'){ const w=new THREE.Mesh(new THREE.PlaneGeometry(c,c), new THREE.MeshStandardMaterial({color:'#3a6860',roughness:0.1,metalness:0.3,transparent:true,opacity:0.85})); w.rotation.x=-Math.PI/2; w.position.set(T.min[0]+x*c+c/2, T.top[i]+0.05, T.min[1]+z*c+c/2); scene.add(w);} }
 }
 const FACE = { Front:[0,0,-1], Back:[0,0,1], Right:[1,0,0], Left:[-1,0,0], Top:[0,1,0], Bottom:[0,-1,0] };
 let shadowBudget = 4, lightBudget = 40;

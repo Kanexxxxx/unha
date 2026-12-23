@@ -27,13 +27,13 @@ local function shoeIcon(parent: Instance, color: Color3, trim: Color3, size: num
 	local f: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(size, size * 0.7), BackgroundTransparency = 1, Parent = parent })
 	local sole: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0, 0.72), Size = UDim2.fromScale(1, 0.24), BackgroundColor3 = trim, ZIndex = 8, Parent = f })
 	Ui.corner(sole, 6)
-	Ui.stroke(sole, C.Ink, 2)
+	Ui.stroke(sole, C.Ink, 1.5, 0.3)
 	local body: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.04, 0.22), Size = UDim2.fromScale(0.62, 0.56), BackgroundColor3 = color, ZIndex = 9, Parent = f })
 	Ui.corner(body, 10)
-	Ui.stroke(body, C.Ink, 2)
+	Ui.stroke(body, C.Ink, 1.5, 0.3)
 	local toe: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.4, 0.42), Size = UDim2.fromScale(0.58, 0.36), BackgroundColor3 = color, ZIndex = 9, Parent = f })
 	Ui.corner(toe, 12)
-	Ui.stroke(toe, C.Ink, 2)
+	Ui.stroke(toe, C.Ink, 1.5, 0.3)
 	for i = 0, 2 do
 		Ui.new("Frame", { Position = UDim2.fromScale(0.22 + i * 0.12, 0.34 + i * 0.05), Size = UDim2.fromScale(0.14, 0.05), Rotation = -20, BackgroundColor3 = trim, BorderSizePixel = 0, ZIndex = 10, Parent = f })
 	end
@@ -64,9 +64,9 @@ local function itemCard(kind: string, e: Entry, view: Types.ProfileView, order: 
 	-- vitrine
 	local show: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(58, 58), BackgroundColor3 = e.color:Lerp(C.White, 0.7), ZIndex = 7, Parent = paper })
 	Ui.corner(show, 12)
-	Ui.stroke(show, C.Ink, 2)
+	Ui.stroke(show, C.Ink, 1.5, 0.3)
 	if kind == "glove" then
-		Ui.fist(show, 44, e.color, { Position = UDim2.fromOffset(7, 6), ZIndex = 8, Rotation = -10 })
+		Ui.fist(show, 44, e.color, { Position = UDim2.fromOffset(7, 6), ZIndex = 8 })
 	else
 		local s = shoeIcon(show, e.color, e.trim, 48)
 		s.Position = UDim2.fromOffset(5, 12)
@@ -118,7 +118,7 @@ local function robuxCard(name: string, blurb: string, robux: number, color: Colo
 	local paper = Ui.sticker(holder, { size = UDim2.new(1, -8, 1, -10), position = UDim2.fromOffset(4, 4), color = C.Cream, rotation = ((order % 3) - 1) * 1.2, radius = 12, shadow = 4, zindex = 6 })
 	local band: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 26), BackgroundColor3 = color, ZIndex = 7, Parent = paper })
 	Ui.corner(band, 8)
-	Ui.stroke(band, C.Ink, 2)
+	Ui.stroke(band, C.Ink, 1.5, 0.3)
 	local n = Ui.label(band, { Size = UDim2.fromScale(1, 1), Text = name, Font = Ui.Display, TextSize = 16, TextColor3 = C.White, ZIndex = 8 })
 	Ui.textStroke(n, C.Ink, 2)
 	Ui.fit(n, 16, 10)

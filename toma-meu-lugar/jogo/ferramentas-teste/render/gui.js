@@ -1,6 +1,6 @@
 // Desenha uma árvore de GUI exportada do Roblox num canvas 2D (aproximação fiel de layout, cor, texto).
 const FAMILIES = {
-  'FredokaOne': 'Fredoka One', 'Montserrat': 'Montserrat', 'LuckiestGuy': 'Luckiest Guy', 'Bangers': 'Bangers', 'PermanentMarker': 'Permanent Marker', 'GothamSSm': 'Montserrat', 'Gotham': 'Montserrat',
+  'FredokaOne': 'Fredoka One', 'Montserrat': 'Montserrat', 'LuckiestGuy': 'Luckiest Guy', 'Bangers': 'Bangers', 'PermanentMarker': 'Permanent Marker', 'GothamSSm': 'Montserrat', 'Gotham': 'Montserrat', 'Oswald': 'Oswald',
 };
 export function familyOf(ff) {
   if (!ff) return 'sans-serif';
@@ -158,6 +158,12 @@ export async function loadFonts() {
     ['Montserrat', 'node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2', '900'],
     ['Permanent Marker', 'node_modules/@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2', '400'],
     ['Luckiest Guy', 'node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2', '400'],
+    ['Oswald', 'node_modules/@fontsource/oswald/files/oswald-latin-400-normal.woff2', '400'],
+    ['Oswald', 'node_modules/@fontsource/oswald/files/oswald-latin-500-normal.woff2', '500'],
+    ['Oswald', 'node_modules/@fontsource/oswald/files/oswald-latin-600-normal.woff2', '600'],
+    ['Oswald', 'node_modules/@fontsource/oswald/files/oswald-latin-700-normal.woff2', '700'],
+    ['Montserrat', 'node_modules/@fontsource/montserrat/files/montserrat-latin-400-normal.woff2', '400'],
+    ['Montserrat', 'node_modules/@fontsource/montserrat/files/montserrat-latin-600-normal.woff2', '600'],
     ['Bangers', 'node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff2', '400'],
   ];
   for (const [fam, url, w] of faces) {

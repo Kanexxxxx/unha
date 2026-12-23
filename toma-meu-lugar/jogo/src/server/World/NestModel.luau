@@ -1,7 +1,8 @@
 --!strict
--- Um ninho do quintal: deque de madeira redondo, cerca de estaca pintada na cor do ninho, portão
--- de pilastras com a placa do dono, cofrinho de porquinho no meio, vagas de palha em volta,
--- saco de pancada e o botão do cadeado. Quando trancado, barras de luz fecham o portão.
+-- Um ninho do quintal: terreiro de terra batida, cerca de tábua velha (pintada um dia na cor da
+-- casa), portão de pilastra rebocada com a placa esmaltada do dono, cofrinho de barro num caixote,
+-- ninhos de graveto com plaquinha de número, saco de pancada e um cadeado de latão (o botão).
+-- Quando trancado, barras de luz fecham o portão.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -35,6 +36,10 @@ local DECK_R = 23
 local FLOOR = 1.2
 local GATE_HALF = 5.2 -- metade da abertura do portão (studs)
 
+local function Ui_lum(c: Color3): number
+	return 0.299 * c.R + 0.587 * c.G + 0.114 * c.B
+end
+
 local function nc(props: Kit.Props?): Kit.Props
 	local t: Kit.Props = { CanCollide = false, CanQuery = false, CanTouch = false }
 	if props then
@@ -45,12 +50,21 @@ local function nc(props: Kit.Props?): Kit.Props
 	return t
 end
 
+local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+local MONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold)
+local WOOD_OLD = Color3.fromRGB(132, 116, 96) -- tábua velha, cinza de sol e chuva
+local WOOD_RAW = Color3.fromRGB(170, 136, 96) -- tábua trocada há pouco
+local TERRA = Color3.fromRGB(128, 98, 70)
+local CLAY = Color3.fromRGB(178, 96, 58)
+local BRASS = Color3.fromRGB(190, 150, 70)
+local CREAM = Color3.fromRGB(243, 238, 226)
+
 local function textOn(part: BasePart, face: Enum.NormalId, ppu: number): Frame
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = face
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	sg.PixelsPerStud = ppu
-	sg.LightInfluence = 0.4
+	sg.LightInfluence = 0.7
 	sg.Parent = part
 	local f = Instance.new("Frame")
 	f.BackgroundTransparency = 1
@@ -59,78 +73,121 @@ local function textOn(part: BasePart, face: Enum.NormalId, ppu: number): Frame
 	return f
 end
 
+-- Placa esmaltada (a mesma linguagem da interface): chapa, filete claro por dentro, dois parafusos
+local function enamelPlate(m: Instance, cf: CFrame, w: number, h: number, color: Color3, filet: Color3): BasePart
+	local plate = Kit.part(m, Vector3.new(w, h, 0.14), cf, color, Enum.Material.SmoothPlastic, nc({ Reflectance = 0.06, Name = "Sign" }))
+	local i = math.min(w, h) * 0.08
+	for _, sy in { -1, 1 } do
+		Kit.part(m, Vector3.new(w - 2 * i, 0.07, 0.02), cf * CFrame.new(0, sy * (h / 2 - i), -0.08), filet, Enum.Material.SmoothPlastic, nc())
+	end
+	for _, sx in { -1, 1 } do
+		Kit.part(m, Vector3.new(0.07, h - 2 * i, 0.02), cf * CFrame.new(sx * (w / 2 - i), 0, -0.08), filet, Enum.Material.SmoothPlastic, nc())
+		Kit.ball(m, math.min(0.3, h * 0.1), (cf * CFrame.new(sx * (w / 2 - i * 0.5), 0, -0.08)).Position, Color3.fromRGB(170, 170, 166), Enum.Material.Metal, nc())
+	end
+	return plate
+end
+
+-- Cofrinho de barro pintado à mão (de feira), em cima de um caixote de madeira
 local function piggyBank(parent: Instance, cf: CFrame): BasePart
 	local m = Kit.model(parent, "Cofrinho")
-	local pink = Color3.fromRGB(255, 150, 190)
-	local pinkDeep = Color3.fromRGB(232, 96, 150)
-	-- fardo de feno redondo de pedestal
-	Kit.cyl(m, 2.2, 7.4, cf * CFrame.new(0, 1.1, 0) * CFrame.Angles(0, 0, math.rad(90)), P.Straw, Enum.Material.Fabric)
+	local clay = CLAY
+	local clayDeep = Color3.fromRGB(140, 70, 42)
+	-- caixote de feira: ripas com fresta
 	for i = 0, 2 do
-		Kit.cyl(m, 0.12, 7.5, cf * CFrame.new(0, 0.4 + i * 0.7, 0) * CFrame.Angles(0, 0, math.rad(90)), P.StrawDark, Enum.Material.Fabric, nc())
-	end
-	local base = cf * CFrame.new(0, 2.2, 0)
-	-- corpo
-	local body = Kit.ellipsoid(m, Vector3.new(5.2, 4.4, 6.6), base * CFrame.new(0, 2.6, 0), pink, Enum.Material.SmoothPlastic, { Name = "PiggyBody" })
-	-- patas
-	for _, x in { -1.5, 1.5 } do
-		for _, z in { -1.8, 1.8 } do
-			Kit.cyl(m, 1.4, 1.3, base * CFrame.new(x, 0.7, z) * CFrame.Angles(0, 0, math.rad(90)), pinkDeep, Enum.Material.SmoothPlastic, nc())
+		local y = 0.45 + i * 0.85
+		for _, sz in { -1, 1 } do
+			Kit.part(m, Vector3.new(6.6, 0.6, 0.25), cf * CFrame.new(0, y, sz * 2.6), WOOD_RAW, Enum.Material.WoodPlanks)
+		end
+		for _, sx in { -1, 1 } do
+			Kit.part(m, Vector3.new(0.25, 0.6, 5), cf * CFrame.new(sx * 3.2, y, 0), WOOD_RAW:Lerp(WOOD_OLD, 0.4), Enum.Material.WoodPlanks)
 		end
 	end
-	-- focinho (olha para -Z, para o portão)
-	Kit.cyl(m, 0.9, 2, base * CFrame.new(0, 2.5, -3.4) * CFrame.Angles(0, math.rad(90), 0), pinkDeep, Enum.Material.SmoothPlastic, nc())
-	for _, x in { -0.35, 0.35 } do
-		Kit.ball(m, 0.36, (base * CFrame.new(x, 2.5, -3.86)).Position, P.Ink, Enum.Material.SmoothPlastic, nc())
+	Kit.part(m, Vector3.new(6.4, 0.3, 5), cf * CFrame.new(0, 2.25, 0), WOOD_RAW, Enum.Material.WoodPlanks)
+	local stamp = Kit.part(m, Vector3.new(2.6, 0.5, 0.05), cf * CFrame.new(0, 1.3, -2.76), WOOD_RAW, Enum.Material.WoodPlanks, nc())
+	local sf = textOn(stamp, Enum.NormalId.Front, 40)
+	local st = Instance.new("TextLabel")
+	st.BackgroundTransparency = 1
+	st.Size = UDim2.fromScale(1, 1)
+	st.Text = "CEASA"
+	st.TextScaled = true
+	st.FontFace = OSWALD
+	st.TextColor3 = Color3.fromRGB(150, 50, 40)
+	st.TextTransparency = 0.3
+	st.Parent = sf
+	local base = cf * CFrame.new(0, 2.4, 0)
+	-- corpo de barro (meio brilhante, verniz)
+	local body = Kit.ellipsoid(m, Vector3.new(4.6, 4, 6), base * CFrame.new(0, 2.3, 0), clay, Enum.Material.SmoothPlastic, { Name = "PiggyBody", Reflectance = 0.08 })
+	for _, x in { -1.3, 1.3 } do
+		for _, z in { -1.6, 1.6 } do
+			Kit.cyl(m, 1, 1.1, base * CFrame.new(x, 0.5, z) * CFrame.Angles(0, 0, math.rad(90)), clayDeep, Enum.Material.SmoothPlastic, nc())
+		end
 	end
-	-- olhos
-	for _, x in { -1.2, 1.2 } do
-		Kit.eye(m, base * CFrame.new(x, 3.6, -2.75) * CFrame.Angles(math.rad(-15), x * -0.25, 0), 0.9)
+	Kit.cyl(m, 0.7, 1.7, base * CFrame.new(0, 2.2, -3.1) * CFrame.Angles(0, math.rad(90), 0), clayDeep, Enum.Material.SmoothPlastic, nc())
+	for _, x in { -0.3, 0.3 } do
+		Kit.ball(m, 0.28, (base * CFrame.new(x, 2.2, -3.47)).Position, Color3.fromRGB(50, 30, 24), Enum.Material.SmoothPlastic, nc())
 	end
-	-- orelhas
-	for _, x in { -1.5, 1.5 } do
-		Kit.wedge(m, Vector3.new(0.3, 1.3, 1.1), base * CFrame.new(x, 5, -1.6) * CFrame.Angles(math.rad(-20), 0, x * -0.3), pinkDeep, Enum.Material.SmoothPlastic, nc())
+	-- olhinhos pintados (pontos pretos com cílio), nada de olho de plástico
+	for _, x in { -1, 1 } do
+		Kit.ellipsoid(m, Vector3.new(0.38, 0.5, 0.12), base * CFrame.new(x, 3.15, -2.62) * CFrame.Angles(0, x * -0.35, 0), Color3.fromRGB(30, 24, 22), Enum.Material.SmoothPlastic, nc())
 	end
-	-- fenda das moedas em cima e moeda entrando
-	Kit.part(m, Vector3.new(0.4, 0.2, 2), base * CFrame.new(0, 4.8, 0.4), P.Ink, Enum.Material.SmoothPlastic, nc())
-	Kit.cyl(m, 0.25, 1.4, base * CFrame.new(0, 5.2, 0.4) * CFrame.Angles(0, math.rad(90), 0), P.Gold, Enum.Material.Metal, nc({ Name = "Coin" }))
-	-- rabinho enrolado
-	local tail = base * CFrame.new(0, 3, 3.3)
-	for i = 0, 5 do
-		local a = i / 5 * math.pi * 1.6
-		Kit.ball(m, 0.45, (tail * CFrame.new(math.cos(a) * 0.45, math.sin(a) * 0.45, i * 0.12)).Position, pinkDeep, Enum.Material.SmoothPlastic, nc())
+	for _, x in { -1.3, 1.3 } do
+		Kit.wedge(m, Vector3.new(0.25, 1.1, 0.9), base * CFrame.new(x, 4.3, -1.4) * CFrame.Angles(math.rad(-20), 0, x * -0.3), clayDeep, Enum.Material.SmoothPlastic, nc())
 	end
-	-- bochechas
-	for _, x in { -1.9, 1.9 } do
-		Kit.ellipsoid(m, Vector3.new(0.9, 0.6, 0.2), base * CFrame.new(x, 2.9, -2.7) * CFrame.Angles(0, x * -0.4, 0), pinkDeep, Enum.Material.SmoothPlastic, nc())
+	-- florzinhas pintadas na lateral (branco e amarelo, como as de feira)
+	for _, sx in { -1, 1 } do
+		for k = 0, 2 do
+			local c = base * CFrame.new(sx * 2.15, 2.4 + (k - 1) * 0.9, -0.6 + k * 0.9)
+			for q = 0, 4 do
+				local qa = q / 5 * math.pi * 2
+				Kit.ball(m, 0.32, (c * CFrame.new(0, math.cos(qa) * 0.28, math.sin(qa) * 0.28)).Position, CREAM, Enum.Material.SmoothPlastic, nc())
+			end
+			Kit.ball(m, 0.26, c.Position, Color3.fromRGB(236, 186, 40), Enum.Material.SmoothPlastic, nc())
+		end
+	end
+	Kit.part(m, Vector3.new(0.35, 0.2, 1.8), base * CFrame.new(0, 4.3, 0.3), Color3.fromRGB(40, 24, 18), Enum.Material.SmoothPlastic, nc())
+	Kit.cyl(m, 0.22, 1.3, base * CFrame.new(0, 4.6, 0.3) * CFrame.Angles(0, math.rad(90), 0), P.Gold, Enum.Material.Metal, nc({ Name = "Coin" }))
+	local tail = base * CFrame.new(0, 2.8, 3)
+	for i = 0, 4 do
+		local a = i / 4 * math.pi * 1.6
+		Kit.ball(m, 0.38, (tail * CFrame.new(math.cos(a) * 0.4, math.sin(a) * 0.4, i * 0.1)).Position, clayDeep, Enum.Material.SmoothPlastic, nc())
 	end
 	return body
 end
 
+-- Ninho de gravetos com palha no fundo e a plaquinha de número de casa
 local function strawCup(parent: Instance, cf: CFrame, index: number): BasePart
 	local m = Kit.model(parent, "Vaga" .. index)
-	-- almofadinha + coroa de palha
-	local pad = Kit.cyl(m, 0.6, 5.2, cf * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)), P.StrawDark, Enum.Material.Fabric, { Name = "Pad" })
-	for i = 0, 9 do
-		local a = i / 10 * math.pi * 2
-		Kit.ellipsoid(m, Vector3.new(1.9, 0.9, 1.1), cf * CFrame.new(math.cos(a) * 2.3, 0.75, math.sin(a) * 2.3) * CFrame.Angles(0, -a + math.pi / 2, 0.25), if i % 2 == 0 then P.Straw else P.StrawDark, Enum.Material.Fabric, nc())
+	local rng = Random.new(index * 31 + 5)
+	local pad = Kit.cyl(m, 0.5, 4.4, cf * CFrame.new(0, 0.25, 0) * CFrame.Angles(0, 0, math.rad(90)), P.StrawDark, Enum.Material.Grass, { Name = "Pad" })
+	local twig = { Color3.fromRGB(96, 72, 50), Color3.fromRGB(120, 92, 62), Color3.fromRGB(82, 62, 44) }
+	for layer = 0, 1 do
+		local r = 2.2 + layer * 0.15
+		for i = 0, 7 do
+			local a = i / 8 * math.pi * 2 + layer * 0.4 + rng:NextNumber(-0.1, 0.1)
+			local a2 = a + 1.05
+			local y0, y1 = 0.45 + layer * 0.45 + rng:NextNumber(-0.1, 0.1), 0.5 + layer * 0.45 + rng:NextNumber(-0.1, 0.15)
+			Kit.tube(m, (cf * CFrame.new(math.cos(a) * r, y0, math.sin(a) * r)).Position, (cf * CFrame.new(math.cos(a2) * (r + 0.2), y1, math.sin(a2) * (r + 0.2))).Position, rng:NextNumber(0.2, 0.3), twig[(i + layer) % 3 + 1], Enum.Material.Wood, nc())
+		end
 	end
-	-- fiapos soltos
-	for i = 0, 3 do
-		local a = i * 1.7
-		Kit.tube(m, (cf * CFrame.new(math.cos(a) * 2.6, 0.9, math.sin(a) * 2.6)).Position, (cf * CFrame.new(math.cos(a) * 3.4, 1.3, math.sin(a) * 3.4)).Position, 0.08, P.Straw, Enum.Material.Fabric, nc())
+	-- fiapos de palha saindo
+	for i = 0, 4 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		Kit.tube(m, (cf * CFrame.new(math.cos(a) * 1.6, 0.8, math.sin(a) * 1.6)).Position, (cf * CFrame.new(math.cos(a) * 2.9, 1.1 + rng:NextNumber(0, 0.4), math.sin(a) * 2.9)).Position, 0.07, P.Straw, Enum.Material.Fabric, nc())
 	end
-	-- estaca com o número da vaga
-	local stake = cf * CFrame.new(0, 0, 3.6)
-	Kit.part(m, Vector3.new(0.3, 2.4, 0.3), stake * CFrame.new(0, 1.2, 0), P.WoodDark, Enum.Material.Wood, nc())
-	local plate = Kit.part(m, Vector3.new(1.4, 1, 0.15), stake * CFrame.new(0, 2.4, -0.2), P.Paper, Enum.Material.Wood, nc({ Name = "NumberPlate" }))
+	-- estaca com plaquinha esmaltada de número de casa (azul, número branco)
+	local stake = cf * CFrame.new(0, 0, 3.4)
+	Kit.part(m, Vector3.new(0.3, 2.6, 0.3), stake * CFrame.new(0, 1.3, 0), WOOD_OLD, Enum.Material.Wood, nc())
+	local plate = enamelPlate(m, stake * CFrame.new(0, 2.5, -0.22), 1.3, 1, P.Sky, CREAM)
+	plate.Name = "NumberPlate"
 	local f = textOn(plate, Enum.NormalId.Front, 60)
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1
-	t.Size = UDim2.fromScale(1, 1)
+	t.Size = UDim2.fromScale(0.8, 0.8)
+	t.Position = UDim2.fromScale(0.1, 0.1)
 	t.Text = tostring(index)
 	t.TextScaled = true
-	t.Font = Enum.Font.FredokaOne
-	t.TextColor3 = P.Ink
+	t.FontFace = OSWALD
+	t.TextColor3 = CREAM
 	t.Parent = f
 	pad:SetAttribute("Slot", index)
 	return pad
@@ -138,39 +195,39 @@ end
 
 local function punchingBag(parent: Instance, cf: CFrame): BasePart
 	local m = Kit.model(parent, "SacoDePancada")
-	-- forca de madeira em L
-	Kit.part(m, Vector3.new(0.8, 10, 0.8), cf * CFrame.new(2.6, 5, 0), P.WoodDark, Enum.Material.Wood)
-	Kit.part(m, Vector3.new(4, 0.8, 0.8), cf * CFrame.new(0.9, 9.8, 0), P.WoodDark, Enum.Material.Wood, nc())
-	Kit.wedge(m, Vector3.new(0.6, 1.6, 1.6), cf * CFrame.new(2, 8.8, 0) * CFrame.Angles(0, math.rad(90), 0), P.WoodDark, Enum.Material.Wood, nc())
-	-- corrente
+	-- forca de caibro velho
+	Kit.part(m, Vector3.new(0.8, 10, 0.8), cf * CFrame.new(2.6, 5, 0), WOOD_OLD, Enum.Material.Wood)
+	Kit.part(m, Vector3.new(4, 0.8, 0.8), cf * CFrame.new(0.9, 9.8, 0), WOOD_OLD, Enum.Material.Wood, nc())
+	Kit.wedge(m, Vector3.new(0.6, 1.6, 1.6), cf * CFrame.new(2, 8.8, 0) * CFrame.Angles(0, math.rad(90), 0), WOOD_OLD, Enum.Material.Wood, nc())
 	for i = 0, 3 do
 		Kit.cyl(m, 0.35, 0.5, cf * CFrame.new(0, 9.2 - i * 0.4, 0) * CFrame.Angles(0, if i % 2 == 0 then 0 else math.rad(90), 0), P.Steel, Enum.Material.Metal, nc())
 	end
-	-- saco de couro vermelho com remendo de fita
-	local bag = Kit.cyl(m, 5, 2.8, cf * CFrame.new(0, 5.6, 0) * CFrame.Angles(0, 0, math.rad(90)), P.Tomato, Enum.Material.Leather, { Name = "Bag" })
-	Kit.cyl(m, 0.4, 2.85, cf * CFrame.new(0, 7.6, 0) * CFrame.Angles(0, 0, math.rad(90)), P.TomatoDeep, Enum.Material.Leather, nc())
-	Kit.cyl(m, 0.4, 2.85, cf * CFrame.new(0, 3.6, 0) * CFrame.Angles(0, 0, math.rad(90)), P.TomatoDeep, Enum.Material.Leather, nc())
-	Kit.part(m, Vector3.new(1.6, 0.3, 0.1), cf * CFrame.new(-0.2, 5.8, -1.42) * CFrame.Angles(0, 0, 0.6), P.Paper, Enum.Material.Fabric, nc())
-	Kit.part(m, Vector3.new(1.6, 0.3, 0.1), cf * CFrame.new(-0.2, 5.8, -1.42) * CFrame.Angles(0, 0, -0.6), P.Paper, Enum.Material.Fabric, nc())
+	-- saco de couro gasto, remendado com fita prata
+	local leather = Color3.fromRGB(116, 46, 36)
+	local bag = Kit.cyl(m, 5, 2.8, cf * CFrame.new(0, 5.6, 0) * CFrame.Angles(0, 0, math.rad(90)), leather, Enum.Material.Leather, { Name = "Bag" })
+	for _, y in { 7.6, 3.6 } do
+		Kit.cyl(m, 0.4, 2.85, cf * CFrame.new(0, y, 0) * CFrame.Angles(0, 0, math.rad(90)), leather:Lerp(P.Ink, 0.3), Enum.Material.Leather, nc())
+	end
+	Kit.part(m, Vector3.new(1.8, 0.5, 0.1), cf * CFrame.new(-0.3, 5.9, -1.42) * CFrame.Angles(0, 0, 0.5), Color3.fromRGB(150, 152, 156), Enum.Material.Fabric, nc({ Reflectance = 0.15 }))
+	Kit.part(m, Vector3.new(1.8, 0.5, 0.1), cf * CFrame.new(-0.3, 5.9, -1.42) * CFrame.Angles(0, 0, -0.5), Color3.fromRGB(150, 152, 156), Enum.Material.Fabric, nc({ Reflectance = 0.15 }))
 	bag:SetAttribute("Bag", true)
 	return bag
 end
 
+-- Cadeado de latão grande pendurado num mourão (o cadeado é o botão)
 local function lockButton(parent: Instance, cf: CFrame): BasePart
 	local m = Kit.model(parent, "Cadeado")
-	Kit.cyl(m, 3, 1.6, cf * CFrame.new(0, 1.5, 0) * CFrame.Angles(0, 0, math.rad(90)), P.Graphite, Enum.Material.Metal)
-	Kit.cyl(m, 0.5, 2.6, cf * CFrame.new(0, 3.1, 0) * CFrame.Angles(0, 0, math.rad(90)), P.Chrome, Enum.Material.Metal, nc())
-	local cap = Kit.ellipsoid(m, Vector3.new(2.6, 1.4, 2.6), cf * CFrame.new(0, 3.5, 0), P.Tomato, Enum.Material.SmoothPlastic, { Name = "LockButton" })
-	-- cadeado desenhado numa plaquinha de frente
-	local plate = Kit.part(m, Vector3.new(1.4, 1.4, 0.1), cf * CFrame.new(0, 1.8, -0.82), P.Egg, Enum.Material.SmoothPlastic, nc())
-	local f = textOn(plate, Enum.NormalId.Front, 50)
-	local t = Instance.new("TextLabel")
-	t.BackgroundTransparency = 1
-	t.Size = UDim2.fromScale(1, 1)
-	t.Text = "🔒"
-	t.TextScaled = true
-	t.Parent = f
-	return cap
+	Kit.part(m, Vector3.new(1.1, 4.2, 1.1), cf * CFrame.new(0, 2.1, 0), WOOD_OLD, Enum.Material.Wood)
+	Kit.part(m, Vector3.new(1.3, 0.3, 1.3), cf * CFrame.new(0, 4.3, 0), WOOD_OLD:Lerp(P.Ink, 0.2), Enum.Material.Wood, nc())
+	-- argola na frente do mourão
+	Kit.ring(m, cf * CFrame.new(0, 3.5, -0.6) * CFrame.Angles(0, math.rad(90), 0), 0.35, 0.14, P.Steel, Enum.Material.Metal, 8)
+	-- alça do cadeado
+	Kit.ring(m, cf * CFrame.new(0, 3.05, -0.75) * CFrame.Angles(0, math.rad(90), 0), 0.7, 0.26, Color3.fromRGB(176, 178, 180), Enum.Material.Metal, 10)
+	local body = Kit.part(m, Vector3.new(2.2, 2, 0.9), cf * CFrame.new(0, 1.9, -0.8), BRASS, Enum.Material.Metal, { Name = "LockButton", Reflectance = 0.15 })
+	Kit.cyl(m, 0.9, 2.2, cf * CFrame.new(0, 0.9, -0.8) * CFrame.Angles(0, math.rad(90), 0), BRASS, Enum.Material.Metal, nc({ Reflectance = 0.15 }))
+	Kit.cyl(m, 0.05, 0.5, cf * CFrame.new(0, 1.6, -1.27) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(40, 32, 20), Enum.Material.SmoothPlastic, nc())
+	Kit.part(m, Vector3.new(0.18, 0.5, 0.05), cf * CFrame.new(0, 1.3, -1.27), Color3.fromRGB(40, 32, 20), Enum.Material.SmoothPlastic, nc())
+	return body
 end
 
 function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
@@ -178,91 +235,102 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 	m:SetAttribute("NestIndex", index)
 	local color = NestModel.Colors[(index - 1) % #NestModel.Colors + 1]
 	m:SetAttribute("NestColor", color)
-	local light = color:Lerp(P.White, 0.45)
+	local rng = Random.new(index * 97 + 3)
 
-	-- deque redondo de tábuas
-	Kit.cyl(m, FLOOR, DECK_R * 2, frame * CFrame.new(0, FLOOR / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), P.WoodLight, Enum.Material.WoodPlanks, { Name = "Deck" })
-	Kit.cyl(m, 0.8, DECK_R * 2 + 1.2, frame * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)), P.WoodDark, Enum.Material.Wood, nc())
-	-- tapete redondo de crochê no meio (anéis de cores)
-	local rugColors = { color, P.White, light, P.Egg }
+	-- chão de terra batida, com uma borda de grama pisada
+	Kit.cyl(m, FLOOR, DECK_R * 2, frame * CFrame.new(0, FLOOR / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), TERRA, Enum.Material.Ground, { Name = "Deck" })
+	Kit.cyl(m, 0.8, DECK_R * 2 + 1.6, frame * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(92, 112, 56), Enum.Material.Grass, nc())
+	-- tapete de crochê no meio (cores da casa, já lavado muitas vezes)
+	local rugColors = { color:Lerp(CREAM, 0.25), CREAM, color:Lerp(CREAM, 0.55), Color3.fromRGB(226, 196, 110) }
 	for i, c in rugColors do
 		Kit.cyl(m, 0.08, 16 - i * 3, frame * CFrame.new(0, FLOOR + 0.04 + i * 0.01, 0) * CFrame.Angles(0, 0, math.rad(90)), c, Enum.Material.Fabric, nc())
 	end
+	-- palha solta pelo chão
+	for _ = 1, 40 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(9, FENCE_R - 1.5)
+		Kit.part(m, Vector3.new(rng:NextNumber(0.6, 1.4), 0.06, 0.12), frame * CFrame.new(math.sin(a) * r, FLOOR + 0.03, -math.cos(a) * r) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), P.Straw:Lerp(P.StrawDark, rng:NextNumber(0, 1)), Enum.Material.Fabric, nc({ CastShadow = false }))
+	end
 
-	-- cerca de estacas (sem a abertura do portão) + parede invisível alta (não dá para pular)
-	local n = 72
+	-- cerca de tábua velha: pintada um dia na cor da casa, hoje desbotada; umas tábuas trocadas
+	local n = 64
 	for i = 0, n - 1 do
 		local a = i / n * math.pi * 2
 		local x, z = math.sin(a) * FENCE_R, -math.cos(a) * FENCE_R
-		if z < 0 and math.abs(x) < GATE_HALF then
+		if z < 0 and math.abs(x) < GATE_HALF + 0.4 then
 			continue
 		end
 		local face = frame * CFrame.new(x, 0, z) * CFrame.Angles(0, -a, 0)
-		local h = 5.4 + (if i % 2 == 0 then 0.5 else 0)
-		Kit.part(m, Vector3.new(1.1, h, 0.35), face * CFrame.new(0, FLOOR + h / 2, 0), color, Enum.Material.Wood, nc())
-		Kit.part(m, Vector3.new(0.78, 0.78, 0.35), face * CFrame.new(0, FLOOR + h, 0) * CFrame.Angles(0, 0, math.rad(45)), color, Enum.Material.Wood, nc())
+		local h = 5.6 + rng:NextNumber(-0.5, 0.7)
+		local roll = rng:NextNumber()
+		local c = if roll < 0.14 then WOOD_RAW:Lerp(WOOD_OLD, rng:NextNumber(0, 0.4)) elseif roll < 0.24 then WOOD_OLD else color:Lerp(WOOD_OLD, rng:NextNumber(0.3, 0.55))
+		Kit.part(m, Vector3.new(1.85, h, 0.3), face * CFrame.new(0, FLOOR + h / 2 - 0.3, 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.035, 0.035)), c, Enum.Material.WoodPlanks, nc())
 	end
-	-- travessas brancas
-	local segs = 36
+	-- travessas de caibro por fora + parede invisível alta (não dá para pular)
+	local segs = 32
 	for i = 0, segs - 1 do
 		local a0, a1 = i / segs * math.pi * 2, (i + 1) / segs * math.pi * 2
 		local mid = (a0 + a1) / 2
 		local mx, mz = math.sin(mid) * FENCE_R, -math.cos(mid) * FENCE_R
-		if mz < 0 and math.abs(mx) < GATE_HALF + 0.6 then
+		if mz < 0 and math.abs(mx) < GATE_HALF + 0.8 then
 			continue
 		end
-		for _, y in { 1.6, 4.2 } do
-			local p0 = (frame * CFrame.new(math.sin(a0) * (FENCE_R + 0.3), FLOOR + y, -math.cos(a0) * (FENCE_R + 0.3))).Position
-			local p1 = (frame * CFrame.new(math.sin(a1) * (FENCE_R + 0.3), FLOOR + y, -math.cos(a1) * (FENCE_R + 0.3))).Position
-			Kit.tube(m, p0, p1, 0.35, P.White, Enum.Material.Wood, nc())
+		for _, y in { 1.4, 4.4 } do
+			local p0 = (frame * CFrame.new(math.sin(a0) * (FENCE_R + 0.35), FLOOR + y, -math.cos(a0) * (FENCE_R + 0.35))).Position
+			local p1 = (frame * CFrame.new(math.sin(a1) * (FENCE_R + 0.35), FLOOR + y, -math.cos(a1) * (FENCE_R + 0.35))).Position
+			Kit.part(m, Vector3.new((p1 - p0).Magnitude + 0.3, 0.55, 0.35), CFrame.lookAt((p0 + p1) / 2, p1) * CFrame.Angles(0, math.rad(90), 0), WOOD_OLD:Lerp(P.Ink, 0.15), Enum.Material.Wood, nc())
 		end
-		-- parede invisível
 		local wall = frame * CFrame.new(mx, FLOOR + 6, mz) * CFrame.Angles(0, -mid, 0)
 		Kit.part(m, Vector3.new(FENCE_R * 2 * math.pi / segs + 0.6, 12, 1), wall, P.White, Enum.Material.SmoothPlastic, { Transparency = 1, CanQuery = false, CanTouch = false, Name = "FenceWall" })
 	end
 
-	-- portão: duas pilastras de reboco com capitel de telha e arco com a placa do dono
+	-- portão: pilastras de bloco rebocado (com o reboco caindo e o tijolo aparecendo), capa de telha
 	local gateZ = -FENCE_R
+	local plaster = Color3.fromRGB(214, 204, 186)
 	for _, sx in { -1, 1 } do
 		local post = frame * CFrame.new(sx * (GATE_HALF + 0.8), 0, gateZ)
-		Kit.part(m, Vector3.new(2.4, 10, 2.4), post * CFrame.new(0, 5, 0), P.Plaster, Enum.Material.Plaster)
-		Kit.part(m, Vector3.new(2.4, 1, 2.4), post * CFrame.new(0, 0.5, 0), color, Enum.Material.Plaster, nc())
-		Kit.part(m, Vector3.new(3, 0.6, 3), post * CFrame.new(0, 10.3, 0), P.Tile, Enum.Material.Brick, nc())
-		Kit.wedge(m, Vector3.new(3, 1, 1.5), post * CFrame.new(0, 11.1, -0.75), P.Tile, Enum.Material.Brick, nc())
-		Kit.wedge(m, Vector3.new(3, 1, 1.5), post * CFrame.new(0, 11.1, 0.75) * CFrame.Angles(0, math.rad(180), 0), P.Tile, Enum.Material.Brick, nc())
-		-- lampião
-		Kit.ball(m, 1.2, (post * CFrame.new(0, 12.4, 0)).Position, P.Egg, Enum.Material.Neon, nc({ CastShadow = false }))
-		-- mastro das bandeirinhas
-		Kit.tube(m, (post * CFrame.new(0, 11.5, 0)).Position, (post * CFrame.new(0, 14.2, 0)).Position, 0.2, P.WoodDark, Enum.Material.Wood, nc())
+		Kit.part(m, Vector3.new(2.4, 10, 2.4), post * CFrame.new(0, 5, 0), plaster, Enum.Material.Plaster)
+		Kit.part(m, Vector3.new(2.42, 1.4, 2.42), post * CFrame.new(0, 0.7, 0), color:Lerp(plaster, 0.3), Enum.Material.Plaster, nc())
+		for k = 1, 3 do
+			local y = rng:NextNumber(3, 8)
+			Kit.part(m, Vector3.new(rng:NextNumber(0.6, 1.2), rng:NextNumber(0.4, 0.8), 0.05), post * CFrame.new(rng:NextNumber(-0.5, 0.5), y, -1.22), CLAY, Enum.Material.Brick, nc())
+			local _ = k
+		end
+		Kit.part(m, Vector3.new(3, 0.4, 3), post * CFrame.new(0, 10.2, 0), plaster:Lerp(P.Ink, 0.15), Enum.Material.Concrete, nc())
+		Kit.wedge(m, Vector3.new(3.2, 1.1, 1.6), post * CFrame.new(0, 10.95, -0.8), CLAY, Enum.Material.ClayRoofTiles, nc())
+		Kit.wedge(m, Vector3.new(3.2, 1.1, 1.6), post * CFrame.new(0, 10.95, 0.8) * CFrame.Angles(0, math.rad(180), 0), CLAY, Enum.Material.ClayRoofTiles, nc())
+		-- lâmpada nua no bocal, pendurada no fio
+		Kit.tube(m, (post * CFrame.new(0, 11.4, 0)).Position, (post * CFrame.new(0, 14.2, 0)).Position, 0.2, WOOD_OLD, Enum.Material.Wood, nc())
+		Kit.part(m, Vector3.new(0.5, 0.6, 0.5), post * CFrame.new(0, 9.4, -1.6), Color3.fromRGB(30, 30, 30), Enum.Material.SmoothPlastic, nc())
+		Kit.part(m, Vector3.new(0.1, 0.4, 1.3), post * CFrame.new(0, 9.9, -1.1), Color3.fromRGB(30, 30, 30), Enum.Material.SmoothPlastic, nc())
+		Kit.ellipsoid(m, Vector3.new(0.75, 0.95, 0.75), post * CFrame.new(0, 8.75, -1.6), Color3.fromRGB(255, 214, 150), Enum.Material.Neon, nc({ CastShadow = false }))
 	end
-	-- placa do dono (tábua pendurada entre as pilastras)
-	local signCF = frame * CFrame.new(0, 8.6, gateZ - 0.2)
-	local board = Kit.pillBox(m, Vector3.new(GATE_HALF * 2 + 3, 3.6, 0.6), signCF, 0.28, P.Paper, Enum.Material.Wood, nc())
-	local signFace = Kit.part(m, Vector3.new(GATE_HALF * 2 + 2.4, 3.2, 0.1), signCF * CFrame.new(0, 0, -0.32), P.Paper, Enum.Material.SmoothPlastic, nc({ Name = "Sign" }))
-	local _ = board
-	-- as letras olham para fora do ninho (-Z local)
+	-- placa do dono: placa esmaltada na cor da casa, aparafusada numa travessa entre as pilastras
+	Kit.part(m, Vector3.new(GATE_HALF * 2 + 3.6, 0.6, 0.6), frame * CFrame.new(0, 10.1, gateZ), WOOD_OLD, Enum.Material.Wood, nc())
+	local signCF = frame * CFrame.new(0, 8.2, gateZ - 0.4)
+	local signFace = enamelPlate(m, signCF, GATE_HALF * 2 + 1.2, 3.2, color:Lerp(P.Ink, 0.12), CREAM)
 	local sf = textOn(signFace, Enum.NormalId.Front, 28)
 	local nameLabel = Instance.new("TextLabel")
 	nameLabel.BackgroundTransparency = 1
-	nameLabel.Size = UDim2.fromScale(0.94, 0.62)
-	nameLabel.Position = UDim2.fromScale(0.03, 0.04)
+	nameLabel.Size = UDim2.fromScale(0.86, 0.58)
+	nameLabel.Position = UDim2.fromScale(0.07, 0.1)
 	nameLabel.TextScaled = true
-	nameLabel.Font = Enum.Font.FredokaOne
-	nameLabel.TextColor3 = P.Ink
+	nameLabel.FontFace = OSWALD
+	nameLabel.TextColor3 = if Ui_lum(color) > 0.62 then P.Ink else CREAM
 	nameLabel.Text = "NINHO VAGO"
 	nameLabel.Parent = sf
 	local subLabel = Instance.new("TextLabel")
 	subLabel.BackgroundTransparency = 1
-	subLabel.Size = UDim2.fromScale(0.9, 0.3)
-	subLabel.Position = UDim2.fromScale(0.05, 0.66)
+	subLabel.Size = UDim2.fromScale(0.8, 0.22)
+	subLabel.Position = UDim2.fromScale(0.1, 0.68)
 	subLabel.TextScaled = true
-	subLabel.Font = Enum.Font.GothamBold
-	subLabel.TextColor3 = color:Lerp(P.Ink, 0.35)
+	subLabel.FontFace = MONT
+	subLabel.TextColor3 = nameLabel.TextColor3
+	subLabel.TextTransparency = 0.1
 	subLabel.Text = "entre e é seu"
 	subLabel.Parent = sf
-	-- cordinhas da placa
 	for _, sx in { -1, 1 } do
-		Kit.tube(m, (signCF * CFrame.new(sx * (GATE_HALF - 0.5), 1.6, 0)).Position, (frame * CFrame.new(sx * (GATE_HALF + 0.2), 10.2, gateZ)).Position, 0.12, P.Ink, Enum.Material.Fabric, nc())
+		Kit.tube(m, (signCF * CFrame.new(sx * (GATE_HALF - 0.5), 1.6, 0.2)).Position, (frame * CFrame.new(sx * (GATE_HALF - 0.5), 9.8, gateZ)).Position, 0.12, Color3.fromRGB(150, 150, 150), Enum.Material.Metal, nc())
 	end
 
 	-- barras de luz do cadeado (escondidas até trancar)
@@ -291,13 +359,13 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 	local bag = punchingBag(m, frame * CFrame.new(10.5, FLOOR, -13) * CFrame.Angles(0, math.rad(30), 0))
 	local lock = lockButton(m, frame * CFrame.new(-10, FLOOR, -14) * CFrame.Angles(0, math.rad(-30), 0))
 
-	-- lamparinas nas bordas do deque (pontos de luz quente à tarde)
+	-- lamparinas de lata nas bordas (pontinho de fogo à tarde)
 	for i = 0, 5 do
 		local a = math.rad(70 + i * 44)
 		local p = frame * CFrame.new(math.sin(a) * (FENCE_R - 1.4), FLOOR, -math.cos(a) * (FENCE_R - 1.4))
-		Kit.part(m, Vector3.new(0.3, 3.4, 0.3), p * CFrame.new(0, 1.7, 0), P.WoodDark, Enum.Material.Wood, nc())
-		local bulb = Kit.ball(m, 0.8, (p * CFrame.new(0, 3.6, 0)).Position, P.Egg, Enum.Material.Neon, nc({ CastShadow = false }))
-		local _ = bulb
+		Kit.part(m, Vector3.new(0.3, 2.6, 0.3), p * CFrame.new(0, 1.3, 0), WOOD_OLD, Enum.Material.Wood, nc())
+		Kit.cyl(m, 0.8, 0.7, p * CFrame.new(0, 2.9, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(160, 160, 150), Enum.Material.Metal, nc())
+		Kit.ellipsoid(m, Vector3.new(0.3, 0.6, 0.3), p * CFrame.new(0, 3.6, 0), Color3.fromRGB(255, 170, 70), Enum.Material.Neon, nc({ CastShadow = false }))
 	end
 
 	return {

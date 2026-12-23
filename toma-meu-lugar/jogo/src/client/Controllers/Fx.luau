@@ -225,25 +225,6 @@ end
 local CONFETTI = { C.Tomato, C.Egg, C.Turquoise, C.Sky, C.Pink, C.Grass, C.Lilac }
 
 ------------------------------------------------------------------ palavra de gibi
-local function starburst(parent: Instance, color: Color3, points: number, z: number)
-	-- estrela de impacto: vários losangos girados formam as pontas
-	for i = 0, points - 1 do
-		local f: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(if i % 2 == 0 then 1 else 0.78, 0.26),
-			Rotation = i * 180 / points,
-			BackgroundColor3 = color,
-			BorderSizePixel = 0,
-			ZIndex = z,
-			Parent = parent,
-		})
-		Ui.stroke(f, C.Ink, 3)
-	end
-	local core: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), BackgroundColor3 = color, ZIndex = z + 1, Parent = parent })
-	Ui.round(core)
-end
-
 function Fx.comic(at: Vector3, word: string, color: Color3, scale: number?, life: number?)
 	local s = scale or 1
 	local holder = fxPart(Vector3.one * 0.1, CFrame.new(at), C.White)
@@ -257,20 +238,18 @@ function Fx.comic(at: Vector3, word: string, color: Color3, scale: number?, life
 		Adornee = holder,
 		Parent = holder,
 	})
-	local box: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Rotation = rng:NextNumber(-14, 14), Parent = bb })
-	local burstF: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.95, 1.25), BackgroundTransparency = 1, Rotation = rng:NextNumber(0, 30), Parent = box })
-	Ui.new("UIAspectRatioConstraint", { AspectRatio = 1.25, Parent = burstF })
-	starburst(burstF, C.Cream, 10, 1)
-	local t = Ui.label(box, {
-		Size = UDim2.fromScale(1, 0.8),
-		Position = UDim2.fromScale(0, 0.1),
+	-- uma plaquinha de esmalte que "bate" no ar: chapa da cor do golpe, letra condensada creme
+	local box: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.62), BackgroundTransparency = 1, Rotation = rng:NextNumber(-7, 7), Parent = bb })
+	local plate = Ui.sticker(box, { size = UDim2.fromScale(1, 1), color = color, radius = 8, shadow = 6, zindex = 2 })
+	Ui.label(plate, {
+		Size = UDim2.new(1, -16, 0.86, 0),
+		Position = UDim2.new(0, 8, 0.07, 0),
 		Text = word,
 		Font = Ui.Comic,
 		TextScaled = true,
-		TextColor3 = color,
+		TextColor3 = if Ui.luminance(color) > 0.62 then C.Ink else C.Cream,
 		ZIndex = 5,
 	})
-	Ui.textStroke(t, C.Ink, 4)
 	-- entra grande e torto, assenta, sobe e some
 	local sc: UIScale = Ui.new("UIScale", { Scale = 0.2, Parent = box })
 	Ui.tween(sc, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.15 })
@@ -412,7 +391,7 @@ local function showReveal(id: string, rarity: string, first: boolean)
 	Ui.textStroke(title, C.Ink, 3.5)
 	local frame: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(30, 54), Size = UDim2.new(1, -60, 0, 150), BackgroundColor3 = C.Cream, ZIndex = 74, Parent = card })
 	Ui.corner(frame, 14)
-	Ui.stroke(frame, C.Ink, 3)
+	Ui.stroke(frame, C.Ink, 1.5, 0.3)
 	Ui.gradient(frame, Color3.new(1, 1, 1), color:Lerp(C.Cream, 0.4), 90)
 	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
 	local molde = moldes and moldes:FindFirstChild(id)

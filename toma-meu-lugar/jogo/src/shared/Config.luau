@@ -85,33 +85,34 @@ Config.Ring = {
 	FallY = -30, -- abaixo disso (relativo ao ringue), caiu
 }
 
--- Paleta do Quintal da Dona Chica: sol das duas da tarde, tudo saturado e alegre
+-- Paleta: tinta de verdade. Cores de placa esmaltada, parede de quintal pintada e azulejo,
+-- um pouco mais fundas e menos "bala de goma". Nada de turquesa neon nem rosa-chiclete.
 Config.Colors = {
-	Ink = Color3.fromRGB(34, 22, 46), -- contorno e texto escuro (roxo-noite, nunca preto puro)
-	InkSoft = Color3.fromRGB(70, 52, 90),
-	Cream = Color3.fromRGB(255, 248, 234),
-	Paper = Color3.fromRGB(255, 240, 210),
-	Egg = Color3.fromRGB(255, 213, 74), -- amarelo-gema: a cor do jogo
-	EggDeep = Color3.fromRGB(240, 156, 34),
-	Tomato = Color3.fromRGB(255, 84, 70), -- soco, perigo, impacto
-	TomatoDeep = Color3.fromRGB(196, 44, 52),
-	Turquoise = Color3.fromRGB(46, 214, 196), -- a Chocadeira, botões principais
-	TurquoiseDeep = Color3.fromRGB(18, 140, 150),
-	Grass = Color3.fromRGB(110, 214, 82),
-	GrassDeep = Color3.fromRGB(56, 156, 64),
-	Sky = Color3.fromRGB(92, 190, 255),
-	SkyDeep = Color3.fromRGB(44, 120, 222),
-	Tile = Color3.fromRGB(232, 120, 72), -- telha
-	Lilac = Color3.fromRGB(170, 120, 255), -- épico
-	Pink = Color3.fromRGB(255, 120, 190),
-	Gold = Color3.fromRGB(255, 196, 40),
+	Ink = Color3.fromRGB(27, 34, 48), -- texto e contorno: azul quase preto (tinta de placa)
+	InkSoft = Color3.fromRGB(70, 78, 94),
+	Cream = Color3.fromRGB(243, 238, 226), -- esmalte branco
+	Paper = Color3.fromRGB(233, 225, 206),
+	Egg = Color3.fromRGB(242, 183, 5), -- amarelo de placa de aviso: a cor do jogo
+	EggDeep = Color3.fromRGB(196, 138, 0),
+	Tomato = Color3.fromRGB(210, 59, 46), -- vermelho esmalte: soco, perigo
+	TomatoDeep = Color3.fromRGB(158, 38, 32),
+	Turquoise = Color3.fromRGB(31, 127, 134), -- verde-água de parede antiga
+	TurquoiseDeep = Color3.fromRGB(20, 90, 96),
+	Grass = Color3.fromRGB(60, 141, 63),
+	GrassDeep = Color3.fromRGB(39, 107, 45),
+	Sky = Color3.fromRGB(47, 95, 168), -- azul de placa de rua
+	SkyDeep = Color3.fromRGB(31, 62, 122),
+	Tile = Color3.fromRGB(181, 82, 43), -- telha
+	Lilac = Color3.fromRGB(122, 85, 176),
+	Pink = Color3.fromRGB(199, 91, 122),
+	Gold = Color3.fromRGB(227, 162, 26),
 	White = Color3.fromRGB(255, 255, 255),
 	-- raridades
-	Comum = Color3.fromRGB(230, 226, 214),
-	Raro = Color3.fromRGB(64, 170, 255),
-	Epico = Color3.fromRGB(176, 96, 255),
-	Lendario = Color3.fromRGB(255, 186, 30),
-	Mitico = Color3.fromRGB(255, 64, 120),
+	Comum = Color3.fromRGB(207, 200, 184),
+	Raro = Color3.fromRGB(63, 127, 209),
+	Epico = Color3.fromRGB(138, 85, 201),
+	Lendario = Color3.fromRGB(232, 163, 23),
+	Mitico = Color3.fromRGB(214, 51, 95),
 }
 
 Config.RarityColor = {

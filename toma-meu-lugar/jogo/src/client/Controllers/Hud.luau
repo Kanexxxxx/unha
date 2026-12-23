@@ -71,7 +71,7 @@ local function buildScore(root: Frame)
 
 	-- moedas: o adesivo maior, dourado
 	local coins = Ui.sticker(col, { size = UDim2.fromOffset(196, 52), rotation = -2, color = C.Cream, radius = 14, shadow = 5, name = "Moedas" })
-	Ui.coin(coins, 40, { Position = UDim2.fromOffset(-8, 2), ZIndex = 4, Rotation = -12 })
+	Ui.coin(coins, 40, { Position = UDim2.fromOffset(-8, 2), ZIndex = 4 })
 	local coinsText = Ui.label(coins, {
 		Position = UDim2.fromOffset(40, 0),
 		Size = UDim2.new(1, -48, 1, 0),
@@ -85,7 +85,7 @@ local function buildScore(root: Frame)
 
 	-- Força: punho + número + quanto sobe por segundo
 	local force = Ui.sticker(col, { size = UDim2.fromOffset(176, 44), position = UDim2.fromOffset(6, 61), rotation = 1.5, color = C.Cream, radius = 12, shadow = 4, name = "Forca" })
-	Ui.fist(force, 34, C.Tomato, { Position = UDim2.fromOffset(-6, 2), ZIndex = 4, Rotation = 10 })
+	Ui.fist(force, 34, C.Tomato, { Position = UDim2.fromOffset(-6, 2), ZIndex = 4 })
 	local forceText = Ui.label(force, {
 		Position = UDim2.fromOffset(34, -2),
 		Size = UDim2.new(1, -80, 1, 0),
@@ -182,9 +182,9 @@ local function buildMissions(root: Frame)
 	end)
 	for i = 1, 3 do
 		local row: Frame = Ui.new("Frame", { Name = "Tarefa" .. i, BackgroundTransparency = 1, Position = UDim2.fromOffset(6, 4 + i * 34), Size = UDim2.new(1, -12, 0, 32), ZIndex = 6, Parent = missionPaper })
-		local check: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(2, 5), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = C.Cream, Rotation = (i - 2) * 4, ZIndex = 6, Parent = row })
+		local check: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(2, 5), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = C.Cream, ZIndex = 6, Parent = row })
 		Ui.corner(check, 4)
-		Ui.stroke(check, C.Ink, 2)
+		Ui.stroke(check, C.Ink, 1.5, 0.3)
 		local tick = Ui.label(check, { Size = UDim2.fromScale(1.6, 1.6), Position = UDim2.fromScale(-0.1, -0.45), Text = "V", Font = Ui.Hand, TextSize = 26, TextColor3 = C.GrassDeep, ZIndex = 7, Visible = false })
 		local text = Ui.label(row, {
 			Position = UDim2.fromOffset(28, 0),
@@ -284,7 +284,7 @@ local rebirthMultText: TextLabel
 local function giftIcon(parent: Instance, size: number)
 	local box: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.58), Size = UDim2.fromOffset(size, size * 0.72), BackgroundColor3 = C.Tomato, ZIndex = 6, Parent = parent })
 	Ui.corner(box, 3)
-	Ui.stroke(box, C.Ink, 2)
+	Ui.stroke(box, C.Ink, 1.5, 0.3)
 	Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, size * 0.2, 1, 0), BackgroundColor3 = C.Egg, BorderSizePixel = 0, ZIndex = 7, Parent = box })
 	for _, r in { -35, 35 } do
 		local bow: Frame = Ui.new("Frame", {
@@ -297,7 +297,7 @@ local function giftIcon(parent: Instance, size: number)
 			Parent = box,
 		})
 		Ui.corner(bow, 6)
-		Ui.stroke(bow, C.Ink, 2)
+		Ui.stroke(bow, C.Ink, 1.5, 0.3)
 	end
 end
 
@@ -305,25 +305,25 @@ local function noteIcon(parent: Instance, size: number): Frame
 	local f: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, ZIndex = 6, Parent = parent })
 	local head: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.08, 0.62), Size = UDim2.fromScale(0.42, 0.32), Rotation = -20, BackgroundColor3 = C.White, ZIndex = 7, Parent = f })
 	Ui.round(head)
-	Ui.stroke(head, C.Ink, 2)
+	Ui.stroke(head, C.Ink, 1.5, 0.3)
 	local stem: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.42, 0.08), Size = UDim2.fromScale(0.1, 0.68), BackgroundColor3 = C.White, ZIndex = 6, Parent = f })
-	Ui.stroke(stem, C.Ink, 2)
+	Ui.stroke(stem, C.Ink, 1.5, 0.3)
 	local flag: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.48, 0.06), Size = UDim2.fromScale(0.36, 0.2), Rotation = 25, BackgroundColor3 = C.White, ZIndex = 6, Parent = f })
 	Ui.corner(flag, 4)
-	Ui.stroke(flag, C.Ink, 2)
+	Ui.stroke(flag, C.Ink, 1.5, 0.3)
 	return f
 end
 
-local function menuButton(parent: Frame, key: string, text: string, color: Color3, order: number, rotation: number): MenuButton
+local function menuButton(parent: Frame, key: string, text: string, _color: Color3, order: number, _rotation: number): MenuButton
 	local holder: Frame = Ui.new("Frame", { Name = "Menu_" .. key, BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 76), LayoutOrder = order, Parent = parent })
 	local b = Ui.button(holder, {
 		text = "",
-		color = color,
+		-- todas as placas do menu na mesma cor (azul de placa de rua): a cor própria fica só no ícone
+		color = if key == "rebirth" then C.Tomato else C.Sky,
 		size = UDim2.fromOffset(56, 58),
 		position = UDim2.fromOffset(2, 0),
-		radius = 28,
-		depth = 6,
-		rotation = rotation,
+		radius = 8,
+		depth = 5,
 		onClick = function()
 			local fn = Hud.menu[key]
 			if fn then
@@ -353,7 +353,7 @@ local function menuButton(parent: Frame, key: string, text: string, color: Color
 		Parent = holder,
 	})
 	Ui.round(badge)
-	Ui.stroke(badge, C.Ink, 2.5)
+	Ui.stroke(badge, C.Ink, 1.5, 0.3)
 	local bang = Ui.label(badge, { Size = UDim2.fromScale(1, 1), Text = "!", Font = Ui.Display, TextSize = 17, TextColor3 = C.White, ZIndex = 11 })
 	Ui.textStroke(bang, C.Ink, 1.5)
 	local mb: MenuButton = { button = b, badge = badge, holder = holder }
@@ -372,9 +372,9 @@ local function buildMenu(root: Frame)
 	})
 	Ui.list(row, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right)
 	local shop = menuButton(row, "shop", "LOJA", C.Egg, 1, -4)
-	Ui.fist(shop.button.face, 32, C.Tomato, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 6, Rotation = -12 })
+	Ui.fist(shop.button.face, 32, C.Tomato, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 6 })
 	local album = menuButton(row, "album", "ÁLBUM", C.Lilac, 2, 3)
-	Ui.egg(album.button.face, 32, C.Cream, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 6, Rotation = 8 })
+	Ui.egg(album.button.face, 32, C.Cream, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 6 })
 	local reb = menuButton(row, "rebirth", "RENASCER", C.Pink, 3, -2)
 	rebirthMultText = Ui.label(reb.button.face, { Size = UDim2.fromScale(1, 1), Text = "×1.5", Font = Ui.Display, TextSize = 19, TextColor3 = C.White, ZIndex = 6 })
 	Ui.textStroke(rebirthMultText, C.Ink, 2)
@@ -450,7 +450,7 @@ local function buildActions(root: Frame)
 	for i = 1, 3 do
 		local p: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(14, 14), BackgroundColor3 = C.Cream, BackgroundTransparency = 0.3, LayoutOrder = i, Parent = pips })
 		Ui.round(p)
-		Ui.stroke(p, C.Ink, 2)
+		Ui.stroke(p, C.Ink, 1.5, 0.3)
 		comboPips[i] = p
 	end
 
@@ -596,7 +596,7 @@ local function buildCompass(root: Frame)
 	-- seta desenhada: haste + duas pontas
 	local stem: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(14, 34), BackgroundColor3 = C.Egg, ZIndex = 20, Parent = compassArrow })
 	Ui.corner(stem, 4)
-	Ui.stroke(stem, C.Ink, 3)
+	Ui.stroke(stem, C.Ink, 1.5, 0.3)
 	for _, r in { 45, -45 } do
 		local wing: Frame = Ui.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0),
@@ -608,7 +608,7 @@ local function buildCompass(root: Frame)
 			Parent = compassArrow,
 		})
 		Ui.corner(wing, 4)
-		Ui.stroke(wing, C.Ink, 3)
+		Ui.stroke(wing, C.Ink, 1.5, 0.3)
 	end
 	local tag = Ui.sticker(compass, { size = UDim2.fromOffset(116, 30), position = UDim2.new(0, 2, 1, -32), color = C.Cream, radius = 8, shadow = 3, stroke = 2, zindex = 20 })
 	compassText = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = "SEU NINHO", Font = Ui.Display, TextSize = 15, ZIndex = 22 })

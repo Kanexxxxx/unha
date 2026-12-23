@@ -63,7 +63,7 @@ function World.groundAt(pos: Vector3): Vector3?
 	if not q then
 		return nil
 	end
-	rayParams.FilterDescendantsInstances = { q }
+	rayParams.FilterDescendantsInstances = { q, Workspace.Terrain }
 	local hit = Workspace:Raycast(Vector3.new(pos.X, pos.Y + 40, pos.Z), Vector3.new(0, -120, 0), rayParams)
 	return if hit then hit.Position else nil
 end

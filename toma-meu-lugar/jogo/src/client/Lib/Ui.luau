@@ -1,8 +1,9 @@
 --!strict
--- Peças de interface do Soco no Ninho. A cara é de ADESIVO colado em caderno de escola:
--- papel creme, contorno grosso roxo-noite, sombra dura deslocada (sem desfoque), cantos bem
--- redondos e uma leve inclinação, como se cada cartão tivesse sido colado à mão.
--- Botões são adesivos "fofos" que afundam no degrau quando tocados.
+-- Peças de interface do Soco no Ninho. A cara é de PLACA ESMALTADA de rua brasileira
+-- (as placas azuis de nome de rua, as vermelhas de aviso, as brancas de número de casa):
+-- chapa de cor chapada, borda de ferro mais escura, um filete fino por dentro, brilho de
+-- esmalte em cima e letra condensada alta (Oswald). Nada torto, nada de fita, nada de caderno.
+-- Botões são placas que afundam um degrau quando tocadas.
 --
 -- Medidas em pixels de referência (tela de 480 de altura). Um UIScale na raiz ajusta tudo.
 -- Ui.setTestHost monta as telas dentro de uma SurfaceGui (fotos tiradas no servidor).
@@ -18,11 +19,13 @@ local Ui = {}
 
 local C = Config.Colors
 Ui.Colors = C
-Ui.Display = Enum.Font.FredokaOne -- números e títulos: redonda e gorda
-Ui.Comic = Enum.Font.Bangers -- onomatopeias: PÁ! TUM! CABRUM!
-Ui.Body = Enum.Font.GothamBold
-Ui.BodyBold = Enum.Font.GothamBlack
-Ui.Hand = Enum.Font.PermanentMarker -- recadinhos escritos à mão
+local OSWALD = "rbxasset://fonts/families/Oswald.json"
+local MONTSERRAT = "rbxasset://fonts/families/Montserrat.json"
+Ui.Display = Font.new(OSWALD, Enum.FontWeight.Bold) -- letra de placa: números e títulos
+Ui.Comic = Font.new(OSWALD, Enum.FontWeight.Bold) -- palavras de impacto
+Ui.Body = Font.new(MONTSERRAT, Enum.FontWeight.SemiBold)
+Ui.BodyBold = Font.new(MONTSERRAT, Enum.FontWeight.Bold)
+Ui.Hand = Font.new(MONTSERRAT, Enum.FontWeight.Medium) -- recados
 
 Ui.FAST = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 Ui.SMOOTH = TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
@@ -63,6 +66,8 @@ function Ui.new(className: string, props: { [string]: any }?, children: { Instan
 		for k, v in props do
 			if k == "Parent" then
 				parent = v
+			elseif k == "Font" and typeof(v) == "Font" then
+				(inst :: any).FontFace = v
 			else
 				(inst :: any)[k] = v
 			end
@@ -101,7 +106,9 @@ end
 function Ui.textStroke(parent: Instance, color: Color3?, thickness: number?): UIStroke
 	return Ui.new("UIStroke", {
 		Color = color or C.Ink,
-		Thickness = thickness or 2,
+		-- contorno fino: letra de placa não tem borda de desenho animado
+		Thickness = math.min(thickness or 1.5, 1.6),
+		Transparency = 0.25,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
 		LineJoinMode = Enum.LineJoinMode.Round,
 		Parent = parent,
@@ -294,82 +301,91 @@ export type StickerOptions = {
 	name: string?,
 	zindex: number?,
 }
+local function luminance(c: Color3): number
+	return 0.299 * c.R + 0.587 * c.G + 0.114 * c.B
+end
+Ui.luminance = luminance
+
+local function darker(c: Color3, k: number): Color3
+	local h, sat, v = c:ToHSV()
+	return Color3.fromHSV(h, math.min(1, sat * 1.1), v * k)
+end
+Ui.darker = darker
+
+-- Filete fino por dentro da chapa (o traço que toda placa esmaltada tem a uns milímetros da borda)
+function Ui.filet(plate: GuiObject, inset: number?, color: Color3?, radius: number?)
+	local i = inset or 4
+	local bg = plate.BackgroundColor3
+	local f: Frame = Ui.new("Frame", {
+		Name = "Filete",
+		Position = UDim2.fromOffset(i, i),
+		Size = UDim2.new(1, -2 * i, 1, -2 * i),
+		BackgroundTransparency = 1,
+		ZIndex = plate.ZIndex,
+		Parent = plate,
+	})
+	Ui.corner(f, math.max(2, (radius or 8) - i + 1))
+	local fc = color or (if luminance(bg) > 0.62 then C.SkyDeep else C.Cream)
+	Ui.stroke(f, fc, 1.5, if luminance(bg) > 0.62 then 0.35 else 0.2)
+	return f
+end
+
+-- Chapa esmaltada. Retorna a chapa (onde vai o conteúdo). A inclinação pedida é ignorada:
+-- placa é aparafusada reta.
 function Ui.sticker(parent: Instance, opt: StickerOptions): Frame
-	local sh = opt.shadow or 5
+	local z = opt.zindex or 1
+	local radius = math.min(opt.radius or 8, 9)
 	local holder: Frame = Ui.new("Frame", {
-		Name = opt.name or "Adesivo",
+		Name = opt.name or "Placa",
 		Size = opt.size,
 		Position = opt.position or UDim2.new(),
 		AnchorPoint = opt.anchor or Vector2.zero,
-		Rotation = opt.rotation or 0,
 		BackgroundTransparency = 1,
-		ZIndex = opt.zindex or 1,
+		ZIndex = z,
 		Parent = parent,
 	})
+	-- sombra curta e macia: a placa está presa numa parede, não flutuando
+	local drop = math.clamp((opt.shadow or 5) * 0.5, 2, 4)
 	local shadow: Frame = Ui.new("Frame", {
 		Name = "Sombra",
 		Size = UDim2.fromScale(1, 1),
-		Position = UDim2.fromOffset(sh * 0.6, sh),
+		Position = UDim2.fromOffset(0, drop),
 		BackgroundColor3 = C.Ink,
-		BackgroundTransparency = 0.25,
-		ZIndex = (opt.zindex or 1),
+		BackgroundTransparency = 0.55,
+		ZIndex = z,
 		Parent = holder,
 	})
-	Ui.corner(shadow, opt.radius or 16)
+	Ui.corner(shadow, radius)
+	local color = opt.color or C.Cream
 	local paper: Frame = Ui.new("Frame", {
 		Name = "Papel",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = opt.color or C.Cream,
-		ZIndex = (opt.zindex or 1) + 1,
+		BackgroundColor3 = color,
+		ZIndex = z + 1,
 		Parent = holder,
 	})
-	Ui.corner(paper, opt.radius or 16)
-	Ui.stroke(paper, C.Ink, opt.stroke or 3)
+	Ui.corner(paper, radius)
+	-- borda de ferro: a mesma cor, bem mais escura
+	Ui.stroke(paper, darker(color, if luminance(color) > 0.62 then 0.62 else 0.5), math.min(opt.stroke or 2, 2.2))
+	-- brilho do esmalte: um pouco mais claro em cima
+	Ui.new("UIGradient", {
+		-- o gradiente multiplica a cor da chapa: branco em cima (cor pura), um tom abaixo embaixo
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(226, 226, 226)),
+		Rotation = 90,
+		Parent = paper,
+	})
+	local tall = opt.size.Y.Scale > 0 or opt.size.Y.Offset >= 34
+	if tall then
+		Ui.filet(paper, 4, nil, radius)
+	end
 	return paper
 end
 
--- Linhas de caderno no fundo de um papel (pauta azul + margem vermelha)
-function Ui.notebook(paper: Frame, spacing: number?)
-	local gap = spacing or 22
-	local lines: Frame = Ui.new("Frame", { Name = "Pauta", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = paper.ZIndex, Parent = paper })
-	for i = 1, 40 do
-		Ui.new("Frame", {
-			Size = UDim2.new(1, 0, 0, 1),
-			Position = UDim2.fromOffset(0, 10 + i * gap),
-			BackgroundColor3 = C.Sky,
-			BackgroundTransparency = 0.6,
-			BorderSizePixel = 0,
-			ZIndex = paper.ZIndex,
-			Parent = lines,
-		})
-	end
-	Ui.new("Frame", {
-		Size = UDim2.new(0, 2, 1, 0),
-		Position = UDim2.fromOffset(26, 0),
-		BackgroundColor3 = C.Tomato,
-		BackgroundTransparency = 0.5,
-		BorderSizePixel = 0,
-		ZIndex = paper.ZIndex,
-		Parent = lines,
-	})
-	Ui.corner(lines, 14)
-end
+-- Antes: pauta de caderno. Agora a chapa é lisa (a função fica para não quebrar quem chama).
+function Ui.notebook(_paper: Frame, _spacing: number?) end
 
--- Fita adesiva meio transparente "segurando" um cartão no canto
-function Ui.tape(paper: Instance, position: UDim2, rotation: number, color: Color3?)
-	Ui.new("Frame", {
-		Name = "Fita",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = position,
-		Size = UDim2.fromOffset(54, 18),
-		Rotation = rotation,
-		BackgroundColor3 = color or C.Egg,
-		BackgroundTransparency = 0.25,
-		BorderSizePixel = 0,
-		ZIndex = 30,
-		Parent = paper,
-	})
-end
+-- Antes: fita adesiva. Placa não leva fita.
+function Ui.tape(_paper: Instance, _position: UDim2, _rotation: number, _color: Color3?) end
 
 ------------------------------------------------------------------ botão
 export type Button = {
@@ -390,7 +406,7 @@ export type ButtonOptions = {
 	position: UDim2?,
 	anchor: Vector2?,
 	textSize: number?,
-	font: Enum.Font?,
+	font: Font?,
 	radius: number?,
 	depth: number?,
 	layoutOrder: number?,
@@ -401,16 +417,10 @@ export type ButtonOptions = {
 	zindex: number?,
 }
 
-local function darker(c: Color3, k: number): Color3
-	local h, s, v = c:ToHSV()
-	return Color3.fromHSV(h, math.min(1, s * 1.1), v * k)
-end
-Ui.darker = darker
-
 function Ui.button(parent: Instance, opt: ButtonOptions): Button
 	local color = opt.color or C.Egg
-	local depth = opt.depth or 6
-	local radius = opt.radius or 16
+	local depth = math.min(opt.depth or 5, 5)
+	local radius = math.min(opt.radius or 8, if (opt.radius or 0) >= 20 then 999 else 9)
 	local z = opt.zindex or 1
 	local root: Frame = Ui.new("Frame", {
 		Name = "Btn_" .. opt.text:gsub("%W", ""),
@@ -424,7 +434,7 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 		Parent = parent,
 	})
 	Ui.corner(root, radius)
-	Ui.stroke(root, C.Ink, 3)
+	Ui.stroke(root, darker(color, 0.4), 2)
 	local face: TextButton = Ui.new("TextButton", {
 		Name = "Face",
 		Size = UDim2.new(1, 0, 1, -depth),
@@ -435,17 +445,15 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 		Parent = root,
 	})
 	Ui.corner(face, radius)
-	-- brilho de adesivo plastificado
-	local gloss: Frame = Ui.new("Frame", {
-		Name = "Brilho",
-		Size = UDim2.new(1, -16, 0.3, 0),
-		Position = UDim2.new(0, 8, 0, 4),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = 0.65,
-		ZIndex = z + 1,
+	-- esmalte: claro em cima, e o filete por dentro quando o botão é grande o bastante
+	Ui.new("UIGradient", {
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(220, 220, 220)),
+		Rotation = 90,
 		Parent = face,
 	})
-	Ui.corner(gloss, math.max(4, radius - 6))
+	if radius < 20 and (opt.size.Y.Offset >= 40 or opt.size.Y.Scale > 0) then
+		Ui.filet(face, 4, nil, radius)
+	end
 	local label = Ui.label(face, {
 		Size = UDim2.new(1, -12, 1, 0),
 		Position = UDim2.fromOffset(6, 0),
@@ -456,7 +464,9 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 		ZIndex = z + 2,
 	})
 	Ui.fit(label, opt.textSize or 24)
-	Ui.textStroke(label, C.Ink, 2.5)
+	if luminance(color) > 0.62 then
+		label.TextColor3 = opt.textColor or C.Ink
+	end
 
 	local isEnabled = true
 	local pressed = false
@@ -533,7 +543,7 @@ function Ui.coin(parent: Instance, size: number, props: { [string]: any }?): Fra
 		end
 	end
 	Ui.round(f)
-	Ui.stroke(f, C.Ink, math.max(1.5, size / 12))
+	Ui.stroke(f, C.Ink, math.max(1, size / 26), 0.35)
 	Ui.gradient(f, Color3.fromRGB(255, 240, 160), C.EggDeep, 35)
 	local inner: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), BackgroundTransparency = 1, Parent = f })
 	Ui.round(inner)
@@ -554,13 +564,13 @@ function Ui.fist(parent: Instance, size: number, color: Color3?, props: { [strin
 	local col = color or C.Tomato
 	local ball: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.86, 0.72), Position = UDim2.fromScale(0.07, 0.02), BackgroundColor3 = col, ZIndex = f.ZIndex, Parent = f })
 	Ui.corner(ball, math.floor(size * 0.3))
-	Ui.stroke(ball, C.Ink, math.max(1.5, size / 14))
+	Ui.stroke(ball, C.Ink, math.max(1, size / 26), 0.35)
 	local cuff: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.6, 0.26), Position = UDim2.fromScale(0.2, 0.72), BackgroundColor3 = C.Cream, ZIndex = f.ZIndex, Parent = f })
 	Ui.corner(cuff, math.floor(size * 0.08))
-	Ui.stroke(cuff, C.Ink, math.max(1.5, size / 14))
+	Ui.stroke(cuff, C.Ink, math.max(1, size / 26), 0.35)
 	local thumb: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.3, 0.36), Position = UDim2.fromScale(0.0, 0.3), BackgroundColor3 = darker(col, 0.85), ZIndex = f.ZIndex + 1, Parent = f })
 	Ui.round(thumb)
-	Ui.stroke(thumb, C.Ink, math.max(1, size / 18))
+	Ui.stroke(thumb, C.Ink, math.max(1, size / 26), 0.35)
 	Ui.new("Frame", { Size = UDim2.fromScale(0.28, 0.12), Position = UDim2.fromScale(0.5, 0.12), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.4, ZIndex = f.ZIndex + 1, Parent = ball })
 	return f
 end
@@ -584,7 +594,7 @@ function Ui.bolt(parent: Instance, size: number, color: Color3?, props: { [strin
 			Parent = f,
 		})
 		Ui.corner(seg, 3)
-		Ui.stroke(seg, C.Ink, math.max(1.5, size / 14))
+		Ui.stroke(seg, C.Ink, math.max(1, size / 26), 0.35)
 	end
 	return f
 end
@@ -598,7 +608,7 @@ function Ui.egg(parent: Instance, size: number, color: Color3, props: { [string]
 		end
 	end
 	Ui.corner(f, math.floor(size * 0.42))
-	Ui.stroke(f, C.Ink, math.max(1.5, size / 14))
+	Ui.stroke(f, C.Ink, math.max(1, size / 26), 0.35)
 	Ui.new("Frame", { Size = UDim2.fromScale(0.22, 0.18), Position = UDim2.fromScale(0.22, 0.18), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.3, ZIndex = f.ZIndex + 1, Parent = f })
 	return f
 end
@@ -645,21 +655,27 @@ function Ui.panel(title: string, size: Vector2, accent: Color3?, onClose: (() ->
 		ZIndex = 5,
 		Parent = layer,
 	})
-	local paper = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Paper, rotation = -0.6, radius = 18, shadow = 8, zindex = 5 })
-	Ui.notebook(paper, 26)
-	Ui.tape(paper, UDim2.new(1, -18, 0, 6), 38, color)
+	-- chapa branca grande com a placa de título aparafusada em cima (como placa de rua)
+	Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Cream, radius = 9, shadow = 8, zindex = 5 })
 	local tag = Ui.sticker(holder, {
-		size = UDim2.fromOffset(math.min(size.X - 120, 46 + utf8.len(title) :: number * 16), 46),
-		position = UDim2.fromOffset(18, -18),
+		size = UDim2.fromOffset(math.min(size.X - 84, 70 + (utf8.len(title) or #title) * 15), 44),
+		position = UDim2.fromOffset(16, -20),
 		color = color,
-		rotation = -3,
-		radius = 12,
+		radius = 7,
 		shadow = 4,
 		zindex = 8,
 	})
-	local titleLabel = Ui.label(tag, { Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), Text = title, Font = Ui.Display, TextSize = 28, TextColor3 = C.White, ZIndex = 10 })
-	Ui.fit(titleLabel, 28)
-	Ui.textStroke(titleLabel, C.Ink, 3)
+	local titleLabel = Ui.label(tag, {
+		Size = UDim2.new(1, -28, 1, -6),
+		Position = UDim2.fromOffset(14, 3),
+		Text = title,
+		Font = Ui.Display,
+		TextSize = 26,
+		TextColor3 = if Ui.luminance(color) > 0.62 then C.Ink else C.Cream,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 10,
+	})
+	Ui.fit(titleLabel, 26)
 	local body: Frame = Ui.new("Frame", {
 		Name = "Body",
 		BackgroundTransparency = 1,

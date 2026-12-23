@@ -71,7 +71,7 @@ local function groundEggCard(model: Model, core: BasePart): Card
 	local rank = Config.RarityOrder[rarity] or 1
 	local bb = billboard(core, Vector2.new(120, 40), Vector3.new(0, 4.2, 0), if rank >= 4 then 260 elseif rank >= 3 then 140 else 70)
 	local paper = Ui.sticker(bb, { size = UDim2.fromOffset(110, 32), position = UDim2.fromOffset(5, 2), color = color, rotation = (math.random() - 0.5) * 8, radius = 16, shadow = 3, stroke = 2.5 })
-	Ui.egg(paper, 22, C.Cream, { Position = UDim2.fromOffset(6, 4), ZIndex = 4, Rotation = -10 })
+	Ui.egg(paper, 22, C.Cream, { Position = UDim2.fromOffset(6, 4), ZIndex = 4 })
 	local t = Ui.label(paper, { Position = UDim2.fromOffset(28, 0), Size = UDim2.new(1, -32, 1, 0), Text = RARITY_NAME[rarity] or rarity, Font = Ui.Display, TextSize = 17, TextColor3 = if lightOn(color) then C.White else C.Ink, ZIndex = 4 })
 	if lightOn(color) then
 		Ui.textStroke(t, C.Ink, 2)
@@ -252,7 +252,7 @@ local function piggyCard(nest: Model): Card?
 	end
 	local bb = billboard(piggy, Vector2.new(150, 64), Vector3.new(0, 5.6, 0), 90)
 	local paper = Ui.sticker(bb, { size = UDim2.fromOffset(140, 54), position = UDim2.fromOffset(5, 4), color = C.Pink, rotation = 2, radius = 14, shadow = 4, stroke = 3 })
-	Ui.coin(paper, 32, { Position = UDim2.fromOffset(-10, -8), ZIndex = 5, Rotation = -14 })
+	Ui.coin(paper, 32, { Position = UDim2.fromOffset(-10, -8), ZIndex = 5 })
 	local amount = Ui.label(paper, { Position = UDim2.fromOffset(26, 2), Size = UDim2.new(1, -32, 0, 30), Text = "0", Font = Ui.Display, TextSize = 26, TextColor3 = C.White, ZIndex = 4 })
 	Ui.textStroke(amount, C.Ink, 2.5)
 	local rate = Ui.label(paper, { Position = UDim2.fromOffset(8, 31), Size = UDim2.new(1, -16, 0, 18), Text = "+0/s", Font = Ui.Display, TextSize = 14, TextColor3 = C.Ink, ZIndex = 4 })
@@ -272,7 +272,7 @@ local function piggyCard(nest: Model): Card?
 			end
 			local mine = nest:GetAttribute("NestIndex") == State.nestIndex()
 			rate.Text = if mine and s >= 1 then "chegue perto p/ pegar" else `+{Formula.short(i)}/s`
-			holder.Rotation = 2 + (if mine and s >= 1 then math.sin(now * 6) * 4 else 0)
+			holder.Rotation = 0 + (if mine and s >= 1 then math.sin(now * 6) * 4 else 0)
 			bb.Enabled = s >= 1 or i > 0
 		end,
 		destroy = function()
