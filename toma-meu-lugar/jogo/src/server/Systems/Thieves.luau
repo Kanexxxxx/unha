@@ -56,10 +56,10 @@ end
 -- Corpo de gente (para andar e cair como gente), cabeça e rabo de gambá feitos à mão
 local function build(): Model?
 	local desc = Instance.new("HumanoidDescription")
-	local grey = Color3.fromRGB(150, 146, 160)
-	local dark = Color3.fromRGB(70, 64, 80)
+	local grey = Color3.fromRGB(150, 146, 140)
+	local dark = Color3.fromRGB(52, 48, 46) -- gambá tem pata preta
 	desc.HeadColor = grey
-	desc.TorsoColor = Color3.fromRGB(110, 104, 122)
+	desc.TorsoColor = Color3.fromRGB(132, 128, 122)
 	desc.LeftArmColor = dark
 	desc.RightArmColor = dark
 	desc.LeftLegColor = dark
@@ -98,39 +98,54 @@ local function build(): Model?
 		weldTo(p, head)
 		return p
 	end
-	add(Vector3.new(1.9, 1.7, 1.9), CFrame.new(0, 0.1, 0), Color3.fromRGB(236, 232, 240)) -- crânio branco
-	-- focinho comprido e fino de gambá (afunila em dois pedaços)
-	add(Vector3.new(1.1, 0.85, 1.4), CFrame.new(0, -0.15, -0.9), Color3.fromRGB(240, 236, 244))
-	add(Vector3.new(0.6, 0.5, 1.2), CFrame.new(0, -0.25, -1.65) * CFrame.Angles(0.12, 0, 0), Color3.fromRGB(246, 240, 248))
-	add(Vector3.new(0.36, 0.3, 0.3), CFrame.new(0, -0.22, -2.25), KP.Pink) -- nariz
-	-- máscara de ladrão: mancha escura em volta de cada olho, ligada no meio
+	-- gambá de verdade (o do forro da casa): cara branca-creme, focinho comprido rosado na ponta,
+	-- olhinho preto, orelha pelada preta de borda clara, pelo cinza; rabo comprido e pelado
+	local face = Color3.fromRGB(232, 226, 212)
+	local furDark = Color3.fromRGB(64, 60, 58)
+	add(Vector3.new(1.8, 1.6, 1.9), CFrame.new(0, 0.1, 0.05), Color3.fromRGB(176, 172, 166), Enum.Material.Fabric) -- cabeça cinza
+	add(Vector3.new(1.5, 1.25, 1.5), CFrame.new(0, -0.05, -0.55), face, Enum.Material.Fabric) -- cara clara
+	add(Vector3.new(1.05, 0.8, 1.3), CFrame.new(0, -0.2, -1.2), face, Enum.Material.Fabric)
+	add(Vector3.new(0.62, 0.5, 1.1), CFrame.new(0, -0.3, -1.85) * CFrame.Angles(0.1, 0, 0), face:Lerp(Color3.fromRGB(230, 190, 186), 0.35), Enum.Material.Fabric)
+	add(Vector3.new(0.34, 0.28, 0.3), CFrame.new(0, -0.3, -2.4), Color3.fromRGB(214, 140, 150)) -- nariz rosa
+	-- risca escura no alto da testa
+	add(Vector3.new(0.35, 0.25, 1.3), CFrame.new(0, 0.85, -0.3), Color3.fromRGB(110, 104, 100), Enum.Material.Fabric)
 	for _, sx in { -1, 1 } do
-		add(Vector3.new(0.85, 0.7, 0.3), CFrame.new(sx * 0.42, 0.3, -0.82) * CFrame.Angles(0, sx * -0.25, sx * 0.25), Color3.fromRGB(40, 32, 52))
-	end
-	add(Vector3.new(0.5, 0.3, 0.25), CFrame.new(0, 0.38, -0.93), Color3.fromRGB(40, 32, 52))
-	for _, sx in { -1, 1 } do
-		local e = Kit.eye(m, hcf * CFrame.new(sx * 0.42, 0.32, -1.0) * CFrame.Angles(0, sx * -0.25, 0), 0.46, Vector2.new(0, 0.2))
-		for _, d in e:GetDescendants() do
-			if d:IsA("BasePart") then
-				d.Anchored = false
-				d.Massless = true
-				d.CanCollide = false
-				weldTo(d, head)
-			end
+		-- olho pequeno, preto e brilhante (bicho de verdade)
+		add(Vector3.new(0.3, 0.3, 0.22), CFrame.new(sx * 0.4, 0.22, -1.08), Color3.fromRGB(18, 16, 16))
+		add(Vector3.new(0.09, 0.09, 0.05), CFrame.new(sx * 0.37, 0.27, -1.19), Color3.fromRGB(250, 250, 250))
+		-- anel escuro em volta do olho (fino)
+		add(Vector3.new(0.48, 0.42, 0.2), CFrame.new(sx * 0.41, 0.22, -1.02), Color3.fromRGB(90, 84, 80), Enum.Material.Fabric)
+		-- orelha pelada: preta com a borda clara
+		add(Vector3.new(0.72, 0.8, 0.18), CFrame.new(sx * 0.68, 0.95, 0.15) * CFrame.Angles(0, sx * 0.3, sx * -0.35), Color3.fromRGB(226, 214, 206))
+		add(Vector3.new(0.6, 0.68, 0.2), CFrame.new(sx * 0.68, 0.92, 0.13) * CFrame.Angles(0, sx * 0.3, sx * -0.35), Color3.fromRGB(34, 30, 30))
+		-- bigodes finos
+		for k = 0, 1 do
+			local wsk = Kit.part(m, Vector3.new(1, 0.04, 0.04), hcf * CFrame.new(sx * 0.5, -0.28 - k * 0.08, -2) * CFrame.Angles(0, sx * (0.25 + k * 0.15), sx * 0.1), Color3.fromRGB(230, 226, 220), Enum.Material.SmoothPlastic, nc())
+			weldTo(wsk, head)
 		end
-		-- orelhas redondas pretas com miolo rosa
-		add(Vector3.new(0.7, 0.75, 0.25), CFrame.new(sx * 0.75, 0.95, 0.1) * CFrame.Angles(0, 0, sx * -0.3), Color3.fromRGB(40, 32, 52))
-		add(Vector3.new(0.4, 0.45, 0.27), CFrame.new(sx * 0.73, 0.93, 0.05) * CFrame.Angles(0, 0, sx * -0.3), KP.Pink)
-		-- bigodes
-		local wsk = Kit.part(m, Vector3.new(0.9, 0.05, 0.05), hcf * CFrame.new(sx * 0.5, -0.25, -1.85) * CFrame.Angles(0, sx * 0.3, sx * 0.15), Color3.fromRGB(40, 32, 52), Enum.Material.SmoothPlastic, nc())
-		weldTo(wsk, head)
 	end
-	-- rabo pelado rosa (três segmentos que sobem)
+	-- touca de lã vinho com dobra e pompom (é ladrão, mas é friorento)
+	add(Vector3.new(1.7, 1.25, 1.7), CFrame.new(0, 0.78, 0.3) * CFrame.Angles(math.rad(-12), 0, 0), Color3.fromRGB(120, 36, 40), Enum.Material.Fabric)
+	add(Vector3.new(1.82, 0.42, 1.82), CFrame.new(0, 0.42, 0.24) * CFrame.Angles(math.rad(-12), 0, 0), Color3.fromRGB(96, 28, 32), Enum.Material.Fabric)
+	add(Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, 1.45, 0.45), Color3.fromRGB(226, 214, 196), Enum.Material.Fabric)
+	-- corpo de bicho: barriga de pelo cinza por cima do tronco quadrado (que some)
+	for _, part in { torso, lower } do
+		part.Transparency = 1
+	end
+	local function fur(size: Vector3, base: BasePart, cf: CFrame, color: Color3)
+		local p = Kit.ellipsoid(m, size, base.CFrame * cf, color, Enum.Material.Fabric, nc())
+		weldTo(p, base)
+	end
+	fur(Vector3.new(2.3, 2.3, 1.7), torso, CFrame.new(0, -0.15, 0), Color3.fromRGB(140, 136, 130))
+	fur(Vector3.new(1.5, 1.6, 0.6), torso, CFrame.new(0, -0.2, -0.62), Color3.fromRGB(214, 206, 192))
+	fur(Vector3.new(2.2, 1.6, 1.7), lower, CFrame.new(0, 0, 0.05), Color3.fromRGB(128, 124, 118))
+	-- rabo comprido e pelado: escuro na base, rosa-acinzentado na ponta, enrolando
 	local lcf = lower.CFrame
 	local prev = (lcf * CFrame.new(0, -0.2, 0.6)).Position
-	for i = 1, 4 do
-		local nxt = (lcf * CFrame.new(0, -0.3 + i * 0.45, 0.6 + i * 0.55)).Position
-		local seg = Kit.tube(m, prev, nxt, 0.3 - i * 0.04, KP.Pink, Enum.Material.SmoothPlastic, nc())
+	for i = 1, 7 do
+		local t = i / 7
+		local nxt = (lcf * CFrame.new(math.sin(t * 2.4) * 0.5, -0.4 + t * 0.6 - t * t * 1.1, 0.6 + t * 3)).Position
+		local seg = Kit.tube(m, prev, nxt, 0.42 - t * 0.28, furDark:Lerp(Color3.fromRGB(206, 170, 168), math.min(1, t * 1.6)), Enum.Material.SmoothPlastic, nc())
 		weldTo(seg, lower)
 		prev = nxt
 	end
@@ -178,11 +193,20 @@ local function leapOff(g: Gamba)
 	Net.event("Fx"):FireAllClients("gambaLeap", { at = g.root.Position, egg = hadEgg })
 	local out = Vector3.new(g.root.Position.X, 0, g.root.Position.Z).Unit
 	g.root.Anchored = true
-	local tw = TweenService:Create(g.root, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-		CFrame = CFrame.new(g.root.Position + out * 24 + Vector3.new(0, -70, 0)) * CFrame.Angles(math.rad(-90), 0, 0),
+	-- pulo por cima do muro e queda lá embaixo
+	local start = g.root.Position
+	local up = TweenService:Create(g.root, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		CFrame = CFrame.lookAt(start + out * 12 + Vector3.new(0, 9, 0), start + out * 30 + Vector3.new(0, 9, 0)),
 	})
-	tw:Play()
-	task.delay(1.2, function()
+	up:Play()
+	task.delay(0.45, function()
+		if g.root.Parent then
+			TweenService:Create(g.root, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				CFrame = CFrame.new(start + out * 34 + Vector3.new(0, -70, 0)) * CFrame.Angles(math.rad(-90), 0, 0),
+			}):Play()
+		end
+	end)
+	task.delay(1.5, function()
 		active[g.model] = nil
 		g.model:Destroy()
 	end)

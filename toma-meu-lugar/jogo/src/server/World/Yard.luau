@@ -360,17 +360,21 @@ local function waterTower(parent: Instance, base: Vector3)
 		Kit.part(m, Vector3.new(0.5, 0.5, 7), CFrame.new(base + Vector3.new(3, y + 1.8, 0)), P.Tile, Enum.Material.Brick, nc())
 	end
 	local tankBase = base + Vector3.new(0, 16.8, 0)
-	Kit.cyl(m, 6, 8.6, CFrame.new(tankBase + Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.SkyDeep, Enum.Material.SmoothPlastic)
-	Kit.cyl(m, 0.6, 9.2, CFrame.new(tankBase + Vector3.new(0, 6.2, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Sky, Enum.Material.SmoothPlastic)
-	Kit.cyl(m, 1.2, 4, CFrame.new(tankBase + Vector3.new(0, 7, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Sky, Enum.Material.SmoothPlastic, nc())
+	-- caixa de polietileno azul (a de toda laje do Brasil), tampa cônica
+	local tank = Color3.fromRGB(44, 116, 178)
+	Kit.cyl(m, 6, 8.6, CFrame.new(tankBase + Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90)), tank, Enum.Material.Plastic)
+	Kit.cyl(m, 0.6, 9.2, CFrame.new(tankBase + Vector3.new(0, 6.2, 0)) * CFrame.Angles(0, 0, math.rad(90)), tank:Lerp(P.White, 0.08), Enum.Material.Plastic)
+	for k = 0, 3 do
+		Kit.cyl(m, 0.5, 8.4 - k * 1.8, CFrame.new(tankBase + Vector3.new(0, 6.7 + k * 0.4, 0)) * CFrame.Angles(0, 0, math.rad(90)), tank:Lerp(P.White, 0.08), Enum.Material.Plastic, nc())
+	end
 	-- frisos horizontais da caixa
-	for _, y in { 1.2, 4.6 } do
-		Kit.cyl(m, 0.3, 8.9, CFrame.new(tankBase + Vector3.new(0, y, 0)) * CFrame.Angles(0, 0, math.rad(90)), P.Sky, Enum.Material.SmoothPlastic, nc())
+	for _, y in { 1.2, 2.9, 4.6 } do
+		Kit.cyl(m, 0.3, 8.9, CFrame.new(tankBase + Vector3.new(0, y, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(38, 102, 160), Enum.Material.Plastic, nc())
 	end
 	-- cano descendo
 	Kit.tube(m, tankBase + Vector3.new(3.6, 1, 0), base + Vector3.new(3.6, 0.5, 0), 0.6, P.Steel, Enum.Material.Metal, nc())
 	-- gato dormindo em cima (bola laranja com orelhas e rabo)
-	local cat = tankBase + Vector3.new(1.4, 8, 1)
+	local cat = tankBase + Vector3.new(1.4, 8.6, 1)
 	Kit.ellipsoid(m, Vector3.new(2.4, 1.3, 1.6), CFrame.new(cat), P.Mango, Enum.Material.SmoothPlastic, nc())
 	Kit.ball(m, 1.2, cat + Vector3.new(1.2, 0.3, 0), P.Mango, Enum.Material.SmoothPlastic, nc())
 	for _, z in { -0.35, 0.35 } do
