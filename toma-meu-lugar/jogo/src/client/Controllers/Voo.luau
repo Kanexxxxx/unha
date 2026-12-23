@@ -53,7 +53,7 @@ function Voo.glove(ilha: string, back: boolean)
 	local dir = (Ilhas.frame(Ilhas.get(ilha) :: Ilhas.Ilha)).LookVector * (if back then 1 else -1)
 	local axis = (dir + Vector3.new(0, 0.42, 0)).Unit
 	local t0 = os.clock()
-	Audio.at("Unlock", plate.Position, { volume = 0.7, pitch = 0.7 }, 120)
+	Audio.at("balanca", plate.Position, { volume = 1, pitch = 0.55 }, 120)
 	local conn: RBXScriptConnection
 	conn = RunService.PreRender:Connect(function()
 		local t = os.clock() - t0
@@ -76,7 +76,7 @@ function Voo.glove(ilha: string, back: boolean)
 	end)
 	task.delay(WINDUP, function()
 		local at = plate.Position + Vector3.new(0, 3, 0)
-		Audio.at("PunchHeavy", at, { volume = 1 }, 240)
+		Audio.at("bate_borracha", at, { volume = 1, pitch = 0.6 }, 240)
 		Fx.comic(at + Vector3.new(0, 4, 0), "TÓIIIM!", Color3.fromRGB(250, 200, 50), 1.6, 1.1)
 		Fx.puff(at, 14)
 	end)
@@ -127,7 +127,7 @@ local function finish(char: Model, hum: Humanoid, root: BasePart, landed: boolea
 		root.AssemblyLinearVelocity = Vector3.new(0, -50, 0)
 		Shake.add(0.3)
 		Fx.puff(root.Position - Vector3.new(0, 2.6, 0), 18)
-		Audio.play("Land", { volume = 1 })
+		Audio.play("pouso", { volume = 1, pitch = 0.75 })
 	end
 	hum:ChangeState(Enum.HumanoidStateType.GettingUp)
 end
@@ -155,7 +155,7 @@ local function stepFlight()
 		char:SetAttribute("Voando", true)
 		Shake.add(0.7)
 		Shake.kick(26)
-		Audio.play("Fly", { volume = 0.7, pitch = 0.8, stopAfter = f.T })
+		Audio.play("voo", { volume = 0.8, pitch = math.clamp(1.1 / f.T, 0.45, 1) })
 		wind(root, f.T * 0.8)
 	end
 	if u >= 1 then
@@ -176,6 +176,9 @@ local MOOD: { [string]: { tint: Color3, sat: number, con: number, bri: number } 
 	quintal = { tint = Color3.new(1, 1, 1), sat = 0, con = 0, bri = 0 },
 	feira = { tint = Color3.fromRGB(255, 246, 228), sat = 0.1, con = 0.04, bri = 0.01 },
 	igarape = { tint = Color3.fromRGB(222, 255, 236), sat = 0.12, con = 0.05, bri = -0.02 },
+	mata = { tint = Color3.fromRGB(214, 244, 214), sat = 0.1, con = 0.08, bri = -0.05 },
+	serra = { tint = Color3.fromRGB(232, 228, 255), sat = 0, con = 0.09, bri = 0 },
+	milharal = { tint = Color3.fromRGB(255, 240, 206), sat = 0.1, con = 0.05, bri = 0.01 },
 	freezer = { tint = Color3.fromRGB(222, 240, 255), sat = -0.04, con = 0.06, bri = 0.02 },
 	sertao = { tint = Color3.fromRGB(255, 226, 196), sat = 0.06, con = 0.12, bri = 0 },
 	panelao = { tint = Color3.fromRGB(255, 212, 194), sat = 0.14, con = 0.1, bri = -0.03 },
@@ -232,11 +235,6 @@ function Voo.start()
 		place = now
 		local m = MOOD[now] or MOOD.quintal
 		TweenService:Create(cc, TweenInfo.new(1.6), { TintColor = m.tint, Saturation = m.sat, Contrast = m.con, Brightness = m.bri }):Play()
-		local i = Ilhas.get(now)
-		if i then
-			Fx.banner(i.name, `Cuidado: {i.danger}`, i.color, 3)
-			Audio.play("Stinger", { volume = 0.7 })
-		end
 		local cb = Voo.onPlace
 		if cb then
 			cb(now)

@@ -1,0 +1,417 @@
+--!strict
+-- Onde estou, que horas são e o que o céu está aprontando. Tudo num cantinho só:
+--   MAPINHA   redondo, em cima à direita. Você é a seta; pontinhos mostram ninho, gente, bacia e arco-íris
+--   RELÓGIO   a plaquinha presa embaixo dele: hora do mundo e desenho do tempo
+--   AVISO     quando começa um evento do céu, uma etiqueta desliza, conta o que aparece e se recolhe
+--   LUGAR     ao entrar numa região, o nome passa embaixo do relógio e some
+-- Tocar no mapinha abre o mapa grande com a hora, a previsão e a lista de eventos.
+-- O mapa é um desenho só (Formas "mapa"); aqui a gente apenas move a janela por cima dele.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Ceu = require(ReplicatedStorage.Shared.Ceu)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Continente = require(ReplicatedStorage.Shared.Continente)
+local Formas = require(ReplicatedStorage.Shared.Formas)
+local Ui = require(script.Parent.Parent.Lib.Ui)
+local Hud = require(script.Parent.Hud)
+local State = require(script.Parent.State)
+local Voo = require(script.Parent.Voo)
+
+local C = Config.Colors
+
+local Mapa = {}
+
+local IMAGE = 1024 -- pixels do desenho
+local WORLD = 2240 -- studs que ele cobre, com o centro do quintal no meio
+local SIZE = 104
+local VIEW = 560 -- studs que cabem no mapinha
+
+-- mundo → 0..1 no desenho (x para a direita, z para baixo)
+local function norm(p: Vector3): Vector2
+	return Vector2.new(p.X / WORLD + 0.5, p.Z / WORLD + 0.5)
+end
+Mapa.norm = norm
+
+local WEATHER: { [string]: string } = { limpo = "Céu limpo", vento = "Ventania", chuva = "Chuva", tempestade = "Temporal" }
+local function skyIcon(t: number): string
+	local w = Ceu.weather(t)
+	if w ~= "limpo" then
+		return Formas.icon(w)
+	end
+	return if Ceu.isNight(t) then Formas.icon(`lua_{Ceu.moon(t)}`) else Formas.icon("sol")
+end
+local function hourText(t: number): string
+	local h = Ceu.hour(t)
+	-- de 10 em 10 minutos: número que pula toda hora distrai
+	return string.format("%02d:%02d", math.floor(h) % 24, math.floor((h % 1) * 6) * 10)
+end
+function Mapa.placeName(id: string): string
+	local r = Continente.get(id)
+	return if r then r.name else "QUINTAL DA DONA CHICA"
+end
+
+------------------------------------------------------------------ peças
+local disc: ImageLabel
+local arrow: Frame
+local clockText: TextLabel
+local clockIcon: ImageLabel
+local tag: Frame -- etiqueta do evento
+local tagTitle: TextLabel
+local tagHint: TextLabel
+local tagIcon: ImageLabel
+local placeText: TextLabel
+type Dot = { f: Frame, at: () -> Vector3?, edge: boolean }
+local dots: { Dot } = {}
+
+local function dot(parent: Instance, color: Color3, size: number): Frame
+	local f: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundColor3 = color, Visible = false, ZIndex = 6, Parent = parent })
+	Ui.round(f)
+	Ui.stroke(f, C.Ink, 1.5)
+	return f
+end
+
+-- a seta: duas hastes em V. Aponta para onde o corpo olha
+local function buildArrow(parent: Instance, k: number): Frame
+	local a: Frame = Ui.new("Frame", { Name = "Voce", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(18 * k, 18 * k), BackgroundTransparency = 1, ZIndex = 9, Parent = parent })
+	for pass, c in { C.Ink, C.White } do
+		for _, r in { 32, -32 } do
+			local w: Frame = Ui.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0.5, (if r > 0 then -3.4 else 3.4) * k, 0.5, 0),
+				Size = UDim2.fromOffset((if pass == 1 then 8 else 4.6) * k, (if pass == 1 then 17 else 13.5) * k),
+				Rotation = r,
+				BackgroundColor3 = c,
+				ZIndex = 8 + pass,
+				Parent = a,
+			})
+			Ui.corner(w, 2)
+		end
+	end
+	return a
+end
+
+local function deckOf(): Vector3?
+	local nest = State.myNest()
+	local deck = nest and nest:FindFirstChild("Deck")
+	return if deck and deck:IsA("BasePart") then deck.Position else nil
+end
+local function spot(name: string): () -> Vector3?
+	return function()
+		local v = Workspace:GetAttribute(name)
+		return if typeof(v) == "Vector3" then v else nil
+	end
+end
+local function ringSpot(): Vector3?
+	local pad = ReplicatedStorage:GetAttribute("RingPad")
+	return if ReplicatedStorage:GetAttribute("RingPhase") == "call" and typeof(pad) == "Vector3" then pad else nil
+end
+local PINS: { { at: () -> Vector3?, color: Color3, size: number, name: string } } = {
+	{ at = deckOf, color = C.Egg, size = 11, name = "Seu ninho" },
+	{ at = ringSpot, color = C.Tomato, size = 11, name = "Rei da Bacia" },
+	{ at = spot("ArcoA"), color = Color3.fromRGB(255, 120, 190), size = 11, name = "Ponta do arco-íris" },
+	{ at = spot("ArcoB"), color = Color3.fromRGB(90, 200, 255), size = 11, name = "Outra ponta" },
+}
+
+local function build(root: Frame)
+	local holder: Frame = Ui.new("Frame", { Name = "Mapinha", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 6), Size = UDim2.fromOffset(SIZE, SIZE + 22), BackgroundTransparency = 1, Parent = root })
+	-- aro: tampa de panela esmaltada
+	local rim: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(SIZE, SIZE), BackgroundColor3 = C.Cream, ZIndex = 2, Parent = holder })
+	Ui.round(rim)
+	Ui.stroke(rim, C.Ink, 2)
+	disc = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -9, 1, -9), BackgroundColor3 = Color3.fromRGB(150, 206, 232), Image = Formas.icon("mapa"), ZIndex = 3, Parent = rim })
+	Ui.round(disc)
+	Ui.stroke(disc, C.Ink, 1.5)
+	for _, p in PINS do
+		table.insert(dots, { f = dot(disc, p.color, p.size), at = p.at, edge = true })
+	end
+	arrow = buildArrow(disc, 0.9)
+	local press: TextButton = Ui.new("TextButton", { Name = "AbrirMapa", Size = UDim2.fromOffset(SIZE, SIZE + 22), BackgroundTransparency = 1, Text = "", ZIndex = 12, Parent = holder })
+	press.Activated:Connect(function()
+		Mapa.open()
+	end)
+	-- relógio
+	local plate = Ui.sticker(holder, { size = UDim2.fromOffset(84, 26), position = UDim2.new(0.5, 0, 0, SIZE - 12), anchor = Vector2.new(0.5, 0), color = C.Ink, radius = 8, shadow = 0, zindex = 8 })
+	clockIcon = Ui.new("ImageLabel", { Position = UDim2.fromOffset(4, 1), Size = UDim2.fromOffset(24, 24), BackgroundTransparency = 1, Image = Formas.icon("sol"), ZIndex = 10, Parent = plate })
+	clockText = Ui.label(plate, { Position = UDim2.fromOffset(30, 0), Size = UDim2.new(1, -36, 1, 0), Text = "08:00", Font = Ui.Display, TextSize = 18, TextColor3 = C.Cream, ZIndex = 10 })
+	-- nome do lugar
+	placeText = Ui.label(root, { Name = "Lugar", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, SIZE + 26), Size = UDim2.fromOffset(230, 22), Text = "", Font = Ui.Display, TextSize = 18, TextColor3 = C.White, TextXAlignment = Enum.TextXAlignment.Right, TextTransparency = 1, ZIndex = 4 })
+	Ui.textStroke(placeText, C.Ink, 2)
+	-- etiqueta do evento, escondida atrás do mapinha
+	local th: Frame = Ui.new("Frame", { Name = "Evento", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -SIZE - 18, 0, 58), Size = UDim2.fromOffset(212, 42), BackgroundTransparency = 1, Visible = false, Parent = root })
+	tag = th
+	local tp = Ui.sticker(th, { size = UDim2.fromScale(1, 1), color = C.Ink, radius = 9, shadow = 0, zindex = 1 })
+	tagIcon = Ui.new("ImageLabel", { Position = UDim2.fromOffset(5, 4), Size = UDim2.fromOffset(34, 34), BackgroundTransparency = 1, ZIndex = 4, Parent = tp })
+	tagTitle = Ui.label(tp, { Position = UDim2.fromOffset(44, 3), Size = UDim2.new(1, -52, 0, 20), Text = "", Font = Ui.Display, TextSize = 17, TextColor3 = C.Egg, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(tagTitle, 17, 11)
+	tagHint = Ui.label(tp, { Position = UDim2.fromOffset(44, 21), Size = UDim2.new(1, -52, 0, 17), Text = "", Font = Ui.Body, TextSize = 12, TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(tagHint, 12, 9)
+end
+
+-- a gaveta do menu abre em cima deles: saem da frente
+function Mapa.hush(on: boolean)
+	placeText.Visible = not on
+	if on then
+		tag.Visible = false
+	end
+end
+
+------------------------------------------------------------------ avisos
+local EVENT_ICON: { [string]: string } = { noite = "lua", luar = "lua_0", chuva = "chuva", tempestade = "tempestade", arcoiris = "sol_noiva" }
+local tagTurn = 0
+function Mapa.announce(id: string)
+	local e = Ceu.Eventos[id]
+	if not e then
+		return
+	end
+	tagTurn += 1
+	local mine = tagTurn
+	tagTitle.Text = e.name
+	tagHint.Text = e.dica
+	tagIcon.Image = Formas.icon(EVENT_ICON[id] or "sol")
+	tag.Visible = true
+	tag.Position = UDim2.new(1, 40, 0, 58)
+	Ui.tween(tag, Ui.BOUNCY, { Position = UDim2.new(1, -SIZE - 18, 0, 58) })
+	Ui.sfx("aviso")
+	task.delay(6, function()
+		if tagTurn == mine then
+			Ui.tween(tag, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Position = UDim2.new(1, 240, 0, 58) })
+			task.wait(0.32)
+			if tagTurn == mine then
+				tag.Visible = false
+			end
+		end
+	end)
+end
+
+local placeTurn = 0
+function Mapa.showPlace(id: string)
+	placeTurn += 1
+	local mine = placeTurn
+	placeText.Text = Mapa.placeName(id)
+	Ui.tween(placeText, Ui.SMOOTH, { TextTransparency = 0 })
+	local st = placeText:FindFirstChildOfClass("UIStroke")
+	if st then
+		Ui.tween(st, Ui.SMOOTH, { Transparency = 0 })
+	end
+	task.delay(4, function()
+		if placeTurn == mine then
+			Ui.tween(placeText, Ui.SLOW, { TextTransparency = 1 })
+			if st then
+				Ui.tween(st, Ui.SLOW, { Transparency = 1 })
+			end
+		end
+	end)
+end
+
+------------------------------------------------------------------ mapa grande
+local panel: Ui.Panel?
+local bigMap: ImageLabel
+local bigArrow: Frame
+local bigDots: { Frame } = {}
+local people: { Frame } = {}
+local bigHour: TextLabel
+local bigSky: TextLabel
+local bigNext: TextLabel
+local bigIcon: ImageLabel
+type EventRow = { id: string, plate: Frame, state: TextLabel }
+local rows: { EventRow } = {}
+local EVENT_ORDER = { "noite", "luar", "chuva", "tempestade", "arcoiris" }
+
+local function buildPanel()
+	local p = Ui.panel("MAPA DO QUINTAL", Vector2.new(690, 420), C.Turquoise)
+	panel = p
+	local b = p.body
+	bigMap = Ui.new("ImageLabel", { Name = "Desenho", Position = UDim2.fromOffset(-6, -8), Size = UDim2.fromOffset(376, 376), BackgroundTransparency = 1, Image = Formas.icon("mapa"), ZIndex = 8, Parent = b })
+	-- nome de cada região no lugar dela
+	for i, r in Continente.List do
+		local a = math.rad((i - 1) * 45 + 22.5)
+		local l = Ui.label(bigMap, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + math.cos(a) * 0.33, 0.5 + math.sin(a) * 0.33), Size = UDim2.fromOffset(92, 32), Text = r.name, TextWrapped = true, Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 10 })
+		Ui.textStroke(l, C.Ink, 2)
+	end
+	for i, pin in PINS do
+		bigDots[i] = dot(bigMap, pin.color, 13)
+		bigDots[i].ZIndex = 12
+	end
+	for i = 1, 11 do
+		people[i] = dot(bigMap, C.White, 8)
+		people[i].ZIndex = 11
+	end
+	bigArrow = buildArrow(bigMap, 1.2)
+	bigArrow.ZIndex = 14
+	-- coluna da direita: agora, depois e o que o céu traz
+	local x = 384
+	local now = Ui.sticker(b, { size = UDim2.new(1, -x, 0, 82), position = UDim2.fromOffset(x, -4), color = C.Ink, radius = 9, shadow = 0, zindex = 8 })
+	bigIcon = Ui.new("ImageLabel", { Position = UDim2.fromOffset(8, 9), Size = UDim2.fromOffset(64, 64), BackgroundTransparency = 1, ZIndex = 10, Parent = now })
+	bigHour = Ui.label(now, { Position = UDim2.fromOffset(82, 6), Size = UDim2.new(1, -90, 0, 36), Text = "", Font = Ui.Display, TextSize = 34, TextColor3 = C.Egg, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 10 })
+	bigSky = Ui.label(now, { Position = UDim2.fromOffset(82, 41), Size = UDim2.new(1, -90, 0, 17), Text = "", Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 10 })
+	bigNext = Ui.label(now, { Position = UDim2.fromOffset(82, 58), Size = UDim2.new(1, -90, 0, 17), Text = "", Font = Ui.Body, TextSize = 13, TextColor3 = C.Paper, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 10 })
+	Ui.fit(bigSky, 14, 10)
+	Ui.fit(bigNext, 13, 9)
+	for i, id in EVENT_ORDER do
+		local e = Ceu.Eventos[id]
+		local row = Ui.sticker(b, { size = UDim2.new(1, -x, 0, 46), position = UDim2.fromOffset(x, 34 + i * 52), color = C.Paper, radius = 8, shadow = 0, zindex = 8 })
+		Ui.new("ImageLabel", { Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(34, 34), BackgroundTransparency = 1, Image = Formas.icon(EVENT_ICON[id]), ZIndex = 10, Parent = row })
+		local n = Ui.label(row, { Position = UDim2.fromOffset(46, 4), Size = UDim2.new(1, -116, 0, 20), Text = e.name, Font = Ui.Display, TextSize = 16, TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 10 })
+		Ui.fit(n, 16, 10)
+		local d = Ui.label(row, { Position = UDim2.fromOffset(46, 23), Size = UDim2.new(1, -54, 0, 18), Text = e.dica, Font = Ui.Body, TextSize = 12, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 10 })
+		Ui.fit(d, 12, 9)
+		local st = Ui.label(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 4), Size = UDim2.fromOffset(64, 20), Text = "", Font = Ui.Display, TextSize = 15, TextColor3 = C.GrassDeep, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 10 })
+		rows[i] = { id = id, plate = row, state = st }
+	end
+end
+
+-- segundos até o evento, ou nil quando ele depende de sorte
+local function waitFor(id: string, t: number): number?
+	if id == "chuva" then
+		return math.min(Ceu.untilWeather(t, "chuva"), Ceu.untilWeather(t, "tempestade"))
+	elseif id == "tempestade" then
+		return Ceu.untilWeather(t, "tempestade")
+	elseif id == "noite" or id == "luar" then
+		local s = 0
+		while s < Ceu.DAY do
+			if Ceu.eventsNow(t + s)[id] then
+				return s
+			end
+			s += 6
+		end
+	elseif id == "arcoiris" then
+		local s = 0
+		while s < Ceu.SLOT * 6 do
+			if Ceu.eventsNow(t + s).arcoiris then
+				return s
+			end
+			s += 10
+		end
+	end
+	return nil
+end
+
+local slowRows = 0
+local function refreshBig(t: number, dt: number)
+	local _, _, root = State.character()
+	if root then
+		local n = norm(root.Position)
+		bigArrow.Position = UDim2.fromScale(n.X, n.Y)
+		local look = root.CFrame.LookVector
+		bigArrow.Rotation = math.deg(math.atan2(look.X, -look.Z))
+	end
+	for i, pin in PINS do
+		local at = pin.at()
+		bigDots[i].Visible = at ~= nil
+		if at then
+			local n = norm(at)
+			bigDots[i].Position = UDim2.fromScale(n.X, n.Y)
+		end
+	end
+	slowRows -= dt
+	if slowRows > 0 then
+		return
+	end
+	slowRows = 0.5
+	local k = 0
+	for _, p in Players:GetPlayers() do
+		local r = p ~= Players.LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if r and r:IsA("BasePart") and k < #people then
+			k += 1
+			local n = norm(r.Position)
+			people[k].Position = UDim2.fromScale(n.X, n.Y)
+			people[k].Visible = true
+		end
+	end
+	for i = k + 1, #people do
+		people[i].Visible = false
+	end
+	local w, left, nxt = Ceu.weather(t)
+	bigIcon.Image = skyIcon(t)
+	bigHour.Text = hourText(t)
+	bigSky.Text = if Ceu.wedding(t) then "Chuva com sol: casamento de viúva!" else `{WEATHER[w]} · {if Ceu.isNight(t) then "amanhece" else "anoitece"} em {Ui.clock(Ceu.untilTurn(t))}`
+	bigNext.Text = `Depois: {string.lower(WEATHER[nxt])}, em {Ui.clock(left)}`
+	local on = Ceu.eventsNow(t)
+	for _, r in rows do
+		local active = on[r.id] == true
+		r.plate.BackgroundColor3 = if active then C.Egg else C.Paper
+		local s = if active then 0 else waitFor(r.id, t)
+		r.state.Text = if active then "AGORA!" elseif s then Ui.clock(s) else "…"
+		r.state.TextColor3 = if active then C.TomatoDeep else C.InkSoft
+	end
+end
+
+function Mapa.open()
+	if not panel then
+		buildPanel()
+	end
+	if panel then
+		slowRows = 0
+		refreshBig(Ceu.now(), 1)
+		Ui.openModal(panel)
+	end
+end
+
+------------------------------------------------------------------ a cada quadro
+local slow = 0
+local was: { [string]: boolean }? = nil
+local function frame(dt: number)
+	local _, _, root = State.character()
+	local cam = Workspace.CurrentCamera
+	local me = if root then root.Position elseif cam then cam.Focus.Position else Vector3.zero
+	-- a janela do mapinha para na beirada do desenho; aí quem anda é a seta
+	local half = VIEW / WORLD / 2
+	local n = norm(me)
+	local cx, cy = math.clamp(n.X, half, 1 - half), math.clamp(n.Y, half, 1 - half)
+	disc.ImageRectOffset = Vector2.new((cx - half) * IMAGE, (cy - half) * IMAGE)
+	disc.ImageRectSize = Vector2.one * (half * 2 * IMAGE)
+	arrow.Position = UDim2.fromScale(0.5 + (n.X - cx) / half / 2, 0.5 + (n.Y - cy) / half / 2)
+	if root then
+		local look = root.CFrame.LookVector
+		arrow.Rotation = math.deg(math.atan2(look.X, -look.Z))
+	end
+	for _, d in dots do
+		local at = d.at()
+		d.f.Visible = at ~= nil
+		if at then
+			local q = norm(at)
+			local v = Vector2.new(q.X - cx, q.Y - cy) / half / 2
+			if v.Magnitude > 0.46 then
+				v = v.Unit * 0.46 -- longe: encosta no aro e vira bússola
+			end
+			d.f.Position = UDim2.fromScale(0.5 + v.X, 0.5 + v.Y)
+		end
+	end
+	local t = Ceu.now()
+	if panel and Ui.isOpen(panel) then
+		refreshBig(t, dt)
+	end
+	slow -= dt
+	if slow > 0 then
+		return
+	end
+	slow = 0.5
+	clockText.Text = hourText(t)
+	clockIcon.Image = skyIcon(t)
+	local on = Ceu.eventsNow(t)
+	local before = was
+	if before then
+		for _, id in EVENT_ORDER do
+			if on[id] and not before[id] then
+				Mapa.announce(id)
+			end
+		end
+	end
+	was = on
+end
+Mapa._frame = frame
+
+function Mapa.init()
+	build(Hud.screen().root)
+	Hud.onDrawer = Mapa.hush
+end
+
+function Mapa.start()
+	Voo.onPlace = Mapa.showPlace
+	Ui.renderStep():Connect(frame)
+end
+
+return Mapa

@@ -111,7 +111,7 @@ function Combat.punch()
 	end
 	local heavy = combo >= 2 and t - lastHit <= P.ComboWindow
 	Animate.punch(char, heavy)
-	Audio.play("Swing", { pitch = if heavy then 0.8 else 1.1, vary = 0.08 })
+	Audio.play(if heavy then "golpeforte" else "golpe", { volume = 0.8, vary = 0.1 })
 	Hud.punchFeedback()
 	Net.event("Punch"):FireServer(root.CFrame.LookVector)
 end
@@ -239,7 +239,7 @@ local function onRagdoll(velocity: unknown, duration: unknown)
 	root.AssemblyAngularVelocity = Vector3.new(math.random() * 14 - 7, math.random() * 8 - 4, math.random() * 14 - 7)
 	Shake.add(math.clamp(velocity.Magnitude / 160, 0.25, 0.8))
 	Shake.kick(8)
-	Audio.play("FlyUp", { pitch = 1.1, stopAfter = math.min(duration, 1.4) })
+	Audio.play("cai", { volume = 0.9, pitch = 0.6, stopAfter = math.min(duration, 1.4) })
 	local token = ragdollUntil
 	task.delay(duration, function()
 		if ragdollUntil ~= token then

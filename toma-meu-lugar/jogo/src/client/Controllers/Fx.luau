@@ -309,6 +309,7 @@ local function screenPoint(at: Vector3): Vector2?
 	return Vector2.new(p.X, p.Y)
 end
 
+local coinStep = 0
 local function coinsToCounter(fromScreen: Vector2, count: number)
 	local layer = overlay.root
 	local target = Hud.counterCenter("coins")
@@ -337,8 +338,9 @@ local function coinsToCounter(fromScreen: Vector2, count: number)
 				if u >= 1 then
 					conn:Disconnect()
 					c:Destroy()
-					if i % 3 == 1 then
-						Audio.play("Coin", { volume = 0.5, pitch = 1 + i * 0.03 })
+					if i % 2 == 1 then -- cada moeda sobe um degrau da escala
+						coinStep = coinStep % 10 + 1
+						Audio.play(`moeda{coinStep}`, { volume = 0.6, vary = 0 })
 					end
 				end
 			end)
@@ -381,7 +383,7 @@ function Fx.boom(at: Vector3, color: Color3)
 	ring(at - Vector3.new(0, 1.4, 0), color, 2, 16, 0.4, 0.3)
 	dust(at, 8)
 	Fx.shapes(at, "chama", color, 6, Color3.fromRGB(255, 220, 110))
-	Audio.at("Cannon", at, { volume = 0.5, pitch = 1.1 }, 130)
+	Audio.at("bate_borracha", at, { volume = 0.9 }, 130)
 	if k > 0 then
 		Shake.add(0.16 * k)
 	end
@@ -465,7 +467,7 @@ local function showReveal(id: string, rarity: string, first: boolean)
 		ss.Scale = 3
 		task.delay(0.5, function()
 			Ui.tween(ss, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
-			Audio.play("Sparkle")
+			Audio.play("carta", { volume = 0.8 })
 		end)
 	end
 	-- entrada: vem de baixo girando
@@ -606,8 +608,7 @@ local function onLaunch(d: { [string]: any })
 		light = 0,
 		transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) }),
 	})
-	Audio.at("Launch", from, { volume = 0.9 }, 260)
-	Audio.at("Cannon", from, { volume = 0.5, pitch = 1.3 }, 220)
+	Audio.at("canhao", from, { volume = 1 }, 260)
 	-- alvo no chão encolhendo até o pouso
 	local target = fxPart(Vector3.new(0.12, 12, 12), CFrame.new(to + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90)), color, Enum.Material.Neon, Enum.PartType.Cylinder)
 	target.Transparency = 0.55
@@ -640,7 +641,7 @@ local function onLaunch(d: { [string]: any })
 	trail.FaceCamera = true
 	trail.WidthScale = NumberSequence.new(1, 0)
 	trail.Parent = trailHost
-	local whistle = Audio.on("Fly", trailHost, { volume = 0.35, pitch = 1.4, stopAfter = t })
+	local whistle = Audio.on("cai", trailHost, { volume = 0.5, pitch = math.clamp(0.55 / t, 0.4, 1.2), stopAfter = t })
 	local apex = math.max(from.Y, to.Y) + 18 + (to - from).Magnitude * 0.18
 	local t0 = os.clock()
 	local spinAxis = Vector3.new(rng:NextNumber(-1, 1), 0.3, rng:NextNumber(-1, 1)).Unit
@@ -674,7 +675,7 @@ local function onLand(d: { [string]: any })
 	local color = rarityColor(rarity)
 	ring(at + Vector3.new(0, 0.2, 0), Color3.fromRGB(240, 226, 196), 2, 13, 0.45, 0.3, Enum.Material.SmoothPlastic)
 	dust(at, 10)
-	Audio.at("Land", at, { volume = 0.8 })
+	Audio.at("larga", at, { volume = 1, pitch = 0.75 })
 	local k = near(at, 60)
 	if k > 0 then
 		Shake.add(0.12 * k)
@@ -693,7 +694,7 @@ local function onLand(d: { [string]: any })
 		end)
 		Debris:AddItem(beam, life)
 		sparkles(at + Vector3.new(0, 2, 0), color, 20)
-		Audio.at("Sparkle", at, { volume = 1 }, 300)
+		Audio.at("estrela", at, { volume = 1 }, 300)
 		if rank >= 4 then
 			Fx.comic(at + Vector3.new(0, 4, 0), if rank >= 5 then "MÍTICO!" else "LENDÁRIO!", color, 1.3, 1.6)
 			Music.excite(14)
@@ -755,9 +756,10 @@ local function onPunch(d: { [string]: any })
 	flash(hitPos, C.White, 1, 5 + strength * 4, 0.16)
 	ring(Vector3.new(at.X, at.Y - 2.6, at.Z), C.Cream, 2, 10 + strength * 14, 0.4, 0.2)
 	sparkles(hitPos, if cruzado then C.Gold else C.Egg, if cruzado then 26 else 12)
-	Audio.at(if cruzado or strength > 0.6 then "PunchHeavy" else "Punch", at, { volume = 1, pitch = if cruzado then 0.85 else 1 })
+	Audio.at(if cruzado or strength > 0.6 then "socoforte" else "soco", at, { volume = 1, pitch = 1.12 - strength * 0.2, vary = 0.07 })
 	if d.kind == "bag" then
-		Audio.at("Bag", at, { volume = 0.8 })
+		Audio.at("bate_borracha", at, { volume = 0.8, vary = 0.08 })
+		Audio.at("forca", at, { volume = 0.6 })
 		floatNumber(at + Vector3.new(0, 2, 0), if cruzado then "+2 Força" else "+1 Força", C.Tomato, 0.8)
 	end
 	if mine then
@@ -775,13 +777,13 @@ local function onPunch(d: { [string]: any })
 		if d.victim ~= myId() then
 			local vr = rootOf(victimModel)
 			if vr then
-				Audio.on("Fly", vr, { volume = 0.5, stopAfter = 1.2 })
+				Audio.on("cai", vr, { volume = 0.8, pitch = 0.6 })
 			end
 		end
 	elseif d.kind == "gamba" then
-		Audio.at("Squeak", at, { volume = 1, pitch = 1.2 })
+		Audio.at("gamba_ai", at, { volume = 1 })
 	elseif d.kind == "espantalho" then
-		Audio.at("Bag", at, { volume = 0.9, pitch = 0.8 })
+		Audio.at("bate_palha", at, { volume = 1 })
 	end
 	if cruzado then
 		Music.excite(10)
@@ -838,10 +840,17 @@ local function onHatch(d: { [string]: any })
 	local rarity = if typeof(d.rarity) == "string" then d.rarity else "comum"
 	local color = rarityColor(rarity)
 	local rank = rarityRank(rarity)
-	Audio.at("Crack", at, { volume = 1 })
+	Audio.at("trinca3", at, { volume = 1, pitch = 0.85 })
 	task.delay(0.08, function()
-		Audio.at(if rank >= 4 then "HatchBig" else "Hatch", at, { volume = 0.9 }, 200)
+		-- cada raridade nasce com a sua música; quanto mais rara, mais longe se ouve
+		Audio.at(if Audio.has("nasce_" .. rarity) then "nasce_" .. rarity else "nasce_comum", at, { volume = 0.9, vary = 0 }, 90 + rank * 50)
 	end)
+	if typeof(d.id) == "string" then
+		local id = d.id
+		task.delay(0.55, function()
+			Audio.voice(id, 2, at, 0.9) -- a primeira coisa que ele faz na vida é dar a voz
+		end)
+	end
 	flash(at + Vector3.new(0, 2, 0), color, 2, 9, 0.35)
 	ring(at + Vector3.new(0, 0.3, 0), color, 2, 12, 0.5, 0.3)
 	shellBurst(at, color)
@@ -886,7 +895,11 @@ end
 local function onAlarm(d: { [string]: any })
 	local pos = nestPos(d.nest)
 	if pos then
-		Audio.at("Alarm", pos + Vector3.new(0, 4, 0), { volume = 0.9, stopAfter = 2.2 }, 220)
+		for i = 0, 1 do
+			task.delay(i * 0.95, function()
+				Audio.at("sirene", pos + Vector3.new(0, 4, 0), { volume = 0.9, vary = 0 }, 220)
+			end)
+		end
 		Fx.comic(pos + Vector3.new(0, 9, 0), "LADRÃO!", C.Tomato, 1.4, 1.6)
 	end
 	if d.victim == myId() then
@@ -900,7 +913,7 @@ end
 local function onLock(d: { [string]: any })
 	local pos = nestPos(d.nest)
 	if pos then
-		Audio.at("Lock", pos, { volume = 1 })
+		Audio.at("tranca", pos, { volume = 1 })
 		Fx.comic(pos + Vector3.new(0, 8, 0), "TRANCADO!", C.Turquoise, 1.1, 1.2)
 		ring(pos + Vector3.new(0, 1, 0), C.Turquoise, 6, 46, 0.6, 0.4)
 	end
@@ -914,7 +927,7 @@ local function onCollect(d: { [string]: any })
 		return
 	end
 	local at = piggy.Position + Vector3.new(0, 3, 0)
-	Audio.at("Coins", at, { volume = 1 })
+	Audio.at("saco", at, { volume = 1 })
 	chunks(at, math.clamp(math.floor((d.amount or 0) / 40), 4, 18), { C.Gold, C.Egg }, Vector3.new(0.9, 0.9, 0.2), 20, 1.4, Enum.PartType.Cylinder)
 	sparkles(at, C.Gold, 10)
 	if typeof(d.nest) == "number" then
@@ -937,7 +950,6 @@ local function onCoins(d: { [string]: any })
 			coinsToCounter(sp, math.clamp(math.floor(math.log10(amount + 1) * 4), 3, 14))
 		end
 	end
-	Audio.play("Cash", { volume = 0.6 })
 end
 
 local lastForcePop = 0
@@ -964,13 +976,13 @@ local function onGamba(kind: string, d: { [string]: any })
 	end
 	if kind == "gambaIn" then
 		dust(at, 12, Color3.fromRGB(150, 150, 160))
-		Audio.at("Squeak", at, { volume = 0.9 })
+		Audio.at("gamba", at, { volume = 0.9 })
 		Fx.comic(at + Vector3.new(0, 4, 0), "GAMBÁ!", C.Lilac, 0.9, 1)
 	elseif kind == "gambaGrab" then
-		Audio.at("Toy", at, { volume = 1 })
+		Audio.at("gamba_ri", at, { volume = 1 })
 		Fx.comic(at + Vector3.new(0, 4, 0), "PEGUEI!", C.Lilac, 0.8, 0.9)
 	elseif kind == "gambaLeap" then
-		Audio.at("FlyUp", at, { volume = 0.8, pitch = 0.9 })
+		Audio.at("pulo2", at, { volume = 0.8 })
 		Fx.comic(at + Vector3.new(0, 4, 0), if d.egg then "TCHAU, OVO!" else "FUI!", C.Lilac, 0.9, 1.1)
 	end
 end
@@ -980,7 +992,7 @@ local function onSell(d: { [string]: any })
 	if typeof(at) ~= "Vector3" then
 		return
 	end
-	Audio.at("Cash", at, { volume = 1 })
+	Audio.at("vende", at, { volume = 1 })
 	dust(at, 14, C.Cream)
 	chunks(at + Vector3.new(0, 1, 0), 10, { C.Gold, C.Egg }, Vector3.new(0.8, 0.8, 0.2), 18, 1.3, Enum.PartType.Cylinder)
 	Fx.comic(at + Vector3.new(0, 4, 0), "VENDIDO!", C.GrassDeep, 1, 1)
@@ -997,7 +1009,7 @@ local function onReturned(d: { [string]: any })
 	tween(orb, 0.9, { CFrame = CFrame.new(to + Vector3.new(0, 2, 0)) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 	task.delay(0.9, function()
 		sparkles(to + Vector3.new(0, 1.5, 0), color, 12)
-		Audio.at("Sparkle", to, { volume = 0.6 })
+		Audio.at("ninho", to, { volume = 0.8 })
 		orb:Destroy()
 	end)
 end
@@ -1006,7 +1018,7 @@ local function onRain(d: { [string]: any })
 	local name = if typeof(d.name) == "string" then d.name else "alguém"
 	Fx.banner("CHUVA DE OVOS!", `Presente de {name} para o quintal inteiro`, C.Sky, 3)
 	Music.excite(30)
-	Audio.play("Stinger")
+	Audio.play("torcida", { volume = 0.9 })
 end
 
 local function onRebirth(d: { [string]: any })
@@ -1026,7 +1038,7 @@ local function onRebirth(d: { [string]: any })
 	if d.userId == myId() then
 		local n = if typeof(d.n) == "number" then d.n else 1
 		Fx.banner("RENASCEU!", `Agora tudo rende ×{1 + n * Config.Rebirth.MultPerRebirth}. Os Trecos continuam no ninho.`, C.Pink, 3.2)
-		Audio.play("HatchBig")
+		Audio.play("renasce", { volume = 1, vary = 0 })
 		Music.duck(2.5)
 		Music.excite(12)
 		Shake.add(0.3)
@@ -1042,13 +1054,13 @@ local PET_WORD: { [string]: string } = {
 	mula = "RIIINCH!", curupira = "PÉ PRA TRÁS!", boitata = "TÁ QUENTINHO",
 }
 local DANGER_WORD: { [string]: string } = {
-	melancia = "PLOFT!", piranha = "NHAC!", gelo = "ESCORREGOU!", redemoinho = "VUUUSH!", feijao = "QUENTE!", caldo = "TÁ FERVENDO!",
+	melancia = "PLOFT!", piranha = "NHAC!", gelo = "ESCORREGOU!", redemoinho = "VUUUSH!", feijao = "QUENTE!", caldo = "TÁ FERVENDO!", raio = "CABRUUUM!",
 }
 local myPlace = { at = Vector3.zero, t = -10 }
 
 Vida.onLand = function(b, pos)
 	local color = rarityColor(b.model:GetAttribute("Rarity"))
-	Audio.at("Place", pos, { volume = 0.9 })
+	Audio.at(if b.state == "slot" then "ninho" else "larga", pos, { volume = 0.9 })
 	ring(pos + Vector3.new(0, 0.2, 0), color, 1, 8, 0.4, 0.2)
 	dust(pos, 5)
 	if b.state == "slot" then
@@ -1063,7 +1075,8 @@ end
 Vida.onCrack = function(b, stage)
 	local pos = b.core.Position
 	if stage > 0 and near(pos, 70) > 0 then
-		Audio.at("Crack", pos, { volume = 0.35 + stage * 0.15, pitch = 1.5 - stage * 0.15 })
+		Audio.at(`trinca{math.clamp(stage, 1, 3)}`, pos, { volume = 0.7 }, 80)
+		Audio.at("balanca", pos, { volume = 0.4 }, 60)
 		chunks(pos + Vector3.new(0, 2.4, 0), 1 + stage, { C.Cream }, Vector3.new(0.3, 0.1, 0.25), 10, 0.8)
 	end
 end
@@ -1083,6 +1096,103 @@ Vida.onStep = function(b, pos)
 		})
 	end
 end
+
+-- cada mania solta o que é dela: {desenho, cor, quantas, altura}
+local MANIA: { [string]: { [string]: { f: string, c: Color3, n: number, y: number, c2: Color3?, som: string?, tom: number? } } } = {
+	coxinha = { tantrum = { f = "fumaca", c = Color3.fromRGB(255, 120, 90), n = 7, y = 4.4 } },
+	galinha = { peck = { f = "semente", c = Color3.fromRGB(240, 200, 90), n = 6, y = 0.6 } },
+	orelhao = { gossip = { f = "nota", c = Color3.fromRGB(255, 150, 60), n = 4, y = 4.6 } },
+	picole = { shiver = { f = "floco", c = Color3.fromRGB(190, 235, 255), n = 6, y = 4 }, melt = { f = "gota", c = Color3.fromRGB(255, 190, 90), n = 7, y = 1.6 } },
+	melancia = { laugh = { f = "semente", c = Color3.fromRGB(50, 40, 40), n = 8, y = 2.4 } },
+	panela = { boil = { f = "fumaca", c = Color3.new(1, 1, 1), n = 8, y = 4.2 } },
+	calhambeque = { boil = { f = "fumaca", c = Color3.fromRGB(180, 180, 186), n = 7, y = 1.4 } },
+	feijoada = { boil = { f = "fumaca", c = Color3.fromRGB(255, 236, 220), n = 9, y = 4.6 } },
+	capivara = { zen = { f = "bolha", c = Color3.fromRGB(190, 230, 255), n = 5, y = 4.2 } },
+	tucano = { dance = { f = "pena", c = Color3.fromRGB(90, 190, 255), n = 5, y = 3 } },
+	pastel = { sigh = { f = "vento", c = Color3.fromRGB(255, 246, 220), n = 4, y = 3 } },
+	piranha = { tantrum = { f = "gota", c = Color3.fromRGB(110, 190, 255), n = 8, y = 2.4 } },
+	mandacaru = { hug = { f = "coracao", c = Color3.fromRGB(255, 110, 150), n = 4, y = 4.4 } },
+	saci = { spin = { f = "vento", c = Color3.fromRGB(230, 210, 180), n = 9, y = 1.2 } },
+	boto = { dance = { f = "coracao", c = Color3.fromRGB(255, 130, 170), n = 5, y = 4 } },
+	caixadagua = { slosh = { f = "gota", c = Color3.fromRGB(90, 180, 255), n = 9, y = 4.4 } },
+	sanfona = { yawn = { f = "nota", c = Color3.fromRGB(255, 90, 80), n = 6, y = 3.6 } },
+	mula = { rear = { f = "chama", c = Color3.fromRGB(255, 150, 50), n = 9, y = 5.4 } },
+	curupira = { spin = { f = "folha", c = Color3.fromRGB(110, 200, 80), n = 9, y = 1.6 } },
+	boitata = { sway = { f = "chama", c = Color3.fromRGB(255, 190, 60), n = 6, y = 4.6 } },
+	chinelo = { loop = { f = "vento", c = Color3.new(1, 1, 1), n = 4, y = 3 } },
+	ventilador = { dizzy = { f = "vento", c = Color3.fromRGB(210, 236, 255), n = 8, y = 3.4 } },
+	brigadeiro = { stretch = { f = "semente", c = Color3.fromRGB(120, 70, 44), n = 6, y = 2.8 } },
+	paodequeijo = { stretch = { f = "fumaca", c = Color3.fromRGB(255, 240, 200), n = 4, y = 3 } },
+	potefeijao = { peek = { f = "estrela", c = Color3.fromRGB(255, 220, 120), n = 3, y = 4.4 } },
+	vagalume = { shy = { f = "brilho", c = Color3.fromRGB(220, 255, 110), n = 12, y = 2.6 } },
+	galocha = { puddle = { f = "gota", c = Color3.fromRGB(110, 190, 255), n = 12, y = 0.5 } },
+	morcego = { hang = { f = "gota", c = Color3.fromRGB(150, 170, 230), n = 6, y = 4.6 } },
+	frevo = { frevo = { f = "estrela", c = Color3.fromRGB(255, 210, 50), n = 8, y = 3, c2 = Color3.fromRGB(230, 50, 60) } },
+	gatochoque = {
+		zap = { f = "raio", c = Color3.fromRGB(255, 226, 60), n = 12, y = 3, c2 = Color3.fromRGB(110, 220, 255), som = "Zap" },
+		pounce = { f = "fumaca", c = Color3.fromRGB(226, 206, 170), n = 5, y = 0.3 },
+		purr = { f = "coracao", c = Color3.fromRGB(255, 226, 60), n = 5, y = 4.6 },
+	},
+	lua = { phase = { f = "estrela", c = Color3.fromRGB(255, 240, 190), n = 9, y = 3.4 } },
+	nuvem = { cry = { f = "gota", c = Color3.fromRGB(110, 190, 255), n = 12, y = 2 }, cheer = { f = "coracao", c = Color3.fromRGB(150, 210, 255), n = 6, y = 4 } },
+	galotempo = { crow = { f = "raio", c = Color3.fromRGB(255, 220, 60), n = 10, y = 5, c2 = Color3.fromRGB(255, 120, 190), som = "Galo" } },
+}
+local nextVoice = 0
+Vida.onMood = function(b: Vida.Being, mood: string)
+	local at = b.core.Position + Vida.offsetOf(b.model)
+	if near(at, 60) <= 0 then
+		return
+	end
+	-- a voz combina com o humor; soltos no quintal falam só de vez em quando, para não virar feira
+	if mood ~= "sleep" and mood ~= "shake" and (os.clock() > nextVoice or b.petBy) and (mood == "scared" or mood == "cry" or rng:NextNumber() < 0.4) then
+		nextVoice = os.clock() + rng:NextNumber(0.7, 2.2)
+		local sad = mood == "scared" or mood == "cry" or mood == "tantrum" or mood == "sigh"
+		Audio.voice(b.id, if sad then 3 elseif mood == "cheer" or mood == "dance" or mood == "laugh" then 2 else 1, at, 0.45)
+	end
+	if mood == "shake" then
+		Fx.shapes(at + Vector3.new(0, 2.6, 0), "gota", Color3.fromRGB(150, 205, 255), 14)
+		return
+	end
+	local mine = MANIA[b.id]
+	local m = mine and mine[mood]
+	if m then
+		task.delay(0.35, Fx.shapes, at + Vector3.new(0, m.y, 0), m.f, m.c, m.n, m.c2)
+		if m.som then
+			local som = m.som
+			task.delay(0.4, function()
+				Audio.at(som, at, { volume = 0.5 }, 70)
+			end)
+		end
+	end
+end
+
+-- o "z" sobe balançando e some
+Vida.onDoze = function(_b: Vida.Being, pos: Vector3)
+	if near(pos, 50) <= 0 then
+		return
+	end
+	local holder = fxPart(Vector3.one * 0.1, CFrame.new(pos + Vector3.new(0.9, 3.6, 0)), C.White)
+	holder.Transparency = 1
+	local bb: BillboardGui = Ui.new("BillboardGui", { Size = UDim2.fromScale(0.7, 0.9), LightInfluence = 0, Parent = holder })
+	local l = Ui.label(bb, { Size = UDim2.fromScale(1, 1), Text = "Z", Font = Ui.Comic, TextScaled = true, TextColor3 = Color3.fromRGB(214, 226, 255), Rotation = -14 })
+	Ui.tween(bb, TweenInfo.new(2.2, Enum.EasingStyle.Sine), { StudsOffset = Vector3.new(1.1, 2.6, 0), Size = UDim2.fromScale(1.5, 1.9) })
+	Ui.tween(l, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 1, true), { Rotation = 16 })
+	Ui.tween(l, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.4), { TextTransparency = 1 })
+	Debris:AddItem(holder, 2.4)
+end
+
+------------------------------------------------------------------ o que o céu manda
+local ARCO = {
+	Color3.fromRGB(236, 72, 72), Color3.fromRGB(248, 146, 56), Color3.fromRGB(252, 214, 74), Color3.fromRGB(104, 200, 96),
+	Color3.fromRGB(74, 170, 240), Color3.fromRGB(90, 104, 220), Color3.fromRGB(176, 98, 214),
+}
+local BROTA: { [string]: { f: string, c: Color3, c2: Color3, som: string, splash: boolean? } } = {
+	noite = { f = "brilho", c = Color3.fromRGB(214, 255, 110), c2 = Color3.fromRGB(120, 220, 120), som = "brota_luz" },
+	luar = { f = "estrela", c = Color3.fromRGB(255, 240, 186), c2 = Color3.fromRGB(196, 206, 255), som = "brota_luar" },
+	chuva = { f = "gota", c = Color3.fromRGB(110, 190, 255), c2 = Color3.fromRGB(230, 246, 255), som = "brota_poca", splash = true },
+	tempestade = { f = "raio", c = Color3.fromRGB(255, 226, 70), c2 = Color3.fromRGB(120, 220, 255), som = "brota_raio" },
+	arcoiris = { f = "coracao", c = Color3.fromRGB(255, 120, 170), c2 = Color3.fromRGB(110, 200, 255), som = "brota_arco" },
+}
 
 ------------------------------------------------------------------ roteador
 local handlers: { [string]: (d: { [string]: any }) -> () } = {
@@ -1106,7 +1216,7 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 				Animate.punch(c, false)
 				local r = rootOf(c)
 				if r then
-					Audio.at("Swing", r.Position, { volume = 0.7 })
+					Audio.at("golpe", r.Position, { volume = 0.7, vary = 0.1 }, 80)
 				end
 			end
 		end
@@ -1114,7 +1224,7 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 	drop = function(d)
 		if typeof(d.at) == "Vector3" then
 			dust(d.at, 6)
-			Audio.at("Place", d.at, { volume = 0.7, pitch = 0.8 })
+			Audio.at("larga", d.at, { volume = 0.9 })
 		end
 	end,
 	pick = function(d)
@@ -1123,7 +1233,7 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		if r then
 			-- o som é do instante em que as mãos encostam, não do botão
 			task.delay(Animate.PICK_CONTACT, function()
-				Audio.at("Pick", r.Position, { volume = 1 })
+				Audio.at("pega", r.Position, { volume = 0.9 }, 90)
 				dust(r.Position + r.CFrame.LookVector * 1.6 - Vector3.new(0, 2.6, 0), 5)
 			end)
 			if d.stolen then
@@ -1162,7 +1272,10 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		for i = 0, 2 do
 			task.delay(0.25 + i * 0.4, Fx.shapes, at + Vector3.new(0, 3.4, 0), "coracao", Color3.fromRGB(255, 90, 130), 3, Color3.fromRGB(255, 170, 190))
 		end
-		Audio.at("Toy", at, { volume = 0.5, pitch = 1.3 + rng:NextNumber(-0.15, 0.25) })
+		Audio.at("carinho", at, { volume = 0.6 }, 70)
+		task.delay(0.35, function()
+			Audio.voice(tostring(d.id), 2, at, 0.9)
+		end)
 		local word = PET_WORD[tostring(d.id)] or "♥"
 		task.delay(0.3, Fx.comic, at + Vector3.new(0, 6.4, 0), word, C.Pink, 0.75, 1.2)
 	end,
@@ -1173,7 +1286,13 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		local word = DANGER_WORD[tostring(d.kind)] or "OPA!"
 		Fx.comic(d.at + Vector3.new(0, 4, 0), word, C.Tomato, 1.3, 1.1)
 		flash(d.at, C.White, 2, 7, 0.16)
-		Audio.at("PunchHeavy", d.at, { volume = 0.9 })
+		if d.kind == "raio" then
+			Fx.shapes(d.at + Vector3.new(0, 2, 0), "raio", Color3.fromRGB(255, 230, 90), 14, Color3.fromRGB(130, 220, 255))
+			Audio.at("bate_metal", d.at, { volume = 0.8, pitch = 0.8 })
+		else
+			local hitSound: { [string]: string } = { melancia = "bate_fruta", piranha = "brota_poca", gelo = "bate_vidro", redemoinho = "voo", feijao = "bate_pedra", caldo = "brota_poca" }
+			Audio.at(hitSound[tostring(d.kind)] or "socoforte", d.at, { volume = 0.9 })
+		end
 		if d.kind == "piranha" or d.kind == "caldo" then
 			Fx.splash(d.at, 1.4)
 		end
@@ -1181,21 +1300,32 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 	sprout = function(d)
 		if typeof(d.at) == "Vector3" and near(d.at, 150) > 0 then
 			local o = Ovos.get(tostring(d.id))
-			dust(d.at, 8)
-			sparkles(d.at + Vector3.new(0, 1.5, 0), rarityColor(if o then o.rarity else "comum"), 10)
-			Audio.at("Pick", d.at, { volume = 0.6, pitch = 0.7 })
+			local ev = BROTA[tostring(d.evento)]
+			if ev then
+				-- cada ovo de evento chega do seu jeito: o da chuva espirra, o da lua desce em estrelas…
+				Fx.shapes(d.at + Vector3.new(0, 1.5, 0), ev.f, ev.c, 14, ev.c2)
+				ring(d.at + Vector3.new(0, 0.2, 0), ev.c, 1, 12, 0.7, 0.2)
+				if ev.splash then
+					Fx.splash(d.at, 1.1)
+				end
+				Audio.at(ev.som, d.at, { volume = 0.9, vary = 0 }, 150)
+			else
+				dust(d.at, 8)
+				sparkles(d.at + Vector3.new(0, 1.5, 0), rarityColor(if o then o.rarity else "comum"), 10)
+				Audio.at("brota", d.at, { volume = 0.7 }, 110)
+			end
 		end
 	end,
 	island = function(d)
 		if d.userId == myId() then
 			Fx.banner("CAMINHO ABERTO!", `{tostring(d.name)} agora é sua para sempre`, C.Turquoise, 2.6)
-			Audio.play("Purchase")
+			Audio.play("portal_abre", { volume = 1 })
 		end
 	end,
 	unlock = function(d)
 		local pos = nestPos(d.nest)
 		if pos then
-			Audio.at("Unlock", pos, { volume = 0.8 })
+			Audio.at("destranca", pos, { volume = 0.9 })
 		end
 	end,
 	poof = function(d)
@@ -1208,7 +1338,7 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		Hud.missionDone(tostring(d.text or ""), tonumber(d.coins) or 0, tonumber(d.force) or 0)
 	end,
 	bought = function(d)
-		Audio.play("Purchase")
+		Audio.play("gasta", { volume = 1 })
 		local _, _, root = State.character()
 		if root then
 			chunks(root.Position + Vector3.new(0, 4, 0), 24, CONFETTI, Vector3.new(0.35, 0.05, 0.25), 26, 2)
@@ -1220,6 +1350,29 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		Hud.toast(`{tostring(d.name or "Item")} é seu!`, C.Grass)
 	end,
 }
+handlers.arcoiris = function(d)
+	if typeof(d.at) ~= "Vector3" then
+		return
+	end
+	-- moedas saltam em sete cores, uma faixa do arco de cada vez
+	for i, c in ARCO do
+		task.delay(i * 0.07, function()
+			ring(d.at + Vector3.new(0, 0.3 + i * 0.7, 0), c, 2, 18 - i, 0.6, 0.35)
+			chunks(d.at + Vector3.new(0, 2, 0), 3, { c, C.Gold }, Vector3.new(0.8, 0.8, 0.2), 24, 1.6, Enum.PartType.Cylinder)
+		end)
+	end
+	local mine = d.userId == myId()
+	Audio.at(if d.both then "travessia" else "ponta_arco", d.at, { volume = 1, vary = 0 }, 200)
+	if mine then
+		if d.both then
+			Fx.banner("ATRAVESSOU O ARCO-ÍRIS!", `De uma ponta à outra: +{tostring(d.coins)} moedas`, C.Pink, 3)
+			Music.excite(10)
+		else
+			Hud.toast(`Ponta do arco-íris! +{tostring(d.coins)}. Corre até a outra antes que ele suma!`, C.Gold)
+		end
+	end
+end
+
 -- outros controladores (Voo, Mundo) registram o que é deles
 function Fx.on(kind: string, f: (d: { [string]: any }) -> ())
 	handlers[kind] = f

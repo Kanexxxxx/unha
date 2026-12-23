@@ -69,6 +69,9 @@ export type Rig = {
 
 local rigs: { [Model]: Rig } = {}
 
+-- o pé encostou: (boneco, lado, velocidade). Passos ouve isto.
+Animate.onStep = nil :: ((Model, number, number) -> ())?
+
 local NAMES = {
 	RightShoulder = true, LeftShoulder = true, RightElbow = true, LeftElbow = true, RightWrist = true, LeftWrist = true,
 	Waist = true, Neck = true, Root = true, RightHip = true, LeftHip = true, RightKnee = true, LeftKnee = true,
@@ -313,7 +316,12 @@ local function stepRig(rig: Rig, now: number, dt: number)
 	end
 	local v = (root :: BasePart).AssemblyLinearVelocity
 	local speed = Vector3.new(v.X, 0, v.Z).Magnitude
+	local foot = math.floor(rig.phase / math.pi)
 	rig.phase += math.min(speed, 40) * dt * 0.62
+	local now2 = math.floor(rig.phase / math.pi)
+	if now2 ~= foot and speed > 3 and Animate.onStep then
+		Animate.onStep(model, if now2 % 2 == 0 then 1 else -1, speed)
+	end
 
 	local pickT = now - rig.pickAt
 	local tossT = now - rig.tossAt

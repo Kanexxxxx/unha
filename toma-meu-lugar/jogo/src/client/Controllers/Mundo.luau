@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Ceu = require(ReplicatedStorage.Shared.Ceu)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Perigos = require(ReplicatedStorage.Shared.Perigos)
 local Relevo = require(ReplicatedStorage.Shared.Relevo)
@@ -138,7 +139,7 @@ local function drawHazards(eye: Vector3)
 			pr.part.CFrame = CFrame.new(w) * frame.Rotation * CFrame.Angles(-pr.roll, 0, 0)
 			pr.part.Transparency = if d.live then 0 else 1
 			if pr.was ~= d.live and d.live then
-				Audio.at("Bag", w, { volume = 0.7, pitch = 0.6 }, 90)
+				Audio.at("bate_fruta", w, { volume = 0.9, pitch = 0.7 }, 90)
 			end
 		elseif d.kind == "piranha" then
 			pr.part.Transparency = if d.live then 0 else 1
@@ -177,36 +178,143 @@ local function drawHazards(eye: Vector3)
 end
 
 ------------------------------------------------------------------ balanço
-type Bob = { part: BasePart, base: CFrame, kind: string, phase: number }
+type Bob = { part: BasePart, base: CFrame, kind: string, phase: number, foot: CFrame, gain: number }
+type Flag = { part: BasePart, base: CFrame, phase: number }
+type Spin = { part: BasePart, base: CFrame, speed: number, turn: number }
+type Lamp = { part: BasePart, light: Light?, flies: ParticleEmitter?, on: boolean }
 local bobs: { Bob } = {}
-local flags: { { part: BasePart, base: CFrame, phase: number } } = {}
+local flags: { Flag } = {}
+local spins: { Spin } = {}
+local lamps: { Lamp } = {}
+local scare: { part: BasePart, base: CFrame }? = nil
 local shakes: { [BasePart]: { base: CFrame, at: number } } = {}
+-- só quem está perto da câmera se mexe; a lista é refeita duas vezes por segundo
+local nearBobs: { Bob } = {}
+local nearFlags: { Flag } = {}
+local nearAt = 0
 
+local function lampOf(d: BasePart): Lamp
+	local light = d:FindFirstChildWhichIsA("Light", true)
+	local flies: ParticleEmitter? = nil
+	if d.Name == "potevagalume" then
+		local l = Instance.new("PointLight")
+		l.Color = Color3.fromRGB(206, 255, 110)
+		l.Range = 22
+		l.Brightness = 1.8
+		l.Parent = d
+		light = l
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = Formas.get("brilho")
+		e.Color = ColorSequence.new(Color3.fromRGB(214, 255, 120))
+		e.LightEmission = 1
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 0.7), NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(0.75, 0.7), NumberSequenceKeypoint.new(1, 0) })
+		e.Lifetime = NumberRange.new(2.4, 4)
+		e.Rate = 5
+		e.Speed = NumberRange.new(1, 2.4)
+		e.SpreadAngle = Vector2.new(180, 180)
+		e.Acceleration = Vector3.new(0, 0.5, 0)
+		e.Enabled = false
+		e.Parent = d
+		flies = e
+	end
+	if light then
+		light.Enabled = false
+	end
+	return { part = d, light = light, flies = flies, on = false }
+end
+
+local seen: { [Instance]: boolean } = {}
 local function collect(d: Instance)
-	if not d:IsA("BasePart") then
+	if not d:IsA("BasePart") or seen[d] then
 		return
 	end
 	local k = d:GetAttribute("Bob")
+	local g = d:GetAttribute("Gira")
 	if typeof(k) == "string" then
-		table.insert(bobs, { part = d, base = d.CFrame, kind = k, phase = (d.Position.X * 0.13 + d.Position.Z * 0.17) % 6.28 })
+		local cf = d.CFrame
+		-- planta alta e fina dobra mais que moita
+		local gain = math.clamp(d.Size.Y / math.max(2, math.max(d.Size.X, d.Size.Z)), 0.5, 1.5)
+		table.insert(bobs, { part = d, base = cf, kind = k, phase = cf.X * 0.045 + cf.Z * 0.03, foot = CFrame.new(cf.X, cf.Y - d.Size.Y / 2, cf.Z), gain = gain })
+	elseif typeof(g) == "number" then
+		table.insert(spins, { part = d, base = d.CFrame, speed = g, turn = 0 })
 	elseif d:GetAttribute("Bandeira") then
 		table.insert(flags, { part = d, base = d.CFrame, phase = (d.Position.X + d.Position.Z) * 0.35 })
+	elseif d:GetAttribute("Noite") then
+		table.insert(lamps, lampOf(d))
+	elseif d:GetAttribute("Espantalho") then
+		scare = { part = d, base = d.CFrame }
+	else
+		return
+	end
+	seen[d] = true
+end
+
+local function refreshNear(eye: Vector3)
+	table.clear(nearBobs)
+	table.clear(nearFlags)
+	for _, b in bobs do
+		if (b.base.Position - eye).Magnitude < 210 then
+			table.insert(nearBobs, b)
+		end
+	end
+	for _, f in flags do
+		if (f.base.Position - eye).Magnitude < 130 then
+			table.insert(nearFlags, f)
+		end
+	end
+	local dark = Ceu.dark(Ceu.now()) > 0.35
+	for _, l in lamps do
+		local on = dark and (l.part.Position - eye).Magnitude < 190
+		if on ~= l.on then
+			l.on = on
+			if l.light then
+				l.light.Enabled = on
+			end
+			if l.flies then
+				l.flies.Enabled = on
+			end
+		end
+	end
+	-- o espantalho só se mexe quando você NÃO está olhando
+	local e = scare
+	local cam = Workspace.CurrentCamera
+	if e and cam then
+		local to = eye - e.base.Position
+		if to.Magnitude < 170 then
+			local _, onScreen = cam:WorldToViewportPoint(e.base.Position)
+			if not onScreen then
+				local yaw = math.atan2(-to.X, -to.Z)
+				local _, now, _ = e.base:ToOrientation()
+				e.part.CFrame = CFrame.new(e.base.Position) * CFrame.Angles(0, yaw - now, 0) * e.base.Rotation
+			end
+		end
 	end
 end
 
+-- o vento atravessa o mapa em ondas: a rajada chega primeiro de um lado
+Mundo.wind = 0.25
 local frameNo = 0
-local function sway(t: number, eye: Vector3)
+local function sway(t: number, eye: Vector3, dt: number?)
 	frameNo += 1
-	for i, b in bobs do
-		local d = (b.base.Position - eye).Magnitude
-		if d > 240 or (d > 90 and (frameNo + i) % 3 ~= 0) then
+	if t - nearAt > 0.5 then
+		nearAt = t
+		Mundo.wind = Ceu.mix(Ceu.now()).vento
+		refreshNear(eye)
+	end
+	local w = Mundo.wind
+	local lean, shiver = 0.012 + 0.05 * w, 0.016 + 0.03 * w
+	for i, b in nearBobs do
+		local far = (b.base.Position - eye).Magnitude > 80
+		if far and (frameNo + i) % 3 ~= 0 then
 			continue
 		end
 		local p = b.phase
 		if b.kind == "folha" then
-			local foot = CFrame.new(b.base.X, b.base.Y - b.part.Size.Y / 2, b.base.Z)
-			local gust = math.sin(t * 0.9 + p) + 0.5 * math.sin(t * 2.3 + p * 2)
-			b.part.CFrame = foot * CFrame.Angles(gust * 0.022, 0, gust * 0.03) * foot:Inverse() * b.base
+			local gust = 0.5 + 0.5 * math.sin(t * (0.7 + 0.5 * w) - p)
+			gust *= gust
+			local fine = math.sin(t * (2.1 + 2.4 * w) + p * 7)
+			local a = (lean * gust + shiver * 0.5 * fine) * b.gain
+			b.part.CFrame = b.foot * CFrame.Angles(a * 0.6, 0, -a) * b.foot:ToObjectSpace(b.base)
 		elseif b.kind == "agua" then
 			b.part.CFrame = b.base * CFrame.new(0, math.sin(t * 1.2 + p) * 0.14, 0) * CFrame.Angles(math.sin(t * 0.9 + p) * 0.018, 0, math.cos(t * 1.1 + p) * 0.018)
 		else
@@ -214,10 +322,14 @@ local function sway(t: number, eye: Vector3)
 		end
 	end
 	if frameNo % 2 == 0 then
-		for _, f in flags do
-			if (f.base.Position - eye).Magnitude < 130 then
-				f.part.CFrame = f.base * CFrame.new(0, 1, 0) * CFrame.Angles(0, 0, math.sin(t * 4.2 + f.phase) * 0.34) * CFrame.new(0, -1, 0)
-			end
+		for _, f in nearFlags do
+			f.part.CFrame = f.base * CFrame.new(0, 1, 0) * CFrame.Angles(0, 0, math.sin(t * (3 + 4 * w) + f.phase) * (0.2 + 0.4 * w)) * CFrame.new(0, -1, 0)
+		end
+	end
+	for _, s in spins do
+		s.turn += (dt or 1 / 60) * s.speed * (0.25 + 2.4 * w)
+		if (s.base.Position - eye).Magnitude < 420 then
+			s.part.CFrame = s.base * CFrame.Angles(0, 0, s.turn)
 		end
 	end
 	for part, s in shakes do
@@ -234,6 +346,7 @@ local function sway(t: number, eye: Vector3)
 end
 
 ------------------------------------------------------------------ soco no cenário
+local OCO: { [string]: string } = { caixote = "bate_madeira", balanca = "bate_metal", pinguim = "bate_borracha", cubogelo = "bate_vidro", boicaveira = "bate_pedra", feijaozao = "bate_fruta" }
 local INSIDE: { [string]: string } = { caixote = "folha", balanca = "estrela", pinguim = "floco", cubogelo = "floco", boicaveira = "pena", feijaozao = "semente" }
 local function onProp(d: { [string]: any })
 	local inst = d.model :: any
@@ -248,7 +361,16 @@ local function onProp(d: { [string]: any })
 	end
 	local at = if typeof(d.at) == "Vector3" then d.at else m.Position
 	Fx.shapes(at + Vector3.new(0, 2, 0), INSIDE[m.Name] or "estrela", Color3.fromRGB(255, 214, 90), 9)
-	Audio.at("Bag", at, { volume = 0.9, pitch = 1.1 })
+	-- a coisa soa do que ela é feita
+	local mat = m.Material
+	local som = OCO[m.Name]
+		or (if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal then "bate_metal"
+			elseif mat == Enum.Material.Glass then "bate_vidro"
+			elseif mat == Enum.Material.Rock or mat == Enum.Material.Slate or mat == Enum.Material.Concrete or mat == Enum.Material.Brick then "bate_pedra"
+			elseif mat == Enum.Material.Grass or mat == Enum.Material.LeafyGrass then "bate_planta"
+			elseif mat == Enum.Material.Rubber or mat == Enum.Material.Plastic then "bate_borracha"
+			else "bate_madeira")
+	Audio.at(som, at, { volume = 0.95, vary = 0.08 })
 	Fx.comic(at + Vector3.new(0, 5, 0), if (d.coins or 0) > 0 then `+{math.floor(d.coins)}!` else "TOC!", Color3.fromRGB(250, 200, 50), 0.9, 0.8)
 end
 
@@ -264,14 +386,16 @@ function Mundo.init()
 end
 
 function Mundo.start()
-	local ilhas = Workspace:WaitForChild("Ilhas", 60)
-	if ilhas then
-		for _, d in ilhas:GetDescendants() do
-			collect(d)
+	for _, name in { "Ilhas", "Plantio" } do
+		local f = Workspace:WaitForChild(name, 60)
+		if f then
+			for _, d in f:GetDescendants() do
+				collect(d)
+			end
+			f.DescendantAdded:Connect(function(d)
+				task.defer(collect, d)
+			end)
 		end
-		ilhas.DescendantAdded:Connect(function(d)
-			task.defer(collect, d)
-		end)
 	end
 	local quintal = Workspace:WaitForChild("Quintal", 30)
 	if quintal then
@@ -281,11 +405,11 @@ function Mundo.start()
 			end
 		end
 	end
-	RunService.PreRender:Connect(function()
+	RunService.PreRender:Connect(function(dt)
 		local cam = Workspace.CurrentCamera
 		if cam then
 			local eye = cam.CFrame.Position
-			sway(os.clock(), eye)
+			sway(os.clock(), eye, dt)
 			drawHazards(eye)
 		end
 	end)

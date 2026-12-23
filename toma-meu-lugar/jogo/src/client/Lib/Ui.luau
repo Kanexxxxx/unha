@@ -498,7 +498,7 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 		if not isEnabled then
 			return
 		end
-		sfx(opt.sound or "Click")
+		sfx(opt.sound or "clique")
 		Ui.pop(root, 1.08)
 		local cb = opt.onClick
 		if cb then
@@ -697,7 +697,7 @@ function Ui.panel(title: string, size: Vector2, accent: Color3?, onClose: (() ->
 		textSize = 24,
 		radius = 23,
 		depth = 5,
-		sound = "Close",
+		sound = "None",
 		zindex = 12,
 		onClick = function()
 			Ui.closeModal()
@@ -719,7 +719,7 @@ function Ui.openModal(panel: Panel)
 		Ui.closeModal(true)
 	end
 	openModal = panel
-	sfx("Open")
+	sfx("abre")
 	local f = panel.frame
 	f.Visible = true
 	local s = Ui.scaleOf(f)
@@ -741,7 +741,7 @@ function Ui.closeModal(silent: boolean?)
 	end
 	openModal = nil
 	if not silent then
-		sfx("Close")
+		sfx("fecha")
 	end
 	local f = current.frame
 	local s = Ui.scaleOf(f)

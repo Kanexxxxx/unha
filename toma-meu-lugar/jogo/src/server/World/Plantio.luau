@@ -129,15 +129,44 @@ local function folder(id: string): Model
 	return f
 end
 
+-- estas deitam acompanhando a ladeira (senão uma ponta fica no ar)
+local LIES: { [string]: boolean } = { troncocogumelo = true, toraoca = true, cercapau = true, carrodeboi = true, fardofeno = true, caixote = true, frutas = true }
+
+-- assenta a peça: mede o chão nos quatro cantos da base. Quem deita gira junto com a ladeira;
+-- quem fica em pé afunda até o canto mais baixo encostar.
+local function seat(key_: string, x: number, z: number, yaw: number, rx: number, rz: number, tall: number): (Vector3, CFrame)
+	local g = ground(x, z)
+	local turn = CFrame.Angles(0, yaw, 0)
+	local function at(dx: number, dz: number): Vector3
+		local o = turn:VectorToWorldSpace(Vector3.new(dx, 0, dz))
+		return ground(x + o.X, z + o.Z)
+	end
+	local a, b, c, d = at(rx, 0), at(-rx, 0), at(0, rz), at(0, -rz)
+	if LIES[key_] then
+		local right, back = (a - b).Unit, (c - d).Unit
+		local up = back:Cross(right)
+		if up.Y > 0.6 then
+			local mid = (a.Y + b.Y + c.Y + d.Y) / 4
+			local y = math.min(g.Y, mid)
+			return Vector3.new(x, y, z), CFrame.fromMatrix(Vector3.zero, right, up.Unit, right:Cross(up).Unit)
+		end
+	end
+	local low = math.min(g.Y, a.Y, b.Y, c.Y, d.Y)
+	return Vector3.new(x, math.max(low, g.Y - tall * 0.3), z), turn
+end
+
 local function place(region: string, it: Item, x: number, z: number, k: number, yaw: number): BasePart?
 	local mp, cf = TrecoModels.meshClone("ilha_" .. it.key)
 	if not mp or not cf then
 		return nil
 	end
-	local g = ground(x, z)
-	local parent = folder(region)
-	local base = CFrame.new(g - Vector3.new(0, (it.sink or 0.12) * k, 0)) * CFrame.Angles(0, yaw, 0)
 	mp.Size *= k
+	local parent = folder(region)
+	local t = it.trunk
+	local rx = if t then t[1] * 1.5 * k else mp.Size.X * 0.36
+	local rz = if t then t[1] * 1.5 * k else mp.Size.Z * 0.36
+	local g, turn = seat(it.key, x, z, yaw, rx, rz, mp.Size.Y)
+	local base = CFrame.new(g - Vector3.new(0, (it.sink or 0.12) * k, 0)) * turn
 	mp.CFrame = base * CFrame.new(cf.Position * k) * cf.Rotation
 	mp.CanCollide = not it.soft and it.trunk == nil
 	mp.CanTouch = false
@@ -145,8 +174,8 @@ local function place(region: string, it: Item, x: number, z: number, k: number, 
 	mp.Name = it.key
 	mp.Parent = parent
 	if it.trunk then
-		local t = Kit.cyl(parent, it.trunk[2] * k, it.trunk[1] * 2 * k, base * CFrame.new(0, it.trunk[2] * k / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), C.Ink, M.SmoothPlastic, { Transparency = 1, CastShadow = false, Name = "Tronco" })
-		t.CanTouch = false
+		local pole = Kit.cyl(parent, it.trunk[2] * k, it.trunk[1] * 2 * k, base * CFrame.new(0, it.trunk[2] * k / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), C.Ink, M.SmoothPlastic, { Transparency = 1, CastShadow = false, Name = "Tronco" })
+		pole.CanTouch = false
 	end
 	if it.bob then
 		mp:SetAttribute("Bob", it.bob)
@@ -641,12 +670,13 @@ function Plantio.build()
 	table.clear(used)
 	table.clear(Plantio.props)
 	table.clear(Plantio.portas)
-	for name, step in { gates, doors, bridge, landmarks } do -- nesta ordem
-		local ok, err = pcall(step :: any)
+	for name, step in { gates :: any, doors, bridge, landmarks } do -- nesta ordem
+		local ok, err = pcall(step)
 		if not ok then
 			warn(`[Plantio] "{name}" falhou: {err}`)
 		end
 	end
+	Workspace:SetAttribute("Pico", Plantio.peak) -- o clima do cliente acerta o raio no mesmo lugar
 	eggSpots()
 	cornfield()
 	task.wait()

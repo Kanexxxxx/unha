@@ -47,39 +47,39 @@ local function buildPlate(root: Frame)
 	plateHolder = Ui.new("Frame", {
 		Name = "ReiDaBacia",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 10),
-		Size = UDim2.fromOffset(300, 60),
+		Position = UDim2.new(0.5, 0, 0, 6),
+		Size = UDim2.fromOffset(250, 48),
 		BackgroundTransparency = 1,
 		Parent = root,
 	})
 	plate = Ui.sticker(plateHolder, { size = UDim2.new(1, 0, 1, 0), color = C.SkyDeep, radius = 8, shadow = 3 })
 	title = Ui.label(plate, {
-		Position = UDim2.fromOffset(14, 6),
-		Size = UDim2.new(1, -28, 0, 28),
+		Position = UDim2.fromOffset(12, 4),
+		Size = UDim2.new(1, -24, 0, 24),
 		Text = "REI DA BACIA",
 		Font = Ui.Display,
-		TextSize = 24,
+		TextSize = 20,
 		TextColor3 = C.Cream,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 4,
 	})
 	sub = Ui.label(plate, {
-		Position = UDim2.fromOffset(14, 34),
-		Size = UDim2.new(1, -28, 0, 18),
+		Position = UDim2.fromOffset(12, 27),
+		Size = UDim2.new(1, -24, 0, 16),
 		Text = "",
 		Font = Ui.Body,
-		TextSize = 14,
+		TextSize = 12,
 		TextColor3 = C.Cream,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 4,
 	})
 	plateScale = Ui.scaleOf(plateHolder)
-	Ui.fit(title, 24, 14)
-	Ui.fit(sub, 14, 9)
+	Ui.fit(title, 20, 12)
+	Ui.fit(sub, 12, 9)
 	joinButton = Ui.button(plateHolder, {
 		text = "ENTRAR",
 		color = C.Egg,
-		size = UDim2.fromOffset(104, 48),
+		size = UDim2.fromOffset(88, 44),
 		anchor = Vector2.new(0, 0.5),
 		position = UDim2.new(1, 8, 0.5, 0),
 		textSize = 22,
@@ -164,21 +164,21 @@ end
 local function registerFx()
 	local h = Fx._handlers :: { [string]: (d: { [string]: any }) -> () }
 	h.ringCall = function(_d)
-		Audio.play("Alarm", { volume = 0.7 })
+		Audio.play("gongo", { volume = 0.9, vary = 0 })
 		Hud.toast("REI DA BACIA! Pule na cama elástica do pátio", C.Tomato)
 		Music.excite(15)
 	end
 	h.ringJump = function(d)
 		local to = d.to
 		if typeof(to) == "Vector3" then
-			Audio.at("Toy", to, { volume = 1 })
+			Audio.at("bate_borracha", to, { volume = 1, pitch = 1.2 })
 			if d.back ~= true then
 				Fx.comic(to + Vector3.new(0, 4, 0), "BOING!", C.Sky, 1.0, 0.9)
 			end
 		end
 		local from = d.from
 		if typeof(from) == "Vector3" and d.back ~= true then
-			Audio.at("FlyUp", from, { volume = 0.8 })
+			Audio.at("pulo", from, { volume = 1, pitch = 0.7 })
 		end
 		if d.userId == myId() then
 			Shake.add(0.25)
@@ -188,14 +188,14 @@ local function registerFx()
 		Hud.toast("Ninguém pra brigar desta vez. Daqui a pouco tem outra!", C.Cream)
 	end
 	h.ringFight = function(_d)
-		Audio.play("Stinger", { volume = 0.9 })
+		Audio.play("ja", { volume = 1, vary = 0 })
 		Music.excite(60)
 	end
 	h.ringOut = function(d)
 		local at = d.at
 		if typeof(at) == "Vector3" then
 			Fx.comic(at + Vector3.new(0, 3, 0), "FORA!", C.Tomato, 1.2, 1.1)
-			Audio.at("Fly", at, { volume = 0.9 })
+			Audio.at("cai", at, { volume = 1 })
 		end
 		if d.userId == myId() then
 			Hud.toast("Caiu da bacia! Na próxima tem mais.", C.Cream)
@@ -205,12 +205,12 @@ local function registerFx()
 		local at = d.at
 		if typeof(at) == "Vector3" then
 			Fx.comic(at + Vector3.new(0, 3, 0), "PLAFT!", C.Egg, 0.9, 0.7)
-			Audio.at("Punch", at, { volume = 1 })
+			Audio.at("soco", at, { volume = 1, vary = 0.09 })
 		end
 	end
 	h.ringWin = function(d)
 		local mine = d.userId == myId()
-		Audio.play(if mine then "HatchBig" else "Reward", { volume = 1 })
+		Audio.play("torcida", { volume = if mine then 1 else 0.6 })
 		Music.excite(8)
 		kingBanner(tostring(d.name or "?"), tonumber(d.knocks) or 0, tonumber(d.coins) or 0, mine)
 		if mine then
@@ -252,9 +252,11 @@ local function update()
 		joinButton.root.Visible = false
 		plateScale.Scale = 1
 	else
+		-- fora da hora, a placa só aparece no último minuto: o resto do tempo a tela é do jogo
+		plateHolder.Visible = left < 60
 		setLook(C.SkyDeep, true)
 		title.Text = `REI DA BACIA em {Ui.clock(left)}`
-		sub.Text = if typeof(king) == "string" and king ~= "" then `Rei atual: {king}` else "Ainda sem rei neste servidor"
+		sub.Text = if typeof(king) == "string" and king ~= "" then `Rei atual: {king}` else "Pule na cama elástica quando tocar o gongo"
 		joinButton.root.Visible = false
 		plateScale.Scale = 1
 	end

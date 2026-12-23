@@ -19,6 +19,7 @@ local Perigos = require(ReplicatedStorage.Shared.Perigos)
 local Relevo = require(ReplicatedStorage.Shared.Relevo)
 local Ragdoll = require(script.Parent.Parent.Lib.Ragdoll)
 local Arquipelago = require(script.Parent.Parent.World.Arquipelago)
+local Plantio = require(script.Parent.Parent.World.Plantio)
 local Economy = require(script.Parent.Economy)
 local Nests = require(script.Parent.Nests)
 local PlayerData = require(script.Parent.PlayerData)
@@ -118,6 +119,8 @@ local function knock(player: Player, char: Model, velocity: Vector3)
 	Net.event("Ragdoll"):FireClient(player, velocity, dur)
 end
 
+Viagem.knock = knock
+
 local function dangerTick()
 	local st = Workspace:GetServerTimeNow()
 	local cache: { [string]: { Perigos.Perigo } } = {}
@@ -165,13 +168,34 @@ local function dangerTick()
 end
 
 ------------------------------------------------------------------ ovos que brotam
+local spotsOf: { [string]: { Vector3 } } = {}
+-- cantos de ovo da região: os do coração dela mais os espalhados pelo mato
+function Viagem.spots(id: string): { Vector3 }
+	local list = spotsOf[id]
+	if not list then
+		list = {}
+		local heart = Arquipelago.list[id]
+		if heart then
+			table.move(heart.spots, 1, #heart.spots, 1, list)
+		end
+		local wild = Plantio.spots[id]
+		if wild then
+			table.move(wild, 1, #wild, #list + 1, list)
+		end
+		if #list > 0 then
+			spotsOf[id] = list
+		end
+	end
+	return list
+end
+
 function Viagem.sprout(id: string): boolean
-	local info = Arquipelago.list[id]
-	if not info or #info.spots == 0 then
+	local spots = Viagem.spots(id)
+	if #spots == 0 then
 		return false
 	end
 	for _ = 1, 6 do
-		local at = info.spots[rng:NextInteger(1, #info.spots)]
+		local at = spots[rng:NextInteger(1, #spots)]
 		if not Nests.wildNear(at, 5) then
 			local pool: { { id: string, w: number } } = {}
 			for _, o in Ovos.ofIlha(id) do
@@ -193,11 +217,17 @@ end
 function Viagem.punchProp(player: Player, from: Vector3, look: Vector3): boolean
 	local best = nil
 	local bd = math.huge
-	for _, pr in Arquipelago.props do
-		local d = (pr.at - from) * Vector3.new(1, 0, 1)
-		local gap = d.Magnitude - pr.r
-		if gap < 6 and gap < bd and math.abs(pr.at.Y - from.Y) < 14 and (d.Magnitude < 1 or d.Unit:Dot(look) > 0.2) then
-			best, bd = pr, gap
+	for _, props in { Arquipelago.props, Plantio.props } do
+		for _, pr in props do
+			local dx, dz = pr.at.X - from.X, pr.at.Z - from.Z
+			if math.abs(dx) > 40 or math.abs(dz) > 40 then
+				continue
+			end
+			local d = Vector3.new(dx, 0, dz)
+			local gap = d.Magnitude - pr.r
+			if gap < 6 and gap < bd and math.abs(pr.at.Y - from.Y) < 14 and (d.Magnitude < 1 or d.Unit:Dot(look) > 0.2) then
+				best, bd = pr, gap
+			end
 		end
 	end
 	if not best then
@@ -241,15 +271,15 @@ function Viagem.init()
 end
 
 function Viagem.start()
-	for _, i in Ilhas.List do
+	for _, i in Continente.List do
 		for _ = 1, E.WildPerIsland do
 			Viagem.sprout(i.id)
 		end
 	end
 	task.spawn(function()
 		while true do
-			task.wait(E.WildEvery / #Ilhas.List)
-			local i = Ilhas.List[rng:NextInteger(1, #Ilhas.List)]
+			task.wait(E.WildEvery / #Continente.List)
+			local i = Continente.List[rng:NextInteger(1, #Continente.List)]
 			if Nests.wildCount(i.id) < E.WildPerIsland then
 				Viagem.sprout(i.id)
 			end

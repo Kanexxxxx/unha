@@ -166,7 +166,7 @@ local function trecoCard(model: Model, core: BasePart): Card
 		textSize = 15,
 		radius = 12,
 		depth = 4,
-		sound = "Click",
+		sound = "vira_mapa",
 		onClick = function()
 			local slot = model:GetAttribute("Slot")
 			if typeof(slot) == "number" then

@@ -2,47 +2,27 @@
 -- Sons da Creator Store de uso livre em jogos do Roblox: publicados pela conta "Roblox" ou pelos
 -- parceiros licenciados pelo próprio Roblox (APMOfficial e ProSoundEffects).
 -- Cada id foi conferido carregando dentro do Roblox. Ver docs/creditos.md.
+-- Soco, moeda, passo, voz de Treco e interface são NOSSOS: ver shared/Fita.
 -- A música do jogo NÃO é uma faixa pronta: é composta nota a nota (client/Controllers/Music)
 -- usando as amostras "M..." abaixo como instrumentos.
 
 return {
-	-- interface
-	Click = "rbxassetid://15675059323", -- Roblox_UI_Bright_Click
-	Hover = "rbxassetid://10066931761", -- RBLX UI Hover 01
-	Open = "rbxassetid://15675028888", -- Roblox_UI_Whoosh_02
-	Close = "rbxassetid://15675012262", -- Roblox_UI_Whoosh_04
-	Purchase = "rbxassetid://10066947742", -- RBLX UI Purchase
-	Reward = "rbxassetid://15675055424", -- Roblox_UI_Cute_Pop
-	Coin = "rbxassetid://127645268874265", -- CoinTransfer_01
-	Stinger = "rbxassetid://15675043410", -- Roblox_UI_Tonal_Stinger
-	Indicator = "rbxassetid://15675085146", -- Roblox_UI_Indicator
-	-- soco e corpo
-	Punch = "rbxassetid://9113502506", -- ProSoundEffects: Body Hits 8
-	PunchHeavy = "rbxassetid://9113518407", -- ProSoundEffects: Body Hit Wall 2
-	Swing = "rbxassetid://9120972321", -- ProSoundEffects: Wood Whoosh Slicing Air Quick Swings 4
-	Whoosh = "rbxassetid://9126229255", -- ProSoundEffects: Whoosh By Fast Airy Swooshing
-	Fly = "rbxassetid://9119198140", -- ProSoundEffects: Slide Whistle 4 (voo do soco)
-	FlyUp = "rbxassetid://9119197920", -- ProSoundEffects: Slide Whistle 3
-	Bag = "rbxassetid://9120793505", -- ProSoundEffects: Wood Bang On Wood Box Hollow 3
-	-- ovos e Trecos
-	Launch = "rbxassetid://1837830314", -- APMOfficial: BOOM-Simple Ambient Thump 04
-	Cannon = "rbxassetid://3149249837", -- Roblox: Cannon_Explode
-	Land = "rbxassetid://9125510970", -- ProSoundEffects: Drop Football Small Bounces
-	Crack = "rbxassetid://9113959343", -- ProSoundEffects: Crack Egg Crunchy 11
-	Hatch = "rbxassetid://9116395089", -- ProSoundEffects: Magic Glows Chiming Hits 4
-	HatchBig = "rbxassetid://87339438449663", -- APMOfficial: Celebrate (Sting)
-	Pick = "rbxassetid://9117848644", -- ProSoundEffects: Pops Mouth Popping 7
-	Place = "rbxassetid://9117847793", -- ProSoundEffects: Pops Mouth Popping 1
-	Cash = "rbxassetid://9113728049", -- ProSoundEffects: Cash Register 2
-	Coins = "rbxassetid://9113849492", -- ProSoundEffects: Coins Or Keys Jingle 6
-	-- ninho
-	Alarm = "rbxassetid://9113085203", -- ProSoundEffects: Alarm Bell On Hard Surface 2
-	Lock = "rbxassetid://9117185720", -- ProSoundEffects: Padlock Open Lock 2
-	Unlock = "rbxassetid://9116176337", -- ProSoundEffects: Keys In Padlock 5
-	Sparkle = "rbxassetid://9116394545", -- ProSoundEffects: Magic Glows Chiming Hits 1
-	-- gambá
-	Squeak = "rbxassetid://9118058248", -- ProSoundEffects: Rat Squeaks 18
-	Toy = "rbxassetid://9125994570", -- ProSoundEffects: Squeeze Toy Squeaky Rubber
+	-- céu e bicho (todos ProSoundEffects)
+	Chuva = "rbxassetid://9112793875", -- Heavy Rain 3
+	ChuvaTelhado = "rbxassetid://9112853422", -- Rain Heavy Rainfall Grass Wooden Roof 1
+	VentoForte = "rbxassetid://9114057128", -- Desert Wind Whistley Light Gusts 2
+	Grilos = "rbxassetid://9112764573", -- Crickets Night 3
+	Passaros = "rbxassetid://9116970949", -- Morning Forest Birds 6
+	Sapos = "rbxassetid://9125615458", -- Kenyan Frogs
+	Coruja = "rbxassetid://9117181540", -- Owl Hooting Reverberant Several 1
+	TrovaoLonge = "rbxassetid://9120018411", -- Thunder Distant Rumble 1
+	TrovaoPerto = "rbxassetid://9120021539", -- Thunder Sharp Booming Strikes Rumbling 3
+	Estalo = "rbxassetid://9116275998", -- Lightning Flashes Quick Electrical Bursts 13
+	Zap = "rbxassetid://9114277757", -- Electric Zaps 12
+	Rajada = "rbxassetid://9120697823", -- Whoosh By Howling Wind Light Rumbling 1
+	Galo = "rbxassetid://9114370190", -- Farm Animals Dog Barking Rooster Crows 2
+	Poca = "rbxassetid://9117947034", -- Puddle Stomps Small Water Splashes 9
+	Porta = "rbxassetid://9120839599", -- Wood Door Creak Squeak 11
 	-- instrumentos da música (amostras de uma nota só)
 	MPluck = "rbxassetid://9120433452", -- ProSoundEffects: Violin String Pluck Single Notes 9
 	MPluckSoft = "rbxassetid://9126161628", -- ProSoundEffects: Violin String Pluck Some Muted

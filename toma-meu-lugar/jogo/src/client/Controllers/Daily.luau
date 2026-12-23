@@ -75,7 +75,7 @@ local function buildDaily()
 		textSize = 26,
 		depth = 6,
 		zindex = 8,
-		sound = "Reward",
+		sound = "bau",
 		onClick = function()
 			Net.event("ClaimDaily"):FireServer()
 			for _, b in dayBoxes do
@@ -142,7 +142,7 @@ local function buildRebirth()
 		textSize = 26,
 		depth = 6,
 		zindex = 8,
-		sound = "Stinger",
+		sound = "forca",
 		onClick = function()
 			Net.event("Rebirth"):FireServer()
 			Ui.closeModal(true)

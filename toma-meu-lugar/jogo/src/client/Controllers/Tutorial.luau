@@ -48,7 +48,6 @@ local function show()
 	local sc = Ui.scaleOf(holder)
 	sc.Scale = 0.5
 	Ui.tween(sc, Ui.BOUNCY, { Scale = 1 })
-	Ui.wiggle(holder, 5)
 end
 
 local function finish()
@@ -75,7 +74,7 @@ local function advance(key: string)
 	if not s or s.key ~= key then
 		return
 	end
-	Ui.sfx("Reward")
+	Ui.sfx("sobe")
 	step += 1
 	if step > #STEPS then
 		finish()
@@ -86,21 +85,19 @@ end
 
 function Tutorial.init()
 	screen = Ui.screen("Bilhete", 12)
-	holder = Ui.new("Frame", { Name = "Bilhete", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, -40, 1, -14), Size = UDim2.fromOffset(400, 84), BackgroundTransparency = 1, Visible = false, Parent = screen.root })
-	note = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Paper, rotation = -1.5, radius = 8, shadow = 5 })
+	holder = Ui.new("Frame", { Name = "Bilhete", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, -20, 1, -10), Size = UDim2.fromOffset(350, 54), BackgroundTransparency = 1, Visible = false, Parent = screen.root })
+	note = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Paper, radius = 8, shadow = 3 })
 	Ui.notebook(note, 20)
-	Ui.tape(note, UDim2.new(0, 14, 0, 0), -30, C.Pink)
-	Ui.tape(note, UDim2.new(1, -14, 0, 0), 30, C.Pink)
-	local from = Ui.label(note, { Position = UDim2.fromOffset(34, 2), Size = UDim2.new(1, -110, 0, 16), Text = "bilhete da Dona Chica", Font = Ui.Hand, TextSize = 12, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	local from = Ui.label(note, { Position = UDim2.fromOffset(12, 2), Size = UDim2.new(1, -90, 0, 12), Text = "bilhete da Dona Chica", Font = Ui.Hand, TextSize = 10, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
 	from.TextTransparency = 0.2
-	title = Ui.label(note, { Position = UDim2.fromOffset(34, 18), Size = UDim2.new(1, -44, 0, 36), Text = "", Font = Ui.Hand, TextSize = 18, TextColor3 = C.Ink, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
-	Ui.fit(title, 18, 11)
-	small = Ui.label(note, { Position = UDim2.fromOffset(34, 56), Size = UDim2.new(1, -44, 0, 20), Text = "", Font = Ui.Body, TextSize = 12, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
-	Ui.fit(small, 12, 8)
+	title = Ui.label(note, { Position = UDim2.fromOffset(12, 14), Size = UDim2.new(1, -24, 0, 20), Text = "", Font = Ui.BodyBold, TextSize = 15, TextColor3 = C.Ink, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(title, 15, 9)
+	small = Ui.label(note, { Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -24, 0, 16), Text = "", Font = Ui.Body, TextSize = 11, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(small, 11, 8)
 	local dotRow: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 4), Size = UDim2.fromOffset(70, 12), BackgroundTransparency = 1, ZIndex = 4, Parent = note })
 	Ui.list(dotRow, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right)
 	for i = 1, #STEPS do
-		local d: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(11, 11), BackgroundColor3 = C.Cream, LayoutOrder = i, ZIndex = 5, Parent = dotRow })
+		local d: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(8, 8), BackgroundColor3 = C.Cream, LayoutOrder = i, ZIndex = 5, Parent = dotRow })
 		Ui.round(d)
 		Ui.stroke(d, C.Ink, 1.5)
 		dots[i] = d

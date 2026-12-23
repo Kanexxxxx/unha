@@ -15,7 +15,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Ceu = require(ReplicatedStorage.Shared.Ceu)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Formas = require(ReplicatedStorage.Shared.Formas)
+local Olhos = require(ReplicatedStorage.Shared.Olhos)
 local Animate = require(script.Parent.Animate)
 
 local Vida = {}
@@ -23,7 +26,8 @@ local Vida = {}
 local rad = math.rad
 
 type Piece = { weld: Weld, base: CFrame, part: BasePart, size: Vector3, upright: boolean, spin: string?, hub: CFrame, crack: boolean }
-type Style = { gait: string, speed: number, beat: number, height: number, idle: string }
+type Style = { gait: string, speed: number, beat: number, height: number, idle: string, more: { string }? }
+type Lid = { weld: Weld, part: Part, lash: Part, lashWeld: Weld, base: CFrame, w: number, h: number, side: number }
 export type Being = {
 	model: Model,
 	core: BasePart,
@@ -59,6 +63,11 @@ export type Being = {
 	grab: boolean, -- alguém acabou de pegar: o corpo de quem pegou ainda vai fazer o gesto
 	foot: number, -- contador de passos
 	petBy: Vector3?, -- quem está fazendo carinho
+	lids: { Lid }?, -- pálpebras (só de quem está perto)
+	lid: number, -- 0 = olho aberto, 1 = fechado
+	blinkAt: number,
+	asleep: boolean,
+	dozeAt: number,
 }
 
 local beings: { [Model]: Being } = {}
@@ -68,6 +77,8 @@ local rng = Random.new()
 Vida.onLand = nil :: ((Being, Vector3) -> ())?
 Vida.onCrack = nil :: ((Being, number) -> ())?
 Vida.onStep = nil :: ((Being, Vector3) -> ())?
+Vida.onMood = nil :: ((Being, string) -> ())?
+Vida.onDoze = nil :: ((Being, Vector3) -> ())?
 Vida.onPose = nil :: ((Being, CFrame, boolean, number) -> ())?
 
 local STYLE: { [string]: Style } = {
@@ -96,10 +107,30 @@ local STYLE: { [string]: Style } = {
 	mula = { gait = "gallop", speed = 5.0, beat = 11, height = 0.6, idle = "rear" },
 	curupira = { gait = "waddle", speed = 3.0, beat = 10, height = 0.3, idle = "spin" },
 	boitata = { gait = "slither", speed = 2.0, beat = 3, height = 0.2, idle = "sway" },
+	vagalume = { gait = "fly", speed = 2.6, beat = 5, height = 1.2, idle = "shy", more = { "loop", "spin" } },
+	galocha = { gait = "hop", speed = 2.8, beat = 7, height = 1.5, idle = "puddle", more = { "peek", "stretch" } },
+	morcego = { gait = "fly", speed = 3.0, beat = 6, height = 1.7, idle = "hang", more = { "spin", "loop" } },
+	frevo = { gait = "frevo", speed = 3.2, beat = 9, height = 1.1, idle = "frevo", more = { "frevo", "spin", "frevo" } },
+	gatochoque = { gait = "prowl", speed = 4.2, beat = 10, height = 0.14, idle = "lick", more = { "pounce", "zap", "arch", "lick", "chase" } },
+	lua = { gait = "float", speed = 1.2, beat = 1.6, height = 1.5, idle = "phase", more = { "sway", "zen" } },
+	nuvem = { gait = "float", speed = 1.4, beat = 2, height = 1.1, idle = "cry", more = { "cry", "sigh", "cry" } },
+	galotempo = { gait = "hop", speed = 3.0, beat = 8, height = 0.6, idle = "crow", more = { "peck", "proud", "crow" } },
 }
+-- além da mania principal, cada um tem outras: nunca é a mesma coisa duas vezes seguidas
+local MORE: { [string]: { string } } = {
+	coxinha = { "proud", "peek" }, paodequeijo = { "melt", "laugh" }, brigadeiro = { "spin", "peek" }, galinha = { "shake", "gossip" },
+	capivara = { "sigh", "yawn" }, tucano = { "gossip", "peck" }, piranha = { "peek", "pounce" }, picole = { "melt", "peek" }, melancia = { "dance", "tickle" },
+	saci = { "laugh", "loop" }, boto = { "proud", "spin" }, mandacaru = { "sway", "stretch" }, curupira = { "laugh", "dance" }, mula = { "tantrum", "proud" },
+	orelhao = { "shiver", "yawn" }, pastel = { "sway", "stretch" }, chinelo = { "dance", "shake" }, calhambeque = { "shiver", "proud" }, sanfona = { "dance", "sway" },
+	panela = { "tantrum", "dance" }, feijoada = { "proud", "laugh" }, potefeijao = { "gossip", "shiver" }, caixadagua = { "yawn", "hug" }, ventilador = { "sway", "loop" }, boitata = { "loop", "yawn" },
+}
+-- quem é da noite não dorme; quem é da água adora chuva; quem é do raio não tem medo de trovão
+local NIGHT: { [string]: boolean } = { vagalume = true, morcego = true, lua = true, boitata = true, saci = true, curupira = true, mula = true, gatochoque = true }
+local WET: { [string]: string } = { galocha = "puddle", nuvem = "cry", boto = "dance", piranha = "dance", caixadagua = "slosh", capivara = "zen", galotempo = "crow", frevo = "frevo", morcego = "hang" }
+local BRAVE: { [string]: string } = { gatochoque = "zap", galotempo = "crow", saci = "laugh", boitata = "sway" }
 local DEFAULT: Style = { gait = "hop", speed = 2, beat = 6, height = 0.6, idle = "stretch" }
 
-local SPIN: { [string]: string } = { Blades = "spin", Valve = "valve", Swirl = "swirl", Hair = "sway" }
+local SPIN: { [string]: string } = { Blades = "spin", Valve = "valve", Swirl = "swirl", Hair = "sway", WingL = "wingL", WingR = "wingR", Tail = "tail" }
 local LOOK_R = 15
 local FLOOR_DROP = 0.55 -- a vaga é um cestinho: fora dele o chão é mais baixo
 
@@ -125,11 +156,11 @@ local function collect(b: Being)
 		local sub = b.model:FindFirstChild(name)
 		local pp = if sub and sub:IsA("Model") then sub.PrimaryPart else nil
 		if sub and pp then
-			hubs[sub] = { kind = kind, hub = CFrame.new((b.core.CFrame:ToObjectSpace(pp.CFrame)).Position) }
+			hubs[sub] = { kind = if name == "Blades" and b.id == "frevo" then "parasol" else kind, hub = CFrame.new((b.core.CFrame:ToObjectSpace(pp.CFrame)).Position) }
 		end
 	end
 	for _, d in b.model:GetDescendants() do
-		if d:IsA("Weld") then
+		if d:IsA("Weld") and d.Name ~= "Olho" then
 			local p = pieceFor(b.core, d)
 			if p then
 				local owner = p.part.Parent
@@ -151,6 +182,10 @@ end
 local function setMood(b: Being, mood: string)
 	b.mood = mood
 	b.moodAt = os.clock()
+	local cb = Vida.onMood
+	if cb then
+		cb(b, mood)
+	end
 end
 
 local function carrierOf(b: Being): (BasePart?, Model?, Weld?)
@@ -248,6 +283,11 @@ local function watch(inst: Instance)
 		grab = false,
 		foot = 0,
 		petBy = nil,
+		lids = nil,
+		lid = 0,
+		blinkAt = os.clock() + rng:NextNumber(1, 5),
+		asleep = false,
+		dozeAt = 0,
 	}
 	collect(b)
 	beings[inst] = b
@@ -259,7 +299,7 @@ local function watch(inst: Instance)
 	end))
 	-- peças que chegam atrasadas pela rede
 	table.insert(b.conns, inst.DescendantAdded:Connect(function(d)
-		if d:IsA("Weld") and d.Name ~= "Racha" and d.Name ~= "Carga" then
+		if d:IsA("Weld") and d.Name ~= "Racha" and d.Name ~= "Carga" and d.Name ~= "Olho" then
 			task.defer(function()
 				if beings[inst] == b then
 					collect(b)
@@ -336,6 +376,127 @@ local function setCrack(b: Being, stage: number)
 	end
 end
 
+------------------------------------------------------------------ pálpebras e lágrimas
+local function flesh(parent: Instance, color: Color3): (Part, Weld)
+	local p = Instance.new("Part")
+	p.Name = "Palpebra"
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.CastShadow = false
+	p.Transparency = 1
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.Sphere
+	m.Parent = p
+	local w = Instance.new("Weld")
+	w.Name = "Olho"
+	w.Part1 = p
+	w.Parent = p
+	p.Parent = parent
+	return p, w
+end
+
+local function tearDrops(host: BasePart, core: BasePart)
+	-- a lágrima incha na beira do olho, cai com peso e faz roda no chão
+	local a = Instance.new("Attachment")
+	a.Position = Vector3.new(0, -0.1, -0.15)
+	a.Parent = host
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = Formas.get("gota")
+	e.Color = ColorSequence.new(Color3.fromRGB(110, 190, 255), Color3.fromRGB(170, 225, 255))
+	e.LightEmission = 0.25
+	e.LightInfluence = 0.5
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.22, 0.62), NumberSequenceKeypoint.new(1, 0.5) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.92, 0.05), NumberSequenceKeypoint.new(1, 1) })
+	e.Lifetime = NumberRange.new(0.78, 0.92)
+	e.Speed = NumberRange.new(0.7, 1.5)
+	e.SpreadAngle = Vector2.new(16, 10)
+	e.EmissionDirection = Enum.NormalId.Front
+	e.Acceleration = Vector3.new(0, -13, 0)
+	e.Rate = 5
+	e.Parent = a
+	if not core:FindFirstChild("PocaDeChoro") then
+		local g = Instance.new("Attachment")
+		g.Name = "PocaDeChoro"
+		g.Position = Vector3.new(0, -core.Size.Y / 2 + 0.12, -0.9)
+		g.Parent = core
+		local ring = Instance.new("ParticleEmitter")
+		ring.Texture = Formas.get("anel")
+		ring.Color = ColorSequence.new(Color3.fromRGB(150, 215, 255))
+		ring.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+		ring.Speed = NumberRange.new(0.01, 0.01)
+		ring.SpreadAngle = Vector2.new(0, 0)
+		ring.Size = NumberSequence.new(0.2, 2.6)
+		ring.Transparency = NumberSequence.new(0.1, 1)
+		ring.Lifetime = NumberRange.new(0.6, 0.9)
+		ring.Rate = 6
+		ring.Shape = Enum.ParticleEmitterShape.Disc
+		ring.LockedToPart = false
+		ring.Parent = g
+	end
+end
+
+local function growLids(b: Being)
+	local list: { Lid } = {}
+	b.lids = list
+	for _, o in Olhos[b.id] or {} do
+		local skin = Color3.new(o.c.R * 0.9, o.c.G * 0.9, o.c.B * 0.9)
+		local p, w = flesh(b.model, skin)
+		local lash, lw = flesh(b.model, Color3.new(o.c.R * 0.22, o.c.G * 0.2, o.c.B * 0.24))
+		w.Part0 = b.core
+		lw.Part0 = b.core
+		local at = o.p - o.n * 0.05
+		table.insert(list, { weld = w, part = p, lash = lash, lashWeld = lw, base = CFrame.new(-Vector3.new(0, 0.1, 0)) * CFrame.lookAt(at, at + o.n), w = o.w, h = o.h, side = math.sign(o.p.X) })
+		if b.id == "nuvem" then
+			tearDrops(p, b.core)
+		end
+	end
+end
+
+local SQUINT: { [string]: number } = { nuzzle = 0.8, melt = 0.9, zen = 0.85, yawn = 0.9, cheer = 0.45, laugh = 0.75, tantrum = 0.42, boil = 0.4, hug = 0.8, sigh = 0.6, proud = 0.55, lick = 0.7, cry = 0.35, purr = 0.95, crow = 0.8, phase = 0.5 }
+local ANGRY: { [string]: boolean } = { tantrum = true, boil = true, arch = true }
+local function stepLids(b: Being, t: number, dt: number, off: CFrame, sx: number, sy: number)
+	local lids = b.lids
+	if not lids then
+		return
+	end
+	local want = if b.mood ~= "" then SQUINT[b.mood] or 0 else 0
+	if b.asleep then
+		want = 1
+	elseif b.mood == "scared" then
+		want = 0
+	elseif t > b.blinkAt then
+		want = 1
+		if t > b.blinkAt + 0.1 then
+			-- às vezes pisca duas vezes seguidas
+			b.blinkAt = t + (if rng:NextNumber() < 0.25 then 0.16 else rng:NextNumber(1.8, 5.5))
+		end
+	end
+	b.lid += (want - b.lid) * math.min(1, dt * 26)
+	local u = b.lid
+	local shut = u > 0.05
+	local tilt = if ANGRY[b.mood] then 0.4 else 0
+	for _, l in lids do
+		local tr = if shut then 0 else 1
+		if l.part.Transparency ~= tr then
+			l.part.Transparency = tr
+			l.lash.Transparency = tr
+		end
+		if shut or b.id == "nuvem" then -- a lágrima sai daqui mesmo com o olho aberto
+			local h = l.h * 2.24 * math.max(u, 0.08)
+			local bp = l.base.Position
+			local eye = CFrame.new(bp.X * sx, bp.Y * sy, bp.Z * sx) * l.base.Rotation * CFrame.Angles(0, 0, tilt * l.side)
+			l.part.Size = Vector3.new(l.w * 2.24 * sx, h * sy, 0.36)
+			l.weld.C0 = off * eye * CFrame.new(0, (l.h * 1.12 - h / 2) * sy, 0)
+			l.lash.Size = Vector3.new(l.w * 2.1 * sx, 0.1, 0.42)
+			l.lashWeld.C0 = off * eye * CFrame.new(0, (l.h * 1.12 - h + 0.05) * sy, 0)
+		end
+	end
+end
+
 ------------------------------------------------------------------ poses
 type Pose = { x: number, y: number, z: number, yaw: number, pitch: number, roll: number, s: number, scale: number }
 
@@ -392,6 +553,20 @@ local function gaitPose(b: Being, t: number, k: number, p: Pose)
 	elseif g == "inch" then
 		p.s += s * 0.17 * k
 		p.pitch += c * 5 * k
+	elseif g == "prowl" then
+		-- gato: baixo, ombro sobe e desce, sem barulho
+		p.y += math.abs(s) * st.height * k
+		p.roll += s * 5 * k
+		p.yaw += c * 5 * k
+		p.s += -0.09 * k + math.abs(c) * 0.06 * k
+		p.pitch += -5 * k
+	elseif g == "frevo" then
+		-- nem parado fica parado
+		local a = math.abs(math.sin(ph * 0.5))
+		p.y += a * st.height * (0.35 + 0.65 * k)
+		p.roll += math.sin(ph * 0.5) * 13
+		p.yaw += math.cos(ph * 0.5) * 16
+		p.s += (a - 0.5) * 0.16
 	elseif g == "slither" then
 		p.yaw += s * 16 * k
 		p.x += c * 0.3 * k
@@ -459,11 +634,98 @@ local function idlePose(b: Being, u: number, t: number, p: Pose)
 	elseif m == "sway" then
 		p.yaw += math.sin(t * 2.4) * 26 * e
 		p.s += math.sin(t * 4.8) * 0.08 * e
+	elseif m == "shake" then
+		-- sacode a água igual cachorro: começa na cabeça e desce
+		p.roll += math.sin(t * 44) * 17 * e
+		p.yaw += math.sin(t * 44 + 1) * 12 * e
+	elseif m == "scared" then
+		p.y += math.max(0, math.sin(u * 5)) * 1.3 * (1 - u)
+		p.s += 0.26 * math.max(0, 1 - u * 4) - 0.2 * e
+		p.x += math.sin(t * 58) * 0.08 * e
+	elseif m == "shy" then
+		-- fecha em volta da própria luz
+		p.s += -0.22 * e
+		p.yaw += 150 * e
+		p.pitch += -12 * e
+	elseif m == "puddle" then
+		-- três pulos de pés juntos, cada um mais forte
+		local q = u * 3
+		local a = math.abs(math.sin(q * math.pi))
+		p.y += a * (0.8 + 0.6 * math.floor(q))
+		p.s += (a - 0.5) * 0.4
+	elseif m == "hang" then
+		-- vira de ponta-cabeça e balança
+		p.roll += 180 * e + math.sin(t * 3.2) * 12 * e
+		p.y += 4.6 * e
+	elseif m == "frevo" then
+		-- agacha, chuta de um lado, chuta do outro, gira
+		local q = math.floor(u * 4)
+		p.s += -0.2 * math.abs(math.cos(u * 4 * math.pi)) * e
+		p.y += math.abs(math.sin(u * 4 * math.pi)) * 1.1 * e
+		p.roll += (if q % 2 == 0 then 24 else -24) * math.sin(u * 4 * math.pi % math.pi) * e
+		p.yaw += if u > 0.7 then smooth((u - 0.7) / 0.3) * 360 else 0
+	elseif m == "lick" then
+		-- senta e lambe a pata
+		p.pitch += -16 * e + math.max(0, math.sin(t * 11)) * -9 * e
+		p.roll += 12 * e
+		p.s += -0.1 * e
+	elseif m == "pounce" then
+		-- rebola, mira e pula
+		if u < 0.55 then
+			p.s += -0.24 * smooth(u * 5)
+			p.roll += math.sin(t * 22) * 7
+			p.pitch += -7
+		else
+			local v = (u - 0.55) / 0.45
+			p.y += math.sin(v * math.pi) * 2
+			p.z += -math.sin(v * math.pi) * 1.7
+			p.s += 0.3 * math.cos(v * math.pi)
+			p.pitch += 20 * math.cos(v * math.pi)
+		end
+	elseif m == "zap" then
+		-- tomou choque: arrepia inteiro
+		local z = if math.sin(t * 50) > 0 then 1 else -1
+		p.s += (0.2 + 0.08 * z) * e
+		p.x += z * 0.09 * e
+		p.y += 0.35 * e
+	elseif m == "arch" then
+		p.s += 0.3 * e
+		p.pitch += 12 * e
+		p.x += math.sin(t * 40) * 0.05 * e
+	elseif m == "chase" then
+		-- corre atrás do próprio rabo
+		p.yaw += smooth(u) * 1080
+		p.x += math.sin(smooth(u) * 18.85) * 0.7 * e
+		p.z += math.cos(smooth(u) * 18.85) * 0.7 * e
+		p.roll += 14 * e
+	elseif m == "phase" then
+		-- lua vira de perfil devagarinho, como fase
+		p.yaw += math.sin(u * math.pi) * 84
+		p.s += math.sin(u * math.pi) * 0.07
+	elseif m == "cry" then
+		-- soluça: sobe devagar, despenca de uma vez
+		local q = (u * 3) % 1
+		p.s += (0.14 * q - (if q < 0.12 then 0.2 * (1 - q / 0.12) else 0)) * e
+		p.y += 0.3 * q * e
+		p.pitch += -9 * e
+		p.x += math.sin(t * 30) * 0.05 * q * e
+	elseif m == "crow" then
+		-- enche o peito, estica o pescoço e canta
+		local q = if u < 0.35 then -smooth(u / 0.35) else smooth((u - 0.35) / 0.12)
+		p.s += (if q < 0 then 0.2 * q else 0.34 * q) * e
+		p.pitch += (if q < 0 then -10 else 26) * math.abs(q) * e
+		p.roll += (if u > 0.45 then math.sin(t * 34) * 3 else 0) * e
 	elseif m == "nuzzle" then
 		-- encosta na mão e se esfrega
 		p.pitch += -12 * e
 		p.roll += math.sin(t * 7) * 13 * e
 		p.s += math.sin(t * 14) * 0.05 * e - 0.05 * e
+	elseif m == "purr" then
+		-- ronrona: encosta de lado e vibra
+		p.roll += 17 * e
+		p.x += math.sin(t * 70) * 0.03 * e
+		p.s += math.sin(t * 5) * 0.06 * e
+		p.yaw += math.sin(t * 2.6) * 24 * e
 	elseif m == "melt" then
 		-- derrete de contente
 		p.s += -0.34 * math.sin(u * math.pi) + math.sin(t * 18) * 0.03 * e
@@ -487,13 +749,51 @@ end
 local MOOD_TIME = 1.5
 
 local function stepTreco(b: Being, t: number, dt: number, eye: Vector3?, p: Pose)
+	-- de noite, quem não é bicho de noite dorme (a não ser que chegue visita)
+	local sky = Ceu.now()
+	local close = false
+	if eye then
+		close = (b.core.Position - eye).Magnitude < LOOK_R
+	end
+	local sleepy = not close and not NIGHT[b.id] and Ceu.isNight(sky) and b.petBy == nil
+	if sleepy ~= b.asleep and (not sleepy or t > b.nextAt) then
+		b.asleep = sleepy
+		b.walking = false
+		b.nextAt = t + rng:NextNumber(0.6, 2.5)
+		if not sleepy then
+			setMood(b, "stretch")
+		else
+			b.mood = ""
+		end
+	end
+	if b.asleep then
+		b.nextAt = t + 1
+		if t > b.dozeAt then
+			b.dozeAt = t + 2.8
+			local cb = Vida.onDoze
+			if cb then
+				cb(b, (b.core.CFrame * CFrame.new(b.x, 0, b.z)).Position)
+			end
+		end
+		p.s += -0.12 + math.sin(t * 1.5 + b.phase) * 0.05
+		p.roll += 7
+		p.pitch += -6
+	end
 	-- decide: passear, ter uma mania, ou só olhar
 	if t > b.nextAt then
 		if b.walking then
 			b.walking = false
 			b.nextAt = t + rng:NextNumber(1.2, 3.5)
-		elseif rng:NextNumber() < 0.45 then
-			setMood(b, b.style.idle)
+		elseif rng:NextNumber() < 0.5 then
+			local wet = Ceu.mix(sky).chuva > 0.3 and rng:NextNumber() < 0.6
+			local more = b.style.more or MORE[b.id]
+			local mood = b.style.idle
+			if wet then
+				mood = WET[b.id] or "shake"
+			elseif more and rng:NextNumber() < 0.55 then
+				mood = more[rng:NextInteger(1, #more)]
+			end
+			setMood(b, mood)
 			b.nextAt = t + MOOD_TIME + rng:NextNumber(0.4, 2.2)
 		else
 			b.tx = rng:NextNumber(-2.3, 2.3)
@@ -599,7 +899,7 @@ local function stepEgg(b: Being, t: number, p: Pose)
 	end
 end
 
-local function apply(b: Being, p: Pose, t: number)
+local function apply(b: Being, p: Pose, t: number, dt: number)
 	local cb = Vida.onPose
 	if cb then
 		cb(b, b.core.CFrame * CFrame.new(p.x, math.min(0, p.y), p.z), b.walking, t)
@@ -617,6 +917,19 @@ local function apply(b: Being, p: Pose, t: number)
 				rot = CFrame.Angles(0, t * 11, 0) * CFrame.new(0, math.abs(math.sin(t * 5)) * 0.15, 0)
 			elseif e.spin == "swirl" then
 				rot = CFrame.Angles(0, -t * 4, 0)
+			elseif e.spin == "parasol" then
+				-- a sombrinha gira para um lado, freia e volta
+				rot = CFrame.Angles(0, math.sin(t * 2.2 + b.phase) * 3.2, 0) * CFrame.Angles(math.sin(t * 4.4) * 0.14, 0, math.cos(t * 4.4) * 0.14)
+			elseif e.spin == "wingL" or e.spin == "wingR" then
+				-- voando bate forte; no chão só ajeita de vez em quando
+				local air = b.style.gait == "fly" or p.y > 0.9 or b.mood == "crow"
+				local a = if b.asleep then -0.5 elseif air then math.sin(t * (if b.id == "vagalume" then 34 else 15) + b.phase) * 0.62 + 0.12 else math.max(0, math.sin(t * 1.7 + b.phase) - 0.82) * 5 * math.sin(t * 26) * 0.5
+				rot = CFrame.Angles(0, 0, if e.spin == "wingL" then a else -a)
+			elseif e.spin == "tail" then
+				-- rabo: devagar quando está de boa, chicote quando está brincando
+				local happy = b.petBy ~= nil or b.mood == "pounce" or b.mood == "chase"
+				local f = if b.asleep then 0.8 elseif happy then 11 else 3.1
+				rot = CFrame.Angles(math.sin(t * f * 0.6 + 1) * 0.13, 0, math.sin(t * f + b.phase) * (if happy then 0.5 else 0.3)) * CFrame.Angles(0, math.sin(t * f * 0.8) * 0.45, 0)
 			else
 				rot = CFrame.Angles(math.sin(t * 3 + b.phase) * 0.12, 0, math.cos(t * 2.3) * 0.1)
 			end
@@ -628,6 +941,7 @@ local function apply(b: Being, p: Pose, t: number)
 			e.part.Size = Vector3.new(e.size.X * sx, e.size.Y * sy, e.size.Z * sx)
 		end
 	end
+	stepLids(b, t, dt, off, sx, sy)
 end
 
 local function step(b: Being, t: number, dt: number, eye: Vector3?)
@@ -673,7 +987,7 @@ local function step(b: Being, t: number, dt: number, eye: Vector3?)
 				p.s += math.sin(t * 21) * 0.06
 			end
 		end
-		apply(b, p, t)
+		apply(b, p, t, dt)
 		return
 	end
 
@@ -694,7 +1008,7 @@ local function step(b: Being, t: number, dt: number, eye: Vector3?)
 			b.core.CFrame = CFrame.new(pos) * b.rest.Rotation
 			p.pitch -= uu * 360
 			p.s += 0.12
-			apply(b, p, t)
+			apply(b, p, t, dt)
 			return
 		end
 	end
@@ -732,7 +1046,7 @@ local function step(b: Being, t: number, dt: number, eye: Vector3?)
 	else
 		stepEgg(b, t, p)
 	end
-	apply(b, p, t)
+	apply(b, p, t, dt)
 end
 
 ------------------------------------------------------------------ uso de fora
@@ -753,6 +1067,7 @@ local PET: { [string]: string } = {
 	orelhao = "gossip", galinha = "nuzzle", picole = "melt", melancia = "laugh", calhambeque = "shiver", capivara = "zen",
 	tucano = "dance", pastel = "sigh", piranha = "tickle", mandacaru = "hug", saci = "spin", boto = "dance",
 	caixadagua = "slosh", potefeijao = "peek", sanfona = "yawn", feijoada = "proud", mula = "rear", curupira = "cheer", boitata = "sway",
+	vagalume = "shy", galocha = "puddle", morcego = "hang", frevo = "frevo", gatochoque = "purr", lua = "melt", nuvem = "cheer", galotempo = "crow",
 }
 function Vida.pet(model: Model, from: Vector3?)
 	local b = beings[model]
@@ -762,6 +1077,24 @@ function Vida.pet(model: Model, from: Vector3?)
 		b.nextAt = os.clock() + MOOD_TIME + 1
 		setMood(b, PET[b.id] or "nuzzle")
 		kick(b, -4)
+	end
+end
+
+-- trovão: todo mundo pula de susto, menos quem é amigo do raio
+function Vida.startle(at: Vector3, r: number)
+	for _, b in beings do
+		if b.kind == "treco" and b.state == "slot" then
+			local d = (b.core.Position - at).Magnitude
+			if d < r then
+				task.delay(d / 340, function()
+					b.walking = false
+					b.asleep = false
+					b.nextAt = os.clock() + MOOD_TIME + rng:NextNumber(0.4, 1.4)
+					setMood(b, BRAVE[b.id] or "scared")
+					kick(b, 5)
+				end)
+			end
+		end
 	end
 end
 
@@ -810,6 +1143,9 @@ function Vida.start()
 			local d = (b.core.Position - eye).Magnitude
 			-- longe: não gasta; meia distância: metade dos quadros
 			if d < 75 then
+				if b.lids == nil and b.kind == "treco" and d < 60 and #b.pieces > 0 then
+					growLids(b)
+				end
 				step(b, t, dt, me)
 			elseif d < 190 and (far + math.floor(b.phase * 10)) % 3 == 0 then
 				step(b, t, dt * 3, me)

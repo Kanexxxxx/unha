@@ -2,6 +2,11 @@
 -- Desenhos próprios usados nas auras, rastros e efeitos (feitos por ferramentas-teste/esculpir/formas.py).
 
 local T: { [string]: string } = {
+	respingo = "rbxassetid://137371675172242",
+	raio = "rbxassetid://118572181911701",
+	pingo = "rbxassetid://109278721461148",
+	brilho = "rbxassetid://123087912216221",
+	anel = "rbxassetid://91838878993719",
 	bolha = "rbxassetid://81129176253337",
 	brasa = "rbxassetid://92014552362530",
 	chama = "rbxassetid://76461455637278",
@@ -21,4 +26,33 @@ Formas.list = T
 function Formas.get(id: string): string
 	return T[id] or T.brasa
 end
+-- placas do relógio e o mapa desenhado (feitos por ferramentas-teste/esculpir/icones.py)
+local P: { [string]: string } = {
+	sol_riso1 = "rbxassetid://83833674244829",
+	sol_riso2 = "rbxassetid://114334013479236",
+	sol_pisca = "rbxassetid://87445275528025",
+	sol_sono = "rbxassetid://116120514930748",
+	sol_oculos = "rbxassetid://131613942504514",
+	sol_bocejo = "rbxassetid://136523460214709",
+	sol_noiva = "rbxassetid://123093980651376",
+	lua_0 = "rbxassetid://109558155871712",
+	lua_1 = "rbxassetid://121444577534449",
+	lua_2 = "rbxassetid://107427592115897",
+	lua_3 = "rbxassetid://75781433949864",
+	lua_4 = "rbxassetid://72158146571745",
+	lua_5 = "rbxassetid://131441290289273",
+	lua_6 = "rbxassetid://82051025195955",
+	lua_7 = "rbxassetid://124470660048135",
+	chuva = "rbxassetid://110828228578735",
+	lua = "rbxassetid://75386731161425",
+	mapa = "rbxassetid://76020515565568",
+	neve = "rbxassetid://122643098162057",
+	sol = "rbxassetid://79719113612653",
+	tempestade = "rbxassetid://95636244042088",
+	vento = "rbxassetid://129371743497377",
+}
+function Formas.icon(id: string): string
+	return P[id] or P.sol
+end
+Formas.icons = P
 return Formas

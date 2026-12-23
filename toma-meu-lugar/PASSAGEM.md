@@ -5,9 +5,11 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 58 (o mapa não montava no servidor real: script escrevia propriedade proibida; falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
-- Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (13 controladores) e comum.
-- Servidor: quintal flutuante, Chocadeira que atira ovos, 8 ninhos, chocar Trecos, cofrinho, roubo,
+- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 67 (falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
+- Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (controladores) e comum.
+- Mundo: continente único de 2.240 studs com 8 regiões em volta do quintal; céu com hora, chuva, temporal, raio, arco-íris
+  com prêmio nas pontas e ovos que só brotam em cada evento (shared/Ceu, server/Eventos, client/Clima).
+- Servidor: quintal, Chocadeira que atira ovos, 8 ninhos, chocar Trecos, cofrinho, roubo,
   gambás ladrões, soco com corpo mole e Cruzado, Força e Pique, missões, presente do dia, loja, renascer, álbum.
 - Visual: placas esmaltadas (Oswald + Montserrat), ilha de terreno, muro, casa da Dona Chica, Chocadeira de
   geladeira velha, ninhos de terra batida, mangueira, varal, caixa d'água, laje, horta, ipês amarelo e roxo.
@@ -18,8 +20,9 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
   sino chama; quem pula na cama elástica (ou aperta ENTRAR perto dela) vai pra bacia. Quem cai está fora;
   o último de pé ganha moedas, Força e a coroa de tampinhas. Faltando gente, entram espantalhos de pano.
 - Quadro-negro de recordes no pátio: mais fortes do servidor e reis da bacia, escrito a giz.
-- Cliente: placar, missões, SOCO/PEGAR/ROUBAR, bússola, loja, álbum, presente, renascer, bilhete do
-  tutorial, cartões flutuantes, placa do Rei da Bacia, efeitos e a música própria "Forró do Quintal".
+- Cliente: tela limpa (foto v67_tela_nova): placar numa linha, tarefa recolhida, mapinha com relógio (Mapa), "+" com o resto.
+  Sons próprios (Audio + Fita), passos por tipo de chão (Passos). Música: a nova, "Cantigas do Quintal", espera o ouvido
+  da pessoa; no jogo ainda toca a antiga. Não ligar música sem aprovação.
 
 ## Como conferir
 - Tipos: `luau-lsp analyze` sem erros.
@@ -35,5 +38,5 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 A chave fica no ambiente e nunca vai para arquivo nem para o chat.
 
 ## Próximo passo
-1. Etapa 3: alguém de fora joga no celular (link privado) e conta o que achou; ajustar o voo na bacia.
-2. Só com autorização: Robux (passes e produtos), envio de imagens e abrir ao público.
+1. Portais, companheiro que segue a pessoa, casas com porão, chefões, baús e roleta com fichas ganhas jogando.
+2. Etapa 3: alguém de fora joga no celular. Só com autorização: Robux e abrir ao público.

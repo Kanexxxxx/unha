@@ -27,7 +27,14 @@ local T: { [string]: Traje } = {
 	pastel = { forma = "vento", cor = rgb(255, 220, 140), cor2 = rgb(255, 255, 255) },
 	piranha = { forma = "gota", cor = rgb(90, 180, 255), cor2 = rgb(255, 80, 60) },
 	mandacaru = { forma = "coracao", cor = rgb(255, 110, 170), cor2 = rgb(110, 210, 110) },
+	vagalume = { forma = "estrela", cor = rgb(255, 226, 110), cor2 = rgb(190, 255, 120) },
+	galocha = { forma = "gota", cor = rgb(120, 200, 255), cor2 = rgb(255, 220, 60) },
+	morcego = { forma = "coracao", cor = rgb(214, 51, 63), cor2 = rgb(120, 80, 140) },
+	frevo = { forma = "estrela", cor = rgb(255, 210, 50), cor2 = rgb(40, 130, 220) },
+	gatochoque = { forma = "raio", cor = rgb(255, 232, 90), cor2 = rgb(90, 200, 255) },
 	-- lendários
+	lua = { forma = "estrela", cor = rgb(255, 244, 200), cor2 = rgb(170, 190, 255), poder = { kind = "choca", value = 0.25, text = "Luz da lua: ovos chocam 25% mais rápido" } },
+	nuvem = { forma = "gota", cor = rgb(120, 190, 255), cor2 = rgb(235, 245, 255), poder = { kind = "renda", value = 0.15, text = "Chove na horta: o ninho rende 15% a mais" } },
 	saci = { forma = "vento", cor = rgb(255, 255, 255), cor2 = rgb(236, 56, 56), poder = { kind = "choca", value = 0.2, text = "O redemoinho aquece: ovos chocam 20% mais rápido" } },
 	boto = { forma = "bolha", cor = rgb(250, 150, 190), cor2 = rgb(120, 220, 255), poder = { kind = "renda", value = 0.1, text = "Charme: o ninho rende 10% a mais" } },
 	caixadagua = { forma = "gota", cor = rgb(80, 160, 255), cor2 = rgb(180, 230, 255), poder = { kind = "cadeado", value = 15, text = "Vigia lá de cima: cadeado dura +15 s" } },
@@ -35,6 +42,7 @@ local T: { [string]: Traje } = {
 	sanfona = { forma = "nota", cor = rgb(255, 210, 80), cor2 = rgb(216, 38, 60), poder = { kind = "renda", value = 0.12, text = "Forró no ninho: rende 12% a mais" } },
 	feijoada = { forma = "chama", cor = rgb(255, 130, 40), cor2 = rgb(255, 220, 110), poder = { kind = "choca", value = 0.3, text = "Fogo baixo: ovos chocam 30% mais rápido" } },
 	-- míticos
+	galotempo = { forma = "raio", cor = rgb(255, 226, 70), cor2 = rgb(130, 215, 255), poder = { kind = "forca", value = 9, text = "Canto elétrico: +9 de Força por segundo" } },
 	curupira = { forma = "folha", cor = rgb(80, 220, 110), cor2 = rgb(255, 110, 40), poder = { kind = "cadeado", value = 40, text = "Pegada ao contrário: cadeado dura +40 s" } },
 	mula = { forma = "chama", cor = rgb(255, 120, 40), cor2 = rgb(255, 230, 120), poder = { kind = "forca", value = 6, text = "Coice: +6 de Força por segundo" } },
 	boitata = { forma = "brasa", cor = rgb(255, 160, 40), cor2 = rgb(60, 200, 255), poder = { kind = "renda", value = 0.3, text = "Ilumina o ninho: rende 30% a mais" } },

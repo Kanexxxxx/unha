@@ -5,6 +5,9 @@ import { drawTree, loadFonts } from './gui.js';
 await loadFonts();
 const q = new URLSearchParams(location.search);
 const data = await (await fetch(q.get('ui'))).json();
+const MAP = await (await fetch('imgs.json')).json(); window.PICS = {};
+const txt = JSON.stringify(data);
+for (const [id, f] of Object.entries(MAP)) if (txt.includes(id)) { const im = new Image(); im.src = '../mesh/out/' + f; await im.decode(); window.PICS[id] = im; }
 const scale = +(q.get('scale') || 2);
 const c = document.getElementById('c');
 c.width = data.size[0]*scale; c.height = data.size[1]*scale;

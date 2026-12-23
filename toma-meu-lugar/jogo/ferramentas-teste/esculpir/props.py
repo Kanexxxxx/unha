@@ -23,7 +23,7 @@ def leafblade(S, base, d, L, w, col, droop=0.5, col2=None, k=0.05, seg=6):
         S.ell(tuple(c), (w * np.sin(np.pi * min(t + .12, .97)) ** .8, .09, L / seg * .95), col if (i % 2 == 0 or not col2) else col2, k=k, R=R)
 
 # ---------------------------------------------------------------- FEIRA
-LET = {'S': [(1, 1, 0, 1), (0, 1, 0, .5), (0, .5, 1, .5), (1, .5, 1, 0), (1, 0, 0, 0)], 'O': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (1, 0, 0, 0)], 'V': [(0, 1, .5, 0), (.5, 0, 1, 1)], 'T': [(0, 1, 1, 1), (.5, 1, .5, 0)], 'L': [(0, 1, 0, 0), (0, 0, 1, 0)], 'G': [(1, 1, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, .45), (1, .45, .55, .45)], 'X': [(0, 0, 1, 1), (0, 1, 1, 0)], 'E': [(0, 0, 0, 1), (0, 1, 1, 1), (0, .5, .8, .5), (0, 0, 1, 0)], 'P': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, .5), (1, .5, 0, .5)], 'A': [(0, 0, .5, 1), (.5, 1, 1, 0), (.25, .4, .75, .4)], '0': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (1, 0, 0, 0)], 'R': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, .5), (1, .5, 0, .5), (.4, .5, 1, 0)], '$': [(1, .9, 0, .9), (0, .9, 0, .5), (0, .5, 1, .5), (1, .5, 1, .1), (1, .1, 0, .1), (.5, -.15, .5, 1.15)], '1': [(.5, 0, .5, 1), (.5, 1, .15, .75)]}
+LET = {'4': [(.7, 0, .7, 1), (.7, 1, 0, .35), (0, .35, 1, .35)], '7': [(0, 1, 1, 1), (1, 1, .35, 0)], 'S': [(1, 1, 0, 1), (0, 1, 0, .5), (0, .5, 1, .5), (1, .5, 1, 0), (1, 0, 0, 0)], 'O': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (1, 0, 0, 0)], 'V': [(0, 1, .5, 0), (.5, 0, 1, 1)], 'T': [(0, 1, 1, 1), (.5, 1, .5, 0)], 'L': [(0, 1, 0, 0), (0, 0, 1, 0)], 'G': [(1, 1, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, .45), (1, .45, .55, .45)], 'X': [(0, 0, 1, 1), (0, 1, 1, 0)], 'E': [(0, 0, 0, 1), (0, 1, 1, 1), (0, .5, .8, .5), (0, 0, 1, 0)], 'P': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, .5), (1, .5, 0, .5)], 'A': [(0, 0, .5, 1), (.5, 1, 1, 0), (.25, .4, .75, .4)], '0': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (1, 0, 0, 0)], 'R': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, .5), (1, .5, 0, .5), (.4, .5, 1, 0)], '$': [(1, .9, 0, .9), (0, .9, 0, .5), (0, .5, 1, .5), (1, .5, 1, .1), (1, .1, 0, .1), (.5, -.15, .5, 1.15)], '1': [(.5, 0, .5, 1), (.5, 1, .15, .75)]}
 def escreve(S, txt, c, h, cor, tol=.06):  # letra pintada, lida por quem olha de -Z (a tinta não espelha)
     w = h * .62; gap = h * .34; W = len(txt) * w + (len(txt) - 1) * gap; seg = []
     for i, ch in enumerate(txt):
@@ -616,6 +616,258 @@ def cebola():  # cebola cortada ao meio: anéis roxos
     S = Sculpt('cebola'); R = rotm(rx=.5); o = lambda P: (P - V(0, 1.1, 0)) @ R
     S.add(lambda P: np.maximum(d_ell(P, V(0, 1.1, 0), V(1.35, 1.3, 1.35)), -.1 - o(P)[:, 2]), '8f3a78', 0); S.paint(lambda P: np.maximum(np.abs(o(P)[:, 2] + .1) - .06, np.hypot(o(P)[:, 0], o(P)[:, 1]) - 1.24), 'fbeef6'); S.paint(lambda P: np.maximum(np.maximum(np.abs(o(P)[:, 2] + .1) - .06, np.hypot(o(P)[:, 0], o(P)[:, 1]) - 1.24), np.abs(np.sin(np.hypot(o(P)[:, 0], o(P)[:, 1] * .95) * 13)) - .3), 'c77ab4', soft=.06)
     S.cap((0, 2.2, .35), (.1, 2.75, .6), .16, 'c9a05a', rb=.06, k=.15); S.paint(lambda P: np.maximum(np.abs(np.sin(ang(P) * 9)) - .08, .05 - o(P)[:, 2]), '6a2458', soft=.05); return S
+
+# ---------------------------------------------------------------- Mata do Assobio
+def musgo(S, y0=.2, seed=0, cor='6f9a3c', cor2='8fb850'):  # musgo só no que olha para cima
+    S.paint(lambda P: np.maximum(y0 - P[:, 1] + .35 * np.sin(P[:, 0] * 2.3 + seed) * np.sin(P[:, 2] * 2.1 + seed), .55 - S.normal(P)[:, 1] + .1 * np.sin(P[:, 0] * 5 + 1.7 * np.sin(P[:, 2] * 2.1)) * np.sin(P[:, 2] * 4.3 + P[:, 0])), cor, soft=.12)
+def bromelia_em(S, c, q=1.0, cor='e2483a'):
+    for i in range(9): a = i * 2.4; leafblade(S, c, (np.cos(a), .9 - i * .02, np.sin(a)), .95 * q, .17 * q, ['5a9a48', '74b04e'][i % 2], .55, k=.03, seg=3)
+    for i in range(5): a = i * 1.26; leafblade(S, V(*c) + V(0, .06, 0), (np.cos(a), 1.5, np.sin(a)), .55 * q, .14 * q, cor, .4, k=.03, seg=2)
+@reg
+def jatobao():  # árvore velha: boca oca que assobia, raiz em arco, cipó e bromélia
+    S = Sculpt('jatobao'); b = '7d5c44'; r = np.random.default_rng(3)
+    rope(S, bend([(0, 0, 0), (.1, 2.2, .1), (-.1, 4.6, 0), (.15, 6.6, .1)]), 1.35, .95, b, k=.3)
+    for i in range(8):
+        a = i / 8 * TAU + .39; L = r.uniform(2.2, 3.1); c, z = np.cos(a), np.sin(a); rope(S, bend([(c * .7, 2.3, z * .7), (c * 1.6, 1.0, z * 1.6), (c * L, .12, z * L), (c * (L + .7), -.4, z * (L + .7))]), .5, .22, b, k=.35)
+    for a, L, y in ((.4, 2.6, 5.6), (2.3, 2.9, 5.9), (4.1, 2.5, 5.4), (5.4, 2.2, 6.2)): rope(S, bend([(0, y, 0), (np.cos(a) * L * .6, y + 1.0, np.sin(a) * L * .6), (np.cos(a) * L, y + 1.9, np.sin(a) * L)]), .5, .3, b, k=.3)
+    S.paint(lambda P: np.maximum(np.abs(np.sin(ang(P) * 13 + .9 * np.sin(P[:, 1] * 1.7))) - .2, np.maximum(-.1 - P[:, 1], P[:, 1] - 7.5)), '5e4331', soft=.12)
+    # a cara: dois nós de olho e a boca em O por onde o vento assobia
+    S.ell((0, 3.05, -1.22), (.52, .6, .3), b, k=.2); S.carve(lambda P: d_ell(P, V(0, 3.05, -1.6), V(.33, .42, .75)), '2a1a14', k=.1)
+    for sx in (1, -1): S.ell((sx * .55, 4.05, -.98), (.36, .3, .2), b, k=.15); S.carve(lambda P, sx=sx: d_ell(P, V(sx * .55, 4.03, -1.3), V(.2, .15, .4)), '2a1a14', k=.06); S.add(lambda P, sx=sx: d_ell(P, V(sx * .55, 4.0, -1.0), V(.09, .09, .09)), 'ffd84a', 0); S.cap((sx * .25, 4.42, -1.12), (sx * .92, 4.58, -.85), .13, '5e4331', k=.1)
+    for y, a, q in ((1.6, 5.4, .5), (2.1, 5.7, .4), (2.5, 5.45, .3), (1.8, 2.6, .5), (2.4, 2.9, .38)): c, z = np.cos(a), np.sin(a); S.add(lambda P, y=y, c=c, z=z, q=q: np.maximum(d_ell(P, V(c * 1.35, y, z * 1.35), V(q, .16, q)), -1), 'e8964a', .03); S.paint(lambda P, y=y, c=c, z=z, q=q: np.maximum(np.abs(np.hypot(P[:, 0] - c * 1.35, P[:, 2] - z * 1.35) - q * .82) - .06, np.abs(P[:, 1] - y) - .2), 'fff0c8')
+    for a, L in ((.4, 2.6), (2.3, 2.9), (4.1, 2.5), (5.4, 2.2)): copa(S, (np.cos(a) * L * 1.25, 8.3 + .3 * np.sin(a * 3), np.sin(a) * L * 1.25), 2.1, 7, ('2f6b34', '3f8440', '6cae4e', '255628'), int(a * 10), k=.3)
+    copa(S, (0, 9.6, 0), 2.4, 8, ('2f6b34', '3f8440', '78ba56', '255628'), 5, k=.3)
+    for i in range(9): a = i * .7 + .2; R = 2.2 + (i % 3) * .5; x, z = np.cos(a) * R, np.sin(a) * R; L = 2.2 + (i * 1.3) % 2.4; rope(S, bend([(x, 7.4, z), (x + .12, 7.4 - L * .5, z), (x, 7.4 - L, z + .1)]), .09, .07, '6f8f3a', k=.03); [S.ell((x + .12 * (-1) ** j, 7.2 - j * .5, z), (.17, .1, .13), '86b84c', k=.02) for j in range(int(L / .5))]
+    bromelia_em(S, (.95, 5.5, -.85)); bromelia_em(S, (-1.1, 4.9, .7), .9, 'e86aa0'); S.paint(lambda P: np.maximum(np.maximum(P[:, 1] - 1.3 - .5 * np.sin(ang(P) * 5), -P[:, 1] - 1), .1 - np.sin(ang(P) * 3 + P[:, 1])), '6f9a3c', soft=.2)
+    return S
+@reg
+def embauba():  # tronco branco de anel, folha prateada em mão aberta e um bicho-preguiça
+    S = Sculpt('embauba'); rope(S, bend([(0, -.2, 0), (.15, 3, 0), (-.05, 6.4, .1)]), .34, .24, 'd8d4c4')
+    S.paint(lambda P: np.maximum(np.abs((P[:, 1] % .62) - .31) - .045, rad(P) - 1), '8f8a78', soft=.03)
+    for a, y in ((.5, 5.2), (2.6, 5.7), (4.5, 5.4)): rope(S, bend([(0, y, 0), (np.cos(a) * 1.1, y + .8, np.sin(a) * 1.1), (np.cos(a) * 1.5, y + 1.7, np.sin(a) * 1.5)]), .2, .16, 'd8d4c4')
+    tops = [(0, 6.6, .1)] + [(np.cos(a) * 1.5, y + 1.75, np.sin(a) * 1.5) for a, y in ((.5, 5.2), (2.6, 5.7), (4.5, 5.4))]
+    for t, c in enumerate(tops):
+        for i in range(5):
+            a = i / 5 * TAU + t; h = V(*c) + V(np.cos(a) * .9, .35 + .2 * (i % 2), np.sin(a) * .9); S.cap(c, h, .06, 'a8a060', k=.03)
+            for j in range(7): b = j / 7 * TAU; leafblade(S, h, (np.cos(b), .12, np.sin(b)), .82, .2, ['5f9c58', '7cb46c'][j % 2], .5, 'd4e2c4', k=.03, seg=3)
+        S.ell(c, (.18, .3, .18), 'c8483c', k=.05)
+    f = 'a08a6c'; S.ell((.02, 3.6, -.52), (.42, .62, .38), f, k=.05); S.ell((.02, 4.32, -.62), (.36, .32, .32), f, k=.1); S.ell((.02, 4.28, -.86), (.27, .22, .14), 'eadcc0', k=.04)
+    for sx in (1, -1):
+        S.paint(lambda P, sx=sx: d_ell(P, V(.02 + sx * .15, 4.29, -.98), V(.12, .07, .14)), '4a3628'); S.add(lambda P, sx=sx: d_ell(P, V(.02 + sx * .13, 4.3, -.99), V(.045, .05, .04)), INK, 0); S.cap((.02 + sx * .32, 3.95, -.5), (.02 + sx * .22, 4.75, .0), .13, f, k=.08); S.cap((.02 + sx * .3, 3.2, -.5), (.02 + sx * .26, 3.05, .02), .15, f, k=.08)
+        for q in (-.07, 0, .07): S.cap((.02 + sx * .2 + q, 4.78, .0), (.02 + sx * .1 + q, 4.72, .24), .03, 'f0e8d8', k=.01)
+    S.ell((.02, 4.24, -1.01), (.06, .045, .04), '3a2a20', k=.01); S.paint(lambda P: np.maximum(np.abs(P[:, 1] - 4.15 - .5 * (P[:, 0] - .02) ** 2) - .018, np.maximum(np.abs(P[:, 0] - .02) - .13, P[:, 2] + .8)), INK)
+    S.paint(lambda P: np.maximum(np.abs(np.sin(P[:, 0] * 16 + P[:, 1] * 3)) - .25, np.maximum(3.0 - P[:, 1], np.maximum(P[:, 1] - 4.0, P[:, 2] + .25))), '84704f', soft=.08)
+    return S
+@reg
+def samambaiacu():  # samambaia-árvore
+    S = Sculpt('samambaiacu'); rope(S, bend([(0, -.2, 0), (.15, 1.3, .05), (0, 2.7, 0)]), .42, .3, '5a4030'); S.paint(lambda P: np.maximum(np.abs(np.sin(ang(P) * 6 + P[:, 1] * 9)) - .25, P[:, 1] - 2.6), '7c5a40', soft=.1)
+    for i in range(11):
+        a = i * 2.4; up = .75 if i % 3 else 1.3; L = 2.5; base = V(0, 2.65, 0); d = V(np.cos(a), up, np.sin(a)); d /= np.linalg.norm(d); sd = V(-np.sin(a), 0, np.cos(a)); prev = base
+        for j in range(1, 10):
+            t = j / 9; p = base + d * L * t + V(0, -1.75 * t * t, 0); S.cap(prev, p, .055, '4c7a34', k=.02); w = .62 * np.sin(np.pi * min(1, t * .85 + .12)) + .05
+            for sg in (1, -1): S.cap(p, p + sd * sg * w + (p - prev) * .8 + V(0, -.08, 0), .085, ['5fa044', '74b852'][j % 2], rb=.035, k=.02)
+            prev = p
+    for i in range(3): a = i * 2.1 + .5; S.torus((np.cos(a) * .35, 3.25, np.sin(a) * .35), .17, .07, '9ac85a', k=.03, R=rotm(rx=1.57, ry=a)); S.cap((np.cos(a) * .2, 2.6, np.sin(a) * .2), (np.cos(a) * .3, 3.1, np.sin(a) * .3), .06, '9ac85a', k=.03)
+    return S
+@reg
+def toraoca():  # tronco caído e oco: dá para passar por dentro (eixo Z)
+    S = Sculpt('toraoca'); b = '7a5840'; ax = lambda P: np.hypot(P[:, 0], P[:, 1] - 1.55); S.add(lambda P: np.maximum(ax(P) - 1.75 - .09 * np.sin(np.arctan2(P[:, 1] - 1.55, P[:, 0]) * 7), np.abs(P[:, 2]) - 3.7 - .25 * np.sin(np.arctan2(P[:, 1] - 1.55, P[:, 0]) * 9)), b, 0)
+    S.carve(lambda P: np.maximum(ax(P) - 1.36, -np.inf), '3c281c', k=.05); S.paint(lambda P: np.maximum(np.abs(np.sin(np.arctan2(P[:, 1] - 1.55, P[:, 0]) * 15 + .5 * np.sin(P[:, 2] * 2))) - .22, 1.62 - ax(P)), '5c4030', soft=.1)
+    S.paint(lambda P: np.maximum(np.abs(np.sin(ax(P) * 30)) - .4, np.maximum(3.35 - np.abs(P[:, 2]), 1.4 - ax(P))), 'c89c6c', soft=.1); musgo(S, 2.2)
+    S.cap((1.3, 2.4, 1.2), (2.3, 3.6, 1.6), .32, b, rb=.2, k=.2); leafblade(S, (2.3, 3.6, 1.6), (.5, 1, -.2), .9, .24, '7cb84c', .3); leafblade(S, (2.3, 3.6, 1.6), (-.4, 1, .5), .8, .22, '5fa044', .3)
+    for x, z, h, q in ((-.6, -2.2, .55, .42), (-.1, -2.6, .4, .3), (-1.0, -1.7, .35, .28), (.5, 2.3, .6, .46), (.95, 2.7, .4, .3), (-.3, .6, .4, .3)):
+        y = 1.55 + np.sqrt(max(0, 1.75 ** 2 - x * x)) - .1; S.cap((x, y, z), (x, y + h, z), .11, 'f4ead0', k=.03); S.add(lambda P, x=x, y=y, z=z, h=h, q=q: np.maximum(d_ell(P, V(x, y + h, z), V(q, q * .75, q)), y + h - .04 - P[:, 1]), 'e0503c', .02); [disc(S, x + np.cos(k * 2.1) * q * .55, y + h + q * .45, .075, 'fff6e4', -9, None) if False else S.paint(lambda P, c=V(x + np.cos(k * 2.1) * q * .6, y + h + q * .42, z + np.sin(k * 2.1) * q * .6): np.linalg.norm(P - c, axis=1) - q * .24, 'fff6e4') for k in range(3)]
+    return S
+@reg
+def pedracara():  # pedra coberta de musgo com desenho antigo riscado
+    S = Sculpt('pedracara'); g = '8c8880'; S.ell((0, 1.3, 0), (1.7, 1.75, 1.35), g, k=0); S.ell((1.2, .6, .3), (1.0, .8, .9), g, k=.25); S.ell((-1.25, .5, -.2), (.85, .7, .8), g, k=.2); S.paint(lambda P: np.sin(P[:, 0] * 3.1 + 2 * np.sin(P[:, 1] * 2)) * np.sin(P[:, 1] * 3.7) - .55, '787268', soft=.3)
+    F = lambda P: np.where(P[:, 2] < -.2, 0, 9); w = .055; R = lambda P, x, y: np.hypot(P[:, 0] - x, P[:, 1] - y)
+    def risco(P):
+        a = np.arctan2(P[:, 1] - 1.75, P[:, 0]); q = R(P, 0, 1.75); sp = np.abs(((q - a * .075) % .47) - .235) - w; sp = np.maximum(sp, q - .72); d = np.minimum(np.abs(R(P, 0, 1.75) - .82) - w, sp)
+        for i in range(9): b = i / 9 * TAU; c, z = np.cos(b), np.sin(b); u = P[:, 0] * c + (P[:, 1] - 1.75) * z; v = np.abs(-P[:, 0] * z + (P[:, 1] - 1.75) * c); d = np.minimum(d, np.maximum(v - w, np.abs(u - 1.02) - .11))
+        return np.maximum(d, F(P))
+    S.carve(lambda P: np.maximum(risco(P), -S_front(P)), 'f0e2c0', k=.0) if False else S.paint(risco, 'f2dcae'); musgo(S, 1.2, 2); [leafblade(S, (x, .1, z), (np.cos(a), 1.1, np.sin(a)), .95, .15, '6fae4a', .5, k=.02, seg=3) for x, z, a in ((1.7, -.7, 5), (1.8, -.6, 5.8), (1.6, -.8, 4.3), (-1.7, -.7, 4), (-1.8, -.5, 3.4))]; return S
+@reg
+def bromelia():
+    S = Sculpt('bromelia'); S.ell((0, .1, 0), (.35, .3, .35), '6a4a34', k=0)
+    for i in range(14): a = i * 2.4; leafblade(S, (0, .2 + i * .02, 0), (np.cos(a), .55 + i * .05, np.sin(a)), 1.5 - i * .035, .2, ['4f9446', '68ac50', '3d7c3c'][i % 3], .5, 'c8d878', k=.03, seg=4)
+    for i in range(9): a = i * 2.4; leafblade(S, (0, .55 + i * .07, 0), (np.cos(a), .9 + i * .08, np.sin(a)), .7, .17, ['f04a3c', 'ff7848'][i % 2], .4, 'ffd24a', k=.03, seg=3)
+    for i in range(5): a = i * 1.26; S.ell((np.cos(a) * .1, 1.5 + i * .06, np.sin(a) * .1), (.09, .14, .09), '7a4ad0', k=.02)
+    return S
+@reg
+def potevagalume():  # vidro de palmito cheio de vaga-lume, pendurado num galho
+    S = Sculpt('potevagalume'); S.cap((0, -.3, .5), (.1, 4.2, .5), .17, '6a4c38', rb=.12, k=0); S.cap((.1, 4.0, .5), (0, 4.1, -.75), .11, '6a4c38', k=.1); S.cap((0, 4.05, -.7), (0, 3.55, -.7), .035, 'c8b890', k=.02)
+    S.cyl((0, 2.93, -.7), .48, 1.12, 'ffe27a', rad=.16, k=0); S.cyl((0, 3.5, -.7), .4, .12, 'd8482e', rad=.04, k=.02); r = np.random.default_rng(1)
+    for i in range(16): a = r.uniform(0, TAU); y = r.uniform(2.5, 3.35); S.paint(lambda P, c=V(np.cos(a) * .47, y, -.7 + np.sin(a) * .47): np.linalg.norm(P - c, axis=1) - .1, 'fffce0'); S.paint(lambda P, c=V(np.cos(a) * .47, y + .1, -.7 + np.sin(a) * .47): np.linalg.norm(P - c, axis=1) - .045, '4a3a20')
+    leafblade(S, (.1, 4.2, .5), (.6, .7, .3), .8, .22, '6fae4a', .4); leafblade(S, (.1, 4.2, .5), (-.6, .6, .4), .7, .2, '58984a', .4); return S
+# ---------------------------------------------------------------- Serra do Trovão
+@reg
+def araucaria():  # pinheiro-do-paraná: candelabro
+    S = Sculpt('araucaria'); rope(S, bend([(0, -.3, 0), (.08, 4, 0), (0, 8.2, 0)]), .5, .22, '7c6654'); S.paint(lambda P: np.maximum(np.abs((P[:, 1] + .1 * np.sin(ang(P) * 5)) % .5 - .25) - .05, np.maximum(P[:, 1] - 8, rad(P) - .7)), '5c4838', soft=.05)
+    for t, (y, L, n) in enumerate(((5.6, 2.5, 6), (6.6, 2.9, 7), (7.5, 2.5, 6), (8.2, 1.7, 5))):
+        for i in range(n):
+            a = i / n * TAU + t * .5; c, z = np.cos(a), np.sin(a); e = (c * L, y + .95, z * L); rope(S, bend([(0, y, 0), (c * L * .6, y + .05, z * L * .6), e]), .14, .1, '6a5444')
+            S.ell((e[0], e[1] + .22, e[2]), (.72, .42, .72), '2f5a3a', k=.1)
+            for j in range(9): b = j / 9 * TAU; S.add(lambda P, p=V(*e), b=b: d_cone(P, p + V(np.cos(b) * .4, .1, np.sin(b) * .4), p + V(np.cos(b) * 1.0, .62, np.sin(b) * 1.0), .17, .03), ['3f7348', '568c54'][j % 2], .05)
+            S.add(lambda P, p=V(*e): d_cone(P, p + V(0, .3, 0), p + V(0, 1.0, 0), .2, .03), '6ca060', .08)
+    for i in range(4): a = i * 1.7; S.ell((np.cos(a) * 1.6, 6.05 + .25 * i, np.sin(a) * 1.6), (.26, .26, .26), 'a86a38', k=.03)
+    for i in range(6): a = i / 6 * TAU; S.cap((np.cos(a) * .3, .5, np.sin(a) * .3), (np.cos(a) * 1.0, -.25, np.sin(a) * 1.0), .2, '7c6654', rb=.1, k=.2)
+    return S
+@reg
+def cristalraio():  # quartzo que guardou um raio dentro
+    S = Sculpt('cristalraio'); r = np.random.default_rng(6); T = [((0, 0, 0), (.15, 4.6, 0), .8), ((.7, 0, .2), (1.6, 3.0, .3), .52), ((-.7, 0, .1), (-1.7, 2.5, -.2), .5), ((.2, 0, -.7), (.5, 1.9, -1.6), .4), ((-.3, 0, .8), (-.5, 2.2, 1.6), .42), ((-.6, 0, -.6), (-1.3, 1.2, -1.3), .3)]
+    for a, b, q in T:
+        a, b = V(*a), V(*b); d = (b - a) / np.linalg.norm(b - a); L = np.linalg.norm(b - a); u = np.cross(d, V(0, 0, 1)); u /= np.linalg.norm(u); v = np.cross(d, u)
+        def f(P, a=a, d=d, u=u, v=v, L=L, q=q):
+            Q = P - a; t = Q @ d; x, y = Q @ u, Q @ v; h = np.max([np.abs(x * np.cos(k * TAU / 6) + y * np.sin(k * TAU / 6)) for k in range(3)], 0); return np.maximum(h - q * np.clip((L - t) / (q * 1.7), 0, 1), -t - .4) * .85
+        S.add(f, ['8f86c8', 'a89ede', '7c74b8'][int(q * 100) % 3], .0)
+        def z(P, a=a, d=d, u=u, L=L, q=q):
+            Q = P - a; t = Q @ d; x = Q @ u; zz = np.abs(((t * 1.6) % 1) - .5) * .7 - .175; return np.maximum(np.abs(x - zz * q * 1.6) - .07 * (1 - t / L * .5), np.maximum(.2 - t, t - L * .92))
+        S.paint(z, 'fff2a0'); S.paint(lambda P, z=z: z(P) - .06, 'ffcf3a', soft=.02) if False else None
+    S.paint(lambda P: P[:, 1] - .5 - .3 * np.sin(ang(P) * 5), '5a5470', soft=.3); S.ell((0, -.05, 0), (1.5, .4, 1.4), '6c6478', k=.15); return S
+@reg
+def pararraio():  # para-raios de quintal: panela, garfo, guarda-chuva e o galo do tempo
+    S = Sculpt('pararraio'); m = 'b8bcc4'
+    for i in range(3): a = i / 3 * TAU + .5; S.cap((np.cos(a) * 1.7, -.3, np.sin(a) * 1.7), (0, 4.4, 0), .15, '8a6242', rb=.11, k=.05)
+    for y, q in ((1.2, 1.17), (2.5, .74)):
+        for i in range(3): a, b = i / 3 * TAU + .5, (i + 1) / 3 * TAU + .5; S.cap((np.cos(a) * q, y, np.sin(a) * q), (np.cos(b) * q, y, np.sin(b) * q), .08, 'a87a52', k=.02)
+    S.cap((0, 4.0, 0), (0, 8.6, 0), .1, m, rb=.05, k=.04); S.add(lambda P: np.maximum(np.abs(d_cyl(P, V(0, 4.9, 0), .8, .84, .1)) - .07, P[:, 1] - 5.25), 'd84434', .02); S.paint(lambda P: np.maximum(np.abs(P[:, 1] - 4.9) - .1, .75 - rad(P)), 'fff0d0')
+    for sx in (1, -1): S.cap((sx * .8, 5.05, 0), (sx * 1.25, 5.05, 0), .09, '2c2a2e', k=.02)
+    S.add(lambda P: np.maximum(np.abs(d_ell(P, V(0, 6.0, 0), V(1.5, .8, 1.5))) - .05, 6.0 - P[:, 1]), '3f7fc4', .02); S.paint(lambda P: np.maximum(np.sin(ang(P) * 4), np.maximum(5.95 - P[:, 1], .2 - rad(P))), 'ffd23a')
+    for i in range(6): a = i * 1.05; c, z = np.cos(a), np.sin(a); S.cap((0, 7.0, 0), (c * .8, 7.55, z * .8), .05, m, k=.02); [S.cap((c * .8 + q * -z, 7.5, z * .8 + q * c), (c * 1.05 + q * -z, 8.1, z * 1.05 + q * c), .035, m, k=.01) for q in (-.13, 0, .13)]
+    g = 'e8b23a'; S.ell((0, 8.85, .1), (.16, .34, .5), g, k=0); S.ell((0, 9.25, -.35), (.15, .28, .2), g, k=.1); S.add(lambda P: d_cone(P, V(0, 9.32, -.5), V(0, 9.25, -.8), .09, .02), 'f0682c', .02); [S.ell((0, 9.52 + .05 * (k == 1), -.45 + k * .13), (.07, .13, .08), 'd8342c', k=.02) for k in range(3)]; [leafblade(S, (0, 8.95, .5), (0, .9 + .4 * k, .8 - k * .2), .75, .13, ['c84a2c', '2f7a5a', '3f6fb0'][k], .5, k=.02, seg=3) for k in range(3)]; [S.paint(lambda P, sx=sx: np.linalg.norm(P - V(sx * .14, 9.32, -.42), axis=1) - .05, INK) for sx in (1, -1)]
+    return S
+@reg
+def pedraequilibrio():  # três pedras empilhadas por alguém com muita paciência
+    S = Sculpt('pedraequilibrio')
+    for c, rr, col, sd in (((0, .9, 0), (1.7, 1.05, 1.4), '7f7890', 1), ((.25, 2.5, .05), (1.2, .75, 1.05), '968ea4', 2), ((-.15, 3.75, 0), (.85, .62, .8), '857d94', 3), ((.05, 4.7, 0), (.42, .4, .42), 'a49cb0', 4)): S.ell(c, rr, col, k=.0); S.paint(lambda P, c=V(*c), rr=V(*rr), sd=sd: np.maximum(np.abs(np.sin((P[:, 1] - c[1]) * 6 + .8 * np.sin(P[:, 0] * 2 + sd))) - .16, d_ell(P, c, rr) - .1), '665f76', soft=.08)
+    for i in range(12): a = i * 2.4; y = .5 + (i * .37) % 3.4; q = [1.6, 1.2, .85][min(2, int(y / 1.7))]; S.paint(lambda P, c=V(np.cos(a) * q, y, np.sin(a) * q * .85), i=i: np.linalg.norm(P - c, axis=1) - .2 - .1 * (i % 3) - .04 * np.sin(ang(P - c) * 5), ['e6a23c', 'd8dcae', 'c4d89c', 'e88a40'][i % 4])
+    [S.paint(lambda P, sx=sx: np.maximum(d_ell(P, V(.25 + sx * .4, 2.6, -1.0), V(.11, .15, .3)), P[:, 2]), INK) for sx in (1, -1)]; S.paint(lambda P: np.maximum(np.maximum(np.abs(np.hypot(P[:, 0] - .25, P[:, 1] - 2.52) - .3) - .04, P[:, 1] - 2.38), P[:, 2]), INK); return S
+@reg
+def canelaema():  # planta do campo rupestre: braço escamado e flor roxa
+    S = Sculpt('canelaema'); b = '5a4a44'
+    for a, L, h in ((.3, .9, 1.9), (2.4, 1.0, 1.6), (4.3, .8, 2.2)):
+        e = V(np.cos(a) * L, h, np.sin(a) * L); rope(S, bend([(0, -.2, 0), (e[0] * .5, h * .55, e[2] * .5), tuple(e)]), .24, .17, b)
+        for i in range(12): q = i * 2.4; leafblade(S, e, (np.cos(q), .9, np.sin(q)), .95, .09, ['7a9a4a', '94b05a'][i % 2], .45, k=.02, seg=3)
+        for i in range(6): q = i / 6 * TAU; leafblade(S, e + V(0, .3, 0), (np.cos(q), .9, np.sin(q)), .5, .15, ['9a5ad0', 'b67ae4'][i % 2], .3, k=.02, seg=2)
+        S.ell(e + V(0, .55, 0), (.12, .14, .12), 'ffd84a', k=.02)
+    S.paint(lambda P: np.maximum(np.abs(np.sin(P[:, 1] * 16)) - .3, P[:, 1] - 2.2), '7a685c', soft=.15); return S
+@reg
+def sempreviva():
+    S = Sculpt('sempreviva'); r = np.random.default_rng(8)
+    for i in range(16): a = i * 2.4; leafblade(S, (0, 0, 0), (np.cos(a), .5, np.sin(a)), .7, .07, '8a9c50', .4, k=.02, seg=2)
+    for i in range(13): a = i * 2.4; q = .12 + i * .05; h = r.uniform(1.0, 1.7); e = (np.cos(a) * q, h, np.sin(a) * q); S.cap((0, 0, 0), e, .035, 'a8a060', k=.01); S.ell(e, (.17, .13, .17), ['fff8e8', 'fff0c0', 'f8d8e0'][i % 3], k=.01); S.paint(lambda P, e=V(*e): np.linalg.norm(P - e - V(0, .13, 0), axis=1) - .08, 'e8a83a')
+    return S
+# ---------------------------------------------------------------- Milharal do Espanto
+@reg
+def milho():  # touceira de três pés, espiga com cabelo
+    S = Sculpt('milho')
+    for t, (x, z, h) in enumerate(((0, 0, 4.4), (.75, .5, 3.9), (-.65, .55, 4.1))):
+        S.cap((x, -.2, z), (x, h, z), .11, '8aa848', rb=.06, k=0); [S.torus((x, y, z), .11, .03, '6f8c38', k=.01) for y in np.arange(.6, h - .4, .7)]
+        for i in range(8): a = i * 3.14 + t * 1.1 + i * .25; leafblade(S, (x, .6 + i * .42, z), (np.cos(a), 1.0, np.sin(a)), 1.65 - .05 * i, .17, ['5f9a3c', '76b048', '4d8636'][i % 3], .75, 'a8cc6c', k=.02, seg=5)
+        for i in range(7): a = i * .9; S.cap((x, h - .1, z), (x + np.cos(a) * .4, h + .65, z + np.sin(a) * .4), .045, 'e0bc5c', rb=.03, k=.02)
+        for k in range(2): a = k * 2.7 + t * 1.6 + 3.9; c, s_ = np.cos(a), np.sin(a); p = V(x + c * .2, 1.7 + k * .7, z + s_ * .2); q = p + V(c * .3, .75, s_ * .3); S.cap(p, q, .19, 'ffcb2c', rb=.12, k=.02); S.paint(lambda P, p=p, q=q: np.maximum(np.maximum(np.minimum(np.abs(np.sin(P[:, 1] * 24)), np.abs(np.sin(np.arctan2(P[:, 2] - p[2], P[:, 0] - p[0]) * 5))) - .22, np.linalg.norm(P - (p + q) / 2, axis=1) - .62), -np.where(S.normal(P)[:, 1] > -2, 1, 1)) if False else np.where(np.linalg.norm(P - (p + q) / 2, axis=1) < .5, np.abs(np.sin(P[:, 1] * 22)) - .22, 9), 'e89a18', soft=.05); [leafblade(S, p, (c * .5 + np.cos(a + g) * .5, 1.5, s_ * .5 + np.sin(a + g) * .5), .8, .17, '9cc45c', .1, k=.03, seg=3) for g in (1.6, -1.6, 3.1)]; [S.cap(q, q + V(np.cos(a + g) * .14, .22 - .06 * abs(g), np.sin(a + g) * .14), .03, 'b8482c', k=.01) for g in (-1, 0, 1)]
+    return S
+@reg
+def espantalhao():  # o espantalho que muda de lugar
+    S = Sculpt('espantalhao'); w = '7a5a40'; S.cap((0, -.4, .15), (0, 5.4, .15), .17, w, k=0); S.cap((-2.5, 4.1, .1), (2.5, 4.3, .1), .13, w, k=.03)
+    S.add(lambda P: d_cone(P, V(0, 2.5, 0), V(0, 4.3, 0), .85, .55), 'c8402e', .05); S.paint(lambda P: np.where((P[:, 1] > 2) & (P[:, 1] < 4.7), np.minimum(np.abs(np.sin(P[:, 0] * 5)), np.abs(np.sin(P[:, 1] * 5))) - .16, 9), '2f3a6a')
+    for sx in (1, -1):
+        S.cap((sx * .4, 4.05, 0), (sx * 1.9, 4.15, 0), .36, 'c8402e', rb=.3, k=.1); [S.cap((sx * 1.9, 4.15, 0), (sx * (2.45 + .1 * (i % 2)), 4.15 + .3 * np.sin(i * 1.26), .3 * np.cos(i * 1.26)), .05, 'e8c868', k=.01) for i in range(6)]
+        S.cap((sx * .38, 2.6, 0), (sx * .5, .7, 0), .36, '4a5f8a', rb=.3, k=.1); [S.cap((sx * .5, .7, 0), (sx * .5 + .25 * np.cos(i), .2, .25 * np.sin(i)), .05, 'e8c868', k=.01) for i in range(6)]
+    S.paint(lambda P: np.maximum(np.abs(P[:, 0] - .5) - .22, np.maximum(np.abs(P[:, 1] - 1.7) - .22, P[:, 2])), 'e8b84a'); S.cyl((0, 2.55, 0), .84, .1, 'd8b878', rad=.08, k=.02)
+    S.ell((0, 5.35, -.05), (.78, .74, .7), 'e2c48c', k=.03); S.paint(lambda P: np.where(P[:, 1] > 4.75, np.minimum(np.abs(np.sin(P[:, 0] * 13)), np.abs(np.sin(P[:, 1] * 13))) - .1, 9), 'c8a468', soft=.05)
+    S.cyl((.3, 5.5, -.66), .19, .05, '2f3440', rad=.03, k=.01, R=rotm(rx=1.57)); S.paint(lambda P: np.maximum(np.minimum(np.abs((P[:, 0] + .3) - (P[:, 1] - 5.5)), np.abs((P[:, 0] + .3) + (P[:, 1] - 5.5))) - .05, np.maximum(np.maximum(np.abs(P[:, 0] + .3), np.abs(P[:, 1] - 5.5)) - .17, P[:, 2])), '2f3440'); S.add(lambda P: d_cone(P, V(0, 5.3, -.7), V(0, 5.2, -1.25), .13, .03), 'f0782c', .02)
+    S.paint(lambda P: np.maximum(np.maximum(np.minimum(np.abs(P[:, 1] - 5.0 - .28 * P[:, 0] ** 2 * 1.4) - .03, np.maximum(np.abs((P[:, 0] % .17) - .085) - .02, np.abs(P[:, 1] - 5.0 - .4 * P[:, 0] ** 2) - .09)), np.abs(P[:, 0]) - .5), P[:, 2]), '3a2a22')
+    S.cyl((0, 5.85, 0), 1.35, .05, 'd8a848', rad=.05, k=.02); S.add(lambda P: d_cone(P, V(0, 5.9, 0), V(.12, 6.75, .1), .7, .4), 'd8a848', .1); S.paint(lambda P: np.maximum(np.abs(np.sin(ang(P) * 15 + rad(P) * 6)) - .25, 5.76 - P[:, 1]), 'b88630', soft=.1); S.paint(lambda P: np.maximum(np.abs(P[:, 1] - 6.05) - .11, .5 - rad(P)), 'c8402e')
+    c = V(1.75, 4.95, 0); S.ell(c, (.26, .32, .42), '26262e', k=0); S.ell(c + V(0, .38, -.3), (.22, .22, .23), '26262e', k=.08); S.add(lambda P: d_cone(P, c + V(0, .36, -.48), c + V(0, .3, -.85), .09, .02), 'f0b42c', .01); leafblade(S, c + V(0, 0, .3), (0, .1, 1), .55, .15, '1c1c22', .2); [S.add(lambda P, sx=sx: np.linalg.norm(P - c - V(sx * .17, .44, -.38), axis=1) - .06, 'fff6d8', 0) for sx in (1, -1)]; [S.paint(lambda P, sx=sx: np.linalg.norm(P - c - V(sx * .22, .44, -.42), axis=1) - .035, INK) for sx in (1, -1)]; [S.cap(c + V(sx * .1, -.25, 0), c + V(sx * .1, -.5, 0), .035, 'f0b42c', k=.01) for sx in (1, -1)]
+    return S
+@reg
+def carrodeboi():  # carro de boi carregado de milho
+    S = Sculpt('carrodeboi'); w = '9a6c44'; S.rbox((0, 1.45, 0), (1.15, .13, 2.0), .05, w, k=0); S.cap((0, 1.45, -1.8), (0, 1.0, -4.1), .15, w, k=.05); S.cap((-1.5, 1.05, 0), (1.5, 1.05, 0), .14, '5c4030', k=.03)
+    for sx in (1, -1):
+        S.cyl((sx * 1.45, 1.05, 0), 1.15, .26, 'b0804e', rad=.05, k=0, R=rotm(rz=1.5708)); S.paint(lambda P, sx=sx: np.maximum(np.abs(np.hypot(P[:, 1] - 1.05, P[:, 2]) - 1.08) - .09, 1.2 - np.abs(P[:, 0])), '4a4448'); S.paint(lambda P, sx=sx: np.maximum(np.minimum(np.abs(P[:, 2] - .4), np.abs(P[:, 2] + .4)) - .035, np.maximum(1.2 - np.abs(P[:, 0]), np.hypot(P[:, 1] - 1.05, P[:, 2]) - 1)), '6a4a30'); S.carve(lambda P, sx=sx: np.minimum(d_ell(P, V(sx * 1.45, 1.55, 0), V(.5, .2, .26)), d_ell(P, V(sx * 1.45, .55, 0), V(.5, .2, .26))), '4a3222', k=.02); S.cyl((sx * 1.62, 1.05, 0), .24, .26, '5c4030', rad=.05, k=.02, R=rotm(rz=1.5708))
+        [S.cap((sx * 1.05, 1.5, z), (sx * 1.18, 2.7, z), .08, 'b48858', k=.01) for z in (-1.7, -.85, 0, .85, 1.7)]; [S.cap((sx * 1.1, y, -1.8), (sx * 1.1, y, 1.8), .05, '7c5636', k=.01) for y in (1.95, 2.4)]
+    S.ell((0, 1.85, 0), (1.0, .75, 1.75), 'd8b04c', k=.05); r = np.random.default_rng(5)
+    for i in range(34): x, z = r.uniform(-.8, .8), r.uniform(-1.5, 1.5); y = 1.85 + .72 * np.sqrt(max(0, 1 - x * x - (z / 1.75) ** 2)); a = r.uniform(0, TAU); d = V(np.cos(a), r.uniform(-.1, .35), np.sin(a)) * .34; p = V(x, y, z); S.cap(p - d, p + d, .15, ['ffcb2c', 'ffb81c', 'ffd84e'][i % 3], rb=.08, k=.01); leafblade(S, p - d, tuple(-d + V(0, .15, 0)), .4, .13, 'b8cc70', .2, k=.02, seg=2)
+    S.paint(lambda P: np.where((P[:, 1] > 1.95), np.abs(np.sin(P[:, 0] * 26 + P[:, 2] * 9)) - .16, 9), 'dc9414', soft=.1); S.cap((-1.1, 1.05, -4.1), (1.1, 1.05, -4.1), .16, '7c5636', k=.05); return S
+@reg
+def cataventotorre():  # torre do cata-vento; a hélice é outra peça e gira
+    S = Sculpt('cataventotorre'); m = 'a8b0b4'
+    L = [(np.cos(i / 4 * TAU + .785) * 1.5, np.sin(i / 4 * TAU + .785) * 1.5) for i in range(4)]
+    for x, z in L: S.cap((x, -.4, z), (x * .16, 8.6, z * .16), .12, m, rb=.08, k=.02)
+    for y in (1.2, 3.0, 4.8, 6.6):
+        q = 1 - .84 * (y + .4) / 9; q2 = 1 - .84 * (y + 2.2) / 9
+        for i in range(4): a, b = L[i], L[(i + 1) % 4]; S.cap((a[0] * q, y, a[1] * q), (b[0] * q, y, b[1] * q), .06, m, k=.01); S.cap((a[0] * q, y, a[1] * q), (b[0] * q2, y + 1.8, b[1] * q2), .045, 'c8684a', k=.01) if y < 6 else None
+    S.cyl((0, 8.6, 0), .3, .2, '7c8488', rad=.05, k=.03); S.cap((0, 8.95, -.75), (0, 8.95, 2.1), .11, m, k=.03); S.rbox((0, 9.0, 0), (.25, .22, .5), .08, 'd8442e', k=.02); S.rbox((0, 9.05, 2.5), (.05, .62, .75), .04, 'e8dcc0', k=.01); S.paint(lambda P: np.maximum(np.abs(P[:, 1] - 9.05 - .0) - .16, 1.9 - P[:, 2]), 'd8442e'); S.cyl((0, .55, 0), .6, 1.2, '8a6a4c', rad=.08, k=0); S.paint(lambda P: np.maximum(np.abs(P[:, 1] - .45) - .05, rad(P) - .62), '5c5a60'); return S
+@reg
+def cataventoroda():  # hélice (gira em Z)
+    S = Sculpt('cataventoroda'); S.cyl((0, 0, 0), .32, .16, 'd8442e', rad=.06, k=0, R=rotm(rx=1.5708))
+    for i in range(14):
+        a = i / 14 * TAU; c, s_ = np.cos(a), np.sin(a); R = rotm(rz=a) @ rotm(rx=.42); S.rbox((c * 1.5, s_ * 1.5, 0), (.78, .24, .035), .03, ['e8e0cc', 'd8442e'][i % 7 == 0], k=0, R=R)
+    for i in range(7): a = i / 7 * TAU + .22; S.cap((0, 0, .06), (np.cos(a) * 1.95, np.sin(a) * 1.95, .06), .05, '8c9498', k=.0)
+    S.torus((0, 0, .05), 1.15, .05, '8c9498', k=.0, R=rotm(rx=1.5708)); S.torus((0, 0, .05), 1.95, .05, '8c9498', k=.0, R=rotm(rx=1.5708)); return S
+@reg
+def abobora():
+    S = Sculpt('abobora')
+    for x, z, q, col in ((0, 0, 1.0, 'e8862c'), (1.25, .35, .62, 'f0a43c'), (-.95, .55, .5, '7c9a48')):
+        S.add(lambda P, x=x, z=z, q=q: d_ell(P, V(x, q * .72, z), V(q, q * .75, q)) - .09 * q * np.abs(np.cos(np.arctan2(P[:, 2] - z, P[:, 0] - x) * 5)) + .05, col, .0); S.paint(lambda P, x=x, z=z, q=q: np.maximum(np.abs(np.cos(np.arctan2(P[:, 2] - z, P[:, 0] - x) * 5)) - .12, np.hypot(P[:, 0] - x, P[:, 2] - z) - q * 1.1), 'b85a1c' if q > .55 else '58783a', soft=.1); S.cap((x, q * 1.35, z), (x + .15 * q, q * 1.85, z - .1), .13 * q, '6f7c3a', rb=.09 * q, k=.05)
+    rope(S, bend([(.1, 1.5, -.1), (-.6, 1.5, -.9), (-1.3, .3, -1.1), (-1.9, .1, -.6)]), .05, .04, '6f9a3c'); [leafblade(S, p, d, .85, .4, '5f9a44', .3, '9cc86c', k=.03, seg=3) for p, d in (((-1.3, .3, -1.1), (-.5, .6, -.8)), ((-1.8, .1, -.6), (-.8, .5, .3)), ((-.6, 1.45, -.8), (.1, .6, -1)))]; return S
+@reg
+def fardofeno():
+    S = Sculpt('fardofeno'); R = rotm(rz=1.5708); S.cyl((0, 1.3, 0), 1.32, 1.9, 'd8b45c', rad=.16, k=0, R=R); q = lambda P: np.hypot(P[:, 1] - 1.3, P[:, 2]); A = lambda P: np.arctan2(P[:, 2], P[:, 1] - 1.3)
+    S.paint(lambda P: np.maximum(np.abs(((q(P) - A(P) * .035) % .22) - .11) - .035, .85 - np.abs(P[:, 0])), 'a8842e', soft=.03); S.paint(lambda P: np.maximum(np.abs(np.sin(P[:, 0] * 17 + 2 * np.sin(A(P) * 7))) - .22, 1.2 - q(P)), 'b8923c', soft=.1); S.paint(lambda P: np.maximum(np.minimum(np.abs(P[:, 0] - .45), np.abs(P[:, 0] + .45)) - .05, 1.2 - q(P)), 'c8482e'); r = np.random.default_rng(2)
+    for i in range(26): a = r.uniform(-2.2, 2.2); x = r.uniform(-.8, .8); p = V(x, 1.3 + np.cos(a) * 1.3, np.sin(a) * 1.3); S.cap(p, p + V(r.uniform(-.3, .3), np.cos(a) * .22 + .1, np.sin(a) * .22), .035, 'f0d484', k=.01)
+    return S
+@reg
+def paiol():  # paiol de tábua cheio de milho, com porta aberta (entra)
+    S = Sculpt('paiol'); w = 'b0603c'
+    S.add(lambda P: np.maximum(np.maximum(np.abs(P[:, 0]) - 2.6, np.abs(P[:, 2]) - 2.2), np.maximum(-.3 - P[:, 1], P[:, 1] - 2.9 - (1.75 - np.abs(P[:, 0]) * .66))), w, 0); S.carve(lambda P: np.maximum(np.maximum(np.abs(P[:, 0]) - 2.38, np.abs(P[:, 2]) - 1.98), np.maximum(.1 - P[:, 1], P[:, 1] - 2.7 - (1.75 - np.abs(P[:, 0]) * .66))), '6a3a28', k=0)
+    S.carve(lambda P: np.maximum(np.maximum(np.abs(P[:, 0]) - .85, P[:, 2] + 1.4), np.maximum(.1 - P[:, 1], P[:, 1] - 2.75)), '6a3a28', k=0); S.paint(lambda P: np.maximum(np.where(np.abs(P[:, 2]) > 2.1, np.abs(((P[:, 0] + 9) % .52) - .26), np.abs(((P[:, 2] + 9) % .52) - .26)) - .035, .1 - P[:, 1]), '7c3e28')
+    for sg in (1, -1): S.add(lambda P, sg=sg: d_rbox(P, V(sg * 1.5, 3.82, 0), V(1.95, .1, 2.6), .05, rotm(rz=-sg * .585)), '8c9498', .0)
+    S.paint(lambda P: np.maximum(np.abs(((P[:, 2] + 9) % .34) - .17) - .06, 2.75 - P[:, 1] + .0 * P[:, 0] - (0)), '6c7478', soft=.02) if False else S.paint(lambda P: np.where(P[:, 1] > 3.0 + (1.75 - np.abs(P[:, 0]) * .66), np.abs(((P[:, 2] + 9) % .4) - .2) - .06, 9), '70787c', soft=.03); S.paint(lambda P: np.where(P[:, 1] > 3.0 + (1.75 - np.abs(P[:, 0]) * .66), np.sin(P[:, 0] * 2.3) * np.sin(P[:, 2] * 1.9) - .62, 9), 'b86a40', soft=.15)
+    for a, b in (((-.95, .1), (-.95, 2.85)), ((.95, .1), (.95, 2.85)), ((-.95, 2.85), (.95, 2.85))): S.cap((a[0], a[1], -2.25), (b[0], b[1], -2.25), .11, 'f0e4c8', k=.0)
+    S.rbox((-1.72, 1.45, -2.42), (.75, 1.3, .07), .03, 'c87048', k=0); [S.cap((-2.4, y0, -2.52), (-1.05, y1, -2.52), .07, 'f0e4c8', k=0) for y0, y1 in ((.3, 2.6), (2.6, 2.6), (.3, .3))]; S.cyl((0, 3.55, -2.22), .42, .06, '3a2018', rad=.02, k=0, R=rotm(rx=1.5708)); S.torus((0, 3.55, -2.25), .45, .08, 'f0e4c8', k=0, R=rotm(rx=1.5708)); r = np.random.default_rng(4)
+    S.ell((1.2, .3, .9), (1.1, 1.3, .95), 'e0a828', k=.02); [S.cap((x, y, z), (x + r.uniform(-.3, .3), y + .1, z + r.uniform(-.3, .3)), .13, ['ffcb2c', 'ffb81c'][i % 2], rb=.07, k=.01) for i, (x, y, z) in enumerate([(r.uniform(.3, 2), r.uniform(.2, 1.5), r.uniform(-.1, .4)) for _ in range(18)])]; [S.cap((x, .15, z), (x + .3, .18, z + .1), .13, 'ffcb2c', rb=.07, k=.01) for x, z in ((.4, -2.7), (1.2, -2.6), (-.3, -3.0))]
+    return S
+# ---------------------------------------------------------------- caminho
+@reg
+def ponte():  # ponte de tábua em arco (eixo Z), com corda
+    S = Sculpt('ponte'); H = lambda z: 1.0 * (1 - (z / 4.4) ** 2); r = np.random.default_rng(7)
+    for sx in (1, -1): rope(S, bend([(sx * 1.05, H(z) - .22, z) for z in np.linspace(-4.4, 4.4, 12)]), .14, .14, '6c4a34', k=.02)
+    for i in range(26): z = -4.3 + i * .344; t = np.arctan(-2 * z / 4.4 ** 2); S.rbox((r.uniform(-.05, .05), H(z), z), (1.3, .06, .155), .03, ['a87a50', 'bc8c5e', '94683f', 'b08258'][i % 4], k=0, R=rotm(rx=-t))
+    for sx in (1, -1):
+        zz = np.linspace(-4.2, 4.2, 6)
+        for j, z in enumerate(zz): S.cap((sx * 1.2, H(z) - .5, z), (sx * 1.2, H(z) + 1.0, z), .1, '7c563a', k=0); S.torus((sx * 1.2, H(z) + .82, z), .11, .045, 'e0cc9c', k=.01)
+        for a, b in zip(zz[:-1], zz[1:]):
+            for q in (.82, .42): rope(S, bend([(sx * 1.2, H(a) + q, a), (sx * 1.2, (H(a) + H(b)) / 2 + q - .16, (a + b) / 2), (sx * 1.2, H(b) + q, b)]), .045, .045, 'd8c08c', k=.01)
+    S.paint(lambda P: np.maximum(np.abs(np.sin(P[:, 0] * 2 + np.sin(P[:, 2] * 5))) - .04, np.abs(P[:, 1] - H(P[:, 2])) - .1), '7c5636', soft=.03); return S
+@reg
+def porteira():  # entrada de cada região: dois troncos, travessa e lampião
+    S = Sculpt('porteira'); w = '7c5a42'
+    for sx in (1, -1):
+        rope(S, bend([(sx * 3.1, -.5, 0), (sx * 3.0, 2.4, .05), (sx * 3.1, 5.3, 0)]), .42, .34, w, k=.1); S.ell((sx * 3.1, .1, 0), (.75, .42, .7), '8c8880', k=.1); S.ell((sx * 3.6, .0, -.3), (.45, .32, .4), '9a958c', k=.05); S.ell((sx * 2.65, 0, -.35), (.36, .26, .33), '7a766e', k=.05)
+        S.cap((sx * 3.1, 3.5, 0), (sx * 2.0, 4.75, 0), .14, w, k=.05); S.torus((sx * 3.02, 3.1, 0), .42, .07, 'd8c08c', k=.02); S.torus((sx * 3.02, 3.26, 0), .42, .07, 'd8c08c', k=.02)
+        S.cap((sx * 2.4, 4.8, -.1), (sx * 2.4, 4.3, -.1), .03, '3a3438', k=.0); S.cyl((sx * 2.4, 3.95, -.1), .24, .74, 'ffd878', rad=.08, k=0); S.cyl((sx * 2.4, 4.32, -.1), .3, .06, 'b8402e', rad=.03, k=.01); S.cyl((sx * 2.4, 3.6, -.1), .28, .07, 'b8402e', rad=.03, k=.01); S.paint(lambda P, sx=sx: np.maximum(np.abs(np.sin(np.arctan2(P[:, 2] + .1, P[:, 0] - sx * 2.4) * 2)) - .14, np.linalg.norm(P - V(sx * 2.4, 3.95, -.1), axis=1) - .42), '3a3438')
+    S.cap((-3.9, 5.05, 0), (3.9, 5.15, 0), .34, w, k=.08); S.paint(lambda P: np.maximum(np.abs(np.sin(np.where(P[:, 1] > 4.7, P[:, 0] * .8 + P[:, 1] * 9, np.arctan2(P[:, 2], np.abs(P[:, 0]) - 3) * 4))) - .16, .0 * P[:, 0] - np.where(np.abs(P[:, 1] - 3.18) < .25, 0, 1)), '5c4030', soft=.08); S.paint(lambda P: np.maximum(3.84 - np.abs(P[:, 0]), np.abs(np.sin(np.hypot(P[:, 1] - 5.1, P[:, 2]) * 28)) - .4), 'd0a878')
+    [leafblade(S, (x, 5.35, 0), (np.cos(a) * .6, .8, np.sin(a)), .6, .17, '6fae4a', .5, k=.02, seg=2) for x, a in ((-3.3, 0), (-3.2, 2), (-3.4, 4), (2.9, 1), (3.1, 3), (3.0, 5))]; return S
+@reg
+def portal():  # batente de azulejo com ovo rachado em cima: porta no meio do nada
+    S = Sculpt('portal'); az = 'f4f0e4'
+    A = lambda P: np.where(P[:, 1] > 3.6, np.hypot(P[:, 0], P[:, 1] - 3.6), np.abs(P[:, 0])); S.add(lambda P: np.maximum(np.maximum(A(P) - 2.15, 1.5 - A(P)), np.maximum(np.abs(P[:, 2]) - .38, -.4 - P[:, 1])) - .05, az, 0)
+    def tile(P):
+        u = np.where(P[:, 1] > 3.6, 3.6 + np.arctan2(P[:, 1] - 3.6, np.abs(P[:, 0])) * 1.83, P[:, 1]); v = A(P) - 1.5; return u, v
+    def flor(P): u, v = tile(P); x, y = ((u + .1) % .65) - .325, v - .325; q = np.hypot(x, y); a = np.arctan2(y, x); return np.minimum(q - .13 - .11 * np.abs(np.cos(2 * a)), np.abs(np.maximum(np.abs(x), np.abs(y)) - .29) - .02)
+    S.paint(lambda P: np.maximum(flor(P), .33 - np.abs(P[:, 2])), '2f5fae'); S.paint(lambda P: np.maximum(np.hypot(((tile(P)[0] + .1) % .65) - .325, tile(P)[1] - .325) - .075, .33 - np.abs(P[:, 2])), 'f2b42c'); S.paint(lambda P: np.maximum(np.abs(((tile(P)[0] + .1) % .65)) - .018, .3 - np.abs(P[:, 2])), '9aa4b0')
+    S.paint(lambda P: np.maximum(np.abs(P[:, 2]) - .3, -.3 - P[:, 1]), 'c8684a'); S.rbox((0, -.05, 0), (2.7, .2, .85), .06, 'b0a898', k=0); S.rbox((0, .2, 0), (2.4, .12, .65), .05, 'c8c0b0', k=0)
+    S.ell((0, 6.35, 0), (.62, .8, .62), 'fff4dc', k=.03); S.paint(lambda P: np.where(P[:, 1] > 5.75, np.abs(P[:, 1] - 6.4 - .13 * (np.abs(((ang(P) * 2.2) % 1) - .5) * 4 - 1)) - .035, 9), '4a3a30'); S.paint(lambda P: np.where(P[:, 1] > 6.5, np.sin(P[:, 0] * 7) * np.sin(P[:, 2] * 7 + 1) - .5, 9), 'e8843c'); S.ell((0, 5.75, 0), (.85, .2, .5), 'c89858', k=.05); [S.cap((np.cos(a) * .7, 5.72, np.sin(a) * .42), (np.cos(a + .7) * .95, 5.86, np.sin(a + .7) * .55), .05, 'e8c070', k=.01) for a in np.arange(0, 6.2, .5)]
+    for sx in (1, -1): leafblade(S, (sx * 2.2, .2, -.5), (sx * .4, 1.4, -.2), 1.3, .2, '5f9f48', .4); leafblade(S, (sx * 2.3, .2, -.4), (sx * .8, 1.1, .1), 1.1, .2, '78b454', .5); rope(S, bend([(sx * 2.25, .2, .2), (sx * 2.35, 2.0, .3), (sx * 2.2, 3.6, .1), (sx * 1.6, 5.1, .3)]), .07, .05, '5a7a38'); [S.ell((sx * (2.32 + .1 * (-1) ** j), .8 + j * .52, .05), (.17, .11, .15), ['6fae4a', '86c058'][j % 2], k=.02) for j in range(6)]; [S.ell((sx * 2.4, y, -.1), (.13, .13, .1), 'e84a78', k=.02) for y in (1.3, 2.7, 3.7)]
+    return S
+@reg
+def portafolha():  # folha da porta: madeira pintada, com janelinha de ovo (dobradiça em x = -1.45)
+    S = Sculpt('portafolha'); A = lambda P: np.where(P[:, 1] > 3.6, np.hypot(P[:, 0], P[:, 1] - 3.6), np.abs(P[:, 0])); S.add(lambda P: np.maximum(np.maximum(A(P) - 1.42, np.abs(P[:, 2]) - .11), .35 - P[:, 1]), '2f8f86', 0)
+    S.paint(lambda P: np.abs(((P[:, 0] + 3) % .47) - .235) - .03, '1f6a64'); S.paint(lambda P: np.sin(P[:, 0] * 5 + 1) * np.sin(P[:, 1] * 2.3) - .72, '6cb8a8', soft=.15); [S.rbox((0, y, 0), (1.32, .13, .17), .04, '27756e', k=0) for y in (.9, 2.6)]; S.torus((0, 3.7, 0), .52, .1, 'e8b23a', k=0, R=rotm(rx=1.5708)); S.paint(lambda P: np.hypot(P[:, 0], P[:, 1] - 3.7) - .5, 'ffe9a0'); S.paint(lambda P: np.maximum(np.minimum(np.abs(P[:, 0]), np.abs(P[:, 1] - 3.7)) - .04, np.hypot(P[:, 0], P[:, 1] - 3.7) - .5), 'b8842a')
+    S.ell((1.05, 2.05, -.25), (.15, .15, .15), 'e8b23a', k=.0); S.ell((1.05, 2.05, .25), (.15, .15, .15), 'e8b23a', k=.0); [S.rbox((-1.0, y, -.14), (.4, .07, .03), .02, '3a3438', k=0) for y in (.9, 2.6)]; escreve(S, '47', (-.45, 1.75, -.12), .5, 'fff0c8') if '4' in LET else None; return S
 
 if __name__ == '__main__':
     for nm in sys.argv[1:]:

@@ -10,6 +10,7 @@ export type Ovo = {
 	hatch: number, -- segundos
 	weight: number, -- chance dentro da ilha
 	pool: { { id: string, w: number } }, -- quem pode nascer
+	quando: string?, -- só aparece num evento do céu (shared/Ceu.Eventos)
 }
 
 local LIST: { Ovo } = {
@@ -34,6 +35,17 @@ local LIST: { Ovo } = {
 	-- panelão
 	{ id = "brasa", name = "Ovo de Brasa", ilha = "panelao", rarity = "lendario", hatch = 80, weight = 78, pool = { { id = "feijoada", w = 80 }, { id = "mula", w = 20 } } },
 	{ id = "boitata", name = "Ovo do Boitatá", ilha = "panelao", rarity = "mitico", hatch = 120, weight = 22, pool = { { id = "boitata", w = 60 }, { id = "mula", w = 40 } } },
+	-- mata, serra e milharal
+	{ id = "musgo", name = "Ovo do Oco", ilha = "mata", rarity = "epico", hatch = 45, weight = 100, pool = { { id = "capivara", w = 42 }, { id = "tucano", w = 40 }, { id = "saci", w = 14 }, { id = "curupira", w = 4 } } },
+	{ id = "cristal", name = "Ovo de Ametista", ilha = "serra", rarity = "lendario", hatch = 70, weight = 100, pool = { { id = "caixadagua", w = 44 }, { id = "saci", w = 40 }, { id = "curupira", w = 16 } } },
+	{ id = "palha", name = "Ovo de Palha de Milho", ilha = "milharal", rarity = "raro", hatch = 28, weight = 100, pool = { { id = "galinha", w = 46 }, { id = "panela", w = 30 }, { id = "calhambeque", w = 20 }, { id = "sanfona", w = 4 } } },
+	-- só quando o céu manda
+	{ id = "lampiao", name = "Ovo Lampião", ilha = "", quando = "noite", rarity = "epico", hatch = 45, weight = 100, pool = { { id = "vagalume", w = 60 }, { id = "morcego", w = 40 } } },
+	{ id = "luar", name = "Ovo de Queijo Lunar", ilha = "", quando = "luar", rarity = "lendario", hatch = 75, weight = 100, pool = { { id = "lua", w = 70 }, { id = "morcego", w = 30 } } },
+	{ id = "poca", name = "Ovo Poça", ilha = "", quando = "chuva", rarity = "raro", hatch = 30, weight = 78, pool = { { id = "galocha", w = 65 }, { id = "frevo", w = 35 } } },
+	{ id = "temporal", name = "Ovo Pé-d'Água", ilha = "", quando = "chuva", rarity = "lendario", hatch = 75, weight = 22, pool = { { id = "nuvem", w = 70 }, { id = "frevo", w = 30 } } },
+	{ id = "raio", name = "Ovo Raio", ilha = "", quando = "tempestade", rarity = "mitico", hatch = 100, weight = 100, pool = { { id = "gatochoque", w = 72 }, { id = "galotempo", w = 28 } } },
+	{ id = "arcoiris", name = "Ovo Arco-Íris", ilha = "", quando = "arcoiris", rarity = "lendario", hatch = 70, weight = 100, pool = { { id = "nuvem", w = 38 }, { id = "lua", w = 26 }, { id = "galotempo", w = 22 }, { id = "curupira", w = 14 } } },
 }
 
 local Ovos = {}
@@ -53,6 +65,17 @@ end
 
 function Ovos.ofIlha(ilha: string): { Ovo }
 	return byIlha[ilha] or {}
+end
+
+-- ovos de um evento do céu
+function Ovos.doEvento(quando: string): { Ovo }
+	local out = {}
+	for _, o in LIST do
+		if o.quando == quando then
+			table.insert(out, o)
+		end
+	end
+	return out
 end
 
 -- sorteio com peso; x vai de 0 a 1

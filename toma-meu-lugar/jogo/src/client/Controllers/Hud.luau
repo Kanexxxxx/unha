@@ -1,9 +1,10 @@
 --!strict
 -- O que fica sempre na tela, no estilo "adesivo colado no caderno":
---   canto esquerdo: moedas, Força e Pique (números que sobem contando) + lista de tarefas
---   canto direito em cima: Loja, Álbum, Renascer, Presente e Som
---   canto direito embaixo: botão SOCO (com as 3 bolinhas do Cruzado) e o botão de PEGAR/ROUBAR/SOLTAR
---   no meio, em cima: recadinhos (avisos do servidor)
+--   canto esquerdo: uma linha só com moedas, Força e Pique; embaixo, a tarefa da vez (toque abre as três)
+--   canto direito em cima: mapinha e relógio (controlador Mapa) e, ao lado, Loja, Álbum e o "+" (Renascer, Presente, Som)
+--   canto direito embaixo: SOCO (com as 3 bolinhas do Cruzado) e PEGAR/ROUBAR/SOLTAR
+--   no meio, em cima: recadinhos de uma linha, no máximo dois
+-- Regra da casa: nada fica por cima do personagem. O meio da tela é do jogo.
 --   quando você carrega algo: uma seta aponta para o seu ninho
 
 local Players = game:GetService("Players")
@@ -29,6 +30,7 @@ Hud.menu = {} :: { [string]: () -> () }
 -- Combat registra o que os botões de ação fazem
 Hud.onPunch = nil :: (() -> ())?
 Hud.onAction = nil :: (() -> ())?
+Hud.onDrawer = nil :: ((boolean) -> ())? -- Mapa recolhe os avisos enquanto a gaveta está aberta
 
 local screen: Ui.Screen
 local layer: Frame -- camada de efeitos de interface por cima de tudo (moedas voando etc.)
@@ -60,171 +62,111 @@ local function setCounter(key: string, value: number, instant: boolean?)
 end
 
 ------------------------------------------------------------------ placar (moedas, Força, Pique)
-local speedBar: Frame
-local speedText: TextLabel
-local forceRate: TextLabel
-local forceMultBadge: Frame
-local forceMultText: TextLabel
+local pills: { [string]: Frame } = {}
+local rateText = ""
+local speedNote = ""
+local multNote = ""
+
+-- plaquinha de uma linha: desenho e número. Tocar nela explica o que é, por 3 segundos
+local function pill(row: Frame, key: string, width: number, order: number, icon: (parent: Frame) -> (), size: number): TextLabel
+	local holder: Frame = Ui.new("Frame", { Name = key, BackgroundTransparency = 1, Size = UDim2.fromOffset(width, 34), LayoutOrder = order, Parent = row })
+	local p = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Cream, radius = 9, shadow = 3 })
+	icon(p)
+	local text = Ui.label(p, { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -38, 1, 0), Text = "0", Font = Ui.Display, TextSize = size, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(text, size, 12)
+	counter(key, text, holder)
+	pills[key] = holder
+	local press: TextButton = Ui.new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 8, Parent = holder })
+	press.Activated:Connect(function()
+		Ui.sfx("clique")
+		if key == "coins" then
+			Hud.toast("Moedas: esvazie o cofrinho do seu ninho e venda Trecos repetidos.", C.Egg)
+		elseif key == "force" then
+			Hud.toast(`Força {rateText}{multNote}. Quanto mais, mais longe voa quem você socar.`, C.Cream)
+		else
+			Hud.toast(`Pique: você corre a {speedNote}. Sobe enquanto você corre.`, C.Cream)
+		end
+	end)
+	return text
+end
 
 local function buildScore(root: Frame)
-	local col: Frame = Ui.new("Frame", { Name = "Placar", BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(210, 160), Parent = root })
+	local row: Frame = Ui.new("Frame", { Name = "Placar", BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 6), Size = UDim2.fromOffset(330, 36), Parent = root })
+	Ui.list(row, Enum.FillDirection.Horizontal, 6)
+	pill(row, "coins", 116, 1, function(p)
+		Ui.coin(p, 26, { Position = UDim2.fromOffset(3, 4), ZIndex = 4 })
+	end, 22)
+	pill(row, "force", 100, 2, function(p)
+		Ui.fist(p, 24, C.Tomato, { Position = UDim2.fromOffset(4, 5), ZIndex = 4 })
+	end, 20)
+	pill(row, "pique", 90, 3, function(p)
+		Ui.bolt(p, 24, C.Sky, { Position = UDim2.fromOffset(4, 5), ZIndex = 4 })
+	end, 20)
+end
 
-	-- moedas: o adesivo maior, dourado
-	local coins = Ui.sticker(col, { size = UDim2.fromOffset(196, 52), rotation = -2, color = C.Cream, radius = 14, shadow = 5, name = "Moedas" })
-	Ui.coin(coins, 40, { Position = UDim2.fromOffset(-8, 2), ZIndex = 4 })
-	local coinsText = Ui.label(coins, {
-		Position = UDim2.fromOffset(40, 0),
-		Size = UDim2.new(1, -48, 1, 0),
-		Text = "0",
-		Font = Ui.Display,
-		TextSize = 32,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 4,
-	})
-	counter("coins", coinsText, coins.Parent :: Frame)
+------------------------------------------------------------------ tarefas: uma linha; o toque abre as três
+type MissionRow = { frame: Frame, tick: TextLabel, text: TextLabel, prog: TextLabel, fill: Frame, id: string }
+local missionRows: { MissionRow } = {}
+local missionHolder: Frame
+local missionsOpen = false
+local openTurn = 0
+local ROW_H = 30
 
-	-- Força: punho + número + quanto sobe por segundo
-	local force = Ui.sticker(col, { size = UDim2.fromOffset(176, 44), position = UDim2.fromOffset(6, 61), rotation = 1.5, color = C.Cream, radius = 12, shadow = 4, name = "Forca" })
-	Ui.fist(force, 34, C.Tomato, { Position = UDim2.fromOffset(-6, 2), ZIndex = 4 })
-	local forceText = Ui.label(force, {
-		Position = UDim2.fromOffset(34, -2),
-		Size = UDim2.new(1, -80, 1, 0),
-		Text = "1",
-		Font = Ui.Display,
-		TextSize = 26,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 4,
-	})
-	counter("force", forceText, force.Parent :: Frame)
-	forceRate = Ui.label(force, {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -8, 0.5, 0),
-		Size = UDim2.fromOffset(44, 20),
-		Text = "+1/s",
-		Font = Ui.Display,
-		TextSize = 15,
-		TextColor3 = C.GrassDeep,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		ZIndex = 4,
-	})
-	forceMultBadge = Ui.sticker(force.Parent :: Frame, { size = UDim2.fromOffset(46, 24), position = UDim2.new(1, 2, 0.5, -12), rotation = 8, color = C.Pink, radius = 12, shadow = 3, stroke = 2, zindex = 6 })
-	forceMultText = Ui.label(forceMultBadge, { Size = UDim2.fromScale(1, 1), Text = "×1", Font = Ui.Display, TextSize = 16, TextColor3 = C.White, ZIndex = 8 })
-	Ui.textStroke(forceMultText, C.Ink, 1.5)
-	;(forceMultBadge.Parent :: Frame).Visible = false
-
-	-- Pique: raio + régua de velocidade pintada de marca-texto
-	local pique = Ui.sticker(col, { size = UDim2.fromOffset(176, 44), position = UDim2.fromOffset(2, 112), rotation = -1, color = C.Cream, radius = 12, shadow = 4, name = "Pique" })
-	Ui.bolt(pique, 34, C.Sky, { Position = UDim2.fromOffset(-6, 3), ZIndex = 4 })
-	local piqueText = Ui.label(pique, {
-		Position = UDim2.fromOffset(32, 1),
-		Size = UDim2.new(0, 70, 0, 26),
-		Text = "0",
-		Font = Ui.Display,
-		TextSize = 22,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 4,
-	})
-	counter("pique", piqueText, pique.Parent :: Frame)
-	speedText = Ui.label(pique, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0, 4),
-		Size = UDim2.fromOffset(66, 18),
-		Text = "16 km/h",
-		Font = Ui.BodyBold,
-		TextSize = 13,
-		TextColor3 = C.SkyDeep,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		ZIndex = 4,
-	})
-	local track: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(34, 29), Size = UDim2.new(1, -44, 0, 8), BackgroundColor3 = C.Paper, ZIndex = 4, Parent = pique })
-	Ui.corner(track, 4)
-	Ui.stroke(track, C.Ink, 1.5)
-	speedBar = Ui.new("Frame", { Size = UDim2.fromScale(0.05, 1), BackgroundColor3 = C.Sky, ZIndex = 5, Parent = track })
-	Ui.corner(speedBar, 4)
-	-- tracinhos de régua
-	for i = 1, 5 do
-		Ui.new("Frame", { Position = UDim2.new(i / 6, 0, 0, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.6, BorderSizePixel = 0, ZIndex = 6, Parent = track })
+local function layoutMissions()
+	Ui.tween(missionHolder, Ui.SMOOTH, { Size = UDim2.fromOffset(222, if missionsOpen then ROW_H * 3 + 4 else ROW_H) })
+	for i, r in missionRows do
+		r.frame.Visible = r.id ~= "" and (missionsOpen or i == 1)
 	end
 end
 
------------------------------------------------------------------- lista de tarefas
-type MissionRow = { frame: Frame, check: Frame, tick: TextLabel, text: TextLabel, prog: TextLabel, fill: Frame, id: string }
-local missionRows: { MissionRow } = {}
-local missionPaper: Frame
-local missionsOpen = true
-
 local function buildMissions(root: Frame)
-	local holder: Frame = Ui.new("Frame", { Name = "Tarefas", BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 176), Size = UDim2.fromOffset(222, 140), Parent = root })
-	missionPaper = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), rotation = 0.8, color = C.Paper, radius = 10, shadow = 4, name = "Lista" })
-	Ui.notebook(missionPaper, 34)
-	Ui.tape(missionPaper, UDim2.new(0.5, 0, 0, -2), -4, C.Turquoise)
-	local header: TextButton = Ui.new("TextButton", {
-		Name = "Titulo",
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(32, 4),
-		Size = UDim2.new(1, -40, 0, 26),
-		Text = "TAREFAS DO QUINTAL",
-		Font = Ui.Hand,
-		TextSize = 17,
-		TextColor3 = C.TomatoDeep,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 6,
-		Parent = missionPaper,
-	})
-	Ui.fit(header, 17, 10)
-	header.Activated:Connect(function()
-		missionsOpen = not missionsOpen
-		Ui.sfx("Click")
-		Ui.tween(holder, Ui.SMOOTH, { Size = UDim2.fromOffset(222, if missionsOpen then 140 else 32) })
-		for _, r in missionRows do
-			r.frame.Visible = missionsOpen
-		end
-	end)
+	missionHolder = Ui.new("Frame", { Name = "Tarefas", BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 47), Size = UDim2.fromOffset(222, ROW_H), Parent = root })
+	local paper = Ui.sticker(missionHolder, { size = UDim2.fromScale(1, 1), color = C.Ink, radius = 8, shadow = 0, name = "Lista" })
+	paper.BackgroundTransparency = 0.25
 	for i = 1, 3 do
-		local row: Frame = Ui.new("Frame", { Name = "Tarefa" .. i, BackgroundTransparency = 1, Position = UDim2.fromOffset(6, 4 + i * 34), Size = UDim2.new(1, -12, 0, 32), ZIndex = 6, Parent = missionPaper })
-		local check: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(2, 5), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = C.Cream, ZIndex = 6, Parent = row })
-		Ui.corner(check, 4)
-		Ui.stroke(check, C.Ink, 1.5, 0.3)
-		local tick = Ui.label(check, { Size = UDim2.fromScale(1.6, 1.6), Position = UDim2.fromScale(-0.1, -0.45), Text = "V", Font = Ui.Hand, TextSize = 26, TextColor3 = C.GrassDeep, ZIndex = 7, Visible = false })
-		local text = Ui.label(row, {
-			Position = UDim2.fromOffset(28, 0),
-			Size = UDim2.new(1, -78, 0, 20),
-			Text = "",
-			Font = Ui.Body,
-			TextSize = 13,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = C.Ink,
-			ZIndex = 6,
-		})
+		local row: Frame = Ui.new("Frame", { Name = "Tarefa" .. i, BackgroundTransparency = 1, Position = UDim2.fromOffset(8, (i - 1) * ROW_H), Size = UDim2.new(1, -16, 0, ROW_H), Visible = false, ZIndex = 6, Parent = paper })
+		local tick = Ui.label(row, { Position = UDim2.fromOffset(-2, 2), Size = UDim2.fromOffset(16, 20), Text = "•", Font = Ui.Display, TextSize = 20, TextColor3 = C.Egg, ZIndex = 7 })
+		local text = Ui.label(row, { Position = UDim2.fromOffset(16, 2), Size = UDim2.new(1, -68, 0, 20), Text = "", Font = Ui.BodyBold, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.Cream, ZIndex = 6 })
 		Ui.fit(text, 13, 9)
-		local prog = Ui.label(row, {
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, 0, 0, 0),
-			Size = UDim2.fromOffset(48, 20),
-			Text = "0/3",
-			Font = Ui.Display,
-			TextSize = 14,
-			TextXAlignment = Enum.TextXAlignment.Right,
-			TextColor3 = C.InkSoft,
-			ZIndex = 6,
-		})
-		-- marca-texto amarelo por baixo do texto mostra o quanto falta
-		local track: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(28, 21), Size = UDim2.new(1, -30, 0, 6), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.88, ZIndex = 5, Parent = row })
-		Ui.corner(track, 3)
-		local fill: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.Egg, ZIndex = 5, Parent = track })
-		Ui.corner(fill, 3)
-		missionRows[i] = { frame = row, check = check, tick = tick, text = text, prog = prog, fill = fill, id = "" }
+		local prog = Ui.label(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 2), Size = UDim2.fromOffset(50, 20), Text = "0/3", Font = Ui.Display, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = C.Egg, ZIndex = 6 })
+		local track: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(16, 23), Size = UDim2.new(1, -16, 0, 3), BackgroundColor3 = C.Cream, BackgroundTransparency = 0.75, BorderSizePixel = 0, ZIndex = 5, Parent = row })
+		Ui.corner(track, 2)
+		local fill: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.Egg, BorderSizePixel = 0, ZIndex = 6, Parent = track })
+		Ui.corner(fill, 2)
+		missionRows[i] = { frame = row, tick = tick, text = text, prog = prog, fill = fill, id = "" }
 	end
+	local press: TextButton = Ui.new("TextButton", { Name = "Abrir", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 9, Parent = missionHolder })
+	press.Activated:Connect(function()
+		missionsOpen = not missionsOpen
+		openTurn += 1
+		local mine = openTurn
+		Ui.sfx(if missionsOpen then "abre" else "fecha")
+		layoutMissions()
+		task.delay(7, function() -- fecha sozinha: ninguém precisa arrumar a tela
+			if missionsOpen and openTurn == mine then
+				missionsOpen = false
+				layoutMissions()
+			end
+		end)
+	end)
 end
 
 local function refreshMissions(view: Types.ProfileView)
+	-- a mais perto de acabar fica na linha de cima: é a que puxa a pessoa
+	local order: { any } = {}
+	for _, m in view.missions do
+		table.insert(order, m)
+	end
+	table.sort(order, function(a: any, b: any): boolean
+		return a.progress / math.max(1, a.goal) > b.progress / math.max(1, b.goal)
+	end)
 	for i, row in missionRows do
-		local m = view.missions[i]
+		local m = order[i]
 		if not m then
+			row.id = ""
 			row.frame.Visible = false
 			continue
 		end
-		row.frame.Visible = missionsOpen
 		local t = Missions.get(m.id)
 		local changed = row.id ~= m.id
 		row.id = m.id
@@ -232,11 +174,10 @@ local function refreshMissions(view: Types.ProfileView)
 		row.prog.Text = `{Formula.short(m.progress)}/{Formula.short(m.goal)}`
 		local k = math.clamp(m.progress / math.max(1, m.goal), 0, 1)
 		Ui.tween(row.fill, Ui.SMOOTH, { Size = UDim2.fromScale(k, 1) })
+		row.frame.Visible = missionsOpen or i == 1
 		if changed then
-			-- tarefa nova entra deslizando da margem
-			row.frame.Position = UDim2.fromOffset(-30, 4 + i * 34)
-			Ui.tween(row.frame, Ui.BOUNCY, { Position = UDim2.fromOffset(6, 4 + i * 34) })
-			row.tick.Visible = false
+			row.frame.Position = UDim2.fromOffset(-24, (i - 1) * ROW_H)
+			Ui.tween(row.frame, Ui.BOUNCY, { Position = UDim2.fromOffset(8, (i - 1) * ROW_H) })
 		end
 	end
 end
@@ -244,30 +185,30 @@ end
 -- Carimbo "FEITO!" sobre a lista quando uma tarefa é cumprida
 function Hud.missionDone(text: string, coins: number, force: number)
 	local stamp = Ui.sticker(layer, {
-		size = UDim2.fromOffset(250, 76),
-		position = UDim2.fromOffset(12 + 111, 176 + 60),
+		size = UDim2.fromOffset(214, 60),
+		position = UDim2.fromOffset(10 + 111, 116),
 		anchor = Vector2.new(0.5, 0.5),
-		rotation = -8,
+		rotation = -4,
 		color = C.Grass,
 		radius = 10,
 		shadow = 6,
 		zindex = 40,
 	})
 	local holder = stamp.Parent :: Frame
-	local title = Ui.label(stamp, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 34), Text = "FEITO!", Font = Ui.Comic, TextSize = 36, TextColor3 = C.White, ZIndex = 42 })
+	local title = Ui.label(stamp, { Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 0, 26), Text = "FEITO!", Font = Ui.Comic, TextSize = 27, TextColor3 = C.White, ZIndex = 42 })
 	Ui.textStroke(title, C.Ink, 3)
-	local sub = Ui.label(stamp, { Position = UDim2.fromOffset(8, 38), Size = UDim2.new(1, -16, 0, 16), Text = text, Font = Ui.Body, TextSize = 13, TextColor3 = C.Ink, ZIndex = 42 })
+	local sub = Ui.label(stamp, { Position = UDim2.fromOffset(8, 26), Size = UDim2.new(1, -16, 0, 15), Text = text, Font = Ui.BodyBold, TextSize = 12, TextColor3 = C.Cream, ZIndex = 42 })
 	Ui.fit(sub, 13, 9)
-	local prize = Ui.label(stamp, { Position = UDim2.fromOffset(8, 54), Size = UDim2.new(1, -16, 0, 18), Text = `+{Formula.short(coins)} moedas   +{Formula.short(force)} Força`, Font = Ui.Display, TextSize = 15, TextColor3 = C.Ink, ZIndex = 42 })
+	local prize = Ui.label(stamp, { Position = UDim2.fromOffset(8, 40), Size = UDim2.new(1, -16, 0, 17), Text = `+{Formula.short(coins)} moedas   +{Formula.short(force)} Força`, Font = Ui.Display, TextSize = 15, TextColor3 = C.Egg, ZIndex = 42 })
 	Ui.fit(prize, 15, 10)
 	local s = Ui.scaleOf(holder)
 	s.Scale = 2.4
 	holder.Rotation = -20
 	Ui.tween(s, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
-	Ui.tween(holder, TweenInfo.new(0.22), { Rotation = -8 })
-	Ui.sfx("Stinger")
+	Ui.tween(holder, TweenInfo.new(0.22), { Rotation = -4 })
+	Ui.sfx("missao")
 	task.delay(0.22, function()
-		Ui.wiggle(missionPaper.Parent :: Frame, 3)
+		Ui.wiggle(missionHolder, 3)
 	end)
 	task.delay(2.4, function()
 		Ui.tween(s, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
@@ -314,16 +255,16 @@ local function noteIcon(parent: Instance, size: number): Frame
 	return f
 end
 
-local function menuButton(parent: Frame, key: string, text: string, _color: Color3, order: number, _rotation: number): MenuButton
-	local holder: Frame = Ui.new("Frame", { Name = "Menu_" .. key, BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 76), LayoutOrder = order, Parent = parent })
+-- cada botão é pequeno e só com o desenho; o nome aparece nos que ficam dentro do "+"
+local function menuButton(parent: Frame, key: string, text: string?, order: number, color: Color3?): MenuButton
+	local wide = text ~= nil
+	local holder: Frame = Ui.new("Frame", { Name = "Menu_" .. key, BackgroundTransparency = 1, Size = UDim2.fromOffset(if wide then 138 else 44, 46), LayoutOrder = order, Parent = parent })
 	local b = Ui.button(holder, {
 		text = "",
-		-- todas as placas do menu na mesma cor (azul de placa de rua): a cor própria fica só no ícone
-		color = if key == "rebirth" then C.Tomato else C.Sky,
-		size = UDim2.fromOffset(56, 58),
-		position = UDim2.fromOffset(2, 0),
-		radius = 8,
-		depth = 5,
+		color = color or C.Sky,
+		size = UDim2.fromOffset(if wide then 138 else 44, 44),
+		radius = 10,
+		depth = 4,
 		onClick = function()
 			local fn = Hud.menu[key]
 			if fn then
@@ -331,57 +272,65 @@ local function menuButton(parent: Frame, key: string, text: string, _color: Colo
 			end
 		end,
 	})
-	local caption = Ui.label(holder, {
-		Position = UDim2.fromOffset(-1, 57),
-		Size = UDim2.new(1, 2, 0, 16),
-		Text = text,
-		Font = Ui.Display,
-		TextSize = 14,
-		TextColor3 = C.White,
-		ZIndex = 4,
-	})
-	Ui.fit(caption, 14, 8)
-	Ui.textStroke(caption, C.Ink, 2.5)
-	local badge: Frame = Ui.new("Frame", {
-		Name = "Badge",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -6, 0, 6),
-		Size = UDim2.fromOffset(22, 22),
-		BackgroundColor3 = C.Tomato,
-		Visible = false,
-		ZIndex = 10,
-		Parent = holder,
-	})
+	if text then
+		local caption = Ui.label(b.face, { Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -48, 1, 0), Text = text, Font = Ui.Display, TextSize = 17, TextColor3 = C.White, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
+		Ui.fit(caption, 17, 11)
+	end
+	local badge: Frame = Ui.new("Frame", { Name = "Badge", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 0, 4), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = C.Tomato, Visible = false, ZIndex = 10, Parent = holder })
 	Ui.round(badge)
-	Ui.stroke(badge, C.Ink, 1.5, 0.3)
-	local bang = Ui.label(badge, { Size = UDim2.fromScale(1, 1), Text = "!", Font = Ui.Display, TextSize = 17, TextColor3 = C.White, ZIndex = 11 })
-	Ui.textStroke(bang, C.Ink, 1.5)
+	Ui.stroke(badge, C.White, 1.5)
+	Ui.label(badge, { Size = UDim2.fromScale(1, 1), Text = "!", Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 11 })
 	local mb: MenuButton = { button = b, badge = badge, holder = holder }
 	menuButtons[key] = mb
 	return mb
 end
 
+local drawer: Frame
+local drawerOpen = false
+local function setDrawer(on: boolean)
+	drawerOpen = on
+	if Hud.onDrawer then
+		Hud.onDrawer(on)
+	end
+	local s = Ui.scaleOf(drawer)
+	if on then
+		drawer.Visible = true
+		s.Scale = 0.6
+		Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
+	else
+		Ui.tween(s, TweenInfo.new(0.12), { Scale = 0 })
+		task.delay(0.13, function()
+			if not drawerOpen then
+				drawer.Visible = false
+			end
+		end)
+	end
+end
+
+local MID = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 6 }
+local SIDE = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 22, 0.5, 0), ZIndex = 6 }
 local function buildMenu(root: Frame)
-	local row: Frame = Ui.new("Frame", {
-		Name = "Menu",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 8),
-		Size = UDim2.fromOffset(5 * 64, 80),
-		BackgroundTransparency = 1,
-		Parent = root,
-	})
-	Ui.list(row, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right)
-	local shop = menuButton(row, "shop", "LOJA", C.Egg, 1, -4)
-	Ui.fist(shop.button.face, 32, C.Tomato, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 6 })
-	local album = menuButton(row, "album", "ÁLBUM", C.Lilac, 2, 3)
-	Ui.egg(album.button.face, 32, C.Cream, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 6 })
-	local reb = menuButton(row, "rebirth", "RENASCER", C.Pink, 3, -2)
-	rebirthMultText = Ui.label(reb.button.face, { Size = UDim2.fromScale(1, 1), Text = "×1.5", Font = Ui.Display, TextSize = 19, TextColor3 = C.White, ZIndex = 6 })
-	Ui.textStroke(rebirthMultText, C.Ink, 2)
-	local gift = menuButton(row, "daily", "PRESENTE", C.Grass, 4, 4)
-	giftIcon(gift.button.face, 28)
-	local sound = menuButton(row, "sound", "SOM", C.Turquoise, 5, -3)
-	noteIcon(sound.button.face, 30)
+	local row: Frame = Ui.new("Frame", { Name = "Menu", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -122, 0, 6), Size = UDim2.fromOffset(150, 48), BackgroundTransparency = 1, Parent = root })
+	Ui.list(row, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Right)
+	local shop = menuButton(row, "shop", nil, 1)
+	Ui.fist(shop.button.face, 26, C.Tomato, MID)
+	local album = menuButton(row, "album", nil, 2)
+	Ui.egg(album.button.face, 26, C.Cream, MID)
+	local more = menuButton(row, "more", nil, 3, C.Ink)
+	Ui.label(more.button.face, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, -2), Text = "+", Font = Ui.Display, TextSize = 32, TextColor3 = C.Cream, ZIndex = 7 })
+	Hud.menu.more = function()
+		setDrawer(not drawerOpen)
+	end
+	drawer = Ui.new("Frame", { Name = "Gaveta", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -122, 0, 58), Size = UDim2.fromOffset(138, 150), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = root })
+	Ui.list(drawer, Enum.FillDirection.Vertical, 5, Enum.HorizontalAlignment.Right)
+	local reb = menuButton(drawer, "rebirth", "RENASCER", 1, C.Tomato)
+	rebirthMultText = Ui.label(reb.button.face, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 22, 0.5, 0), Size = UDim2.fromOffset(36, 24), Text = "×1.5", Font = Ui.Display, TextSize = 16, TextColor3 = C.Egg, ZIndex = 7 })
+	local gift = menuButton(drawer, "daily", "PRESENTE", 2)
+	local gi: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(42, 42), BackgroundTransparency = 1, ZIndex = 6, Parent = gift.button.face })
+	giftIcon(gi, 22)
+	local sound = menuButton(drawer, "sound", "MÚSICA", 3)
+	local ni: Frame = Ui.new("Frame", { AnchorPoint = SIDE.AnchorPoint, Position = SIDE.Position, Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, ZIndex = 6, Parent = sound.button.face })
+	noteIcon(ni, 24)
 end
 
 function Hud.badge(key: string, on: boolean)
@@ -394,6 +343,10 @@ function Hud.badge(key: string, on: boolean)
 		if on then
 			Ui.pop(mb.badge, 1.4)
 		end
+	end
+	-- o "+" avisa quando há algo esperando dentro dele
+	if key ~= "more" then
+		Hud.badge("more", menuButtons.rebirth.badge.Visible or menuButtons.daily.badge.Visible)
 	end
 end
 
@@ -428,11 +381,11 @@ local function buildActions(root: Frame)
 	punchButton = Ui.button(corner, {
 		text = "",
 		color = C.Tomato,
-		size = UDim2.fromOffset(104, 110),
+		size = UDim2.fromOffset(88, 92),
 		anchor = Vector2.new(1, 1),
 		position = UDim2.new(1, 0, 1, 0),
-		radius = 52,
-		depth = 8,
+		radius = 44,
+		depth = 6,
 		sound = "None", -- o som do soco sai do Combat
 		onDown = function()
 			local fn = Hud.onPunch
@@ -441,28 +394,28 @@ local function buildActions(root: Frame)
 			end
 		end,
 	})
-	Ui.fist(punchButton.face, 50, C.Cream, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Rotation = -18, ZIndex = 6 })
-	local word = Ui.label(punchButton.face, { Position = UDim2.fromScale(0, 0.62), Size = UDim2.fromScale(1, 0.32), Text = "SOCO!", Font = Ui.Comic, TextSize = 26, TextColor3 = C.White, ZIndex = 7 })
+	Ui.fist(punchButton.face, 44, C.Cream, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Rotation = -18, ZIndex = 6 })
+	local word = Ui.label(punchButton.face, { Position = UDim2.fromScale(0, 0.62), Size = UDim2.fromScale(1, 0.32), Text = "SOCO", Font = Ui.Comic, TextSize = 20, TextColor3 = C.White, ZIndex = 7 })
 	Ui.textStroke(word, C.Ink, 2.5)
 	-- três bolinhas do combo: na terceira, sai o Cruzado
-	local pips: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(1, -52, 1, -114), Size = UDim2.fromOffset(70, 18), BackgroundTransparency = 1, Parent = corner })
+	local pips: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(1, -44, 1, -94), Size = UDim2.fromOffset(60, 14), BackgroundTransparency = 1, Parent = corner })
 	Ui.list(pips, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 	for i = 1, 3 do
-		local p: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(14, 14), BackgroundColor3 = C.Cream, BackgroundTransparency = 0.3, LayoutOrder = i, Parent = pips })
+		local p: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(10, 10), BackgroundColor3 = C.Cream, BackgroundTransparency = 0.3, LayoutOrder = i, Parent = pips })
 		Ui.round(p)
 		Ui.stroke(p, C.Ink, 1.5, 0.3)
 		comboPips[i] = p
 	end
 
-	actionHolder = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -112, 1, 4), Size = UDim2.fromOffset(86, 92), BackgroundTransparency = 1, Visible = false, Parent = corner })
+	actionHolder = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -98, 1, 0), Size = UDim2.fromOffset(74, 78), BackgroundTransparency = 1, Visible = false, Parent = corner })
 	actionButton = Ui.button(actionHolder, {
 		text = "PEGAR",
 		color = C.Egg,
-		size = UDim2.fromOffset(84, 88),
-		radius = 42,
-		depth = 7,
-		textSize = 20,
-		sound = "Pick",
+		size = UDim2.fromOffset(72, 76),
+		radius = 36,
+		depth = 5,
+		textSize = 18,
+		sound = "None",
 		onClick = function()
 			local fn = Hud.onAction
 			if fn then
@@ -515,6 +468,7 @@ function Hud.setActionMode(mode: string?)
 	end
 	actionButton.setText(text)
 	actionButton.setColor(color)
+	actionButton.label.TextColor3 = if Ui.luminance(color) > 0.55 then C.Ink else C.White
 	actionHolder.Visible = true
 	local s = Ui.scaleOf(actionHolder)
 	s.Scale = 0.3
@@ -539,33 +493,31 @@ function Hud.toast(text: string, color: Color3?)
 	local id = toastCount
 	local col = color or C.Egg
 	local lightText = col == C.Tomato or col == C.Lilac or col == C.SkyDeep or col == C.TurquoiseDeep
-	local width = math.clamp(80 + utf8.len(text) :: number * 8, 180, 460)
-	local holder: Frame = Ui.new("Frame", { Name = "Recado" .. id, BackgroundTransparency = 1, Size = UDim2.fromOffset(width, 42), LayoutOrder = -id, Parent = toastColumn })
+	local width = math.clamp(80 + (utf8.len(text) or #text) * 7.4, 150, 440)
+	local holder: Frame = Ui.new("Frame", { Name = "Recado" .. id, BackgroundTransparency = 1, Size = UDim2.fromOffset(width, 30), LayoutOrder = -id, Parent = toastColumn })
 	local paper = Ui.sticker(holder, {
 		size = UDim2.fromScale(1, 1),
 		color = col,
-		rotation = (math.random() - 0.5) * 4,
-		radius = 10,
-		shadow = 4,
+		radius = 8,
+		shadow = 3,
 	})
-	Ui.tape(paper, UDim2.new(0, 10, 0, 2), -30, C.Cream)
 	local l = Ui.label(paper, {
 		Position = UDim2.fromOffset(14, 0),
 		Size = UDim2.new(1, -28, 1, 0),
 		Text = text,
 		Font = Ui.Display,
-		TextSize = 18,
+		TextSize = 16,
 		TextColor3 = if lightText then C.White else C.Ink,
 		ZIndex = 4,
 	})
-	Ui.fit(l, 18, 11)
+	Ui.fit(l, 16, 10)
 	if lightText then
 		Ui.textStroke(l, C.Ink, 2)
 	end
 	local s = Ui.scaleOf(holder)
 	s.Scale = 0.4
 	Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
-	-- no máximo 3 na tela
+	-- no máximo 2 na tela
 	local all: { Frame } = {}
 	for _, ch in toastColumn:GetChildren() do
 		if ch:IsA("Frame") then
@@ -575,7 +527,7 @@ function Hud.toast(text: string, color: Color3?)
 	table.sort(all, function(a: Frame, b: Frame)
 		return a.LayoutOrder < b.LayoutOrder
 	end)
-	for i = 4, #all do
+	for i = 3, #all do
 		all[i]:Destroy()
 	end
 	task.delay(3.2, function()
@@ -702,10 +654,8 @@ local function apply(view: Types.ProfileView)
 	setCounter("coins", view.coins, first)
 	setCounter("force", view.force, first)
 	setCounter("pique", view.pique, first)
-	forceRate.Text = if view.mult < 1000 then `+{multText(view.mult)}/s` else `+{Formula.short(view.mult)}/s`
-	local multHolder = forceMultBadge.Parent :: Frame
-	multHolder.Visible = view.mult > 1.01
-	forceMultText.Text = "×" .. multText(view.mult)
+	rateText = if view.mult < 1000 then `+{multText(view.mult)}/s` else `+{Formula.short(view.mult)}/s`
+	multNote = if view.mult > 1.01 then ` (×{multText(view.mult)})` else ""
 	refreshMissions(view)
 	Hud.badge("daily", view.dailyReady)
 	Hud.badge("rebirth", view.coins >= view.rebirthCost)
@@ -723,8 +673,8 @@ function Hud.init()
 	toastColumn = Ui.new("Frame", {
 		Name = "Recados",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 90),
-		Size = UDim2.fromOffset(460, 150),
+		Position = UDim2.new(0.5, 0, 0, 62),
+		Size = UDim2.fromOffset(460, 70),
 		BackgroundTransparency = 1,
 		Parent = root,
 	})
@@ -751,12 +701,8 @@ function Hud.init()
 	local function speedChanged()
 		local sp = localPlayer:GetAttribute("Speed")
 		local v = if typeof(sp) == "number" then sp else Config.Growth.BaseWalkSpeed
-		local G = Config.Growth
-		local k = (v - G.BaseWalkSpeed * G.CarrySpeedFactor) / (G.BaseWalkSpeed + G.MaxExtraSpeed - G.BaseWalkSpeed * G.CarrySpeedFactor)
-		Ui.tween(speedBar, Ui.SMOOTH, { Size = UDim2.fromScale(math.clamp(k, 0.05, 1), 1) })
-		speedBar.BackgroundColor3 = if k > 0.75 then C.Tomato elseif k > 0.4 then C.Egg else C.Sky
 		-- 1 stud ≈ 0,28 m: o número em km/h fica divertido sem ser absurdo
-		speedText.Text = `{math.floor(v * 1.8)} km/h`
+		speedNote = `{math.floor(v * 1.8)} km/h`
 	end
 	localPlayer:GetAttributeChangedSignal("Speed"):Connect(speedChanged)
 	speedChanged()

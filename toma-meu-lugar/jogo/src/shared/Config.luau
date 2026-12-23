@@ -37,8 +37,8 @@ Config.Eggs = {
 	MaxOnGround = 14,
 	Lifetime = 60,
 	WildLifetime = 160, -- ovo que brota nas ilhas
-	WildPerIsland = 5,
-	WildEvery = 9,
+	WildPerIsland = 6,
+	WildEvery = 10,
 	PickupRange = 8,
 	-- raridades: peso no sorteio e segundos para chocar
 	Rarities = {

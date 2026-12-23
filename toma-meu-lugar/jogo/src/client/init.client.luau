@@ -41,6 +41,9 @@ local ORDER = {
 	"Ring",
 	"Voo",
 	"Mundo",
+	"Mapa",
+	"Clima",
+	"Passos",
 }
 
 local loaded: { { name: string, mod: any } } = {}

@@ -127,8 +127,12 @@ function drawNode(ctx, n, alpha, parentR) {
     ctx.fill();
   }
   if (n.im) {
-    rrect(ctx, n.p[0], n.p[1], n.s[0], n.s[1], r);
-    ctx.fillStyle = rgba(n.ic || 'ffffff', a * 0.25 * (1 - (n.it || 0))); ctx.fill();
+    const id = (String(n.im).match(/\d{6,}/) || [''])[0], pic = window.PICS && window.PICS[id];
+    if (pic) {
+      ctx.save(); rrect(ctx, n.p[0], n.p[1], n.s[0], n.s[1], r); ctx.clip(); ctx.globalAlpha = a * (1 - (n.it || 0));
+      const k = n.ir && n.ir[2] > 0 ? n.ir : [0, 0, pic.width, pic.height];
+      ctx.drawImage(pic, k[0], k[1], k[2], k[3], n.p[0], n.p[1], n.s[0], n.s[1]); ctx.restore();
+    } else { rrect(ctx, n.p[0], n.p[1], n.s[0], n.s[1], r); ctx.fillStyle = rgba(n.ic || 'ffffff', a * 0.25 * (1 - (n.it || 0))); ctx.fill(); }
   }
   if (n.st && n.st[2] < 1) {
     const t = n.st[1];

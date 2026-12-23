@@ -283,7 +283,7 @@ end
 -- usado pela interface (botão de som)
 Music.toggle = function(): boolean
 	enabled = not enabled
-	Ui.sfx("Click")
+	Ui.sfx("clique")
 	return enabled
 end
 

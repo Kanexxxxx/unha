@@ -43,6 +43,15 @@ local LIST: { TrecoDef } = {
 	{ id = "mula", name = "Mula de Fogo", rarity = "mitico", income = 450, blurb = "Sem cabeça, com estilo, pegando fogo." },
 	{ id = "curupira", name = "Curupira Bebê", rarity = "mitico", income = 600, blurb = "Pés para trás, coração pra frente." },
 	{ id = "boitata", name = "Boitatá Lanterninha", rarity = "mitico", income = 800, blurb = "Cobra de fogo com medo do escuro." },
+	-- só nascem de ovo de evento (noite, chuva, raio)
+	{ id = "vagalume", name = "Vaga-Lume de Lampião", rarity = "raro", income = 15, blurb = "Acende sozinho. Apaga quando tem vergonha." },
+	{ id = "galocha", name = "Galocha Pula-Poça", rarity = "raro", income = 16, blurb = "Tem um sapo morando dentro. Ele paga aluguel." },
+	{ id = "morcego", name = "Morcego de Guarda-Chuva", rarity = "epico", income = 52, blurb = "Abre a asa e ninguém se molha." },
+	{ id = "frevo", name = "Sombrinha de Frevo", rarity = "epico", income = 55, blurb = "Não sabe andar. Só sabe dançar." },
+	{ id = "gatochoque", name = "Gato da Gambiarra", rarity = "epico", income = 64, blurb = "Levou choque uma vez. Gostou." },
+	{ id = "lua", name = "Lua de Queijo Coalho", rarity = "lendario", income = 195, blurb = "Assada na brasa da noite, com orégano." },
+	{ id = "nuvem", name = "Nuvem Chorona", rarity = "lendario", income = 210, blurb = "Chora até em comercial de margarina." },
+	{ id = "galotempo", name = "Galo do Tempo Fechado", rarity = "mitico", income = 950, blurb = "Canta, e o céu obedece." },
 }
 
 local Trecos = {}
