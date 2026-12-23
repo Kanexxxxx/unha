@@ -344,8 +344,8 @@ def place_device(canvas, layer, cam, yaw=0.0, pitch=0.0, blur_from=None, reflect
         return layer.transform((W, H), Image.PERSPECTIVE, persp_coeffs(out, corners), Image.BICUBIC)
 
     if blur_from is not None:
-        subs = [render(blur_from.mix(cam, u)) for u in (0.33, 0.66, 1.0)]
-        arr = sum(np.asarray(s_, np.float32) for s_ in subs) / 3
+        subs = [render(blur_from.mix(cam, u)) for u in (0.5, 0.625, 0.75, 0.875, 1.0)]
+        arr = sum(np.asarray(s_, np.float32) for s_ in subs) / len(subs)
         out = Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA")
     else:
         out = render(cam)
