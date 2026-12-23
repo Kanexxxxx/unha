@@ -288,6 +288,62 @@ local function mangoTree(parent: Instance, base: Vector3)
 	Kit.cyl(m, 1.15, 1.8, CFrame.new(tire) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(20, 20, 22), Enum.Material.Rubber, nc())
 end
 
+-- Ipê: tronco fino e torto, copa rala TODA de flor (amarelo ou roxo) e o chão forrado de flor caída
+local function ipeTree(parent: Instance, base: Vector3, purple: boolean, seed: number)
+	local m = Kit.model(parent, if purple then "IpeRoxo" else "IpeAmarelo")
+	local rng = Random.new(seed)
+	local bark = Color3.fromRGB(104, 92, 80)
+	local fork = base + Vector3.new(rng:NextNumber(-1, 1), 8, rng:NextNumber(-1, 1))
+	Kit.tube(m, base + Vector3.new(0, -1, 0), fork, 1.5, bark, Enum.Material.Wood)
+	local flowers = if purple
+		then { Color3.fromRGB(176, 92, 168), Color3.fromRGB(196, 118, 186), Color3.fromRGB(150, 74, 150), Color3.fromRGB(214, 150, 204) }
+		else { Color3.fromRGB(242, 196, 40), Color3.fromRGB(250, 214, 70), Color3.fromRGB(226, 172, 30), Color3.fromRGB(252, 228, 120) }
+	for b = 0, 3 do
+		local a = b / 4 * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
+		local tip = fork + Vector3.new(math.cos(a) * 5, rng:NextNumber(4, 6.5), math.sin(a) * 5)
+		trunk(m, fork, tip, 0.9, 0.35, bark)
+		-- cachos de flor em volta da ponta do galho
+		for c = 1, 7 do
+			local off = Vector3.new(rng:NextNumber(-2.6, 2.6), rng:NextNumber(-1.2, 1.8), rng:NextNumber(-2.6, 2.6))
+			local d = rng:NextNumber(1.8, 3.2)
+			Kit.ellipsoid(m, Vector3.new(d, d * 0.75, d), CFrame.new(tip + off), flowers[(c + b) % #flowers + 1], Enum.Material.Fabric, nc({ CastShadow = c % 2 == 0 }))
+		end
+	end
+	-- tapete de flor caída em volta do pé
+	for i = 1, 26 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(1.5, 8)
+		Kit.cyl(m, 0.08, rng:NextNumber(0.6, 1.3), CFrame.new(base + Vector3.new(math.cos(a) * r, 0.06, math.sin(a) * r)) * CFrame.Angles(0, 0, math.rad(90)), flowers[i % #flowers + 1], Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
+	end
+end
+
+-- Quadro-negro de recordes: lousa verde de escola numa moldura de madeira, em dois pés, com calha de giz
+local function recordsBoard(parent: Instance, base: Vector3, facing: Vector3)
+	local m = Kit.model(parent, "QuadroDeRecordes")
+	local cf = CFrame.lookAt(base, base + Vector3.new(facing.X, 0, facing.Z))
+	local wood = Color3.fromRGB(132, 92, 58)
+	local W, H = 15, 8.5
+	for _, sx in { -1, 1 } do
+		Kit.part(m, Vector3.new(0.7, 12.5, 0.7), cf * CFrame.new(sx * (W / 2 + 0.2), 6.25, 0), wood, Enum.Material.Wood)
+		Kit.part(m, Vector3.new(0.6, 0.6, 3.4), cf * CFrame.new(sx * (W / 2 + 0.2), 0.3, 0), wood, Enum.Material.Wood, nc())
+	end
+	local board = Kit.part(m, Vector3.new(W, H, 0.3), cf * CFrame.new(0, 7.6, 0), Color3.fromRGB(40, 66, 54), Enum.Material.Slate, { Name = "Lousa" })
+	-- moldura
+	Kit.part(m, Vector3.new(W + 1, 0.6, 0.6), cf * CFrame.new(0, 7.6 + H / 2 + 0.3, 0), wood, Enum.Material.Wood, nc())
+	Kit.part(m, Vector3.new(W + 1, 0.5, 0.6), cf * CFrame.new(0, 7.6 - H / 2 - 0.25, 0), wood, Enum.Material.Wood, nc())
+	-- calha de giz com giz e apagador
+	Kit.part(m, Vector3.new(W, 0.2, 0.9), cf * CFrame.new(0, 7.6 - H / 2 - 0.45, -0.55), wood, Enum.Material.Wood, nc())
+	for i, c in { Color3.fromRGB(246, 244, 236), Color3.fromRGB(240, 200, 200), Color3.fromRGB(246, 230, 150) } do
+		Kit.cyl(m, 0.9, 0.22, cf * CFrame.new(-4 + i * 0.9, 7.6 - H / 2 - 0.22, -0.6) * CFrame.Angles(0, 0, 0), c, Enum.Material.Sand, nc())
+	end
+	Kit.part(m, Vector3.new(1.6, 0.35, 0.6), cf * CFrame.new(4, 7.6 - H / 2 - 0.15, -0.6), Color3.fromRGB(60, 48, 40), Enum.Material.Fabric, nc())
+	Kit.part(m, Vector3.new(1.6, 0.18, 0.6), cf * CFrame.new(4, 7.6 - H / 2 - 0.42, -0.6), Color3.fromRGB(210, 206, 196), Enum.Material.Fabric, nc())
+	-- telhadinho de zinco por cima, para a chuva não apagar o giz
+	Kit.wedge(m, Vector3.new(W + 2.4, 1.2, 1.6), cf * CFrame.new(0, 7.6 + H / 2 + 1.2, -0.8), Color3.fromRGB(150, 156, 160), Enum.Material.CorrodedMetal, nc())
+	Kit.wedge(m, Vector3.new(W + 2.4, 1.2, 1.6), cf * CFrame.new(0, 7.6 + H / 2 + 1.2, 0.8) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(150, 156, 160), Enum.Material.CorrodedMetal, nc())
+	return board
+end
+
 local function clothesline(parent: Instance, a: Vector3, b: Vector3)
 	local m = Kit.model(parent, "Varal")
 	for _, p in { a, b } do
@@ -818,8 +874,13 @@ function Yard.build(): Layout
 		-- um segundo detalhe mais perto do pátio, alternado
 		if k % 2 == 0 then
 			veggieGarden(decor, dir * 56, -mid)
+		elseif k ~= 3 then -- no k = 3 fica o laguinho
+			ipeTree(decor, dir * 64, k ~= 1, 40 + k)
 		end
 	end
+	-- quadro de recordes entre o pátio e o primeiro caminho, virado para quem nasce no pátio
+	local bdir = Vector3.new(math.cos(math.pi / n), 0, math.sin(math.pi / n))
+	recordsBoard(decor, bdir * (Yard.PatioRadius + 10), -bdir)
 	root.Parent = Workspace
 	-- cama elástica do ringue: no pátio, perto da Chocadeira (o ringue fica lá em cima)
 	return { root = root, nestFrames = nestFrames, ringPad = CFrame.new(0, 0, -Yard.PatioRadius + 6) }

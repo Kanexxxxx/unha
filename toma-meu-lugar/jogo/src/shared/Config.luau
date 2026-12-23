@@ -79,6 +79,7 @@ Config.Rebirth = {
 Config.Ring = {
 	Every = 300, -- segundos entre rodadas
 	FirstAfter = 75, -- a primeira rodada de um servidor novo vem logo
+	JoinReach = 90, -- o botão ENTRAR só vale perto do pátio (studs até a cama elástica)
 	JoinSeconds = 15,
 	FightSeconds = 60,
 	MinFighters = 2, -- com bots completando

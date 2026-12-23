@@ -44,6 +44,7 @@ local phase = "idle"
 local fighters: { [Model]: Fighter } = {}
 local rng = Random.new()
 local currentKing: Player? = nil
+local roundId = 0
 
 local function now(): number
 	return Workspace:GetServerTimeNow()
@@ -100,6 +101,12 @@ local function join(player: Player): boolean
 	if char:GetAttribute("Ragdolled") then
 		return false
 	end
+	-- renasceu na chamada: o corpo velho sai da lista (um jogador, uma vaga)
+	for m, f in fighters do
+		if f.player == player then
+			fighters[m] = nil
+		end
+	end
 	Nests.dropCarried(char)
 	local from = root.Position
 	local to = spawnPoint()
@@ -122,6 +129,12 @@ end
 
 local function onJoinRemote(player: Player)
 	if not Util.allow(player, "JoinRing", 1, 2) then
+		return
+	end
+	-- o botão é atalho para quem está no pátio, não teleporte do mapa todo
+	local char = player.Character
+	local root = char and rootOf(char)
+	if not root or (root.Position - World.bacia.pad).Magnitude > R.JoinReach then
 		return
 	end
 	join(player)
@@ -238,9 +251,14 @@ local function buildScarecrow(index: number): Model?
 	return m
 end
 
-local function addBot(index: number)
+local function addBot(index: number, forRound: number?)
 	local m = buildScarecrow(index)
 	if not m then
+		return
+	end
+	-- o espantalho demorou e a rodada já acabou (ou é outra): não entra
+	if forRound and (forRound ~= roundId or (phase ~= "call" and phase ~= "fight")) then
+		m:Destroy()
 		return
 	end
 	local hum = m:FindFirstChildOfClass("Humanoid")
@@ -344,13 +362,14 @@ function Ring.punched(model: Model, by: Player)
 end
 
 ------------------------------------------------------------------ a rodada
-local function knockOut(f: Fighter)
+local function knockOut(f: Fighter, fell: boolean)
 	if f.out then
 		return
 	end
 	f.out = true
 	local by = f.lastHitBy
-	if by and os.clock() - f.lastHitAt < 8 and not by.out then
+	-- só conta derrubada de quem caiu de verdade (resetar ou sair não dá ponto para ninguém)
+	if fell and by and os.clock() - f.lastHitAt < 8 and not by.out then
 		by.knocks += 1
 		local bp = by.player
 		if bp then
@@ -370,7 +389,9 @@ local function knockOut(f: Fighter)
 end
 
 local function checkFalls()
-	local floorY = World.bacia.center.Y
+	local center = World.bacia.center
+	local floorY = center.Y
+	local rimR = World.bacia.radius + 4
 	for m, f in fighters do
 		if f.out then
 			continue
@@ -380,8 +401,15 @@ local function checkFalls()
 		if f.player and (f.player.Parent ~= Players or f.player.Character ~= m) then
 			gone = true
 		end
-		if gone or f.root.Position.Y < floorY - 8 then
-			knockOut(f)
+		if gone then
+			knockOut(f, false)
+			continue
+		end
+		-- fora da bacia: caiu, passou da borda ou está pairando alto demais (corpo travado não fica de pé)
+		local p = f.root.Position
+		local flat = Vector3.new(p.X - center.X, 0, p.Z - center.Z).Magnitude
+		if p.Y < floorY - 8 or flat > rimR or p.Y > floorY + 40 then
+			knockOut(f, true)
 		end
 	end
 end
@@ -395,6 +423,24 @@ local function crown(player: Player?)
 		player:SetAttribute("RingKing", true)
 		ReplicatedStorage:SetAttribute("RingKing", player.DisplayName)
 	end
+end
+
+-- fim (ou rodada cancelada): espantalhos somem, quem ainda está na bacia volta para o pátio
+local function returnAll()
+	for m, f in fighters do
+		if f.bot then
+			if m.Parent then
+				fx("poof", { at = f.root.Position })
+				m:Destroy()
+			end
+		elseif not f.out and m.Parent then
+			local a = rng:NextNumber(0, math.pi * 2)
+			m:PivotTo(World.ringPad * CFrame.new(math.cos(a) * 8, 4, math.sin(a) * 8))
+			fx("ringJump", { userId = if f.player then f.player.UserId else 0, from = f.root.Position, to = World.bacia.pad, back = true })
+		end
+	end
+	table.clear(fighters)
+	publishCount()
 end
 
 local function finish()
@@ -438,25 +484,13 @@ local function finish()
 		end
 	end
 	task.wait(3)
-	for m, f in fighters do
-		if f.bot then
-			if m.Parent then
-				fx("poof", { at = f.root.Position })
-				m:Destroy()
-			end
-		elseif not f.out and m.Parent then
-			local a = rng:NextNumber(0, math.pi * 2)
-			m:PivotTo(World.ringPad * CFrame.new(math.cos(a) * 8, 4, math.sin(a) * 8))
-			fx("ringJump", { userId = if f.player then f.player.UserId else 0, from = f.root.Position, to = World.bacia.pad, back = true })
-		end
-	end
-	table.clear(fighters)
-	publishCount()
+	returnAll()
 end
 
 local fightPhase: () -> ()
 
 local function runRound()
+	roundId += 1
 	setPhase("call", R.JoinSeconds)
 	fx("ringCall", { seconds = R.JoinSeconds })
 	local padFlat = Vector3.new(World.bacia.pad.X, 0, World.bacia.pad.Z)
@@ -479,12 +513,27 @@ local function runRound()
 		setPhase("idle", R.Every)
 		return
 	end
-	-- completa com espantalhos
+	-- completa com espantalhos (espera eles chegarem, com limite de tempo)
 	local need = math.max(R.MinFighters, R.Fill) - humans
+	local myRound = roundId
+	local done = 0
 	for i = 1, need do
-		task.spawn(addBot, i)
+		task.spawn(function()
+			pcall(addBot, i, myRound)
+			done += 1
+		end)
 	end
-	task.wait(1.2)
+	local waitUntil = os.clock() + 8
+	while done < need and os.clock() < waitUntil do
+		task.wait(0.2)
+	end
+	if aliveCount() < 2 then
+		-- sem adversário não tem luta (nem prêmio): todo mundo volta para o pátio
+		fx("ringCancel", {})
+		returnAll()
+		setPhase("idle", R.Every)
+		return
+	end
 	fightPhase()
 end
 
@@ -498,7 +547,11 @@ fightPhase = function()
 		local t = os.clock()
 		for _, f in fighters do
 			if f.bot and not f.out then
-				thinkBot(f, t)
+				local ok, err = pcall(thinkBot, f, t)
+				if not ok then
+					warn("[Ringue] espantalho: " .. tostring(err))
+					knockOut(f, false)
+				end
 			end
 		end
 		if aliveCount() <= 1 then
@@ -532,12 +585,7 @@ function Ring.start()
 		local ok, err = pcall(runRound)
 		if not ok then
 			warn("[Ringue] rodada falhou: " .. tostring(err))
-			for m, f in fighters do
-				if f.bot and m.Parent then
-					m:Destroy()
-				end
-			end
-			table.clear(fighters)
+			pcall(returnAll)
 			setPhase("idle", R.Every)
 		end
 		local left = (ReplicatedStorage:GetAttribute("RingUntil") :: number? or now()) - now()

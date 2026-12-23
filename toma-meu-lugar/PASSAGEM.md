@@ -5,24 +5,28 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 40.
-- Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (12 controladores) e comum.
-- Servidor pronto: quintal flutuante, Chocadeira que atira ovos, 8 ninhos, chocar Trecos, cofrinho, roubo,
+- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: ver abaixo.
+- Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (13 controladores) e comum.
+- Servidor: quintal flutuante, Chocadeira que atira ovos, 8 ninhos, chocar Trecos, cofrinho, roubo,
   gambás ladrões, soco com corpo mole e Cruzado, Força e Pique, missões, presente do dia, loja, renascer, álbum.
-- Visual refeito (23/12/2026) depois da crítica "genérico, fonte de IA, modelagem horrível":
-  interface em placa esmaltada de rua (Oswald + Montserrat, cores de tinta), ilha de terreno de verdade
-  (morros, laguinho, barranco), muro com letreiro, casa da Dona Chica, Chocadeira = geladeira de vó em
-  tijolo baiano com canhão de cano de PVC, ninhos de terra batida com cerca de tábua velha e cofrinho de barro.
-- Cliente pronto: placar em placas, missões, botões SOCO/PEGAR/ROUBAR, bússola, avisos, loja, álbum,
-  presente, renascer, bilhete do tutorial, cartões flutuantes, efeitos de soco/ovo/chocar/alarme,
-  animações feitas em código e a música própria "Forró do Quintal" (baião).
+- Visual: placas esmaltadas (Oswald + Montserrat), ilha de terreno, muro, casa da Dona Chica, Chocadeira de
+  geladeira velha, ninhos de terra batida, mangueira, varal, caixa d'água, laje, horta, ipês amarelo e roxo.
+- Personagens redesenhados (v41–49): gambá de pelúcia com gorro e rabo pelado; os 16 Trecos com olho
+  pintado e pálpebra que dá a expressão (chinelo bravo, capivara de óculos, saci de pijama, mula de chita…).
+- Rei da Bacia (v48–50): bacia de alumínio gigante flutuando sobre o pátio, fundo de sabão. A cada 5 min o
+  sino chama; quem pula na cama elástica (ou aperta ENTRAR perto dela) vai pra bacia. Quem cai está fora;
+  o último de pé ganha moedas, Força e a coroa de tampinhas. Faltando gente, entram espantalhos de pano.
+- Quadro-negro de recordes no pátio: mais fortes do servidor e reis da bacia, escrito a giz.
+- Cliente: placar, missões, SOCO/PEGAR/ROUBAR, bússola, loja, álbum, presente, renascer, bilhete do
+  tutorial, cartões flutuantes, placa do Rei da Bacia, efeitos e a música própria "Forró do Quintal".
 
 ## Como conferir
-- Tipos: `luau-lsp analyze` sem erros (23/12/2026).
+- Tipos: `luau-lsp analyze` sem erros.
 - Testes no servidor do Roblox (Luau Execution) e fotos pelo renderizador em `jogo/ferramentas-teste/`.
-  Fotos de referência em `jogo/docs/fotos/`.
-- Limite: o teste não tem jogador, física, partículas nem ViewportFrame. Andar, câmera, som e toque
-  na tela só se confirmam jogando de verdade no celular.
+  O ringue foi testado com espantalhos: derrubada conta para quem bateu, vence o último, bacia esvazia.
+  Fotos em `jogo/docs/fotos/` (v47_trecos, v48_bacia, v49_espantalhos, v50_recordes).
+- Limite: o teste não tem jogador, física, partículas nem ViewportFrame. O voo dentro da bacia, andar,
+  câmera, som e toque na tela só se confirmam jogando de verdade no celular.
 
 ## Publicar uma versão
 `rojo build -o build/jogo.rbxlx` e POST em
@@ -30,7 +34,5 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 A chave fica no ambiente e nunca vai para arquivo nem para o chat.
 
 ## Próximo passo
-1. Ringue "Rei da Bacia" (rodada a cada 5 min), ranking e missão do ringue.
-2. Mais peças no mesmo padrão (caixa d'água, laje, varal, gambás); conferir os sons em `jogo/docs/creditos.md`.
-3. Revisão independente do código, publicar privado e mandar o link para alguém de fora jogar (etapa 3).
-4. Só com autorização: Robux (passes e produtos), envio de imagens e abrir ao público.
+1. Etapa 3: alguém de fora joga no celular (link privado) e conta o que achou; ajustar o voo na bacia.
+2. Só com autorização: Robux (passes e produtos), envio de imagens e abrir ao público.

@@ -266,8 +266,12 @@ local function spawnOne()
 	local ground = World.groundAt(at) or at
 	m:PivotTo(CFrame.lookAt(ground + Vector3.new(0, 3.2, 0), Vector3.new(0, ground.Y + 3.2, 0)))
 	m.Parent = World.npcs
-	local hum = m:FindFirstChildOfClass("Humanoid") :: Humanoid
-	local root = m:FindFirstChild("HumanoidRootPart") :: BasePart
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	local root = m:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or not root:IsA("BasePart") then
+		m:Destroy()
+		return
+	end
 	pcall(function()
 		root:SetNetworkOwner(nil)
 	end)
@@ -426,7 +430,10 @@ function Thieves.start()
 		while true do
 			task.wait(rng:NextNumber(T.SpawnEvery[1], T.SpawnEvery[2]))
 			if #Players:GetPlayers() > 0 and Thieves.count() < T.MaxActive then
-				spawnOne()
+				local ok, err = pcall(spawnOne)
+				if not ok then
+					warn("[Gambás] " .. tostring(err))
+				end
 			end
 		end
 	end)

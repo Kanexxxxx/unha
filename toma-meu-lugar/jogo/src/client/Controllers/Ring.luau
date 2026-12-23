@@ -27,7 +27,7 @@ local sub: TextLabel
 local joinButton: Ui.Button
 local padSign: BillboardGui? = nil
 local padAnchor: Part? = nil
-local lastPhase = ""
+local plateScale: UIScale
 
 local function serverNow(): number
 	return Workspace:GetServerTimeNow()
@@ -73,6 +73,9 @@ local function buildPlate(root: Frame)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 4,
 	})
+	plateScale = Ui.scaleOf(plateHolder)
+	Ui.fit(title, 24, 14)
+	Ui.fit(sub, 14, 9)
 	joinButton = Ui.button(plateHolder, {
 		text = "ENTRAR",
 		color = C.Egg,
@@ -131,7 +134,7 @@ local function kingBanner(name: string, knocks: number, coins: number, mine: boo
 	local layer = Hud.layer()
 	local holder: Frame = Ui.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.32),
+		Position = UDim2.fromScale(0.5, 0.46),
 		Size = UDim2.fromOffset(440, 120),
 		BackgroundTransparency = 1,
 		ZIndex = 60,
@@ -181,6 +184,9 @@ local function registerFx()
 			Shake.add(0.25)
 		end
 	end
+	h.ringCancel = function(_d)
+		Hud.toast("Ninguém pra brigar desta vez. Daqui a pouco tem outra!", C.Cream)
+	end
 	h.ringFight = function(_d)
 		Audio.play("Stinger", { volume = 0.9 })
 		Music.excite(60)
@@ -228,22 +234,29 @@ local function update()
 	if phase == "call" then
 		setLook(C.Tomato, true)
 		title.Text = `ENTRE NA BACIA! {math.max(0, math.ceil(left))}s`
-		sub.Text = "Pule na cama elástica ou aperte ENTRAR"
-		joinButton.root.Visible = true
+		local pad = attr("RingPad")
+		local near = false
+		local char = Players.LocalPlayer and Players.LocalPlayer.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if typeof(pad) == "Vector3" and hrp and hrp:IsA("BasePart") then
+			near = (hrp.Position - pad).Magnitude <= Config.Ring.JoinReach - 4
+		end
+		sub.Text = if near then "Pule na cama elástica ou aperte ENTRAR" else "Corra até a cama elástica do pátio"
+		joinButton.root.Visible = near
 		local pulse = 1 + math.abs(math.sin(os.clock() * 6)) * 0.06
-		Ui.scaleOf(plateHolder).Scale = pulse
+		plateScale.Scale = pulse
 	elseif phase == "fight" then
 		setLook(C.Egg, false)
 		title.Text = `NA BACIA: {if typeof(count) == "number" then count else 0} · {Ui.clock(left)}`
-		sub.Text = "Derrube todo mundo. O fundo é de sabão!"
+		sub.Text = "Derrube todo mundo: o fundo é sabão!"
 		joinButton.root.Visible = false
-		Ui.scaleOf(plateHolder).Scale = 1
+		plateScale.Scale = 1
 	else
 		setLook(C.SkyDeep, true)
 		title.Text = `REI DA BACIA em {Ui.clock(left)}`
 		sub.Text = if typeof(king) == "string" and king ~= "" then `Rei atual: {king}` else "Ainda sem rei neste servidor"
 		joinButton.root.Visible = false
-		Ui.scaleOf(plateHolder).Scale = 1
+		plateScale.Scale = 1
 	end
 	local sign = padSign
 	local anchor = padAnchor
@@ -255,9 +268,6 @@ local function update()
 				anchor.Position = pad + Vector3.new(0, 8 + math.sin(os.clock() * 5) * 0.6, 0)
 			end
 		end
-	end
-	if phase ~= lastPhase then
-		lastPhase = phase
 	end
 end
 
