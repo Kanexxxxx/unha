@@ -794,6 +794,25 @@ local function deliverLegendaryEgg(player: Player): boolean
 	return true
 end
 
+-- ovo comprado ou ganho na quermesse
+function Nests.hasRoom(player: Player): boolean
+	local i = nestOf[player]
+	return i ~= nil and freeSlot(i) ~= nil
+end
+
+function Nests.give(player: Player, eggId: string): boolean
+	local i = nestOf[player]
+	local s = i and freeSlot(i)
+	if not i or not s or not Ovos.get(eggId) then
+		return false
+	end
+	local it = newItem("egg", eggId)
+	putInSlot(it, i, s)
+	syncProfile(player)
+	fxAll("place", { at = it.core.Position, rarity = it.rarity, userId = player.UserId })
+	return true
+end
+
 local function egRain(player: Player): boolean
 	fxAll("rain", { userId = player.UserId, name = player.DisplayName })
 	task.spawn(function()

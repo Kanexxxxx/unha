@@ -53,6 +53,7 @@ M.list["ilha_caixote"] = { model = 93980136556792, image = 0, size = Vector3.new
 M.list["ilha_canelaema"] = { model = 135712976202253, image = 0, size = Vector3.new(3.140, 3.365, 2.762), center = Vector3.new(0.151, 1.204, -0.098) }
 M.list["ilha_canoa"] = { model = 139393537410949, image = 0, size = Vector3.new(2.103, 1.653, 8.798), center = Vector3.new(0.051, 0.827, 0.000) }
 M.list["ilha_carranca"] = { model = 82559755144384, image = 0, size = Vector3.new(4.319, 7.552, 4.099), center = Vector3.new(0.002, 3.721, -0.149) }
+M.list["ilha_carroca"] = { model = 95977202295103, image = 0, size = Vector3.new(8.430, 6.875, 3.895), center = Vector3.new(-0.915, 3.319, -0.022) }
 M.list["ilha_carrodeboi"] = { model = 74426078837065, image = 0, size = Vector3.new(3.320, 2.875, 6.407), center = Vector3.new(0.000, 1.341, -1.058) }
 M.list["ilha_casataipa"] = { model = 70620094781610, image = 0, size = Vector3.new(6.700, 5.738, 6.616), center = Vector3.new(0.000, 2.849, -0.392) }
 M.list["ilha_cataventoroda"] = { model = 123221081832308, image = 0, size = Vector3.new(4.559, 4.521, 0.240), center = Vector3.new(-0.000, 0.003, 0.000) }
@@ -64,12 +65,14 @@ M.list["ilha_couve"] = { model = 108632026663920, image = 0, size = Vector3.new(
 M.list["ilha_cristais"] = { model = 131169464228140, image = 0, size = Vector3.new(2.682, 3.374, 2.381), center = Vector3.new(-0.004, 1.000, -0.001) }
 M.list["ilha_cristalraio"] = { model = 80295018784390, image = 0, size = Vector3.new(3.695, 5.139, 3.492), center = Vector3.new(-0.007, 2.002, 0.043) }
 M.list["ilha_cubogelo"] = { model = 80262416404788, image = 0, size = Vector3.new(3.200, 3.200, 3.200), center = Vector3.new(0.000, 1.600, 0.000) }
+M.list["ilha_embauba"] = { model = 117498869897282, image = 0, size = Vector3.new(5.966, 8.641, 5.460), center = Vector3.new(0.067, 3.783, -0.387) }
 M.list["ilha_ervilhas"] = { model = 132536844940916, image = 0, size = Vector3.new(3.780, 2.817, 2.954), center = Vector3.new(-0.001, 1.093, -0.216) }
 M.list["ilha_espantalhao"] = { model = 133507685154021, image = 0, size = Vector3.new(5.245, 7.716, 2.683), center = Vector3.new(0.003, 3.289, -0.001) }
 M.list["ilha_fardofeno"] = { model = 100196435814791, image = 0, size = Vector3.new(1.900, 2.972, 3.062), center = Vector3.new(0.000, 1.466, -0.002) }
 M.list["ilha_feijaozao"] = { model = 109851270033832, image = 0, size = Vector3.new(6.198, 2.922, 3.199), center = Vector3.new(0.000, 1.889, 0.001) }
 M.list["ilha_florregia"] = { model = 104029293123890, image = 0, size = Vector3.new(5.070, 3.281, 5.074), center = Vector3.new(0.002, 0.420, 0.002) }
 M.list["ilha_fogaozinho"] = { model = 116540241499853, image = 0, size = Vector3.new(5.586, 2.730, 5.585), center = Vector3.new(0.001, 1.365, -0.002) }
+M.list["ilha_fogueira"] = { model = 127735910201233, image = 0, size = Vector3.new(4.890, 2.417, 4.908), center = Vector3.new(0.024, 0.952, 0.000) }
 M.list["ilha_formagelo"] = { model = 84989927119777, image = 0, size = Vector3.new(5.563, 1.271, 3.214), center = Vector3.new(0.381, 0.554, -0.457) }
 M.list["ilha_freezerzao"] = { model = 96787312782276, image = 0, size = Vector3.new(10.400, 10.003, 7.284), center = Vector3.new(0.000, 4.921, 0.542) }
 M.list["ilha_frutas"] = { model = 102556200307005, image = 0, size = Vector3.new(2.961, 1.039, 2.392), center = Vector3.new(-0.181, 0.484, 0.189) }
@@ -86,6 +89,9 @@ M.list["ilha_mangueira"] = { model = 72811200956327, image = 0, size = Vector3.n
 M.list["ilha_melancionaca"] = { model = 116861463077148, image = 0, size = Vector3.new(10.397, 9.908, 4.387), center = Vector3.new(0.000, 4.410, 1.194) }
 M.list["ilha_mesabar"] = { model = 75300331971830, image = 0, size = Vector3.new(5.690, 5.574, 5.695), center = Vector3.new(0.001, 2.688, 0.002) }
 M.list["ilha_milho"] = { model = 137946309001024, image = 0, size = Vector3.new(3.328, 5.320, 2.642), center = Vector3.new(-0.086, 2.351, 0.367) }
+M.list["ilha_moringa1"] = { model = 129508667189609, image = 0, size = Vector3.new(3.395, 3.584, 2.664), center = Vector3.new(0.000, 1.855, -0.083) }
+M.list["ilha_moringa2"] = { model = 139705864667597, image = 0, size = Vector3.new(3.207, 3.170, 2.696), center = Vector3.new(0.001, 1.648, -0.100) }
+M.list["ilha_moringa3"] = { model = 79838770569582, image = 0, size = Vector3.new(2.597, 3.147, 2.668), center = Vector3.new(0.000, 1.637, -0.086) }
 M.list["ilha_paiol"] = { model = 123284622765109, image = 0, size = Vector3.new(6.299, 5.955, 5.719), center = Vector3.new(-0.004, 1.984, -0.260) }
 M.list["ilha_palafita"] = { model = 75326412419817, image = 0, size = Vector3.new(6.566, 10.474, 6.815), center = Vector3.new(0.000, 2.083, -0.193) }
 M.list["ilha_palma"] = { model = 133439788421272, image = 0, size = Vector3.new(3.167, 3.693, 0.590), center = Vector3.new(0.051, 1.898, -0.004) }
@@ -114,6 +120,8 @@ M.list["ilha_sapo"] = { model = 119957109863828, image = 0, size = Vector3.new(2
 M.list["ilha_sempreviva"] = { model = 102196451451393, image = 0, size = Vector3.new(1.555, 1.883, 1.570), center = Vector3.new(-0.008, 0.867, 0.022) }
 M.list["ilha_solcordel"] = { model = 108042176437331, image = 0, size = Vector3.new(10.472, 11.715, 2.196), center = Vector3.new(0.000, 5.579, -0.098) }
 M.list["ilha_taboa"] = { model = 114290013543911, image = 0, size = Vector3.new(2.152, 4.392, 1.978), center = Vector3.new(0.002, 1.597, 0.064) }
+M.list["ilha_tacho"] = { model = 89654648091134, image = 0, size = Vector3.new(6.990, 6.991, 1.126), center = Vector3.new(0.001, 4.001, -0.017) }
+M.list["ilha_tachobase"] = { model = 132550324587788, image = 0, size = Vector3.new(6.279, 11.440, 3.800), center = Vector3.new(-0.001, 5.282, 0.200) }
 M.list["ilha_toraoca"] = { model = 96039982327309, image = 0, size = Vector3.new(4.543, 4.485, 7.900), center = Vector3.new(0.463, 1.953, 0.000) }
 M.list["ilha_troncocogumelo"] = { model = 134862630599090, image = 0, size = Vector3.new(6.119, 2.607, 1.617), center = Vector3.new(-0.060, 1.234, 0.090) }
 M.list["ilha_varalcordel"] = { model = 77006684508397, image = 0, size = Vector3.new(5.984, 3.917, 0.725), center = Vector3.new(-0.002, 1.530, 0.232) }

@@ -470,6 +470,7 @@ local function finish()
 			Economy.addForce(wp, 120 + winner.knocks * 40)
 			Economy.progress(wp, "king")
 			PlayerData.bump(wp, "kings")
+			Economy.addFicha(wp, 3, "Rei da Bacia")
 			crown(wp)
 			fx("ringWin", { userId = wp.UserId, name = wp.DisplayName, knocks = winner.knocks, coins = coins, at = winner.root.Position })
 		else

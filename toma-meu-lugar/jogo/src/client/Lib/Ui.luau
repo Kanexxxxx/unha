@@ -223,6 +223,12 @@ function Ui.fmt(n: number): string
 	return out
 end
 
+-- MAIÚSCULA que entende acento (o upper() do Luau deixa "LENDáRIO")
+local ACENTO: { [string]: string } = { ["á"] = "Á", ["à"] = "À", ["â"] = "Â", ["ã"] = "Ã", ["é"] = "É", ["ê"] = "Ê", ["í"] = "Í", ["ó"] = "Ó", ["ô"] = "Ô", ["õ"] = "Õ", ["ú"] = "Ú", ["ü"] = "Ü", ["ç"] = "Ç" }
+function Ui.upper(text: string): string
+	return (string.gsub(string.upper(text), utf8.charpattern, ACENTO))
+end
+
 function Ui.clock(seconds: number): string
 	local s = math.max(0, math.ceil(seconds))
 	return string.format("%d:%02d", s // 60, s % 60)

@@ -109,7 +109,7 @@ local function slotEggCard(model: Model, core: BasePart): Card
 	local tag: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(6, 4), Size = UDim2.new(1, -12, 0, 16), BackgroundColor3 = color, ZIndex = 4, Parent = paper })
 	Ui.corner(tag, 8)
 	Ui.stroke(tag, C.Ink, 1.5)
-	local tt = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = eggName(model, rarity):upper(), Font = Ui.Display, TextSize = 11, TextColor3 = if lightOn(color) then C.White else C.Ink, ZIndex = 5 })
+	local tt = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = Ui.upper(eggName(model, rarity)), Font = Ui.Display, TextSize = 11, TextColor3 = if lightOn(color) then C.White else C.Ink, ZIndex = 5 })
 	if lightOn(color) then
 		Ui.textStroke(tt, C.Ink, 1.2)
 	end

@@ -61,6 +61,19 @@ function Economy.addForce(player: Player, amount: number, quiet: boolean?): numb
 	return gained
 end
 
+-- Fichas da quermesse. Só entram por aqui, e só por coisa feita no jogo (nunca por Robux).
+function Economy.addFicha(player: Player, amount: number, why: string?)
+	local p = PlayerData.get(player)
+	if not p or amount <= 0 then
+		return
+	end
+	p.fichas = math.min(999, p.fichas + amount)
+	if why then
+		fx(player, "ficha", { amount = amount, why = why })
+	end
+	PlayerData.markChanged(player)
+end
+
 function Economy.addPique(player: Player, amount: number)
 	local p = PlayerData.get(player)
 	if not p or amount <= 0 then
@@ -126,6 +139,7 @@ function Economy.progress(player: Player, stat: string, amount: number?)
 				p.missions[i] = newMission(p, have)
 				Economy.addCoins(player, m.reward)
 				Economy.addForce(player, m.force, true)
+				Economy.addFicha(player, 1, "missão cumprida")
 				fx(player, "mission", { text = desc, coins = m.reward, force = m.force })
 			end
 		end
@@ -154,6 +168,7 @@ local function claimDaily(player: Player)
 	local amount = Levels.dailyReward(p.dailyStreak) * (1 + p.rebirths)
 	Economy.addCoins(player, amount, `Presente do dia {p.dailyStreak}`)
 	Economy.addForce(player, 20 * p.dailyStreak, true)
+	Economy.addFicha(player, 2, "presente do dia")
 end
 
 ------------------------------------------------------------------ loja

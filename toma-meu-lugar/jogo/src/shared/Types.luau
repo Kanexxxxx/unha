@@ -31,6 +31,7 @@ export type Profile = {
 	islands: { [string]: boolean }, -- luvas de mola já liberadas
 	doors: { [string]: boolean }, -- portas que já acordaram
 	mate: string, -- Treco que anda com a pessoa ("" = ninguém)
+	fichas: number, -- fichas da quermesse: só se ganha jogando
 }
 
 -- O que o cliente recebe do próprio perfil
@@ -57,6 +58,7 @@ export type ProfileView = {
 	islands: { [string]: boolean },
 	doors: { [string]: boolean },
 	mate: string,
+	fichas: number,
 	nestIndex: number, -- qual ninho do quintal é seu (0 = nenhum)
 }
 

@@ -415,6 +415,10 @@ function Thieves.punched(model: Model, by: Player)
 		Economy.addForce(by, T.ForceReward)
 		Economy.addCoins(by, T.CoinReward, "Gambá espantado", g.root.Position)
 		PlayerData.bump(by, "gambas")
+		local prof = PlayerData.get(by)
+		if prof and (prof.stats.gambas or 0) % 4 == 0 then
+			Economy.addFicha(by, 1, "4 gambás espantados")
+		end
 		Economy.progress(by, "gamba")
 	end
 end

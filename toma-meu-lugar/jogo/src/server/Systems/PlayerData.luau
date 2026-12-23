@@ -43,6 +43,7 @@ local DEFAULT: Profile = {
 	islands = {},
 	doors = {},
 	mate = "",
+	fichas = 1, -- a primeira é da casa
 }
 
 local PlayerData = {}
@@ -54,6 +55,7 @@ local profiles: { [Player]: Profile } = {}
 export type Session = { passes: { [string]: boolean }, nestIndex: number }
 local session: { [Player]: Session } = {}
 local dirtyPush: { [Player]: boolean } = {}
+local heldUntil: { [Player]: number } = {}
 local store: DataStore? = nil
 local storeOk = false
 
@@ -163,8 +165,13 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		islands = p.islands,
 		doors = p.doors,
 		mate = p.mate,
+		fichas = p.fichas,
 		nestIndex = PlayerData.nestIndex(player),
 	}
+end
+
+function PlayerData.hold(player: Player, seconds: number)
+	heldUntil[player] = os.clock() + seconds
 end
 
 -- Gameplay altera o perfil em memória e chama isto: o cliente recebe o retrato atualizado.
@@ -179,6 +186,11 @@ function PlayerData.markChanged(player: Player)
 	end
 	dirtyPush[player] = true
 	task.delay(0.15, function()
+		-- segura o retrato enquanto a roleta gira, para a tela não contar o prêmio antes
+		while (heldUntil[player] or 0) > os.clock() and player.Parent do
+			task.wait(0.1)
+		end
+		heldUntil[player] = nil
 		dirtyPush[player] = nil
 		if player.Parent and profiles[player] then
 			Net.event("Profile"):FireClient(player, PlayerData.view(player))
@@ -372,6 +384,7 @@ function PlayerData.start()
 		profiles[player] = nil
 		session[player] = nil
 		dirtyPush[player] = nil
+		heldUntil[player] = nil
 	end)
 	game:BindToClose(function()
 		if RunService:IsStudio() or not storeOk then

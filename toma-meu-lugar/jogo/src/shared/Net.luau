@@ -22,6 +22,8 @@ export type RemoteName =
 	| "Pet" -- C→S: carinho no Treco (o modelo)
 	| "Travel" -- C→S: atravessar uma porta (id da região de destino)
 	| "Mate" -- C→S: quem anda com você (id do Treco, "" = ninguém)
+	| "Fair" -- C→S: quermesse ("ovo" número | "roda" | "moringa" id)
+	| "FairBack" -- S→C: o que deu (tipo, dados)
 	| "Warp" -- S→C: a porta deixou passar? (sim/não, região)
 	| "Fly" -- S→C: a luva te arremessou (ilha, volta?, de, para, segundos)
 	| "Profile" -- S→C: retrato do seu progresso
@@ -46,6 +48,8 @@ local NAMES: { RemoteName } = {
 	"Pet",
 	"Travel",
 	"Mate",
+	"Fair",
+	"FairBack",
 	"Warp",
 	"Fly",
 	"Profile",
