@@ -65,7 +65,7 @@ local TAPE = Color3.fromRGB(150, 152, 156)
 
 -- tijolo baiano de 8 furos (o calço clássico de tudo que fica no quintal)
 local function brick(m: Model, cf: CFrame)
-	Kit.part(m, Vector3.new(3.6, 1.6, 2.2), cf, BRICK, Enum.Material.Sandstone)
+	Kit.part(m, Vector3.new(3.6, 1.6, 2.2), cf, BRICK, Enum.Material.Brick)
 	for ix = 0, 3 do
 		for iy = 0, 1 do
 			Kit.part(m, Vector3.new(0.6, 0.45, 0.05), cf * CFrame.new(-1.2 + ix * 0.8, -0.35 + iy * 0.7, -1.11), Color3.fromRGB(70, 34, 22), Enum.Material.SmoothPlastic, nc())

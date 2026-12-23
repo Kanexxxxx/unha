@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Continente = require(ReplicatedStorage.Shared.Continente)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Shake = require(script.Parent.Parent.Lib.Shake)
@@ -224,7 +225,7 @@ function Voo.start()
 		if not root or flight then
 			return
 		end
-		local now = Ilhas.at(root.Position)
+		local now = Continente.at(root.Position)
 		if now == "" or now == place then
 			return
 		end

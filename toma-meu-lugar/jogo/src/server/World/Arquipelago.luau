@@ -1,5 +1,5 @@
 --!strict
--- As cinco ilhas em volta do quintal: terreno esculpido (relevo próprio), objetos gigantes e as
+-- O coração de cinco regiões do continente (o chão é de World/Terreno): objetos gigantes e as
 -- luvas de mola que arremessam para lá e de volta. As medidas vêm de shared/Ilhas e shared/Relevo.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,110 +21,6 @@ export type Info = { ilha: Ilhas.Ilha, frame: CFrame, spots: { Vector3 }, model:
 local Arquipelago = {}
 Arquipelago.list = {} :: { [string]: Info }
 Arquipelago.props = {} :: { { at: Vector3, r: number, model: BasePart, ready: number } } -- coisas que reagem a soco
-
-local COLORS: { [Enum.Material]: Color3 } = {
-	[M.Cobblestone] = Color3.fromRGB(168, 146, 122),
-	[M.Pavement] = Color3.fromRGB(206, 176, 132),
-	[M.Limestone] = Color3.fromRGB(214, 186, 120),
-	[M.Snow] = Color3.fromRGB(240, 248, 255),
-	[M.Ice] = Color3.fromRGB(140, 205, 240),
-	[M.Glacier] = Color3.fromRGB(110, 178, 224),
-	[M.Sandstone] = Color3.fromRGB(196, 84, 44),
-	[M.Salt] = Color3.fromRGB(240, 220, 178),
-	[M.Basalt] = Color3.fromRGB(124, 80, 70),
-	[M.CrackedLava] = Color3.fromRGB(226, 84, 30),
-	[M.Asphalt] = Color3.fromRGB(158, 96, 68),
-}
-
--- que chão vai aqui (d = quanto abaixo da superfície)
-local function material(id: string, x: number, z: number, d: number, r: number): Enum.Material
-	local n = math.noise(x / 13, z / 13, 5.5)
-	if id == "feira" then
-		if d > 7 then
-			return if n > 0 then M.Ground else M.Rock
-		end
-		if math.abs(x) < 13 and z > -104 and z < 84 then
-			return M.Cobblestone
-		end
-		return if n > 0.12 then M.Pavement elseif n < -0.25 then M.Grass else M.Limestone
-	elseif id == "igarape" then
-		if d > 8 then
-			return if n > 0.1 then M.Rock else M.Mud
-		end
-		return if Relevo.height(id, x, z) < 0.4 then M.Mud else (if n > -0.12 then M.Grass else M.LeafyGrass)
-	elseif id == "freezer" then
-		if d > 9 then
-			return M.Glacier
-		end
-		return if r < 42 then M.Ice elseif n > 0.38 then M.Glacier else M.Snow
-	elseif id == "sertao" then
-		-- faixas claras e escuras no barranco: parece camada de gravura
-		if d > 3 then
-			return if math.floor((d + n * 2) / 5) % 2 == 0 then M.Sandstone else M.Salt
-		end
-		return if n > 0.3 then M.Salt else M.Sandstone
-	else
-		if r > Relevo.MOAT[1] - 2 and r < Relevo.MOAT[2] + 2 then
-			return M.CrackedLava
-		end
-		return if d > 6 then (if n > 0.18 then M.CrackedLava else M.Basalt) elseif n > 0.25 then M.Asphalt else M.Basalt
-	end
-end
-
-local function sculptTerrain(i: Ilhas.Ilha)
-	local terrain = Workspace.Terrain
-	local frame = Ilhas.frame(i)
-	local center = frame.Position
-	local R = i.radius
-	local seed = i.angle
-	local half = math.ceil((R + 16) / 4) * 4
-	local cx, cz = math.round(center.X / 4) * 4, math.round(center.Z / 4) * 4
-	local y0, y1 = math.floor((i.y - 104) / 4) * 4, math.ceil((i.y + 48) / 4) * 4
-	local nx, ny = half * 2 / 4, (y1 - y0) / 4
-	local right, back = frame.RightVector, -frame.LookVector
-	local AIR, WATER = M.Air, M.Water
-	local mats: { { { Enum.Material } } } = {}
-	local occ: { { { number } } } = {}
-	for a = 1, nx do
-		local ma: { { Enum.Material } }, oa: { { number } } = {}, {}
-		for b = 1, ny do
-			ma[b] = table.create(nx, AIR) :: { any }
-			oa[b] = table.create(nx, 0)
-		end
-		local wx = cx - half + a * 4 - 2 - center.X
-		for c = 1, nx do
-			local wz = cz - half + c * 4 - 2 - center.Z
-			local x = wx * right.X + wz * right.Z
-			local z = wx * back.X + wz * back.Z
-			local r = math.sqrt(x * x + z * z)
-			local ang = math.atan2(z, x)
-			local edge = R + math.noise(math.cos(ang) * 2.2, math.sin(ang) * 2.2, seed) * 16
-			if r < edge then
-				local h = Relevo.height(i.id, x, z)
-				h -= math.max(0, r - (edge - 9)) ^ 1.5 * 0.35
-				local k = 1 - (r / edge) ^ 1.7
-				local bottom = -10 - 74 * k + math.noise(x / 15, z / 15, seed + 9) * 22 * (0.35 + k)
-				local top = h + i.y
-				local bot = math.min(bottom + i.y, top - 6)
-				for b = 1, ny do
-					local yc = y0 + b * 4 - 2
-					local o = math.clamp((top - (yc - 2)) / 4, 0, 1) * math.clamp((yc + 2 - bot) / 4, 0, 1)
-					if o > 0.02 then
-						ma[b][c] = material(i.id, x, z, top - yc, r)
-						oa[b][c] = o
-					elseif i.id == "igarape" and r < 100 and yc > top and yc - 2 < i.y + Relevo.WATER then
-						ma[b][c] = WATER
-						oa[b][c] = math.clamp((i.y + Relevo.WATER - (yc - 2)) / 4, 0, 1)
-					end
-				end
-			end
-		end
-		mats[a] = ma
-		occ[a] = oa
-	end
-	local region = Region3.new(Vector3.new(cx - half, y0, cz - half), Vector3.new(cx + half, y1, cz + half))
-	terrain:WriteVoxels(region, 4, mats, occ)
-end
 
 ------------------------------------------------------------------ objetos
 local ray = RaycastParams.new()
@@ -541,14 +437,10 @@ function Arquipelago.build()
 	local root = Instance.new("Folder")
 	root.Name = "Ilhas"
 	root.Parent = Workspace
-	for mat, color in COLORS do
-		Workspace.Terrain:SetMaterialColor(mat, color)
-	end
 	table.clear(Arquipelago.pads)
 	table.clear(Arquipelago.props)
 	for _, i in Ilhas.List do
 		local ok, err = pcall(function()
-			sculptTerrain(i)
 			local info: Info = { ilha = i, frame = Ilhas.frame(i), spots = {}, model = Kit.model(root, i.id), used = {} }
 			Arquipelago.list[i.id] = info
 			local b = BUILD[i.id]

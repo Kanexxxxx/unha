@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Continente = require(ReplicatedStorage.Shared.Continente)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ovos = require(ReplicatedStorage.Shared.Ovos)
@@ -126,7 +127,7 @@ local function dangerTick()
 		if not root or not char or flights[player] and flights[player].until_ - 0.8 > os.clock() then
 			continue
 		end
-		local where = Ilhas.at(root.Position)
+		local where = Continente.at(root.Position)
 		local ilha = Ilhas.get(where)
 		if not ilha or char:GetAttribute("Ragdolled") then
 			continue

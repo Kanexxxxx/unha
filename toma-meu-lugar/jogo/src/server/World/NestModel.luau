@@ -54,7 +54,6 @@ local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight
 local MONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold)
 local WOOD_OLD = Color3.fromRGB(132, 116, 96) -- tábua velha, cinza de sol e chuva
 local WOOD_RAW = Color3.fromRGB(170, 136, 96) -- tábua trocada há pouco
-local TERRA = Color3.fromRGB(128, 98, 70)
 local CLAY = Color3.fromRGB(178, 96, 58)
 local BRASS = Color3.fromRGB(190, 150, 70)
 local CREAM = Color3.fromRGB(243, 238, 226)
@@ -238,7 +237,7 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 	local rng = Random.new(index * 97 + 3)
 
 	-- chão de terra batida, com uma borda de grama pisada
-	Kit.cyl(m, FLOOR, DECK_R * 2, frame * CFrame.new(0, FLOOR / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), TERRA, Enum.Material.Ground, { Name = "Deck" })
+	Kit.cyl(m, FLOOR, DECK_R * 2, frame * CFrame.new(0, FLOOR / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(236, 214, 190), Enum.Material.Ground, { Name = "Deck", MaterialVariant = "terra" })
 	Kit.cyl(m, 0.8, DECK_R * 2 + 1.6, frame * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(92, 112, 56), Enum.Material.Grass, nc())
 	-- tapete de crochê no meio (cores da casa, já lavado muitas vezes)
 	local rugColors = { color:Lerp(CREAM, 0.25), CREAM, color:Lerp(CREAM, 0.55), Color3.fromRGB(226, 196, 110) }

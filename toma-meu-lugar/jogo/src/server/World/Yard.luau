@@ -51,13 +51,11 @@ local function island(parent: Instance)
 	-- um laguinho), não um disco de peça lisa. O chão onde se joga continua plano em Y = 0.
 	local f = Kit.model(parent, "Ilha")
 	local terrain = Workspace.Terrain
-	terrain:Clear()
 	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(104, 138, 62))
 	terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(86, 122, 52))
 	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(118, 90, 64))
 	terrain:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(96, 74, 54))
 	terrain:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(122, 116, 108))
-	terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(96, 94, 92))
 	terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(196, 176, 132))
 	terrain.WaterColor = Color3.fromRGB(58, 104, 96)
 	terrain.WaterTransparency = 0.55
@@ -148,7 +146,7 @@ local function island(parent: Instance)
 		local a = i / 9 * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
 		local rr = rng:NextNumber(11.5, 13.5)
 		local s = rng:NextNumber(1.6, 3)
-		Kit.part(f, Vector3.new(s * 1.3, s * 0.7, s), CFrame.new(pond + Vector3.new(math.cos(a) * rr, 0.1, math.sin(a) * rr)) * CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)), P.Rock:Lerp(P.Concrete, rng:NextNumber(0, 0.3)), Enum.Material.Slate, nc())
+		Kit.part(f, Vector3.new(s * 1.3, s * 0.7, s), CFrame.new(pond + Vector3.new(math.cos(a) * rr, 0.1, math.sin(a) * rr)) * CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)), P.Rock:Lerp(P.Concrete, rng:NextNumber(0, 0.3)), Enum.Material.Concrete, nc())
 	end
 	-- taboas na beira (caule fino + espiga marrom)
 	for i = 1, 14 do
@@ -227,7 +225,7 @@ local function stepping(parent: Instance, from: Vector3, to: Vector3)
 		local side = Vector3.new(-d.Unit.Z, 0, d.Unit.X) * math.sin(i * 1.7) * 1.1
 		local pos = from + d * t + side
 		local s = rng:NextNumber(2.6, 3.4)
-		Kit.cyl(parent, 0.3, s, CFrame.new(pos + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6), math.rad(90)), P.Concrete:Lerp(P.Rock, rng:NextNumber(0, 0.4)), Enum.Material.Slate, nc())
+		Kit.cyl(parent, 0.3, s, CFrame.new(pos + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6), math.rad(90)), P.Concrete:Lerp(P.Rock, rng:NextNumber(0, 0.4)), Enum.Material.Concrete, nc())
 	end
 end
 
@@ -294,9 +292,9 @@ local function mangoTree(parent: Instance, base: Vector3)
 		local pos = center + Vector3.new(math.cos(th) * r * 13, y * 7.5, math.sin(th) * r * 13)
 		local size = Vector3.new(rng:NextNumber(8, 11), rng:NextNumber(5, 7), rng:NextNumber(8, 11))
 		local tone = if y > 0.5 then greens[4] elseif y < -0.05 then greens[3] else greens[rng:NextInteger(1, 2)]
-		Kit.ellipsoid(m, size, CFrame.new(pos) * CFrame.Angles(rng:NextNumber(-0.25, 0.25), rng:NextNumber(0, 6.28), rng:NextNumber(-0.25, 0.25)), tone, Enum.Material.LeafyGrass, nc())
+		Kit.ellipsoid(m, size, CFrame.new(pos) * CFrame.Angles(rng:NextNumber(-0.25, 0.25), rng:NextNumber(0, 6.28), rng:NextNumber(-0.25, 0.25)), tone, Enum.Material.Grass, nc())
 	end
-	Kit.ellipsoid(m, Vector3.new(24, 12, 24), CFrame.new(center + Vector3.new(0, -0.5, 0)), greens[3], Enum.Material.LeafyGrass, nc())
+	Kit.ellipsoid(m, Vector3.new(24, 12, 24), CFrame.new(center + Vector3.new(0, -0.5, 0)), greens[3], Enum.Material.Grass, nc())
 	-- mangas penduradas no cabinho, entre verdes e rosadas
 	local mangoTones = { Color3.fromRGB(132, 150, 60), Color3.fromRGB(206, 150, 54), Color3.fromRGB(190, 82, 60) }
 	for i = 1, 12 do
@@ -361,14 +359,14 @@ local function recordsBoard(parent: Instance, base: Vector3, facing: Vector3)
 		Kit.part(m, Vector3.new(0.7, 12.5, 0.7), cf * CFrame.new(sx * (W / 2 + 0.2), 6.25, 0), wood, Enum.Material.Wood)
 		Kit.part(m, Vector3.new(0.6, 0.6, 3.4), cf * CFrame.new(sx * (W / 2 + 0.2), 0.3, 0), wood, Enum.Material.Wood, nc())
 	end
-	local board = Kit.part(m, Vector3.new(W, H, 0.3), cf * CFrame.new(0, 7.6, 0), Color3.fromRGB(40, 66, 54), Enum.Material.Slate, { Name = "Lousa" })
+	local board = Kit.part(m, Vector3.new(W, H, 0.3), cf * CFrame.new(0, 7.6, 0), Color3.fromRGB(40, 66, 54), Enum.Material.SmoothPlastic, { Name = "Lousa" })
 	-- moldura
 	Kit.part(m, Vector3.new(W + 1, 0.6, 0.6), cf * CFrame.new(0, 7.6 + H / 2 + 0.3, 0), wood, Enum.Material.Wood, nc())
 	Kit.part(m, Vector3.new(W + 1, 0.5, 0.6), cf * CFrame.new(0, 7.6 - H / 2 - 0.25, 0), wood, Enum.Material.Wood, nc())
 	-- calha de giz com giz e apagador
 	Kit.part(m, Vector3.new(W, 0.2, 0.9), cf * CFrame.new(0, 7.6 - H / 2 - 0.45, -0.55), wood, Enum.Material.Wood, nc())
 	for i, c in { Color3.fromRGB(246, 244, 236), Color3.fromRGB(240, 200, 200), Color3.fromRGB(246, 230, 150) } do
-		Kit.cyl(m, 0.9, 0.22, cf * CFrame.new(-4 + i * 0.9, 7.6 - H / 2 - 0.22, -0.6) * CFrame.Angles(0, 0, 0), c, Enum.Material.Sand, nc())
+		Kit.cyl(m, 0.9, 0.22, cf * CFrame.new(-4 + i * 0.9, 7.6 - H / 2 - 0.22, -0.6) * CFrame.Angles(0, 0, 0), c, Enum.Material.SmoothPlastic, nc())
 	end
 	Kit.part(m, Vector3.new(1.6, 0.35, 0.6), cf * CFrame.new(4, 7.6 - H / 2 - 0.15, -0.6), Color3.fromRGB(60, 48, 40), Enum.Material.Fabric, nc())
 	Kit.part(m, Vector3.new(1.6, 0.18, 0.6), cf * CFrame.new(4, 7.6 - H / 2 - 0.42, -0.6), Color3.fromRGB(210, 206, 196), Enum.Material.Fabric, nc())
@@ -578,13 +576,12 @@ end
 local function veggieGarden(parent: Instance, base: Vector3, facing: number)
 	local m = Kit.model(parent, "Horta")
 	local cf = CFrame.new(base) * CFrame.Angles(0, facing, 0)
-	local soil = Color3.fromRGB(74, 56, 42)
 	local plank = Color3.fromRGB(128, 108, 84)
 	local bamboo = Color3.fromRGB(182, 162, 104)
 	for row = -1, 1 do
 		local bed = cf * CFrame.new(row * 4.4, 0, 0)
 		-- canteiro de terra fofa, levantado com tábua velha
-		Kit.part(m, Vector3.new(3.2, 0.9, 12), bed * CFrame.new(0, 0.45, 0), soil, Enum.Material.Ground)
+		Kit.part(m, Vector3.new(3.2, 0.9, 12), bed * CFrame.new(0, 0.45, 0), Color3.fromRGB(190, 160, 136), Enum.Material.Ground, { MaterialVariant = "terra" })
 		for _, sx in { -1.75, 1.75 } do
 			Kit.part(m, Vector3.new(0.3, 1.1, 12.5), bed * CFrame.new(sx, 0.55, 0), plank, Enum.Material.WoodPlanks, nc())
 		end
@@ -613,7 +610,7 @@ local function veggieGarden(parent: Instance, base: Vector3, facing: number)
 				for k = 0, 5 do
 					local h = 0.6 + k * 0.6
 					local off = p * CFrame.new(rng:NextNumber(-0.6, 0.6), h, rng:NextNumber(-0.5, 0.5))
-					Kit.ellipsoid(m, Vector3.new(rng:NextNumber(1, 1.4), 0.5, rng:NextNumber(0.8, 1.1)), off * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 6), rng:NextNumber(-0.4, 0.4)), Color3.fromRGB(64, 100, 50):Lerp(Color3.fromRGB(90, 126, 60), rng:NextNumber()), Enum.Material.LeafyGrass, nc())
+					Kit.ellipsoid(m, Vector3.new(rng:NextNumber(1, 1.4), 0.5, rng:NextNumber(0.8, 1.1)), off * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 6), rng:NextNumber(-0.4, 0.4)), Color3.fromRGB(64, 100, 50):Lerp(Color3.fromRGB(90, 126, 60), rng:NextNumber()), Enum.Material.Grass, nc())
 				end
 				local tones = { Color3.fromRGB(196, 50, 36), Color3.fromRGB(216, 110, 50), Color3.fromRGB(120, 150, 60) }
 				for k = 0, 2 do
@@ -729,6 +726,11 @@ local function wall(parent: Instance)
 		local pos = Vector3.new(math.cos(a) * R, 0, math.sin(a) * R)
 		local cf = CFrame.lookAt(pos, Vector3.new(0, 0, 0)) -- frente para o centro
 		local len = 2 * math.pi * R / n + 0.15
+		-- porteira: abertura onde começa cada estrada do continente
+		local off = (math.deg(a) - 22.5 + 22.5) % 45 - 22.5
+		if math.abs(math.rad(off)) * R < 11.5 then
+			continue
+		end
 		if gaps[i] then
 			-- pedaço caído: só a base e uns blocos no chão
 			Kit.part(f, Vector3.new(len, 1.2, 1.2), cf * CFrame.new(0, -0.2, 0), plaster, Enum.Material.Plaster)
@@ -854,7 +856,7 @@ local function house(parent: Instance)
 	end
 	local fern = cf * CFrame.new(-12, 7.4, -D / 2 - 5)
 	Kit.tube(m, (fern * CFrame.new(0, 1.8, 0)).Position, (fern * CFrame.new(0, 0.6, 0)).Position, 0.08, Color3.fromRGB(80, 80, 80), Enum.Material.Metal, nc())
-	Kit.cyl(m, 1, 1.4, fern * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(150, 70, 44), Enum.Material.Sandstone, nc())
+	Kit.cyl(m, 1, 1.4, fern * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(150, 70, 44), Enum.Material.Plaster, nc())
 	for i = 0, 6 do
 		local fa = i / 7 * math.pi * 2
 		Kit.ellipsoid(m, Vector3.new(0.5, 0.15, 2.4), fern * CFrame.Angles(0, fa, 0) * CFrame.new(0, -0.2, 1) * CFrame.Angles(math.rad(35), 0, 0), Color3.fromRGB(80, 120, 56), Enum.Material.LeafyGrass, nc())

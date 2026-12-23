@@ -12,6 +12,8 @@ local Bacia = require(script.Parent.Parent.World.Bacia)
 local Chocadeira = require(script.Parent.Parent.World.Chocadeira)
 local NestModel = require(script.Parent.Parent.World.NestModel)
 local TrecoModels = require(script.Parent.Parent.World.TrecoModels)
+local Plantio = require(script.Parent.Parent.World.Plantio)
+local Terreno = require(script.Parent.Parent.World.Terreno)
 local Yard = require(script.Parent.Parent.World.Yard)
 
 local World = {}
@@ -25,8 +27,10 @@ World.bacia = (nil :: any) :: Bacia.Info
 
 function World.init()
 	TrecoModels.loadMeshes() -- primeiro: as ilhas usam as mesmas malhas
+	Terreno.build() -- antes do quintal, que escava e planta por cima
 	local layout = Yard.build()
 	Arquipelago.build()
+	Plantio.build()
 	World.choc = Chocadeira.build(layout.root)
 	for i, frame in layout.nestFrames do
 		World.nests[i] = NestModel.build(layout.root, i, frame)
@@ -74,8 +78,8 @@ function World.groundAt(pos: Vector3): Vector3?
 	if not q then
 		return nil
 	end
-	rayParams.FilterDescendantsInstances = { q, Workspace:FindFirstChild("Ilhas") or q, Workspace.Terrain }
-	local hit = Workspace:Raycast(Vector3.new(pos.X, pos.Y + (if pos.Magnitude > 200 then 6 else 40), pos.Z), Vector3.new(0, -120, 0), rayParams)
+	rayParams.FilterDescendantsInstances = { q, Workspace:FindFirstChild("Ilhas") or q, Workspace:FindFirstChild("Plantio") or q, Workspace.Terrain }
+	local hit = Workspace:Raycast(Vector3.new(pos.X, pos.Y + (if pos.Magnitude > 200 then 6 else 40), pos.Z), Vector3.new(0, -260, 0), rayParams)
 	return if hit then hit.Position else nil
 end
 

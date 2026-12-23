@@ -11,12 +11,16 @@
       },
       "Terrain": {
         "$className": "Terrain",
-        "$properties": { "Decoration": true }
+        "$properties": {
+          "Decoration": true
+        }
       }
     },
     "Players": {
       "$className": "Players",
-      "$properties": { "CharacterAutoLoads": false }
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
     },
     "Lighting": {
       "$className": "Lighting",
@@ -25,8 +29,16 @@
         "ClockTime": 17.75,
         "GeographicLatitude": 23,
         "Brightness": 2.6,
-        "Ambient": [0.16, 0.14, 0.17],
-        "OutdoorAmbient": [0.47, 0.40, 0.36],
+        "Ambient": [
+          0.16,
+          0.14,
+          0.17
+        ],
+        "OutdoorAmbient": [
+          0.47,
+          0.4,
+          0.36
+        ],
         "EnvironmentDiffuseScale": 1,
         "EnvironmentSpecularScale": 1,
         "ExposureCompensation": 0.1,
@@ -35,17 +47,243 @@
     },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "Shared": { "$path": "src/shared" }
+      "Shared": {
+        "$path": "src/shared"
+      }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
-      "Server": { "$path": "src/server" }
+      "Server": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
-        "Client": { "$path": "src/client" }
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "MaterialService": {
+      "$className": "MaterialService",
+      "$properties": {
+        "PavementName": "estrada",
+        "CobblestoneName": "pedra_feira",
+        "LimestoneName": "terreirao",
+        "LeafyGrassName": "gramado",
+        "GroundName": "folhico",
+        "MudName": "lama",
+        "SandName": "praia",
+        "SlateName": "ardosia",
+        "RockName": "pedra_musgo",
+        "SnowName": "neve",
+        "GlacierName": "geleira",
+        "IceName": "gelo",
+        "BasaltName": "crosta",
+        "CrackedLavaName": "caldo",
+        "SandstoneName": "cordel",
+        "SaltName": "cordel_claro",
+        "AsphaltName": "roca"
+      },
+      "estrada": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Pavement",
+          "ColorMap": "rbxassetid://95657029420676",
+          "NormalMap": "rbxassetid://80120515126412",
+          "RoughnessMap": "rbxassetid://114406500251354",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "pedra_feira": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Cobblestone",
+          "ColorMap": "rbxassetid://110461522696427",
+          "NormalMap": "rbxassetid://71763246033678",
+          "RoughnessMap": "rbxassetid://101223644073594",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "terreirao": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Limestone",
+          "ColorMap": "rbxassetid://127832900703756",
+          "NormalMap": "rbxassetid://105567072475928",
+          "RoughnessMap": "rbxassetid://96793630751990",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "gramado": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "LeafyGrass",
+          "ColorMap": "rbxassetid://109162681874397",
+          "NormalMap": "rbxassetid://89995671966090",
+          "RoughnessMap": "rbxassetid://90063849774062",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "folhico": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Ground",
+          "ColorMap": "rbxassetid://70794188689006",
+          "NormalMap": "rbxassetid://139597405311339",
+          "RoughnessMap": "rbxassetid://99176563353326",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "lama": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Mud",
+          "ColorMap": "rbxassetid://116167006019162",
+          "NormalMap": "rbxassetid://126692727856073",
+          "RoughnessMap": "rbxassetid://122813556611790",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "praia": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Sand",
+          "ColorMap": "rbxassetid://98270212168403",
+          "NormalMap": "rbxassetid://123974239145178",
+          "RoughnessMap": "rbxassetid://88383108870046",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "ardosia": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Slate",
+          "ColorMap": "rbxassetid://126114910149397",
+          "NormalMap": "rbxassetid://84851217131448",
+          "RoughnessMap": "rbxassetid://84782935045184",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "pedra_musgo": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Rock",
+          "ColorMap": "rbxassetid://140041331784184",
+          "NormalMap": "rbxassetid://134927113855447",
+          "RoughnessMap": "rbxassetid://102546837663902",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "neve": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Snow",
+          "ColorMap": "rbxassetid://129981910817158",
+          "NormalMap": "rbxassetid://91167875878589",
+          "RoughnessMap": "rbxassetid://113582666993746",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "geleira": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Glacier",
+          "ColorMap": "rbxassetid://132282221982062",
+          "NormalMap": "rbxassetid://94695870908691",
+          "RoughnessMap": "rbxassetid://101935165556943",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "gelo": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Ice",
+          "ColorMap": "rbxassetid://120342094225636",
+          "NormalMap": "rbxassetid://74812382173897",
+          "RoughnessMap": "rbxassetid://106711077641150",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "crosta": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Basalt",
+          "ColorMap": "rbxassetid://78883548973541",
+          "NormalMap": "rbxassetid://90683157306770",
+          "RoughnessMap": "rbxassetid://93044784657523",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "caldo": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "CrackedLava",
+          "ColorMap": "rbxassetid://73034427677536",
+          "NormalMap": "rbxassetid://76894583247309",
+          "RoughnessMap": "rbxassetid://92342936917237",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "cordel": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Sandstone",
+          "ColorMap": "rbxassetid://85682441201016",
+          "NormalMap": "rbxassetid://103858314358147",
+          "RoughnessMap": "rbxassetid://123859339616070",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "cordel_claro": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Salt",
+          "ColorMap": "rbxassetid://114329266999723",
+          "NormalMap": "rbxassetid://96797990535137",
+          "RoughnessMap": "rbxassetid://130068492947350",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "roca": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Asphalt",
+          "ColorMap": "rbxassetid://140041755519577",
+          "NormalMap": "rbxassetid://123126720555637",
+          "RoughnessMap": "rbxassetid://92897706278511",
+          "StudsPerTile": 22,
+          "MaterialPattern": "Organic"
+        }
+      },
+      "terra": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Ground",
+          "ColorMap": "rbxassetid://101691466429637",
+          "NormalMap": "rbxassetid://90100863335715",
+          "RoughnessMap": "rbxassetid://138175515095844",
+          "StudsPerTile": 14,
+          "MaterialPattern": "Organic"
+        }
       }
     }
   }
