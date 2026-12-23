@@ -5,14 +5,15 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 54.
+- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 55.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (13 controladores) e comum.
 - Servidor: quintal flutuante, Chocadeira que atira ovos, 8 ninhos, chocar Trecos, cofrinho, roubo,
   gambás ladrões, soco com corpo mole e Cruzado, Força e Pique, missões, presente do dia, loja, renascer, álbum.
 - Visual: placas esmaltadas (Oswald + Montserrat), ilha de terreno, muro, casa da Dona Chica, Chocadeira de
   geladeira velha, ninhos de terra batida, mangueira, varal, caixa d'água, laje, horta, ipês amarelo e roxo.
 - Personagens (v51–54, foto em jogo/docs/fotos/v54_elenco.png): refeitos no jeito "brinquedo de vinil" dos
-  bichinhos mais jogados do Roblox: corpo liso de uma forma só, cor viva, olho grande com 2 brilhos, 1 detalhe.
+  bichinhos mais jogados do Roblox. Versão esculpida pronta (ferramentas-teste/esculpir, foto esculpidos_previa):
+  só falta a chave do Roblox ganhar a permissão Assets (leitura e escrita) para enviar e ligar no jogo.
 - Rei da Bacia (v48–50): bacia de alumínio gigante flutuando sobre o pátio, fundo de sabão. A cada 5 min o
   sino chama; quem pula na cama elástica (ou aperta ENTRAR perto dela) vai pra bacia. Quem cai está fora;
   o último de pé ganha moedas, Força e a coroa de tampinhas. Faltando gente, entram espantalhos de pano.

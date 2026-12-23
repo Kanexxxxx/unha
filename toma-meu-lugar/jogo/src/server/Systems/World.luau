@@ -43,6 +43,7 @@ function World.init()
 	for _, def in Trecos.List do
 		table.insert(ids, def.id)
 	end
+	TrecoModels.loadMeshes()
 	TrecoModels.publishTemplates(ids)
 
 	-- um lugar seguro para nascer antes de ganhar um ninho (o pátio)

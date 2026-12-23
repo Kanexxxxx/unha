@@ -6,8 +6,11 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local InsertService = game:GetService("InsertService")
+
 local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(script.Parent.Kit)
+local MeshIds = require(script.Parent.TrecoMeshIds)
 
 local P = Kit.P
 local SP = Enum.Material.SmoothPlastic
@@ -784,11 +787,101 @@ function TrecoModels.egg(rarity: string): Model
 	return m
 end
 
+------------------------------------------------------------------------------------------
+-- Versão esculpida: se o modelo enviado ao Roblox carregou, o Treco usa a malha lisa com o rosto
+-- pintado; senão, cai no desenho de peças acima (o jogo nunca fica sem Treco).
+local templates: { [string]: MeshPart } = {}
+
+function TrecoModels.loadMeshes()
+	local pending = 0
+	for key, e in MeshIds.list do
+		pending += 1
+		task.spawn(function()
+			local ok, res = pcall(function()
+				return InsertService:LoadAsset(e.model)
+			end)
+			if ok and res then
+				local mp = res:FindFirstChildWhichIsA("MeshPart", true)
+				if mp then
+					mp.Parent = nil
+					if e.image > 0 then
+						mp.TextureID = "rbxassetid://" .. e.image
+					end
+					templates[key] = mp
+				end
+				res:Destroy()
+			else
+				warn("[Trecos] não carreguei a malha " .. key .. ": " .. tostring(res))
+			end
+			pending -= 1
+		end)
+	end
+	local t0 = os.clock()
+	while pending > 0 and os.clock() - t0 < 20 do
+		task.wait(0.1)
+	end
+end
+
+-- cópia da malha já no tamanho certo; `cf` é onde o centro dela fica no espaço do dono
+function TrecoModels.meshClone(key: string): (MeshPart?, CFrame?)
+	local t = templates[key]
+	local e = MeshIds.list[key]
+	if not t or not e then
+		return nil, nil
+	end
+	local mp = t:Clone()
+	mp.Size = e.size
+	mp.Anchored = true
+	mp.CanCollide = false
+	mp.CanQuery = false
+	mp.CanTouch = false
+	mp.Massless = true
+	mp.Name = key
+	return mp, CFrame.new(e.center) * MeshIds.rot
+end
+
+local function meshBuild(m: Model, id: string): boolean
+	local body, cf = TrecoModels.meshClone(id)
+	if not body or not cf then
+		return false
+	end
+	body.Name = "Corpo"
+	body.CFrame = cf
+	body.Parent = m
+	for piece, hubAt in MeshIds.hubs[id] or {} do
+		local mp, pcf = TrecoModels.meshClone(id .. "__" .. piece)
+		if mp and pcf then
+			local am, _hub = animated(m, piece, hubAt)
+			mp.CFrame = pcf
+			mp.Parent = am
+			if piece == "Swirl" then
+				mp.Transparency = 0.35
+			end
+		end
+	end
+	if id == "panela" then
+		local steam = ball(m, 1.3, 0.3, 4.8, 0, Color3.new(1, 1, 1))
+		steam.Name = "Steam"
+		steam.Transparency = 0.35
+		ball(m, 0.8, -0.5, 5.4, 0.2, Color3.new(1, 1, 1)).Transparency = 0.5
+	elseif id == "mula" then
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromRGB(255, 160, 60)
+		light.Range = 10
+		light.Brightness = 1.2
+		light.Parent = body
+		body.Name = "Fire"
+	end
+	return true
+end
+
 function TrecoModels.build(id: string): Model
 	local m = Instance.new("Model")
 	m.Name = id
 	local builder = B[id]
-	if builder then
+	if meshBuild(m, id) then
+		-- esculpido
+	elseif builder then
 		builder(m)
 	else
 		ball(m, 3, 0, 1.5, 0, P.Pink)

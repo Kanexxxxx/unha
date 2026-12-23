@@ -1,0 +1,30 @@
+# Gera src/server/World/TrecoMeshIds.luau a partir de ids.json (envio) e out/info_*.json (tamanhos).
+import json, glob, os, numpy as np
+info = {}
+for f in glob.glob('out/info_*.json'): info.update(json.load(open(f)))
+ids = json.load(open('ids.json')) if os.path.exists('ids.json') else {}
+fix = json.load(open('fix.json')) if os.path.exists('fix.json') else {}
+rot = fix.get('rot', [0, 0, 0]); scale = fix.get('swap', [0, 1, 2])
+th = np.radians(8)
+hubs = {
+    'chinelo': {'Hair': [0, 3.0 + 0.6 * np.cos(th) - 0.5 * np.sin(th), 0.6 * np.sin(th) + 0.5 * np.cos(th)]},
+    'ventilador': {'Blades': [0, 4.2, 0]}, 'panela': {'Valve': [0, 3.55, 0]},
+    'tucano': {'Blades': [2.3, 0.48, -0.9]}, 'saci': {'Swirl': [0, 1.2, 0]}, 'curupira': {'Hair': [0, 4.6, 0]},
+}
+def v(a): return 'Vector3.new(%s)' % ', '.join('%.3f' % x for x in a)
+L = ['--!strict', '-- GERADO por ferramentas (mesh/gen_luau.py). Não editar à mão.',
+     '-- Modelos esculpidos (malha lisa + rosto pintado na textura) enviados para a conta dona do jogo.',
+     '-- size/center em studs, no espaço do Treco (base em y = 0, cara para -Z).', '',
+     'export type Entry = { model: number, image: number, size: Vector3, center: Vector3 }', '',
+     'local M = {}', 'M.rot = CFrame.Angles(math.rad(%g), math.rad(%g), math.rad(%g))' % tuple(rot),
+     'M.list = {} :: { [string]: Entry }', 'M.hubs = {} :: { [string]: { [string]: Vector3 } }']
+for k in sorted(info):
+    e = ids.get(k, {})
+    if not e.get('model'): continue
+    b = info[k]; mn = np.array(b['min']); mx = np.array(b['max'])
+    L.append('M.list["%s"] = { model = %d, image = %d, size = %s, center = %s }' % (k, e['model'], e.get('image') or 0, v(mx - mn), v((mx + mn) / 2)))
+for k, d in hubs.items():
+    L.append('M.hubs["%s"] = { %s }' % (k, ', '.join('%s = %s' % (p, v(h)) for p, h in d.items())))
+L += ['', 'return M', '']
+open('/home/user/unha/toma-meu-lugar/jogo/src/server/World/TrecoMeshIds.luau', 'w').write('\n'.join(L))
+print(len([k for k in info if ids.get(k, {}).get('model')]), 'modelos')

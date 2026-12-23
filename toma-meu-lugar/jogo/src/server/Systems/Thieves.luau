@@ -14,6 +14,7 @@ local Nests = require(script.Parent.Nests)
 local PlayerData = require(script.Parent.PlayerData)
 local World = require(script.Parent.World)
 local Kit = require(script.Parent.Parent.World.Kit)
+local TrecoModels = require(script.Parent.Parent.World.TrecoModels)
 local Ragdoll = require(script.Parent.Parent.Lib.Ragdoll)
 
 local T = Config.Thieves
@@ -105,37 +106,46 @@ local function build(): Model?
 	local pink = Color3.fromRGB(255, 146, 166)
 	local ink = Color3.fromRGB(32, 24, 38)
 	local white = Color3.fromRGB(255, 255, 255)
-	add(Vector3.new(2.9, 2.5, 2.6), CFrame.new(0, 0.45, 0), fur)
-	add(Vector3.new(2.3, 1.9, 1.1), CFrame.new(0, 0.2, -0.9), face)
-	add(Vector3.new(1.15, 0.85, 1.0), CFrame.new(0, -0.2, -1.4), face)
-	add(Vector3.new(0.5, 0.42, 0.4), CFrame.new(0, -0.05, -1.92), pink)
-	-- máscara de ladrão
-	add(Vector3.new(2.55, 0.8, 0.5), CFrame.new(0, 0.55, -1.25), plum)
-	for _, sx in { -1, 1 } do
-		local e = CFrame.new(sx * 0.58, 0.55, -1.5) * CFrame.Angles(0, sx * -0.2, 0)
-		add(Vector3.new(0.78, 0.92, 0.36), e, ink)
-		add(Vector3.new(0.5, 0.3, 0.1), e * CFrame.new(0, -0.24, -0.15), Color3.fromRGB(170, 130, 230))
-		add(Vector3.new(0.32, 0.32, 0.1), e * CFrame.new(-0.13, 0.18, -0.17), white)
-		add(Vector3.new(0.14, 0.14, 0.08), e * CFrame.new(0.15, -0.18, -0.16), white)
-		-- sobrancelha marota (ponta de dentro desce)
-		local inner = hcf * e * CFrame.new(-sx * 0.22, 0.42, -0.12)
-		local outer = hcf * e * CFrame.new(sx * 0.32, 0.54, -0.12)
-		local brow = Kit.tube(m, inner.Position, outer.Position, 0.14, ink, Enum.Material.SmoothPlastic, nc())
-		weldTo(brow, head)
-		-- bochecha e orelha redonda
-		local bl = add(Vector3.new(0.5, 0.28, 0.1), CFrame.new(sx * 0.82, -0.05, -1.32) * CFrame.Angles(0, sx * -0.4, 0), pink)
-		bl.Transparency = 0.3
-		add(Vector3.new(0.95, 0.95, 0.35), CFrame.new(sx * 1.05, 1.45, 0.15) * CFrame.Angles(0, sx * 0.25, sx * -0.3), plum)
-		add(Vector3.new(0.6, 0.6, 0.12), CFrame.new(sx * 1.03, 1.42, -0.03) * CFrame.Angles(0, sx * 0.25, sx * -0.3), pink)
+	local headMesh, headCf = TrecoModels.meshClone("gamba_head")
+	if headMesh and headCf then
+		-- cabeça esculpida (malha lisa com a máscara e os olhos pintados)
+		headMesh.CFrame = hcf * headCf
+		headMesh.Anchored = false
+		headMesh.Parent = m
+		weldTo(headMesh, head)
+	else
+		add(Vector3.new(2.9, 2.5, 2.6), CFrame.new(0, 0.45, 0), fur)
+		add(Vector3.new(2.3, 1.9, 1.1), CFrame.new(0, 0.2, -0.9), face)
+		add(Vector3.new(1.15, 0.85, 1.0), CFrame.new(0, -0.2, -1.4), face)
+		add(Vector3.new(0.5, 0.42, 0.4), CFrame.new(0, -0.05, -1.92), pink)
+		-- máscara de ladrão
+		add(Vector3.new(2.55, 0.8, 0.5), CFrame.new(0, 0.55, -1.25), plum)
+		for _, sx in { -1, 1 } do
+			local e = CFrame.new(sx * 0.58, 0.55, -1.5) * CFrame.Angles(0, sx * -0.2, 0)
+			add(Vector3.new(0.78, 0.92, 0.36), e, ink)
+			add(Vector3.new(0.5, 0.3, 0.1), e * CFrame.new(0, -0.24, -0.15), Color3.fromRGB(170, 130, 230))
+			add(Vector3.new(0.32, 0.32, 0.1), e * CFrame.new(-0.13, 0.18, -0.17), white)
+			add(Vector3.new(0.14, 0.14, 0.08), e * CFrame.new(0.15, -0.18, -0.16), white)
+			-- sobrancelha marota (ponta de dentro desce)
+			local inner = hcf * e * CFrame.new(-sx * 0.22, 0.42, -0.12)
+			local outer = hcf * e * CFrame.new(sx * 0.32, 0.54, -0.12)
+			local brow = Kit.tube(m, inner.Position, outer.Position, 0.14, ink, Enum.Material.SmoothPlastic, nc())
+			weldTo(brow, head)
+			-- bochecha e orelha redonda
+			local bl = add(Vector3.new(0.5, 0.28, 0.1), CFrame.new(sx * 0.82, -0.05, -1.32) * CFrame.Angles(0, sx * -0.4, 0), pink)
+			bl.Transparency = 0.3
+			add(Vector3.new(0.95, 0.95, 0.35), CFrame.new(sx * 1.05, 1.45, 0.15) * CFrame.Angles(0, sx * 0.25, sx * -0.3), plum)
+			add(Vector3.new(0.6, 0.6, 0.12), CFrame.new(sx * 1.03, 1.42, -0.03) * CFrame.Angles(0, sx * 0.25, sx * -0.3), pink)
+		end
+		-- sorrisinho torto
+		local s0 = hcf * CFrame.new(-0.2, -0.55, -1.55)
+		local s1 = hcf * CFrame.new(0.25, -0.48, -1.5)
+		weldTo(Kit.tube(m, s0.Position, s1.Position, 0.1, ink, Enum.Material.SmoothPlastic, nc()), head)
+		-- touca vermelha com dobra creme e pompom
+		add(Vector3.new(2.5, 1.4, 2.5), CFrame.new(0, 1.55, 0.15) * CFrame.Angles(math.rad(-10), 0, 0), Color3.fromRGB(234, 64, 74))
+		add(Vector3.new(2.65, 0.45, 2.65), CFrame.new(0, 1.2, 0.1) * CFrame.Angles(math.rad(-10), 0, 0), Color3.fromRGB(255, 236, 214))
+		add(Vector3.new(0.7, 0.7, 0.7), CFrame.new(0, 2.3, 0.3), Color3.fromRGB(255, 236, 214))
 	end
-	-- sorrisinho torto
-	local s0 = hcf * CFrame.new(-0.2, -0.55, -1.55)
-	local s1 = hcf * CFrame.new(0.25, -0.48, -1.5)
-	weldTo(Kit.tube(m, s0.Position, s1.Position, 0.1, ink, Enum.Material.SmoothPlastic, nc()), head)
-	-- touca vermelha com dobra creme e pompom
-	add(Vector3.new(2.5, 1.4, 2.5), CFrame.new(0, 1.55, 0.15) * CFrame.Angles(math.rad(-10), 0, 0), Color3.fromRGB(234, 64, 74))
-	add(Vector3.new(2.65, 0.45, 2.65), CFrame.new(0, 1.2, 0.1) * CFrame.Angles(math.rad(-10), 0, 0), Color3.fromRGB(255, 236, 214))
-	add(Vector3.new(0.7, 0.7, 0.7), CFrame.new(0, 2.3, 0.3), Color3.fromRGB(255, 236, 214))
 	-- corpo: barriga lisa por cima do tronco quadrado (que some)
 	for _, part in { torso, lower } do
 		part.Transparency = 1

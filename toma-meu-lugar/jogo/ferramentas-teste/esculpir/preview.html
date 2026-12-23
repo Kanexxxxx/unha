@@ -1,0 +1,25 @@
+<!doctype html><html><head><style>body{margin:0;background:#cfe2f0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search);
+const items = JSON.parse(q.get('items')); // [[file,x,z,rotY]]
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#cfe2f0');
+scene.add(new THREE.HemisphereLight('#ffffff', '#8a7f9a', 1.6));
+const sun = new THREE.DirectionalLight('#fff4e4', 2.6); sun.position.set(-40, 80, -60); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40}); scene.add(sun);
+const fill = new THREE.DirectionalLight('#dfe8ff', 0.8); fill.position.set(50, 30, -20); scene.add(fill);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(300,300), new THREE.MeshStandardMaterial({color:'#9fd27a'}));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+const cam = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 0.1, 500);
+const loader = new GLTFLoader(); let n = 0;
+for (const [f,x,z,ry] of items) loader.load(f, g => { g.scene.position.set(x,0,z); g.scene.rotation.y = ry||0;
+  g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; o.material.roughness=0.5; o.material.metalness=0; }}); scene.add(g.scene); if(++n===items.length) window.ready=true; }, undefined, e=>console.log('err '+e));
+window.view = (px,py,pz,lx,ly,lz,fov)=>{ cam.position.set(px,py,pz); cam.fov=fov; cam.updateProjectionMatrix(); cam.lookAt(lx,ly,lz); renderer.render(scene,cam); };
+</script></body></html>
