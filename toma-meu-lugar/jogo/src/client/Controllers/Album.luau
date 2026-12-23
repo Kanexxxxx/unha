@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Hud = require(script.Parent.Hud)
@@ -18,7 +19,7 @@ local Album = {}
 local panel: Ui.Panel
 local grid: ScrollingFrame
 local counter: TextLabel
-local built: { [string]: { vp: ViewportFrame, name: TextLabel, count: TextLabel, paper: Frame, known: boolean } } = {}
+local built: { [string]: { vp: ViewportFrame, name: TextLabel, count: TextLabel, paper: Frame, known: boolean, with: Frame } } = {}
 
 local RARITY_NAME: { [string]: string } = { comum = "Comum", raro = "Raro", epico = "Épico", lendario = "Lendário", mitico = "Mítico" }
 
@@ -39,7 +40,30 @@ local function build()
 		local name = Ui.label(paper, { Position = UDim2.new(0, 4, 1, -36), Size = UDim2.new(1, -8, 0, 18), Text = def.name, Font = Ui.Display, TextSize = 12, ZIndex = 7 })
 		Ui.fit(name, 12, 7)
 		local count = Ui.label(paper, { Position = UDim2.new(0, 4, 1, -19), Size = UDim2.new(1, -8, 0, 15), Text = "", Font = Ui.Display, TextSize = 12, TextColor3 = C.GrassDeep, ZIndex = 7 })
-		built[def.id] = { vp = vp, name = name, count = count, paper = paper, known = false }
+		-- faixa de quem está andando com você
+		local with: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -40), Size = UDim2.new(1, -20, 0, 18), BackgroundColor3 = C.Tomato, BorderSizePixel = 0, Visible = false, ZIndex = 10, Parent = paper })
+		Ui.corner(with, 5)
+		Ui.label(with, { Size = UDim2.fromScale(1, 1), Text = "COM VOCÊ", Font = Ui.Display, TextSize = 12, TextColor3 = C.White, ZIndex = 11 })
+		local press: TextButton = Ui.new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 12, Parent = paper })
+		press.Activated:Connect(function()
+			local view = State.profile
+			local mine = built[def.id]
+			if not view or not mine then
+				return
+			end
+			if not mine.known then
+				Ui.wiggle(paper, 3)
+				Ui.sfx("nao")
+				return
+			end
+			-- tocar de novo em quem já está com você manda ele de volta para o ninho
+			local id = if view.mate == def.id then "" else def.id
+			Ui.pop(paper, 1.08)
+			Ui.sfx("clique")
+			Net.event("Mate"):FireServer(id)
+			Hud.toast(if id == "" then `{def.name} voltou para casa.` else `{def.name} vai andar com você!`, color)
+		end)
+		built[def.id] = { vp = vp, name = name, count = count, paper = paper, known = false, with = with }
 	end
 end
 
@@ -60,6 +84,7 @@ local function render()
 			known += 1
 		end
 		b.known = isKnown
+		b.with.Visible = view.mate == def.id
 		-- silhueta: o quadro 3D pintado de tinta escura
 		b.vp.ImageColor3 = if isKnown then Color3.new(1, 1, 1) else C.Ink
 		b.vp.ImageTransparency = if isKnown then 0 else 0.2
@@ -67,7 +92,7 @@ local function render()
 		b.count.Text = if isKnown then `×{n}  ·  +{Formula.short(def.income)}/s` else "ainda não chocou"
 		b.count.TextColor3 = if isKnown then C.GrassDeep else C.InkSoft
 	end
-	counter.Text = `{known}/{#Trecos.List} descobertos`
+	counter.Text = `Toque em um para ele andar com você  ·  {known}/{#Trecos.List}`
 end
 
 function Album.open()
@@ -77,7 +102,7 @@ end
 
 function Album.init()
 	panel = Ui.panel("ÁLBUM DE TRECOS", Vector2.new(640, 370), C.Lilac)
-	counter = Ui.label(panel.body, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, -2), Size = UDim2.fromOffset(220, 26), Text = "", Font = Ui.Hand, TextSize = 18, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 8 })
+	counter = Ui.label(panel.body, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, -2), Size = UDim2.new(1, -20, 0, 26), Text = "", Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 8 })
 	grid = Ui.new("ScrollingFrame", {
 		Position = UDim2.fromOffset(0, 28),
 		Size = UDim2.new(1, 0, 1, -28),

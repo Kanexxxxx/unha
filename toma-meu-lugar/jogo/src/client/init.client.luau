@@ -42,6 +42,8 @@ local ORDER = {
 	"Voo",
 	"Mundo",
 	"Mapa",
+	"Portas",
+	"Companheiro",
 	"Clima",
 	"Passos",
 }

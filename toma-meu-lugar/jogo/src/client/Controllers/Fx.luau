@@ -1377,6 +1377,16 @@ end
 function Fx.on(kind: string, f: (d: { [string]: any }) -> ())
 	handlers[kind] = f
 end
+-- soma uma reação sem tirar a que já existe
+function Fx.also(kind: string, f: (d: { [string]: any }) -> ())
+	local before = handlers[kind]
+	handlers[kind] = function(d)
+		if before then
+			before(d)
+		end
+		f(d)
+	end
+end
 Fx._handlers = handlers -- usado pelos testes de foto
 
 for _, k in { "gambaIn", "gambaGrab", "gambaLeap" } do

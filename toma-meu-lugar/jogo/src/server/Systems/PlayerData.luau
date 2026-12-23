@@ -41,6 +41,8 @@ local DEFAULT: Profile = {
 	tutorialDone = false,
 	receipts = {},
 	islands = {},
+	doors = {},
+	mate = "",
 }
 
 local PlayerData = {}
@@ -159,6 +161,8 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		tutorialDone = p.tutorialDone,
 		passes = passes,
 		islands = p.islands,
+		doors = p.doors,
+		mate = p.mate,
 		nestIndex = PlayerData.nestIndex(player),
 	}
 end

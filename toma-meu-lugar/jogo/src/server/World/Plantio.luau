@@ -471,7 +471,7 @@ local function door(id: string, cf: CFrame)
 	m.PrimaryPart = gap
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "Porta"
-	prompt.ActionText = "Abrir"
+	prompt.ActionText = "Viajar"
 	prompt.ObjectText = "Porta da Dona Chica"
 	prompt.HoldDuration = 0.25
 	prompt.MaxActivationDistance = 13
@@ -489,9 +489,10 @@ local function doors()
 		door(g.id, CFrame.lookAt(p - Vector3.new(0, 0.3, 0), Vector3.new(rx, p.Y - 0.3, rz)))
 	end
 	-- a do quintal fica perto do pátio, entre dois ninhos
-	local a = math.rad(157.5)
-	local p = Vector3.new(math.cos(a), 0, math.sin(a)) * 62
-	door("quintal", CFrame.lookAt(p, Vector3.new(0, 0, 0)))
+	-- (em 157° fica o laguinho: a porta já nasceu afogada uma vez)
+	local a = math.rad(102)
+	local p = ground(math.cos(a) * 74, math.sin(a) * 74) - Vector3.new(0, 0.3, 0)
+	door("quintal", CFrame.lookAt(p, Vector3.new(0, p.Y, 0)))
 end
 
 ------------------------------------------------------------------ marcos

@@ -207,6 +207,81 @@ function Mapa.showPlace(id: string)
 end
 
 ------------------------------------------------------------------ mapa grande
+-- portas no mapa: acesas são as que a pessoa já acordou. Mapa.travel abre no modo "escolha a porta"
+Mapa.onDoor = nil :: ((string) -> ())?
+type DoorPin = { id: string, holder: Frame, leaf: Frame, mark: TextLabel }
+local doorPins: { DoorPin } = {}
+local doorHint: TextLabel
+local travelFrom: string? = nil
+
+local function doorSpots(): { { id: string, at: Vector3 } }
+	local out = {}
+	local c = Workspace:FindFirstChild("Plantio")
+	if c then
+		for _, d in c:GetDescendants() do
+			local id = d:GetAttribute("Regiao")
+			if d:IsA("Model") and typeof(id) == "string" and string.sub(d.Name, 1, 6) == "Porta_" then
+				table.insert(out, { id = id, at = d:GetPivot().Position })
+			end
+		end
+	end
+	return out
+end
+
+local function doorOn(id: string): boolean
+	local p = State.profile
+	return id == "quintal" or (p ~= nil and p.doors[id] == true)
+end
+
+local function buildDoors(map: ImageLabel)
+	for _, s in doorSpots() do
+		local n = norm(s.at)
+		local h: Frame = Ui.new("Frame", { Name = "Porta_" .. s.id, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(n.X, n.Y), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, ZIndex = 16, Parent = map })
+		-- portinha de arco com maçaneta, igual à do mundo
+		local frame: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 26), BackgroundColor3 = C.White, BorderSizePixel = 0, ZIndex = 16, Parent = h })
+		Ui.corner(frame, 9)
+		Ui.stroke(frame, C.Ink, 2)
+		local leaf: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.fromOffset(14, 21), BackgroundColor3 = C.Turquoise, BorderSizePixel = 0, ZIndex = 17, Parent = frame })
+		Ui.corner(leaf, 6)
+		local mark = Ui.label(leaf, { Size = UDim2.fromScale(1, 1), Text = "?", Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 18 })
+		local press: TextButton = Ui.new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 19, Parent = h })
+		local id = s.id
+		press.Activated:Connect(function()
+			if not travelFrom then
+				Hud.toast("Para viajar, vá até uma porta colorida e toque em VIAJAR.", C.Cream)
+			elseif id == travelFrom then
+				Hud.toast("Você está nesta porta.", C.Cream)
+			elseif not doorOn(id) then
+				Ui.sfx("nao")
+				Hud.toast(`Vá a pé até {Mapa.placeName(id)} uma vez: a porta acorda e fica sua.`, C.Cream)
+			elseif Mapa.onDoor then
+				Mapa.onDoor(id)
+			end
+		end)
+		table.insert(doorPins, { id = id, holder = h, leaf = leaf, mark = mark })
+	end
+	local pill = Ui.sticker(map, { size = UDim2.fromOffset(300, 24), position = UDim2.new(0.5, -150, 1, -18), color = C.Ink, radius = 8, shadow = 0, zindex = 20 })
+	doorHint = Ui.label(pill, { Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 1, 0), Text = "", Font = Ui.BodyBold, TextSize = 13, TextColor3 = C.Egg, ZIndex = 22 })
+	Ui.fit(doorHint, 13, 9)
+end
+
+local function refreshDoors(t: number)
+	local n = 0
+	for _, d in doorPins do
+		local on = doorOn(d.id)
+		if on and d.id ~= "quintal" then
+			n += 1
+		end
+		local here = d.id == travelFrom
+		d.leaf.BackgroundColor3 = if here then C.Tomato elseif on then C.Turquoise else Color3.fromRGB(120, 116, 128)
+		d.mark.Text = if on then "" else "?"
+		-- no modo viagem, as acesas pulam uma de cada vez: é nelas que se toca
+		local k = if travelFrom and on and not here then 1.12 + 0.14 * math.max(0, math.sin(t * 5 + d.holder.Position.X.Scale * 9)) else 1
+		Ui.scaleOf(d.holder).Scale = k
+	end
+	doorHint.Text = if travelFrom then "Para onde? Toque numa porta acesa" else `Portas acordadas: {n} de {math.max(0, #doorPins - 1)}`
+end
+
 local panel: Ui.Panel?
 local bigMap: ImageLabel
 local bigArrow: Frame
@@ -239,6 +314,7 @@ local function buildPanel()
 		people[i] = dot(bigMap, C.White, 8)
 		people[i].ZIndex = 11
 	end
+	buildDoors(bigMap)
 	bigArrow = buildArrow(bigMap, 1.2)
 	bigArrow.ZIndex = 14
 	-- coluna da direita: agora, depois e o que o céu traz
@@ -291,6 +367,7 @@ end
 
 local slowRows = 0
 local function refreshBig(t: number, dt: number)
+	refreshDoors(t)
 	local _, _, root = State.character()
 	if root then
 		local n = norm(root.Position)
@@ -339,7 +416,15 @@ local function refreshBig(t: number, dt: number)
 	end
 end
 
+-- a pessoa abriu a porta `from`: escolhe para onde vai
+function Mapa.travel(from: string)
+	Mapa.open()
+	travelFrom = from
+	refreshDoors(Ceu.now())
+end
+
 function Mapa.open()
+	travelFrom = nil
 	if not panel then
 		buildPanel()
 	end
@@ -347,6 +432,7 @@ function Mapa.open()
 		slowRows = 0
 		refreshBig(Ceu.now(), 1)
 		Ui.openModal(panel)
+		Ui.sfx("vira_mapa")
 	end
 end
 

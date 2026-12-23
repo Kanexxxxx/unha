@@ -68,6 +68,7 @@ export type Being = {
 	blinkAt: number,
 	asleep: boolean,
 	dozeAt: number,
+	lean: number, -- inclinação na curva (companheiro que voa)
 }
 
 local beings: { [Model]: Being } = {}
@@ -288,6 +289,7 @@ local function watch(inst: Instance)
 		blinkAt = os.clock() + rng:NextNumber(1, 5),
 		asleep = false,
 		dozeAt = 0,
+		lean = 0,
 	}
 	collect(b)
 	beings[inst] = b
@@ -442,14 +444,15 @@ end
 local function growLids(b: Being)
 	local list: { Lid } = {}
 	b.lids = list
+	local k = b.model:GetScale() -- companheiro é menor que o do ninho
 	for _, o in Olhos[b.id] or {} do
 		local skin = Color3.new(o.c.R * 0.9, o.c.G * 0.9, o.c.B * 0.9)
 		local p, w = flesh(b.model, skin)
 		local lash, lw = flesh(b.model, Color3.new(o.c.R * 0.22, o.c.G * 0.2, o.c.B * 0.24))
 		w.Part0 = b.core
 		lw.Part0 = b.core
-		local at = o.p - o.n * 0.05
-		table.insert(list, { weld = w, part = p, lash = lash, lashWeld = lw, base = CFrame.new(-Vector3.new(0, 0.1, 0)) * CFrame.lookAt(at, at + o.n), w = o.w, h = o.h, side = math.sign(o.p.X) })
+		local at = (o.p - o.n * 0.05) * k
+		table.insert(list, { weld = w, part = p, lash = lash, lashWeld = lw, base = CFrame.new(-Vector3.new(0, 0.1 * k, 0)) * CFrame.lookAt(at, at + o.n), w = o.w * k, h = o.h * k, side = math.sign(o.p.X) })
 		if b.id == "nuvem" then
 			tearDrops(p, b.core)
 		end
@@ -899,6 +902,21 @@ local function stepEgg(b: Being, t: number, p: Pose)
 	end
 end
 
+-- companheiro: quem o leva é o controlador Companheiro; aqui só o jeito de andar e as manias
+local function stepMate(b: Being, t: number, p: Pose)
+	gaitPose(b, t, if b.walking then 1 else 0, p)
+	p.roll += b.lean
+	p.s += math.sin(t * 2.6 + b.phase) * 0.022
+	if b.mood ~= "" then
+		local u = (t - b.moodAt) / MOOD_TIME
+		if u < 1 then
+			idlePose(b, u, t, p)
+		else
+			b.mood = ""
+		end
+	end
+end
+
 local function apply(b: Being, p: Pose, t: number, dt: number)
 	local cb = Vida.onPose
 	if cb then
@@ -1039,6 +1057,10 @@ local function step(b: Being, t: number, dt: number, eye: Vector3?)
 		if bt >= 0.72 then
 			stepTreco(b, t, dt, eye, p)
 		end
+	elseif b.state == "mate" then
+		if bt >= 0.72 then
+			stepMate(b, t, p)
+		end
 	elseif b.kind == "treco" then
 		p.y += math.abs(math.sin(t * 5 + b.phase)) * 0.6
 		p.s += math.sin(t * 10) * 0.06
@@ -1083,7 +1105,7 @@ end
 -- trovão: todo mundo pula de susto, menos quem é amigo do raio
 function Vida.startle(at: Vector3, r: number)
 	for _, b in beings do
-		if b.kind == "treco" and b.state == "slot" then
+		if b.kind == "treco" and (b.state == "slot" or b.state == "mate") then
 			local d = (b.core.Position - at).Magnitude
 			if d < r then
 				task.delay(d / 340, function()
@@ -1110,6 +1132,22 @@ function Vida.count(): number
 		n += 1
 	end
 	return n
+end
+
+-- companheiro: um Treco que não está em ninho nenhum
+function Vida.adopt(model: Model): Being?
+	watch(model)
+	return beings[model]
+end
+Vida.release = forget
+Vida.mood = setMood
+-- a mania da vez, combinando com o tempo
+function Vida.idleOf(b: Being): string
+	if Ceu.mix(Ceu.now()).chuva > 0.3 then
+		return WET[b.id] or "shake"
+	end
+	local more = b.style.more or MORE[b.id]
+	return if more and rng:NextNumber() < 0.6 then more[rng:NextInteger(1, #more)] else b.style.idle
 end
 
 Vida._step = step
