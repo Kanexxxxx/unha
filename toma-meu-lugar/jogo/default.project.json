@@ -6,7 +6,12 @@
       "$className": "Workspace",
       "$properties": {
         "StreamingEnabled": false,
-        "Gravity": 196.2
+        "Gravity": 196.2,
+        "FallenPartsDestroyHeight": -500
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": { "Decoration": true }
       }
     },
     "Players": {

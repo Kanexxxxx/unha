@@ -5,7 +5,7 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 57 (Resgate: quem cai ou fica sem corpo volta ao ninho; falta confirmar no celular).
+- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 58 (o mapa não montava no servidor real: script escrevia propriedade proibida; falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (13 controladores) e comum.
 - Servidor: quintal flutuante, Chocadeira que atira ovos, 8 ninhos, chocar Trecos, cofrinho, roubo,
   gambás ladrões, soco com corpo mole e Cruzado, Força e Pique, missões, presente do dia, loja, renascer, álbum.

@@ -50,9 +50,6 @@ local function island(parent: Instance)
 	local f = Kit.model(parent, "Ilha")
 	local terrain = Workspace.Terrain
 	terrain:Clear()
-	pcall(function()
-		(terrain :: any).Decoration = true
-	end)
 	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(104, 138, 62))
 	terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(86, 122, 52))
 	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(118, 90, 64))
@@ -673,7 +670,8 @@ local function lighting()
 		cl.Color = Color3.fromRGB(255, 255, 255)
 		cl.Parent = terrain
 	end
-	Workspace.FallenPartsDestroyHeight = -500 -- o Resgate age em -40, bem antes
+	-- FallenPartsDestroyHeight e a grama (Decoration) ficam no default.project.json: script de jogo NÃO
+	-- pode escrever nelas no servidor real, e o erro cancelava a montagem do quintal inteiro.
 end
 
 ------------------------------------------------------------------------------------------
@@ -834,6 +832,13 @@ local function house(parent: Instance)
 	Kit.cyl(m, 2, 2, tq * CFrame.new(0, -0.7 + 1, -4) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(230, 100, 60), Enum.Material.Plastic, nc())
 end
 
+local function decorate(name: string, fn: (...any) -> any, ...: any)
+	local ok, err = pcall(fn, ...)
+	if not ok then
+		warn(`[Quintal] enfeite "{name}" falhou: {err}`)
+	end
+end
+
 function Yard.build(): Layout
 	local old = Workspace:FindFirstChild("Quintal")
 	if old then
@@ -841,11 +846,12 @@ function Yard.build(): Layout
 	end
 	local root = Instance.new("Folder")
 	root.Name = "Quintal"
-	lighting()
+	-- o chão vem primeiro; enfeite com erro avisa e é pulado, nunca derruba a ilha
 	island(root)
+	decorate("luz", lighting)
 	patio(root)
-	wall(root)
-	house(root)
+	decorate("muro", wall, root)
+	decorate("casa", house, root)
 
 	local nestFrames: { CFrame } = {}
 	local decor = Kit.model(root, "Decoracao")
@@ -855,29 +861,29 @@ function Yard.build(): Layout
 		local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * Config.Nest.Radius
 		table.insert(nestFrames, CFrame.lookAt(pos, Vector3.zero))
 		-- caminho de pedras até o portão
-		stepping(decor, Vector3.new(math.cos(a), 0, math.sin(a)) * (Yard.PatioRadius + 2), Vector3.new(math.cos(a), 0, math.sin(a)) * (Config.Nest.Radius - 24))
+		decorate("stepping", stepping, decor, Vector3.new(math.cos(a), 0, math.sin(a)) * (Yard.PatioRadius + 2), Vector3.new(math.cos(a), 0, math.sin(a)) * (Config.Nest.Radius - 24))
 		-- bandeirinhas do topo da Chocadeira até o mastro do portão
 		local gate = Vector3.new(math.cos(a), 0, math.sin(a)) * (Config.Nest.Radius - 22)
-		flags(decor, Vector3.new(math.cos(a) * 9, 44, math.sin(a) * 9), gate + Vector3.new(0, 14, 0), 6)
+		decorate("flags", flags, decor, Vector3.new(math.cos(a) * 9, 44, math.sin(a) * 9), gate + Vector3.new(0, 14, 0), 6)
 		-- entre um ninho e o próximo, um pedaço do quintal
 		local mid = a + math.pi / n
 		local dir = Vector3.new(math.cos(mid), 0, math.sin(mid))
 		local kind = k % 4
 		if kind == 0 then
-			mangoTree(decor, dir * 96)
+			decorate("mangoTree", mangoTree, decor, dir * 96)
 		elseif kind == 1 then
 			local side = Vector3.new(-dir.Z, 0, dir.X)
-			clothesline(decor, dir * 84 - side * 12, dir * 84 + side * 12)
+			decorate("clothesline", clothesline, decor, dir * 84 - side * 12, dir * 84 + side * 12)
 		elseif kind == 2 then
-			waterTower(decor, dir * 100)
+			decorate("waterTower", waterTower, decor, dir * 100)
 		else
-			laje(decor, dir * 92, -mid + math.pi / 2)
+			decorate("laje", laje, decor, dir * 92, -mid + math.pi / 2)
 		end
 		-- um segundo detalhe mais perto do pátio, alternado
 		if k % 2 == 0 then
-			veggieGarden(decor, dir * 56, -mid)
+			decorate("veggieGarden", veggieGarden, decor, dir * 56, -mid)
 		elseif k ~= 3 then -- no k = 3 fica o laguinho
-			ipeTree(decor, dir * 64, k ~= 1, 40 + k)
+			decorate("ipeTree", ipeTree, decor, dir * 64, k ~= 1, 40 + k)
 		end
 	end
 	-- quadro de recordes entre o pátio e o primeiro caminho, virado para quem nasce no pátio

@@ -251,6 +251,7 @@ function Ui.screen(name: string, order: number, ignoreInset: boolean?): Screen
 			IgnoreGuiInset = ignoreInset == true,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 			DisplayOrder = order,
+			ClipToDeviceSafeArea = false,
 			ScreenInsets = if ignoreInset then Enum.ScreenInsets.None else Enum.ScreenInsets.CoreUISafeInsets,
 			Parent = guiParent(),
 		})
@@ -625,7 +626,9 @@ function Ui.setModalLayer(layer: Frame)
 	modalLayer = layer
 	local scrim = Ui.new("TextButton", {
 		Name = "Scrim",
-		Size = UDim2.fromScale(1, 1),
+		-- passa das bordas: no iPhone deitado a área segura é menor que a tela
+		Size = UDim2.new(1, 600, 1, 600),
+		Position = UDim2.fromOffset(-300, -300),
 		BackgroundColor3 = C.Ink,
 		BackgroundTransparency = 1,
 		Text = "",
