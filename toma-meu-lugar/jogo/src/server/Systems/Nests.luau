@@ -960,7 +960,7 @@ function Nests.init()
 		end
 		unassign(player)
 	end)
-	Players.PlayerAdded:Connect(function(player)
+	local function hookSpawn(player: Player)
 		player.CharacterAdded:Connect(function(char)
 			local i = nestOf[player]
 			if i then
@@ -971,7 +971,11 @@ function Nests.init()
 				end)
 			end
 		end)
-	end)
+	end
+	Players.PlayerAdded:Connect(hookSpawn)
+	for _, player in Players:GetPlayers() do
+		hookSpawn(player) -- quem entrou enquanto o quintal era montado
+	end
 
 	Monetization.onProduct("ovolendario", deliverLegendaryEgg)
 	Monetization.onProduct("chuva", egRain)

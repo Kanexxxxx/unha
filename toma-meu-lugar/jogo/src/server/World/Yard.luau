@@ -346,9 +346,11 @@ end
 
 local function clothesline(parent: Instance, a: Vector3, b: Vector3)
 	local m = Kit.model(parent, "Varal")
+	local along = (b - a).Unit -- (olhar de `b` para `b` daria posição inválida)
 	for _, p in { a, b } do
 		Kit.column(m, 9, 0.6, p, P.WoodLight, Enum.Material.Wood)
-		Kit.part(m, Vector3.new(3, 0.4, 0.4), CFrame.lookAt(p + Vector3.new(0, 8.6, 0), b + Vector3.new(0, 8.6, 0)) * CFrame.Angles(0, math.rad(90), 0), P.WoodLight, Enum.Material.Wood, nc())
+		local top = p + Vector3.new(0, 8.6, 0)
+		Kit.part(m, Vector3.new(3, 0.4, 0.4), CFrame.lookAt(top, top + along) * CFrame.Angles(0, math.rad(90), 0), P.WoodLight, Enum.Material.Wood, nc())
 	end
 	local clothes = {
 		{ c = P.Tomato, kind = "shirt" }, { c = P.Sky, kind = "towel" }, { c = P.Egg, kind = "shirt" },
@@ -671,7 +673,7 @@ local function lighting()
 		cl.Color = Color3.fromRGB(255, 255, 255)
 		cl.Parent = terrain
 	end
-	Workspace.FallenPartsDestroyHeight = -220
+	Workspace.FallenPartsDestroyHeight = -500 -- o Resgate age em -40, bem antes
 end
 
 ------------------------------------------------------------------------------------------

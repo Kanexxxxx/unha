@@ -9,6 +9,10 @@
         "Gravity": 196.2
       }
     },
+    "Players": {
+      "$className": "Players",
+      "$properties": { "CharacterAutoLoads": false }
+    },
     "Lighting": {
       "$className": "Lighting",
       "$properties": {

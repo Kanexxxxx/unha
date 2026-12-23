@@ -30,6 +30,18 @@ function World.init()
 	World.ringPad = layout.ringPad
 	World.bacia = Bacia.build(layout.root, layout.ringPad)
 
+	-- um lugar seguro para nascer antes de ganhar um ninho (o pátio)
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "Patio"
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(10, 1, 10)
+	spawn.Transparency = 1
+	spawn.CanCollide = false
+	spawn.Neutral = true
+	spawn.Duration = 0
+	spawn.CFrame = CFrame.new(0, 2.6, 30)
+	spawn.Parent = layout.root
+
 	local items = Instance.new("Folder")
 	items.Name = "Itens"
 	items.Parent = Workspace
@@ -45,18 +57,6 @@ function World.init()
 	end
 	TrecoModels.loadMeshes()
 	TrecoModels.publishTemplates(ids)
-
-	-- um lugar seguro para nascer antes de ganhar um ninho (o pátio)
-	local spawn = Instance.new("SpawnLocation")
-	spawn.Name = "Patio"
-	spawn.Anchored = true
-	spawn.Size = Vector3.new(10, 1, 10)
-	spawn.Transparency = 1
-	spawn.CanCollide = false
-	spawn.Neutral = true
-	spawn.Duration = 0
-	spawn.CFrame = CFrame.new(0, 0.6, 30)
-	spawn.Parent = layout.root
 end
 
 -- Altura do chão num ponto (raio para baixo contra o quintal)
