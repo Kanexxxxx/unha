@@ -10,13 +10,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Arte = require(ReplicatedStorage.Shared.Arte)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ovos = require(ReplicatedStorage.Shared.Ovos)
 local Regra = require(ReplicatedStorage.Shared.Quermesse)
-local Trecos = require(ReplicatedStorage.Shared.Trecos)
+local Retratos = require(ReplicatedStorage.Shared.Retratos)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Animate = require(script.Parent.Animate)
 local Audio = require(script.Parent.Audio)
@@ -229,10 +230,34 @@ local eggPanel: Ui.Panel
 local cards: Frame
 local clockText: TextLabel
 local cardsKey = ""
+local KC = 752 / 1024 -- a pintura da carroça tem 1024 de largura
+local SELO: { [string]: number } = { comum = 0, raro = 1, epico = 2, lendario = 3, mitico = 4 }
+local ovosVivos: { Frame } = {} -- os três ovos no caixote, que se mexem
 
 local function myMult(): number
 	local v = State.profile
 	return if v then Formula.coinMult(v.rebirths, v.passes) else 1
+end
+
+-- o selo de raridade tem forma própria (lua de palha, fita, roseta, sol, chama): dá para saber sem ler
+local function selo(parent: Instance, rarity: string, props: { [string]: any })
+	local l: ImageLabel = Ui.new("ImageLabel", { BackgroundTransparency = 1, Image = Arte.ca_selo, ImageRectOffset = Vector2.new((SELO[rarity] or 0) * 128, 0), ImageRectSize = Vector2.new(128, 128), Parent = parent })
+	for k, v in props do
+		(l :: any)[k] = v
+	end
+	return l
+end
+
+-- a carinha de quem pode nascer, com a chance embaixo. Quem você ainda não tem é só a sombra
+local function carinha(parent: Instance, id: string, tem: boolean, chance: string, x: number, y: number, larg: number, lado: number, tam: number)
+	local f: Frame = Ui.new("Frame", { Name = "Bicho_" .. id, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(larg, lado + tam + 3), BackgroundTransparency = 1, ZIndex = 9, Parent = parent })
+	local d: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(lado, lado), BackgroundColor3 = if tem then Color3.fromRGB(255, 249, 232) else Color3.fromRGB(176, 134, 82), BorderSizePixel = 0, ZIndex = 9, Parent = f })
+	Ui.corner(d, lado / 2)
+	Ui.stroke(d, Color3.fromRGB(106, 66, 30), 1.6, if tem then 0 else 0.45)
+	local r: ImageLabel = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.94, 0.94), BackgroundTransparency = 1, ImageColor3 = if tem then C.White else Color3.fromRGB(62, 34, 12), ImageTransparency = if tem then 0 else 0.25, ScaleType = Enum.ScaleType.Fit, ZIndex = 10, Parent = d })
+	Retratos.poe(r, id)
+	local t = Ui.label(f, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, lado + 1), Size = UDim2.fromOffset(larg, tam + 2), Text = chance, Font = Ui.Display, TextSize = tam, TextColor3 = Color3.fromRGB(74, 40, 14), ZIndex = 10 })
+	Ui.fit(t, tam, 11)
 end
 
 local function renderEggs()
@@ -242,7 +267,7 @@ local function renderEggs()
 	end
 	local now = Workspace:GetServerTimeNow()
 	local epoch = Regra.epoch(now)
-	clockText.Text = `Outros ovos em {Ui.clock(Regra.left(now))}`
+	clockText.Text = `Ovos novos em {Ui.clock(Regra.left(now))}`
 	local mult = myMult()
 	local stock = Regra.stock(epoch)
 	local key = `{epoch}|{mult}`
@@ -252,49 +277,55 @@ local function renderEggs()
 	if key == cardsKey then
 		return
 	end
+	local mesmos = string.match(key, "^%d+") == string.match(cardsKey, "^%d+")
 	cardsKey = key
-	for _, ch in cards:GetChildren() do
-		if ch:IsA("Frame") then
-			ch:Destroy()
-		end
-	end
+	cards:ClearAllChildren()
+	table.clear(ovosVivos)
 	for i, id in stock do
 		local o = Ovos.get(id)
 		if not o then
 			continue
 		end
 		local color = (Config.RarityColor :: { [string]: Color3 })[o.rarity] or C.Comum
-		local paper = Ui.sticker(cards, { size = UDim2.new(1 / 3, -10, 1, -4), position = UDim2.new((i - 1) / 3, 5, 0, 0), color = C.Paper, radius = 10, shadow = 4, zindex = 7 })
-		local show: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 96), BackgroundColor3 = color:Lerp(C.White, 0.55), ZIndex = 8, Parent = paper })
-		Ui.corner(show, 8)
-		eggView(show, id, 9)
-		local tag: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(74, 20), BackgroundColor3 = color, ZIndex = 10, Parent = show })
-		Ui.corner(tag, 5)
+		local raiz: Frame = Ui.new("Frame", { Name = "Caixote" .. i, Position = UDim2.fromOffset((72 + (i - 1) * 297) * KC, 112 * KC), Size = UDim2.fromOffset(286 * KC, 400 * KC), BackgroundTransparency = 1, ZIndex = 7, Parent = cards })
+		-- o ovo sentado na palha, com a luz da raridade por trás
+		local nicho: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(10 * KC, 10 * KC), Size = UDim2.fromOffset(266 * KC, 146 * KC), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 7, Parent = raiz })
+		local luz: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromScale(1, 0.9), BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 7, Parent = nicho })
+		Ui.new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.35), Parent = luz })
+		local berco: Frame = Ui.new("Frame", { Name = "Berco", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 9), Size = UDim2.fromOffset(118, 118), BackgroundTransparency = 1, ZIndex = 8, Parent = nicho })
+		eggView(berco, id, 8)
+		table.insert(ovosVivos, berco)
+		Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 12), Size = UDim2.fromOffset(184, 52), BackgroundTransparency = 1, Image = Arte.ca_palha, ZIndex = 9, Parent = nicho })
 		local rar = o.rarity
 		for _, r in Config.Eggs.Rarities do
 			if r.id == o.rarity then
 				rar = r.name
 			end
 		end
-		Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = Ui.upper(rar), Font = Ui.Display, TextSize = 13, TextColor3 = if Ui.luminance(color) > 0.55 then C.Ink else C.Cream, ZIndex = 11 })
-		local name = Ui.label(paper, { Position = UDim2.fromOffset(8, 106), Size = UDim2.new(1, -16, 0, 24), Text = o.name, Font = Ui.Display, TextSize = 18, ZIndex = 8 })
-		Ui.fit(name, 18, 12)
-		-- chance de cada bicho; quem ainda não chocou aparece como "???"
-		local total = 0
+		selo(nicho, o.rarity, { Position = UDim2.fromOffset(2, 1), Size = UDim2.fromOffset(42, 42), ZIndex = 10 })
+		local rl = Ui.label(nicho, { Position = UDim2.new(1, -86, 0, 7), Size = UDim2.fromOffset(80, 20), Text = Ui.upper(rar), Font = Ui.Display, TextSize = 14, TextColor3 = color:Lerp(C.White, 0.55), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 10 })
+		Ui.textStroke(rl, C.Ink, 1.5)
+		local name = Ui.label(raiz, { Position = UDim2.fromOffset(24 * KC, 166 * KC), Size = UDim2.fromOffset(238 * KC, 25), Text = o.name, Font = Ui.Display, TextSize = 19, TextColor3 = Color3.fromRGB(74, 40, 14), ZIndex = 9 })
+		Ui.fit(name, 19, 13)
+		-- quem pode nascer
+		local total, n = 0, #o.pool
 		for _, e in o.pool do
 			total += e.w
 		end
-		for n, e in o.pool do
-			local def = Trecos.get(e.id)
-			local known = (v.album[e.id] or 0) > 0
-			local y = 131 + (n - 1) * 17
-			Ui.label(paper, { Position = UDim2.fromOffset(8, y), Size = UDim2.fromOffset(36, 17), Text = `{math.floor(e.w / total * 100 + 0.5)}%`, Font = Ui.Display, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 8 })
-			local who = Ui.label(paper, { Position = UDim2.fromOffset(50, y), Size = UDim2.new(1, -58, 0, 17), Text = if known and def then def.name else "???", Font = Ui.BodyBold, TextSize = 13, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
-			Ui.fit(who, 13, 8)
+		local linhas = if n > 4 then 2 else 1
+		local cada = math.ceil(n / linhas)
+		local larg = math.min(64, 184 / cada)
+		local lado = if linhas == 2 then 28 else math.min(46, larg - 4)
+		local tam = if linhas == 2 then 12 else 15
+		for k, e in o.pool do
+			local l = (k - 1) // cada
+			local nesta = if l == linhas - 1 then n - cada * l else cada
+			local x = 105 - nesta * larg / 2 + ((k - 1) % cada) * larg
+			carinha(raiz, e.id, (v.album[e.id] or 0) > 0, Regra.chance(e.w, total), x, 207 * KC + (if linhas == 2 then l * 43 else 9), larg, lado, tam)
 		end
 		local price = Regra.price(id, mult)
 		local can = v.coins >= price
-		Ui.button(paper, { text = `$ {Formula.short(price)}`, color = if can then C.Grass else C.InkSoft, size = UDim2.new(1, -16, 0, 40), position = UDim2.new(0, 8, 1, -50), textSize = 20, zindex = 9, sound = "None", onClick = function()
+		Ui.button(raiz, { text = `$ {Formula.short(price)}`, color = if can then C.Grass else C.InkSoft, size = UDim2.fromOffset(182, 40), position = UDim2.fromOffset(14, 331 * KC), textSize = 20, zindex = 11, sound = "None", onClick = function()
 			if can then
 				Net.event("Fair"):FireServer("ovo", i)
 			else
@@ -302,13 +333,35 @@ local function renderEggs()
 				Hud.toast(`Faltam {Formula.short(price - (if State.profile then State.profile.coins else 0))} moedas.`, C.Tomato)
 			end
 		end })
+		if not mesmos then -- ovo novo cai na palha, um depois do outro
+			local s = Ui.scaleOf(berco)
+			s.Scale = 0
+			task.delay(0.12 + i * 0.09, function()
+				Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
+			end)
+		end
 	end
+end
+
+-- cada ovo se remexe na palha na sua vez, como se tivesse alguém dentro (e tem)
+local function remexe()
+	task.spawn(function()
+		while Ui.isOpen(eggPanel) do
+			local t = os.clock()
+			for i, b in ovosVivos do
+				local x = (t * 0.31 + i * 0.37) % 1
+				b.Rotation = if x < 0.24 then math.sin(x / 0.24 * math.pi * 6) * 9 * math.sin(x / 0.24 * math.pi) else 0
+			end
+			Ui.renderStep():Wait()
+		end
+	end)
 end
 
 function Quermesse.openEggs()
 	cardsKey = ""
 	renderEggs()
 	Ui.openModal(eggPanel)
+	remexe()
 end
 
 local porContar: Regra.Prize? = nil -- prêmio já mostrado, esperando o servidor dizer onde o ovo ficou
@@ -317,6 +370,17 @@ local moringaDeve = false -- a moringa já contou o prêmio; a entrega que vem �
 ------------------------------------------------------------------ tela 2: moringa
 local potPanel: Ui.Panel
 local potBody: Frame
+local KM = 720 / 1024
+local PLACA: { [string]: number } = { moringa1 = 0, moringa2 = 1, moringa3 = 2 }
+
+-- cor do grão que conta a sorte
+local function corDoPremio(prize: Regra.Prize): Color3
+	local o = if prize.egg then Ovos.get(prize.egg) else nil
+	if o then
+		return (Config.RarityColor :: { [string]: Color3 })[o.rarity] or C.Comum
+	end
+	return if prize.kind == "coins" then Color3.fromRGB(176, 108, 48) else C.Turquoise
+end
 
 function Quermesse.openPot(id: string)
 	local def = Regra.pot(id)
@@ -324,42 +388,82 @@ function Quermesse.openPot(id: string)
 	if not def or not v then
 		return
 	end
-	potPanel.title.Text = "MORINGA " .. def.name
 	potBody:ClearAllChildren()
-	local show: Frame = Ui.new("Frame", { Size = UDim2.new(0, 170, 1, 0), BackgroundColor3 = def.color:Lerp(C.White, 0.62), ZIndex = 7, Parent = potBody })
-	Ui.corner(show, 10)
+	-- a moringa de pé no toco, com o mesmo jeito que tem lá fora: ronca, rebola ou pula
+	local palco: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(208 * KM, 452 * KM), Size = UDim2.fromOffset(222, 232), BackgroundTransparency = 1, ZIndex = 8, Parent = potBody })
+	local sombra: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(208 * KM, 442 * KM), Size = UDim2.fromOffset(112, 20), BackgroundColor3 = Color3.fromRGB(60, 28, 8), BackgroundTransparency = 0.5, BorderSizePixel = 0, ZIndex = 7, Parent = potBody })
+	Ui.corner(sombra, 10)
 	local p = pots[id]
 	if p then
-		local m = Instance.new("Model")
+		local vp = Ui.viewport(palco, nil, { ZIndex = 8, LightDirection = Vector3.new(0.6, -1.2, 1), Ambient = Color3.fromRGB(186, 172, 166) })
 		local clay = p.clay:Clone()
-		clay.Size = p.size
 		clay.Transparency = 0
-		clay.CFrame = p.rel
-		clay.Parent = m
-		Ui.viewport(show, m, { ZIndex = 8, Size = UDim2.new(1, 0, 1, -40) }, false)
-		m:Destroy()
+		clay.Parent = vp
+		local alto = p.size.Y
+		local cam = vp.CurrentCamera :: Camera
+		local dist = alto * 1.42 / 2 / math.tan(math.rad(cam.FieldOfView / 2))
+		cam.CFrame = CFrame.lookAt(Vector3.new(0, alto * 0.8, -dist), Vector3.new(0, alto * 0.6, 0))
+		local function poe(t: number)
+			local off, squash = Quermesse.potPose(id, t)
+			local wide = 1 + (1 - squash) * 0.6
+			clay.Size = Vector3.new(p.size.X * wide, p.size.Y * squash, p.size.Z * wide)
+			local c = p.rel.Position
+			clay.CFrame = off * CFrame.new(c.X, c.Y * squash, c.Z) * p.rel.Rotation
+		end
+		poe(0)
+		task.spawn(function()
+			local t0 = os.clock()
+			while vp.Parent do
+				if Ui.isOpen(potPanel) then
+					poe(os.clock() - t0)
+				end
+				Ui.renderStep():Wait()
+			end
+		end)
 	end
-	Ui.label(show, { Position = UDim2.new(0, 8, 1, -44), Size = UDim2.new(1, -16, 0, 38), Text = def.line, Font = Ui.BodyBold, TextSize = 13, TextWrapped = true, ZIndex = 9 })
+	Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(208 * KM, 26), Size = UDim2.fromOffset(216, 59), BackgroundTransparency = 1, Image = Arte.mg_placas, ImageRectOffset = Vector2.new(0, (PLACA[id] or 0) * 140), ImageRectSize = Vector2.new(512, 140), ZIndex = 10, Parent = potBody })
+	local fala = Ui.label(potBody, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(208 * KM, 465 * KM), Size = UDim2.fromOffset(158, 32), Text = def.line, Font = Ui.BodyBold, TextSize = 13, TextColor3 = C.Cream, TextWrapped = true, ZIndex = 9 })
+	Ui.fit(fala, 13, 11)
+	Ui.textStroke(fala, Color3.fromRGB(44, 20, 6), 1.5)
+
+	-- cem grãos: um para cada moringa quebrada. A sorte se vê, não precisa saber porcentagem
+	local X, L = 306, 354
+	Ui.label(potBody, { Position = UDim2.fromOffset(X, 77), Size = UDim2.fromOffset(L, 20), Text = "De cada 100 moringas destas, saem:", Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 9 })
+	local graos: Frame = Ui.new("Frame", { Name = "Graos", Position = UDim2.fromOffset(X, 100), Size = UDim2.fromOffset(L, 60), BackgroundTransparency = 1, ZIndex = 9, Parent = potBody })
 	local total = 0
 	for _, o in def.odds do
 		total += o.w
 	end
-	for i, o in def.odds do
-		local row: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(184, (i - 1) * 54), Size = UDim2.new(1, -184, 0, 48), BackgroundColor3 = C.Paper, ZIndex = 7, Parent = potBody })
-		Ui.corner(row, 8)
-		local part = o.w / total
-		local bar: Frame = Ui.new("Frame", { Size = UDim2.new(part, 0, 1, 0), BackgroundColor3 = def.color:Lerp(C.White, 0.5), ZIndex = 7, Parent = row })
-		Ui.corner(bar, 8)
-		local ic: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(6, 4), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, ZIndex = 8, Parent = row })
-		prizeIcon(ic, o.prize, 9)
-		local t = Ui.label(row, { Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -120, 1, 0), Text = o.prize.text, Font = Ui.BodyBold, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 9 })
-		Ui.fit(t, 16, 11)
-		Ui.label(row, { Position = UDim2.new(1, -64, 0, 0), Size = UDim2.new(0, 56, 1, 0), Text = `{math.floor(part * 100 + 0.5)}%`, Font = Ui.Display, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 9 })
+	local soma, qual = 0, 1
+	soma = def.odds[1].w
+	for g = 1, 100 do
+		while g > soma / total * 100 + 0.001 and qual < #def.odds do
+			qual += 1
+			soma += def.odds[qual].w
+		end
+		local col, lin = (g - 1) % 25, (g - 1) // 25
+		local im: ImageLabel = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(col * 14.1 + 7, lin * 15 + 7), Size = UDim2.fromOffset(17, 17), BackgroundTransparency = 1, Image = Arte.mg_grao, ImageColor3 = corDoPremio(def.odds[qual].prize), ZIndex = 9, Parent = graos })
+		if qual == #def.odds then -- o prêmio grande pulsa no meio dos outros
+			Ui.tween(im, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.fromOffset(23, 23) })
+		end
 	end
-	local n = fichaPill(potBody, { Position = UDim2.new(0, 184, 1, -42) })
+	for i, o in def.odds do
+		local row: Frame = Ui.new("Frame", { Name = "Premio" .. i, Position = UDim2.fromOffset(X, 164 + (i - 1) * 43), Size = UDim2.fromOffset(L, 42), BackgroundTransparency = 1, ZIndex = 9, Parent = potBody })
+		Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(24, 24), BackgroundTransparency = 1, Image = Arte.mg_grao, ImageColor3 = corDoPremio(o.prize), ZIndex = 9, Parent = row })
+		Ui.label(row, { Position = UDim2.fromOffset(28, 0), Size = UDim2.new(0, 42, 1, 0), Text = tostring(math.floor(o.w / total * 100 + 0.5)), Font = Ui.Display, TextSize = 28, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 9 })
+		local ic: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(74, 0), Size = UDim2.fromOffset(42, 42), BackgroundTransparency = 1, ZIndex = 9, Parent = row })
+		prizeIcon(ic, o.prize, 9)
+		local t = Ui.label(row, { Position = UDim2.fromOffset(124, 0), Size = UDim2.new(1, -170, 1, 0), Text = o.prize.text, Font = Ui.BodyBold, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 9 })
+		Ui.fit(t, 17, 12)
+		local raro = if o.prize.egg then Ovos.get(o.prize.egg) else nil
+		if raro then
+			selo(row, raro.rarity, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(38, 38), ZIndex = 9 })
+		end
+	end
+	local n = fichaPill(potBody, { Position = UDim2.fromOffset(X, 303), Size = UDim2.fromOffset(88, 40) })
 	n.Text = tostring(v.fichas)
 	local can = v.fichas >= def.cost
-	Ui.button(potBody, { text = `QUEBRAR: {def.cost} fichas`, color = if can then C.Tomato else C.InkSoft, size = UDim2.new(1, -290, 0, 44), position = UDim2.new(0, 288, 1, -48), textSize = 20, zindex = 9, sound = "None", onClick = function()
+	Ui.button(potBody, { text = if can then `QUEBRAR: {def.cost} fichas` else `FALTAM {def.cost - v.fichas} FICHAS`, color = if can then C.Grass else C.InkSoft, size = UDim2.fromOffset(L - 100, 46), position = UDim2.fromOffset(X + 100, 299), textSize = 20, zindex = 11, sound = "None", onClick = function()
 		if can then
 			ondeFicou = ""
 			porContar = nil
@@ -367,7 +471,7 @@ function Quermesse.openPot(id: string)
 			Ui.closeModal(true)
 		else
 			Audio.play("nao", { volume = 0.7 })
-			Hud.toast(`Faltam {def.cost - v.fichas} fichas. Missão cumprida dá ficha!`, C.Tomato)
+			Hud.toast("Missão cumprida dá ficha. Página do álbum completa também!", C.Tomato)
 		end
 	end })
 	Ui.openModal(potPanel)
@@ -375,12 +479,17 @@ end
 
 ------------------------------------------------------------------ ligar
 local function buildPanels()
-	eggPanel = Ui.panel("CARROÇA DO OVO", Vector2.new(620, 356), C.Tomato)
-	clockText = Ui.label(eggPanel.body, { Position = UDim2.new(1, -250, 0, -32), Size = UDim2.fromOffset(210, 26), Text = "", Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 8 })
-	cards = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = eggPanel.body })
+	eggPanel = Ui.quadro("Carroca", Vector2.new(752, 580 * KC), UDim2.new(1, -8, 0, 44))
+	Ui.new("ImageLabel", { Name = "Corpo", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Arte.ca_corpo, ZIndex = 6, Parent = eggPanel.body })
+	cards = Ui.new("Frame", { Name = "Caixotes", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = eggPanel.body })
+	local chapa: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 526 * KC), Size = UDim2.fromOffset(216, 30), BackgroundColor3 = Color3.fromRGB(18, 74, 134), BorderSizePixel = 0, ZIndex = 8, Parent = eggPanel.body })
+	Ui.corner(chapa, 8)
+	Ui.stroke(chapa, C.Egg, 2, 0)
+	clockText = Ui.label(chapa, { Size = UDim2.fromScale(1, 1), Text = "", Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.Cream, ZIndex = 9 })
 
-	potPanel = Ui.panel("MORINGA BANGUELA", Vector2.new(600, 290), Color3.fromRGB(158, 74, 46))
-	potBody = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = potPanel.body })
+	potPanel = Ui.quadro("Moringa", Vector2.new(720, 568 * KM), UDim2.new(1, 6, 0, 2))
+	Ui.new("ImageLabel", { Name = "Corpo", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Arte.mg_fundo, ZIndex = 6, Parent = potPanel.body })
+	potBody = Ui.new("Frame", { Name = "Conteudo", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = potPanel.body })
 end
 
 -- um aviso só, e só quando já se sabe o lugar certo

@@ -160,6 +160,23 @@ function Quermesse.stock(epoch: number): { string }
 	return out
 end
 
+-- a chance escrita do jeito que se fala: inteira em por cento; abaixo disso, "1 em 250". Nunca sai "0%"
+function Quermesse.chance(w: number, total: number): string
+	local x = w / math.max(total, 1e-6)
+	if x >= 0.00995 then
+		local d = math.floor(x * 1000 + 0.5) -- em décimos: 97,5% e 2,5% somam cem, 98% e 3% não
+		return if d % 10 == 0 then `{d // 10}%` else `{d // 10},{d % 10}%`
+	end
+	local n = tostring(math.floor(1 / math.max(x, 1e-6) + 0.5))
+	while true do
+		local novo, trocou = string.gsub(n, "^(%d+)(%d%d%d)", "%1.%2")
+		n = novo
+		if trocou == 0 then
+			return `1 em {n}`
+		end
+	end
+end
+
 -- Quanto rende, em média, vender na hora o que nasce daqui
 function Quermesse.worth(eggId: string): number
 	local o = Ovos.get(eggId)

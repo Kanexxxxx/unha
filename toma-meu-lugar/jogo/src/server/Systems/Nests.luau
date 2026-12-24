@@ -1208,7 +1208,7 @@ local function tick(dt: number)
 						local from = it.core.Position
 						putInSlot(it, i, s)
 						syncProfile(it.home)
-						fxAll("returned", { from = from, to = it.core.Position, rarity = it.rarity })
+						fxAll("returned", { from = from, to = it.core.Position, rarity = it.rarity, egg = if it.kind == "egg" then it.id else nil })
 					else
 						destroyItem(it)
 					end

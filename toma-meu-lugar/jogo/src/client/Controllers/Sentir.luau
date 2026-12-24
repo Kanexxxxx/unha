@@ -117,7 +117,7 @@ local function wear(char: Model)
 	mouth.Parent = head
 	-- bafo: fiapo de vapor que sai fino da boca, sobe e se desfaz (era uma bola branca)
 	local breath = emitter(mouth, "vento", rgb(238, 247, 255), seq(0, 0.12, 0.35, 0.5, 1, 1.15), seq(0, 1, 0.12, 0.66, 0.5, 0.82, 1, 1), NumberRange.new(0.7, 1.2), NumberRange.new(1.1, 2.9), Vector3.new(0, 1.3, 0))
-	breath.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	breath.Texture = Formas.get("fumaca")
 	breath.SpreadAngle = Vector2.new(5, 5)
 	breath.RotSpeed = NumberRange.new(-14, 14)
 	breath.Drag = 1.6

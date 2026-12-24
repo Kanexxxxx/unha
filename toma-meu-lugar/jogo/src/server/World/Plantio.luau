@@ -911,6 +911,11 @@ local CASARIO: { { regiao: string, raio: number, lado: number, key: string, dono
 	{ regiao = "milharal", raio = 430, lado = 1, key = "casaespiga", dono = "o Vigia da Pamonha", k = 3.8, base = 3.6, corpo = { { 2.4, 8, 2.4, 0, 0 }, { 1.1, 0.95, 1.1, 0, -2.75 } }, luz = Vector3.new(0, 2.5, -3.8) },
 }
 -- o chão batido de cada quintal
+-- a luz da porta tem a cor da casa: lampião, gelo, brasa, vaga-lume…
+local LUME: { [string]: Color3 } = {
+	feira = Color3.fromRGB(255, 176, 150), mata = Color3.fromRGB(214, 236, 130), igarape = Color3.fromRGB(150, 226, 214), serra = Color3.fromRGB(214, 190, 255),
+	freezer = Color3.fromRGB(176, 218, 255), panelao = Color3.fromRGB(255, 150, 96), sertao = Color3.fromRGB(255, 196, 120), milharal = Color3.fromRGB(255, 222, 130),
+}
 local PISO: { [string]: Enum.Material } = {
 	feira = M.Limestone, mata = M.Ground, igarape = M.Sand, serra = M.Pavement, freezer = M.Slate, panelao = M.Basalt, sertao = M.Sandstone, milharal = M.Ground,
 }
@@ -969,11 +974,11 @@ local function casario()
 		for _, b in c.corpo do
 			Peca.corpo(m, Vector3.new(b[1] * 2, b[2], b[3] * 2) * c.k, cf * CFrame.new(b[4] * c.k, b[2] * c.k / 2, b[5] * c.k))
 		end
-		local lume = Kit.part(m, Vector3.new(0.4, 0.4, 0.4), cf * CFrame.new(c.luz * c.k), C.Egg, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false, Name = "Lume" })
+		local lume = Kit.part(m, Vector3.new(0.4, 0.4, 0.4), cf * CFrame.new(c.luz * c.k + Vector3.new(0, 0.6, -2.4)), C.Egg, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false, Name = "Lume" })
 		local l = Instance.new("PointLight")
-		l.Color = Color3.fromRGB(255, 200, 120)
-		l.Range = 34
-		l.Brightness = 1.5
+		l.Color = LUME[c.regiao] or Color3.fromRGB(255, 200, 120)
+		l.Range = 22
+		l.Brightness = 0.75
 		l.Parent = lume
 		lume:SetAttribute("Noite", true)
 		table.insert(Plantio.casario, { id = c.key, frame = cf, model = m, porta = (cf * CFrame.new(c.luz.X * c.k, 3, c.luz.Z * c.k)).Position })

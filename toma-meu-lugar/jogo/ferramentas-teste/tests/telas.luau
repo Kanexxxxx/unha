@@ -39,6 +39,7 @@ for _, w in {
 	{ "mapa", function() todos.Mapa.open() end }, { "album", function() todos.Album.open() end }, { "mochila", function() todos.Mochila.open() end },
 	{ "ficha", function() todos.Ficha.open("coxinha") end }, { "renascer", function() todos.Renascer.abre() end }, { "loja", function() todos.Shop.open("glove") end },
 	{ "loja casa", function() todos.Shop.open("casa", "pombo") end }, { "loja aura", function() todos.Shop.open("aura") end }, { "cesta", function() todos.Cesta.open() end },
+	{ "carroca", function() todos.Quermesse.openEggs() end }, { "moringa soneca", function() todos.Quermesse.openPot("moringa1") end }, { "moringa vaidosa", function() todos.Quermesse.openPot("moringa2") end }, { "moringa banguela", function() todos.Quermesse.openPot("moringa3") end },
 } do
 	Ui.closeModal(true) task.wait(0.25)
 	local ok, e = pcall(w[2]) t(w[1] .. " abre", ok, e) task.wait(0.6)
@@ -46,6 +47,19 @@ for _, w in {
 	for _, d in sg:GetDescendants() do if d:IsA("Frame") and (string.sub(d.Name, 1, 7) == "Quadro_" or string.sub(d.Name, 1, 6) == "Panel_") and d.Visible then aberta = d end end
 	t(w[1] .. " está na tela", aberta ~= nil)
 	if aberta then t(w[1] .. " não gira", aberta.Rotation == 0) t(w[1] .. " assentou no meio", (aberta.AnchorPoint - Vector2.new(0.5, 0.5)).Magnitude < 0.02, aberta.AnchorPoint) confere(w[1], aberta) end
+end
+do -- chance escrita: nunca "0%", e por cento soma cem
+	local Q = require(RS.Shared.Quermesse)
+	for _, o in Ovos.List do
+		local tot, soma, inteiro = 0, 0, true
+		for _, e in o.pool do tot += e.w end
+		for _, e in o.pool do
+			local c = Q.chance(e.w, tot)
+			t("chance de " .. e.id .. " no " .. o.id, c ~= "0%" and (string.find(c, "%%$") ~= nil or string.find(c, "^1 em [%d%.]+$") ~= nil), c)
+			if string.find(c, "%%$") then soma += tonumber((string.gsub(string.gsub(c, "%%", ""), ",", "."))) :: number else inteiro = false end
+		end
+		if inteiro then t("soma de " .. o.id, math.abs(soma - 100) < 0.15, soma) end
+	end
 end
 -- álbum: todo nome fica na frente de toda figurinha
 Ui.closeModal(true) task.wait(0.25) todos.Album.open() task.wait(1)

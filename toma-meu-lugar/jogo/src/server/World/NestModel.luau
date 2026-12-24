@@ -307,8 +307,8 @@ local CAMADA: { [number]: (Instance, CFrame) -> () } = {
 		local coroa = peca(m, "nvcoroa", f * CFrame.new(0, 17.4, -FENCE_R - 0.2), 1.7, "Coroa")
 		local l = Instance.new("PointLight")
 		l.Color = Color3.fromRGB(255, 206, 110)
-		l.Range = 18
-		l.Brightness = 1
+		l.Range = 11
+		l.Brightness = 0.5
 		l.Parent = coroa
 	end,
 }

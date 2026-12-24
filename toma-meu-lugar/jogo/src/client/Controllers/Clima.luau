@@ -225,7 +225,7 @@ local function buildRain()
 		r.Enabled = false
 		r.Parent = at
 		local v = Instance.new("ParticleEmitter")
-		v.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		v.Texture = Formas.get("fumaca")
 		v.Color = ColorSequence.new(rgb(255, 246, 236))
 		v.Size = NumberSequence.new(0.3, 2.4)
 		v.Transparency = seq(0, 1, 0.15, 0.6, 1, 1)
@@ -434,6 +434,9 @@ local CARGA: { [string]: { Carga } } = {
 }
 local windBox: Part
 local carry: { ParticleEmitter } = {}
+-- A névoa mora em bancos baixos, sempre a uns passos de distância. Antes ela nascia em volta da câmera, e um rolo
+-- de 13 studs na frente da lente pintava a tela inteira de verde-água na mata e apagava a cena.
+local bancos: { { part: Part, em: ParticleEmitter } } = {}
 local carryNow: { Carga } = {}
 local function buildWind()
 	windBox = hidden("Vento", Vector3.new(80, 24, 80))
@@ -448,16 +451,61 @@ local function buildWind()
 		e.Parent = windBox
 		table.insert(carry, e)
 	end
+	for i = 1, 3 do
+		local p = hidden("Nevoa", Vector3.new(58, 1.5, 22))
+		local e = Instance.new("ParticleEmitter")
+		e.Shape = Enum.ParticleEmitterShape.Box
+		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+		e.EmissionDirection = Enum.NormalId.Top
+		e.SpreadAngle = Vector2.new(90, 90)
+		e.LightInfluence = 1
+		e.LightEmission = 0
+		e.Enabled = false
+		e.Parent = p
+		table.insert(bancos, { part = p, em = e })
+	end
+end
+-- os três bancos ficam à frente, abertos em leque, colados no chão. Só mudam de lugar quando ficam para trás
+local bancoVez = 0
+local function stepNevoa(eye: Vector3, flat: Vector3)
+	bancoVez = bancoVez % #bancos + 1
+	local b = bancos[bancoVez]
+	local d = (b.part.Position - eye) * Vector3.new(1, 0, 1)
+	local longe = d.Magnitude
+	if longe > 34 and longe < 96 and d:Dot(flat) > -10 then
+		return
+	end
+	local a = (bancoVez - 2) * 0.75 + rng:NextNumber(-0.2, 0.2)
+	local dir = CFrame.Angles(0, a, 0):VectorToWorldSpace(flat)
+	local at = eye + dir * rng:NextNumber(52, 74)
+	b.part.CFrame = CFrame.lookAlong(Vector3.new(at.X, math.max(Continente.height(at.X, at.Z), 0) + 1.4, at.Z), dir)
 end
 local function dress(region: string)
 	carryNow = CARGA[region] or CARGA.quintal
+	for _, c in carryNow do
+		if c.calm then
+			for _, b in bancos do
+				b.em.Texture = Formas.get(c.f)
+				-- a cor do lugar entra só de leve: névoa é branca e quem tinge é o sol
+				b.em.Color = ColorSequence.new(c.c1:Lerp(rgb(244, 246, 246), 0.6), c.c2:Lerp(rgb(236, 240, 242), 0.6))
+				b.em.Size = seq(0, c.size * 0.4, 0.3, c.size * 0.8, 1, c.size)
+				b.em.Transparency = seq(0, 1, 0.3, 0.82, 0.7, 0.84, 1, 1)
+				b.em.Lifetime = NumberRange.new(c.life * 0.7, c.life)
+				b.em.Speed = NumberRange.new(0.2, 0.9)
+				b.em.RotSpeed = NumberRange.new(-c.spin, c.spin)
+				b.em.Rotation = NumberRange.new(0, 360)
+			end
+		end
+	end
 	for i, e in carry do
 		local c = carryNow[i]
-		if c then
+		if c and c.calm then
+			e.Enabled = false
+		elseif c then
 			e.Texture = Formas.get(c.f)
 			e.Color = ColorSequence.new(c.c1, c.c2)
 			e.Size = seq(0, c.size * 0.5, 0.2, c.size, 0.8, c.size, 1, c.size * 0.4)
-			e.Transparency = if c.calm then seq(0, 1, 0.3, 0.86, 0.7, 0.86, 1, 1) else seq(0, 1, 0.12, 0.05, 0.85, 0.1, 1, 1)
+			e.Transparency = seq(0, 1, 0.12, 0.05, 0.85, 0.1, 1, 1)
 			e.Lifetime = NumberRange.new(c.life * 0.7, c.life)
 			e.Speed = NumberRange.new(0.3, 1.6)
 			e.RotSpeed = NumberRange.new(-c.spin, c.spin)
@@ -1008,7 +1056,14 @@ local function tick(t: number, eye: Vector3, dt: number)
 	wetGround(rain0, dt)
 	for i, e in carry do
 		local c = carryNow[i]
-		if c then
+		if c and c.calm then
+			local rate = if Clima.sheltered or mixNow.chuva > 0.5 then 0 else c.rate * 0.9 + c.windy * 0.2 * w
+			for _, b in bancos do
+				b.em.Rate = rate
+				b.em.Enabled = rate > 0
+				b.em.Acceleration = WINDDIR * (0.3 + 1.6 * w + 5 * puff)
+			end
+		elseif c then
 			local rate = c.rate + c.windy * (0.35 * w + 1.5 * puff) + (if cold and i == 1 then mixNow.chuva * 60 else 0)
 			if mixNow.chuva > 0.3 and (c.f == "fumaca" or c.f == "semente") and not cold then
 				rate *= 0.3 -- poeira assenta na chuva
@@ -1016,6 +1071,15 @@ local function tick(t: number, eye: Vector3, dt: number)
 			e.Rate = if Clima.sheltered then rate * 0.15 else rate
 			e.Enabled = true
 			e.Acceleration = WINDDIR * (0.6 + 4 * w + 16 * puff) + Vector3.new(0, c.up * 0.5 + puff * 2.5, 0)
+		end
+	end
+	local temNevoa = false
+	for _, c in carryNow do
+		temNevoa = temNevoa or c.calm == true
+	end
+	if not temNevoa then
+		for _, b in bancos do
+			b.em.Enabled = false
 		end
 	end
 	local nice = Clima.region ~= "freezer" and Clima.region ~= "panelao"
@@ -1056,6 +1120,7 @@ local function frame(dt: number)
 		end
 	end
 	local now = os.clock()
+	stepNevoa(eye, flat)
 	stepGust(eye, flat)
 	stepOrbs(t, eye)
 	stepStar(now, eye, Ceu.dark(t), mixNow.nuvem)

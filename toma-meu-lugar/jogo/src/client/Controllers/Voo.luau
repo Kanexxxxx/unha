@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Continente = require(ReplicatedStorage.Shared.Continente)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
+local Formas = require(ReplicatedStorage.Shared.Formas)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Shake = require(script.Parent.Parent.Lib.Shake)
 local Audio = require(script.Parent.Audio)
@@ -87,7 +88,7 @@ local function wind(root: BasePart, seconds: number)
 	local att = Instance.new("Attachment")
 	att.Parent = root
 	local e = Instance.new("ParticleEmitter")
-	e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	e.Texture = Formas.get("fumaca")
 	e.Color = ColorSequence.new(Color3.new(1, 1, 1))
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 3.4) })
 	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })

@@ -20,7 +20,7 @@ local Shake = require(script.Parent.Parent.Lib.Shake)
 
 local Passos = {}
 
-local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local SMOKE = Formas.get("fumaca")
 local rgb = Color3.fromRGB
 
 type Chao = {

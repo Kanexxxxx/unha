@@ -51,7 +51,7 @@ local function make(d: Perigos.Perigo): Prop?
 			att.Position = Vector3.new(0, -4 + i * 5, 0)
 			att.Parent = part
 			local e = Instance.new("ParticleEmitter")
-			e.Texture = if i == 1 then Formas.get("vento") else "rbxasset://textures/particles/smoke_main.dds"
+			e.Texture = if i == 1 then Formas.get("vento") else Formas.get("fumaca")
 			e.Color = ColorSequence.new(if i == 1 then Color3.fromRGB(255, 240, 210) else Color3.fromRGB(214, 142, 92))
 			e.Size = NumberSequence.new(3 + i * 2.6, 5 + i * 3)
 			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.3), NumberSequenceKeypoint.new(1, 1) })
