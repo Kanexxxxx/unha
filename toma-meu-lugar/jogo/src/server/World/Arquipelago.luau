@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
+local Mexe = require(ReplicatedStorage.Shared.Mexe)
 local Relevo = require(ReplicatedStorage.Shared.Relevo)
 local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
@@ -56,7 +57,7 @@ local function put(info: Info, key: string, x: number, z: number, k: number, o: 
 	if opt.bob then
 		mp:SetAttribute("Bob", opt.bob) -- o cliente balança (Mundo)
 	end
-	if opt.soco then
+	if opt.soco or Mexe.Coisas[key] then
 		mp:SetAttribute("Soco", true)
 		table.insert(Arquipelago.props, { at = g + Vector3.new(0, 3, 0), r = math.max(mp.Size.X, mp.Size.Z) / 2, model = mp, ready = 0 })
 	end

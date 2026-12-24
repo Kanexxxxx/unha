@@ -7,7 +7,7 @@ O={}
 for k,d in D.items():
     m=trimesh.load('out/%s.glb'%k,force='mesh'); V=m.vertices
     if d['eyes']:
-        P=np.array([p for p,_ in d['eyes'][:2]]); e=P.mean(0); gap=abs(P[0,0]-P[1,0])/2
+        P=np.array([p for p,_ in d['eyes'][:2]]); e=P.mean(0); gap=abs(P[0,0]-P[-1,0])/2
         if len(d['eyes'])>1 and gap<.1: gap=.5
         de=np.mean([q for _,q in d['eyes'][:2]])
     else: e,gap=man[k]; e=np.array(e,float); de=.7

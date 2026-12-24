@@ -11,6 +11,7 @@ local InsertService = game:GetService("InsertService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(script.Parent.Kit)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
+local Mexe = require(ReplicatedStorage.Shared.Mexe)
 local Ovos = require(game:GetService("ReplicatedStorage").Shared.Ovos)
 local MeshIds = require(script.Parent.TrecoMeshIds)
 
@@ -954,6 +955,15 @@ function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 				mp:SetAttribute("Center", cf.Position)
 				mp.Parent = folder
 			end
+		end
+	end
+	-- achados que o mundo solta (client/Controllers/Mexe)
+	for id, a in Mexe.Achados do
+		local mp, cf = TrecoModels.meshClone(a.molde or ("ach_" .. id))
+		if mp and cf then
+			mp.CFrame = cf.Rotation
+			mp.Name = a.molde or ("ach_" .. id)
+			mp.Parent = folder
 		end
 	end
 	-- acessórios: o cliente põe na cabeça de cada um (Controllers/Vestir)

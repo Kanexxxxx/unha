@@ -45,6 +45,7 @@ local ORDER = {
 	"Ring",
 	"Voo",
 	"Mundo",
+	"Mexe",
 	"Balanco",
 	"Mapa",
 	"Transicao",

@@ -18,6 +18,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Novos = require(ReplicatedStorage.Shared.Novos)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
@@ -1057,6 +1058,12 @@ local MANIA: { [string]: { [string]: { f: string, c: Color3, n: number, y: numbe
 	nuvem = { cry = { f = "gota", c = Color3.fromRGB(110, 190, 255), n = 12, y = 2 }, cheer = { f = "coracao", c = Color3.fromRGB(150, 210, 255), n = 6, y = 4 } },
 	galotempo = { crow = { f = "raio", c = Color3.fromRGB(255, 220, 60), n = 10, y = 5, c2 = Color3.fromRGB(255, 120, 190), som = "Galo" } },
 }
+for _, n in Novos.list do
+	PET_WORD[n.id] = n.word
+	if n.mania then
+		MANIA[n.id] = n.mania :: any
+	end
+end
 local nextVoice = 0
 Vida.onMood = function(b: Vida.Being, mood: string)
 	local at = b.core.Position + Vida.offsetOf(b.model)

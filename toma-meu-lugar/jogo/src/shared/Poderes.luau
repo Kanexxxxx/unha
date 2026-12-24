@@ -48,6 +48,10 @@ local T: { [string]: Traje } = {
 	boitata = { aura = "fatuo", forma = "brasa", cor = rgb(255, 160, 40), cor2 = rgb(60, 200, 255), poder = { kind = "renda", value = 0.3, text = "Ilumina o ninho: rende 30% a mais" } },
 }
 
+for _, f in require(script.Parent.Novos).list do
+	T[f.id] = { aura = f.aura, forma = f.forma, cor = f.cor, cor2 = f.cor2, poder = f.poder }
+end
+
 local Poderes = {}
 Poderes.list = T
 function Poderes.get(id: string): Traje?

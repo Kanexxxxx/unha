@@ -18,6 +18,26 @@ M.list["ac_laco"] = { model = 102652416233321, image = 0, size = Vector3.new(2.4
 M.list["ac_oculos"] = { model = 95801635812642, image = 0, size = Vector3.new(2.359, 1.208, 1.040), center = Vector3.new(0.000, 0.020, 0.390) }
 M.list["ac_palha"] = { model = 121337605080977, image = 0, size = Vector3.new(3.728, 1.278, 3.676), center = Vector3.new(-0.038, 0.400, 0.036) }
 M.list["ac_panela"] = { model = 137261910573824, image = 0, size = Vector3.new(3.218, 1.095, 2.266), center = Vector3.new(0.476, 0.503, 0.001) }
+M.list["ach_abacaxi"] = { model = 106017833983201, image = 0, size = Vector3.new(1.429, 2.635, 1.285), center = Vector3.new(0.108, 1.345, -0.045) }
+M.list["ach_acai"] = { model = 116847921891941, image = 0, size = Vector3.new(1.669, 2.359, 1.568), center = Vector3.new(0.057, 1.397, -0.008) }
+M.list["ach_agulha"] = { model = 90527179695168, image = 0, size = Vector3.new(2.195, 2.386, 0.856), center = Vector3.new(0.108, 1.259, 0.005) }
+M.list["ach_banana"] = { model = 134261074319453, image = 0, size = Vector3.new(1.871, 1.900, 1.023), center = Vector3.new(0.001, 1.271, -0.157) }
+M.list["ach_caco"] = { model = 78122153441563, image = 0, size = Vector3.new(1.700, 1.521, 0.550), center = Vector3.new(0.000, 0.983, -0.175) }
+M.list["ach_cebola"] = { model = 104134664251044, image = 0, size = Vector3.new(1.697, 2.120, 1.699), center = Vector3.new(-0.001, 1.023, 0.001) }
+M.list["ach_cogumelo"] = { model = 106949928591261, image = 0, size = Vector3.new(2.136, 2.249, 2.062), center = Vector3.new(0.040, 0.964, -0.010) }
+M.list["ach_dente"] = { model = 113168345921335, image = 0, size = Vector3.new(1.023, 1.997, 1.032), center = Vector3.new(-0.053, 1.031, 0.001) }
+M.list["ach_ervilha"] = { model = 125342333379486, image = 0, size = Vector3.new(2.693, 1.356, 0.674), center = Vector3.new(-0.000, 1.010, -0.013) }
+M.list["ach_feijao"] = { model = 135797882707765, image = 0, size = Vector3.new(2.024, 2.080, 1.017), center = Vector3.new(0.000, 1.332, -0.001) }
+M.list["ach_figo"] = { model = 115719996579406, image = 0, size = Vector3.new(1.324, 1.939, 1.289), center = Vector3.new(0.012, 1.070, 0.027) }
+M.list["ach_garapa"] = { model = 85335132899148, image = 0, size = Vector3.new(1.391, 2.347, 1.163), center = Vector3.new(-0.113, 1.243, -0.001) }
+M.list["ach_ipe"] = { model = 88895706921902, image = 0, size = Vector3.new(2.008, 2.252, 0.796), center = Vector3.new(0.002, 1.159, -0.032) }
+M.list["ach_lasca"] = { model = 87348721251623, image = 0, size = Vector3.new(2.080, 2.260, 1.410), center = Vector3.new(-0.008, 1.142, 0.006) }
+M.list["ach_palito"] = { model = 105340578783096, image = 0, size = Vector3.new(0.913, 2.332, 0.140), center = Vector3.new(0.002, 1.202, 0.000) }
+M.list["ach_pimenta"] = { model = 74155715074103, image = 0, size = Vector3.new(1.025, 2.354, 0.809), center = Vector3.new(0.018, 1.430, 0.001) }
+M.list["ach_pinhao"] = { model = 74995882720038, image = 0, size = Vector3.new(0.994, 2.292, 0.996), center = Vector3.new(0.002, 1.149, 0.001) }
+M.list["ach_pipoca"] = { model = 84435730703561, image = 0, size = Vector3.new(1.620, 1.860, 1.787), center = Vector3.new(0.018, 0.903, -0.052) }
+M.list["ach_semente"] = { model = 82324411200765, image = 0, size = Vector3.new(1.623, 1.603, 0.560), center = Vector3.new(0.001, 1.067, -0.050) }
+M.list["ach_sempreviva"] = { model = 98687059675546, image = 0, size = Vector3.new(1.883, 2.365, 0.537), center = Vector3.new(0.011, 1.175, -0.110) }
 M.list["arara"] = { model = 118884786516335, image = 0, size = Vector3.new(6.649, 6.920, 5.035), center = Vector3.new(0.002, 3.463, 0.177) }
 M.list["arara__WingL"] = { model = 128896348946133, image = 0, size = Vector3.new(1.521, 2.026, 1.555), center = Vector3.new(1.469, 2.335, 0.301) }
 M.list["arara__WingR"] = { model = 131332530167567, image = 0, size = Vector3.new(1.522, 2.024, 1.559), center = Vector3.new(-1.469, 2.335, 0.301) }
@@ -313,5 +333,18 @@ M.hubs["morcego"] = { WingL = Vector3.new(1.150, 3.000, 0.300), WingR = Vector3.
 M.hubs["galotempo"] = { WingL = Vector3.new(1.300, 2.400, 0.100), WingR = Vector3.new(-1.300, 2.400, 0.100), Hair = Vector3.new(0.000, 2.400, 1.450) }
 M.hubs["frevo"] = { Blades = Vector3.new(0.000, 5.300, 0.000) }
 M.hubs["gatochoque"] = { Tail = Vector3.new(0.000, 1.120, 0.850) }
+M.hubs["oncapreta"] = { Tail = Vector3.new(0.000, 2.100, 2.700) }
+M.hubs["lobisomem"] = { Tail = Vector3.new(0.000, 1.700, 1.300) }
+M.hubs["jacare"] = { Tail = Vector3.new(0.000, 1.500, 2.500) }
+M.hubs["caramelo"] = { Tail = Vector3.new(0.000, 1.900, 1.700) }
+M.hubs["calango"] = { Tail = Vector3.new(0.000, 0.950, 0.900) }
+M.hubs["sagui"] = { Tail = Vector3.new(0.000, 0.900, 0.850) }
+M.hubs["tatubola"] = { Tail = Vector3.new(0.000, 1.100, 2.000) }
+M.hubs["tamandua"] = { Tail = Vector3.new(0.000, 2.000, 2.000) }
+M.hubs["loboguara"] = { Tail = Vector3.new(0.000, 3.500, 2.100) }
+M.hubs["mariposa"] = { WingL = Vector3.new(0.560, 2.950, 0.520), WingR = Vector3.new(-0.540, 2.960, 0.510) }
+M.hubs["queroquero"] = { WingL = Vector3.new(0.820, 2.770, 0.160), WingR = Vector3.new(-0.820, 2.790, 0.150) }
+M.hubs["maritaca"] = { WingL = Vector3.new(0.780, 2.630, 0.100), WingR = Vector3.new(-0.760, 2.640, 0.100) }
+M.hubs["arara"] = { WingL = Vector3.new(0.780, 2.850, 0.100), WingR = Vector3.new(-0.740, 2.840, 0.140) }
 
 return M

@@ -3,8 +3,7 @@
 --   * pisar no alvo da luva de mola = soco gigante que te arremessa (o cliente voa, o servidor marca);
 --   * ilha paga: libera uma vez com moedas, fica salva no perfil;
 --   * ovos brotam nos cantos de cada ilha;
---   * perigos (melancia, piranha, gelo, redemoinho, feijão) derrubam quem encostar;
---   * socar objeto do cenário rende umas moedinhas.
+--   * perigos (melancia, piranha, gelo, redemoinho, feijão) derrubam quem encostar.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -208,37 +207,6 @@ function Viagem.sprout(id: string): boolean
 		end
 	end
 	return false
-end
-
------------------------------------------------------------------- soco em objeto do cenário
-function Viagem.punchProp(player: Player, from: Vector3, look: Vector3): boolean
-	local best = nil
-	local bd = math.huge
-	for _, props in { Arquipelago.props, Plantio.props } do
-		for _, pr in props do
-			local dx, dz = pr.at.X - from.X, pr.at.Z - from.Z
-			if math.abs(dx) > 40 or math.abs(dz) > 40 then
-				continue
-			end
-			local d = Vector3.new(dx, 0, dz)
-			local gap = d.Magnitude - pr.r
-			if gap < 6 and gap < bd and math.abs(pr.at.Y - from.Y) < 14 and (d.Magnitude < 1 or d.Unit:Dot(look) > 0.2) then
-				best, bd = pr, gap
-			end
-		end
-	end
-	if not best then
-		return false
-	end
-	local coins = 0
-	local t = os.clock()
-	if t > best.ready then
-		best.ready = t + (if best.tree then 40 else 12)
-		coins = Economy.addCoins(player, if best.tree then rng:NextInteger(1, 4) else rng:NextInteger(4, 14), "Soco", best.at)
-	end
-	Economy.addForce(player, 1)
-	Net.event("Fx"):FireAllClients("prop", { model = best.model, at = best.at, userId = player.UserId, coins = coins })
-	return true
 end
 
 ------------------------------------------------------------------ ligar

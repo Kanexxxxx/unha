@@ -15,6 +15,7 @@ for k in sorted(eyes):
     m = trimesh.load('out/%s.glb' % k, force='mesh'); lo, hi = np.array(info[k]['min']), np.array(info[k]['max']); sz = hi - lo; c = (lo + hi) / 2; H = sz[1]
     np.random.seed(1); P, fi = trimesh.sample.sample_surface(m, 6000); N = m.face_normals[fi]; T = cKDTree(P); E = np.array(eyes[k][:2]); e = E.mean(0) if len(E) else np.array([0, H * .6, lo[2]])
     ok = (N[:, 1] > -.35) & (P[:, 1] > lo[1] + H * .1) & ~((N[:, 2] < -.55) & (np.abs(P[:, 0] - e[0]) < sz[0] * .36)) & ~((P[:, 2] < e[2] + .55) & (np.abs(P[:, 1] - e[1]) < 1.0) & (np.abs(P[:, 0] - e[0]) < 1.35)) & ~((P[:, 2] < e[2] + .25) & (P[:, 1] < e[1]))
+    if k == 'boiuna': ok &= P[:, 2] > e[2] + 1.9  # cabeça erguida: a onda nasce da nuca, nunca na frente do rosto
     d = N * .55 + np.array([0, .8, 0]); d /= np.linalg.norm(d, axis=1)[:, None]
     for q in (.5, .9): ok &= T.query(P + d * q)[0] > q * .55  # há espaço livre para crescer
     I = np.flatnonzero(ok)

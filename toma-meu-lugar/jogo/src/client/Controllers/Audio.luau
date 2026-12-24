@@ -17,6 +17,7 @@ local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local Fita = require(ReplicatedStorage.Shared.Fita)
+local Fita2 = require(ReplicatedStorage.Shared.Fita2) -- vozes da leva nova
 local Sounds = require(ReplicatedStorage.Shared.Sounds)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 
@@ -85,11 +86,15 @@ local function find(name: string): (string?, { number }?)
 	if mark then
 		return Fita.id, mark
 	end
+	local v2 = Fita2.marks[name]
+	if v2 then
+		return Fita2.id, v2
+	end
 	local id = (Sounds :: any)[name]
 	return if typeof(id) == "string" then id else nil, nil
 end
 function Audio.has(name: string): boolean
-	return Fita.marks[name] ~= nil or variants[name] ~= nil or typeof((Sounds :: any)[name]) == "string"
+	return Fita.marks[name] ~= nil or Fita2.marks[name] ~= nil or variants[name] ~= nil or typeof((Sounds :: any)[name]) == "string"
 end
 
 local function makeSound(parent: Instance): Sound
@@ -206,7 +211,7 @@ end
 -- A voz de cada Treco. 1 = chama, 2 = alegre, 3 = assustado
 function Audio.voice(id: string, kind: number, position: Vector3, volume: number?): Sound?
 	local name = `v_{id}{kind}`
-	return if Fita.marks[name] then Audio.at(name, position, { volume = volume or 0.7, vary = 0.05 }, 90) else nil
+	return if Fita.marks[name] or Fita2.marks[name] then Audio.at(name, position, { volume = volume or 0.7, vary = 0.05 }, 90) else nil
 end
 
 function Audio.musicGroup(): SoundGroup
@@ -237,6 +242,9 @@ function Audio.init()
 	task.spawn(function()
 		pcall(function()
 			ContentProvider:PreloadAsync({ ears[1].s } :: { Instance })
+			local outra = Instance.new("Sound")
+			outra.SoundId = Fita2.id
+			ContentProvider:PreloadAsync({ outra } :: { Instance })
 		end)
 	end)
 	RunService.Heartbeat:Connect(function()

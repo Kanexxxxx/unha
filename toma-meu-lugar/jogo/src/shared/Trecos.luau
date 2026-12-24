@@ -54,6 +54,19 @@ local LIST: { TrecoDef } = {
 	{ id = "galotempo", name = "Galo do Tempo Fechado", rarity = "mitico", income = 950, blurb = "Canta, e o céu obedece." },
 }
 
+-- os bichos da leva nova têm a ficha completa em shared/Novos
+for _, f in require(script.Parent.Novos).list do
+	table.insert(LIST, { id = f.id, name = f.name, rarity = f.rarity :: Rarity, income = f.income, blurb = f.blurb })
+end
+-- álbum: por raridade e, dentro dela, do que rende menos ao que rende mais
+local RANK: { [string]: number } = { comum = 1, raro = 2, epico = 3, lendario = 4, mitico = 5 }
+table.sort(LIST, function(a: TrecoDef, b: TrecoDef): boolean
+	if a.rarity ~= b.rarity then
+		return RANK[a.rarity] < RANK[b.rarity]
+	end
+	return if a.income ~= b.income then a.income < b.income else a.id < b.id
+end)
+
 local Trecos = {}
 
 Trecos.List = LIST

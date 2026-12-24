@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
+local Retratos = require(ReplicatedStorage.Shared.Retratos)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Ficha = require(script.Parent.Ficha)
@@ -19,12 +20,11 @@ local Album = {}
 local panel: Ui.Panel
 local grid: ScrollingFrame
 local counter: TextLabel
-local built: { [string]: { vp: ViewportFrame, name: TextLabel, count: TextLabel, paper: Frame, known: boolean, with: Frame } } = {}
+local built: { [string]: { vp: ImageLabel, name: TextLabel, count: TextLabel, paper: Frame, known: boolean, with: Frame } } = {}
 
 local RARITY_NAME: { [string]: string } = { comum = "Comum", raro = "Raro", epico = "Épico", lendario = "Lendário", mitico = "Mítico" }
 
 local function build()
-	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
 	for i, def in Trecos.List do
 		local color = (Config.RarityColor :: any)[def.rarity] :: Color3
 		local holder: Frame = Ui.new("Frame", { Name = def.id, BackgroundTransparency = 1, LayoutOrder = i, Parent = grid })
@@ -35,8 +35,8 @@ local function build()
 		Ui.fit(rl, 11, 8)
 		local box: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(6, 20), Size = UDim2.new(1, -12, 1, -58), BackgroundColor3 = color:Lerp(C.White, 0.75), ZIndex = 7, Parent = paper })
 		Ui.corner(box, 8)
-		local molde = moldes and moldes:FindFirstChild(def.id)
-		local vp = Ui.viewport(box, if molde and molde:IsA("Model") then molde else nil, { ZIndex = 8 }, false)
+		local vp: ImageLabel = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 8, Parent = box })
+		Retratos.poe(vp, def.id)
 		local name = Ui.label(paper, { Position = UDim2.new(0, 4, 1, -36), Size = UDim2.new(1, -8, 0, 18), Text = def.name, Font = Ui.Display, TextSize = 12, ZIndex = 7 })
 		Ui.fit(name, 12, 7)
 		local count = Ui.label(paper, { Position = UDim2.new(0, 4, 1, -19), Size = UDim2.new(1, -8, 0, 15), Text = "", Font = Ui.Display, TextSize = 12, TextColor3 = C.GrassDeep, ZIndex = 7 })
@@ -81,7 +81,7 @@ local function render()
 		end
 		b.known = isKnown
 		b.with.Visible = view.mate == def.id
-		-- silhueta: o quadro 3D pintado de tinta escura
+		-- silhueta: o retrato pintado de tinta escura
 		b.vp.ImageColor3 = if isKnown then Color3.new(1, 1, 1) else C.Ink
 		b.vp.ImageTransparency = if isKnown then 0 else 0.2
 		local pet = view.pets[def.id]

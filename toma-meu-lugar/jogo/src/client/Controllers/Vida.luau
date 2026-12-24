@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 local Ceu = require(ReplicatedStorage.Shared.Ceu)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formas = require(ReplicatedStorage.Shared.Formas)
+local Novos = require(ReplicatedStorage.Shared.Novos)
 local Olhos = require(ReplicatedStorage.Shared.Olhos)
 local Animate = require(script.Parent.Animate)
 
@@ -129,6 +130,18 @@ local MORE: { [string]: { string } } = {
 local NIGHT: { [string]: boolean } = { vagalume = true, morcego = true, lua = true, boitata = true, saci = true, curupira = true, mula = true, gatochoque = true }
 local WET: { [string]: string } = { galocha = "puddle", nuvem = "cry", boto = "dance", piranha = "dance", caixadagua = "slosh", capivara = "zen", galotempo = "crow", frevo = "frevo", morcego = "hang" }
 local BRAVE: { [string]: string } = { gatochoque = "zap", galotempo = "crow", saci = "laugh", boitata = "sway" }
+for _, f in Novos.list do
+	STYLE[f.id] = { gait = f.gait, speed = f.speed, beat = f.beat, height = f.height, idle = f.idle, more = f.more }
+	if f.night then
+		NIGHT[f.id] = true
+	end
+	if f.wet then
+		WET[f.id] = f.wet
+	end
+	if f.brave then
+		BRAVE[f.id] = f.brave
+	end
+end
 local DEFAULT: Style = { gait = "hop", speed = 2, beat = 6, height = 0.6, idle = "stretch" }
 
 local SPIN: { [string]: string } = { Blades = "spin", Valve = "valve", Swirl = "swirl", Hair = "sway", WingL = "wingL", WingR = "wingR", Tail = "tail" }
@@ -1092,6 +1105,9 @@ local PET: { [string]: string } = {
 	caixadagua = "slosh", potefeijao = "peek", sanfona = "yawn", feijoada = "proud", mula = "rear", curupira = "cheer", boitata = "sway",
 	vagalume = "shy", galocha = "puddle", morcego = "hang", frevo = "frevo", gatochoque = "purr", lua = "melt", nuvem = "cheer", galotempo = "crow",
 }
+for _, f in Novos.list do
+	PET[f.id] = f.pet
+end
 function Vida.pet(model: Model, from: Vector3?)
 	local b = beings[model]
 	if b and b.state == "slot" then

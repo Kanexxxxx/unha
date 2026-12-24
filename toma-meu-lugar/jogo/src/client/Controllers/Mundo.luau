@@ -179,7 +179,7 @@ local function drawHazards(eye: Vector3)
 end
 
 ------------------------------------------------------------------ balanço
-type Bob = { part: BasePart, base: CFrame, kind: string, phase: number, foot: CFrame, gain: number }
+type Bob = { part: BasePart, base: CFrame, kind: string, phase: number, foot: CFrame, gain: number, r: number, abre: number, soft: boolean, para: Vector3? }
 type Flag = { part: BasePart, base: CFrame, phase: number }
 type Spin = { part: BasePart, base: CFrame, speed: number, turn: number }
 type Lamp = { part: BasePart, light: Light?, flies: ParticleEmitter?, on: boolean }
@@ -192,11 +192,13 @@ type Pendant = { part: BasePart, pivot: Vector3, rel: CFrame, len: number, kind:
 local pendants: { Pendant } = {}
 local nearPend: { Pendant } = {}
 local scare: { part: BasePart, base: CFrame }? = nil
-local shakes: { [BasePart]: { base: CFrame, at: number } } = {}
+local bobOf: { [BasePart]: Bob } = {}
 -- só quem está perto da câmera se mexe; a lista é refeita duas vezes por segundo
 local nearBobs: { Bob } = {}
 local nearFlags: { Flag } = {}
 local nearAt = 0
+local andarilhos: { BasePart } = {}
+local pes: { Vector3 } = {}
 
 local function lampOf(d: BasePart): Lamp
 	local light = d:FindFirstChildWhichIsA("Light", true)
@@ -250,7 +252,9 @@ local function collect(d: Instance)
 		-- planta alta e fina dobra mais que moita
 		-- árvore grande só respira: o tronco é pesado
 		local gain = if k == "copa" then 0.2 else math.clamp(d.Size.Y / math.max(2, math.max(d.Size.X, d.Size.Z)), 0.5, 1.5)
-		table.insert(bobs, { part = d, base = cf, kind = k, phase = cf.X * 0.045 + cf.Z * 0.03, foot = CFrame.new(cf.X, cf.Y - d.Size.Y / 2, cf.Z), gain = gain })
+		local b: Bob = { part = d, base = cf, kind = k, phase = cf.X * 0.045 + cf.Z * 0.03, foot = CFrame.new(cf.X, cf.Y - d.Size.Y / 2, cf.Z), gain = gain, r = math.max(d.Size.X, d.Size.Z) * 0.5, abre = 0, soft = not d.CanCollide and k == "folha" }
+		bobOf[d] = b
+		table.insert(bobs, b)
 	elseif typeof(g) == "number" then
 		table.insert(spins, { part = d, base = d.CFrame, speed = g, turn = 0 })
 	elseif d:GetAttribute("Bandeira") then
@@ -269,6 +273,22 @@ local function refreshNear(eye: Vector3)
 	table.clear(nearBobs)
 	table.clear(nearFlags)
 	table.clear(nearPend)
+	table.clear(andarilhos)
+	for _, pl in Players:GetPlayers() do
+		local r = pl.Character and (pl.Character :: Model):FindFirstChild("HumanoidRootPart")
+		if r and r:IsA("BasePart") and (r.Position - eye).Magnitude < 90 then
+			table.insert(andarilhos, r)
+		end
+	end
+	local bichos = Workspace:FindFirstChild("Companheiros")
+	if bichos then
+		for _, m in bichos:GetChildren() do
+			local r = if m:IsA("Model") then m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart") else nil
+			if r and (r.Position - eye).Magnitude < 90 then
+				table.insert(andarilhos, r)
+			end
+		end
+	end
 	for _, p in pendants do
 		if (p.pivot - eye).Magnitude < 110 or p.fall > 0 then
 			table.insert(nearPend, p)
@@ -424,7 +444,17 @@ local function sway(t: number, eye: Vector3, dt: number?)
 		past[pastAt] = Ceu.gust(Ceu.now()) * (0.3 + 0.7 * w)
 	end
 	local lean, shiver = 0.022 + 0.05 * w, 0.02 + 0.035 * w
+	-- quem está andando no meio do mato agora (gente e bicho): a folhagem abre caminho
+	table.clear(pes)
+	for _, r in andarilhos do
+		if r.Parent and #pes < 10 then
+			table.insert(pes, r.Position)
+		end
+	end
 	for i, b in nearBobs do
+		if Mundo.presos[b.part] then
+			continue
+		end
 		local far = (b.base.Position - eye).Magnitude > 80
 		if far and (frameNo + i) % 3 ~= 0 then
 			continue
@@ -437,7 +467,28 @@ local function sway(t: number, eye: Vector3, dt: number?)
 			local late = math.clamp(((b.base.Position - eye):Dot(windward) + 90) / 55, 0, 5.9)
 			local blow = gustAt(late)
 			local a = (lean * gust + 0.13 * blow + shiver * (0.5 + blow) * fine) * b.gain
-			b.part.CFrame = b.foot * CFrame.Angles(a * 0.6, 0, -a) * b.foot:ToObjectSpace(b.base)
+			local giro = CFrame.Angles(a * 0.6, 0, -a)
+			if b.soft and not far then
+				local ab, dir = 0, Vector3.xAxis
+				for _, q in pes do
+					local dx, dz = b.foot.X - q.X, b.foot.Z - q.Z
+					local alcance = b.r + 1.6
+					local dd = math.sqrt(dx * dx + dz * dz)
+					if dd < alcance and math.abs(q.Y - b.foot.Y) < 8 and 1 - dd / alcance > ab then
+						ab = 1 - dd / alcance
+						dir = if dd > 0.05 then Vector3.new(dx / dd, 0, dz / dd) else dir
+					end
+				end
+				if ab > 0.15 and b.abre < 0.05 then
+					Audio.at("bate_planta", b.foot.Position, { volume = 0.22, pitch = 1.25, vary = 0.2 }, 45)
+				end
+				b.abre += (ab - b.abre) * math.min(1, (dt or 1 / 60) * (if ab > b.abre then 14 else 4))
+				if b.abre > 0.01 then
+					b.para = if ab > 0 then dir else b.para
+					giro = CFrame.fromAxisAngle(Vector3.yAxis:Cross(b.para or dir).Unit, b.abre * 0.75 + math.sin(t * 17) * 0.05 * b.abre) * giro
+				end
+			end
+			b.part.CFrame = b.foot * giro * b.foot:ToObjectSpace(b.base)
 		elseif b.kind == "agua" then
 			b.part.CFrame = b.base * CFrame.new(0, math.sin(t * 1.2 + p) * 0.14, 0) * CFrame.Angles(math.sin(t * 0.9 + p) * 0.018, 0, math.cos(t * 1.1 + p) * 0.018)
 		else
@@ -456,50 +507,29 @@ local function sway(t: number, eye: Vector3, dt: number?)
 			s.part.CFrame = s.base * CFrame.Angles(0, 0, s.turn)
 		end
 	end
-	for part, s in shakes do
-		local u = (os.clock() - s.at) / 0.6
-		if u >= 1 or not part.Parent then
-			part.CFrame = s.base
-			shakes[part] = nil
-		else
-			local foot = CFrame.new(s.base.X, s.base.Y - part.Size.Y / 2, s.base.Z)
-			local k = (1 - u) ^ 2 * math.sin(u * 38)
-			part.CFrame = foot * CFrame.Angles(k * 0.2, 0, k * 0.26) * foot:Inverse() * s.base
-		end
-	end
 end
 
 ------------------------------------------------------------------ soco no cenário
-local OCO: { [string]: string } = { caixote = "bate_madeira", balanca = "bate_metal", pinguim = "bate_borracha", cubogelo = "bate_vidro", boicaveira = "bate_pedra", feijaozao = "bate_fruta" }
-local INSIDE: { [string]: string } = { caixote = "folha", balanca = "estrela", pinguim = "floco", cubogelo = "floco", boicaveira = "pena", feijaozao = "semente" }
-local function onProp(d: { [string]: any })
-	local inst = d.model :: any
-	if typeof(inst) ~= "Instance" or not (inst :: Instance):IsA("BasePart") then
-		return
-	end
-	local m = inst :: BasePart
-	if not shakes[m] then
-		shakes[m] = { base = m.CFrame, at = os.clock() }
-	else
-		shakes[m].at = os.clock()
-	end
-	local at = if typeof(d.at) == "Vector3" then d.at else m.Position
+-- quem anima cada coisa é o Mexe; aqui fica o que é do balanço
+Mundo.presos = {} :: { [BasePart]: boolean } -- peças que o Mexe está animando agora
+function Mundo.baseDe(p: BasePart): CFrame?
+	local b = bobOf[p]
+	return if b then b.base else nil
+end
+Mundo.arvore = shakeTree
+-- coisa sem comportamento próprio: som do que ela é feita e um tremido
+function Mundo.toque(m: BasePart, at: Vector3, coins: number)
 	if m:GetAttribute("Bob") then
 		shakeTree(m, at)
 	else
-		Fx.shapes(at + Vector3.new(0, 2, 0), INSIDE[m.Name] or "estrela", Color3.fromRGB(255, 214, 90), 9)
+		Fx.shapes(at + Vector3.new(0, 2, 0), "estrela", Color3.fromRGB(255, 214, 90), 7)
 	end
-	-- a coisa soa do que ela é feita
 	local mat = m.Material
-	local som = OCO[m.Name]
-		or (if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal then "bate_metal"
-			elseif mat == Enum.Material.Glass then "bate_vidro"
-			elseif mat == Enum.Material.Rock or mat == Enum.Material.Slate or mat == Enum.Material.Concrete or mat == Enum.Material.Brick then "bate_pedra"
-			elseif mat == Enum.Material.Grass or mat == Enum.Material.LeafyGrass then "bate_planta"
-			elseif mat == Enum.Material.Rubber or mat == Enum.Material.Plastic then "bate_borracha"
-			else "bate_madeira")
-	Audio.at(som, at, { volume = 0.95, vary = 0.08 })
-	Fx.comic(at + Vector3.new(0, 5, 0), if (d.coins or 0) > 0 then `+{math.floor(d.coins)}!` else "TOC!", Color3.fromRGB(250, 200, 50), 0.9, 0.8)
+	Audio.at(
+		if mat == Enum.Material.Metal then "bate_metal" elseif mat == Enum.Material.Glass then "bate_vidro" else "bate_madeira",
+		at, { volume = 0.95, vary = 0.08 }
+	)
+	Fx.comic(at + Vector3.new(0, 5, 0), if coins > 0 then `+{math.floor(coins)}!` else "TOC!", Color3.fromRGB(250, 200, 50), 0.9, 0.8)
 end
 
 Mundo._draw = drawHazards
@@ -510,7 +540,6 @@ function Mundo.init()
 	folder = Instance.new("Folder")
 	folder.Name = "Perigos"
 	folder.Parent = Workspace
-	Fx.on("prop", onProp)
 end
 
 function Mundo.start()

@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ovos = require(ReplicatedStorage.Shared.Ovos)
+local Retratos = require(ReplicatedStorage.Shared.Retratos)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Ui = require(script.Parent.Parent.Lib.Ui)
@@ -121,7 +122,12 @@ local function drawCell(parent: Instance, c: Cell, order: number)
 	local f: Frame = Ui.new("Frame", { Name = c.id, Size = UDim2.fromOffset(62, 62), BackgroundColor3 = color:Lerp(C.White, 0.6), LayoutOrder = order, ZIndex = 8, Parent = parent })
 	Ui.corner(f, 9)
 	Ui.stroke(f, if on then C.Tomato else C.Ink, if on then 3 else 1.5, 0)
-	Ui.viewport(f, molde(c.kind, c.id), { ZIndex = 9 }, false)
+	-- bicho usa o retrato (leve); ovo continua em 3D
+	local foto: ImageLabel = Ui.new("ImageLabel", { Position = UDim2.fromOffset(4, 2), Size = UDim2.new(1, -8, 1, -8), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 9, Parent = f })
+	if c.kind ~= "treco" or not Retratos.poe(foto, c.id) then
+		foto:Destroy()
+		Ui.viewport(f, molde(c.kind, c.id), { ZIndex = 9 }, false)
+	end
 	local band: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 5, 1, -4), Size = UDim2.new(1, -10, 0, 4), BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 10, Parent = f })
 	Ui.corner(band, 2)
 	if c.n > 1 then

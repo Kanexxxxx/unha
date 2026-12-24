@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Continente = require(ReplicatedStorage.Shared.Continente)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
+local Mexe = require(ReplicatedStorage.Shared.Mexe)
 local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
 local Pendura = require(script.Parent.Pendura)
@@ -185,6 +186,9 @@ local function place(region: string, it: Item, x: number, z: number, k: number, 
 	if it.soco then
 		mp:SetAttribute("Soco", true)
 		table.insert(Plantio.props, { at = g + Vector3.new(0, 3, 0), r = math.max(mp.Size.X, mp.Size.Z) / 2, model = mp, ready = 0 })
+	elseif Mexe.Coisas[it.key] then
+		-- o que tem comportamento próprio (shared/Mexe)
+		table.insert(Plantio.props, { at = g + Vector3.new(0, 3, 0), r = if it.trunk then it.trunk[1] * k else math.max(mp.Size.X, mp.Size.Z) * 0.42, model = mp, ready = 0, tree = it.trunk ~= nil })
 	elseif it.trunk then
 		-- toda árvore responde ao soco: treme, solta folha e, se tiver, deixa cair fruta
 		table.insert(Plantio.props, { at = g + Vector3.new(0, 3, 0), r = it.trunk[1] * k, model = mp, ready = 0, tree = true })

@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Economy = require(script.Parent.Economy)
 local Nests = require(script.Parent.Nests)
+local Achados = require(script.Parent.Achados)
 local PlayerData = require(script.Parent.PlayerData)
 local Kit = require(script.Parent.Parent.World.Kit)
 local Ragdoll = require(script.Parent.Parent.Lib.Ragdoll)
@@ -256,7 +257,7 @@ local function sample()
 				end
 			end
 			local carrying = Nests.isCarrying(char)
-			local speed = Formula.walkSpeed(p.pique, carrying, PlayerData.passes(player))
+			local speed = Formula.walkSpeed(p.pique, carrying, PlayerData.passes(player)) * Achados.pressa(player)
 			if math.abs(hum.WalkSpeed - speed) > 0.05 then
 				hum.WalkSpeed = speed
 			end

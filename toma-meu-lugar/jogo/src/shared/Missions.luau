@@ -2,7 +2,7 @@
 -- Quadro de missões: sempre 3 na tela. Cumpriu, recebe e entra outra no lugar (com meta maior
 -- conforme o número de renascimentos).
 
-export type Stat = "hatch" | "steal" | "gamba" | "hit" | "collect" | "ring" | "king" | "pique" | "rare"
+export type Stat = "hatch" | "steal" | "gamba" | "hit" | "collect" | "ring" | "king" | "pique" | "rare" | "mexe"
 
 export type Template = { id: string, stat: Stat, text: string, goal: number, reward: number, force: number }
 
@@ -19,6 +19,7 @@ Missions.Pool = {
 	{ id = "ringue", stat = "ring", text = "Fique de pé até o fim de %d ringue", goal = 1, reward = 600, force = 200 },
 	{ id = "rei", stat = "king", text = "Vença %d Rei da Bacia", goal = 1, reward = 1200, force = 300 },
 	{ id = "pique", stat = "pique", text = "Ganhe %d de Pique correndo", goal = 400, reward = 160, force = 40 },
+	{ id = "mexe6", stat = "mexe", text = "Faça %d coisas do mundo soltarem prêmio", goal = 6, reward = 170, force = 50 },
 	{ id = "raro", stat = "rare", text = "Choque %d ovo Raro ou melhor", goal = 1, reward = 350, force = 90 },
 } :: { Template }
 

@@ -53,6 +53,7 @@ local DEFAULT: Profile = {
 	aura = "",
 	correio = Config.Courier.Start,
 	seen = 0,
+	achados = {},
 }
 
 local PlayerData = {}
@@ -185,6 +186,7 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		doors = p.doors,
 		mate = p.mate,
 		fichas = p.fichas,
+		achados = p.achados,
 		nestIndex = PlayerData.nestIndex(player),
 	}
 end

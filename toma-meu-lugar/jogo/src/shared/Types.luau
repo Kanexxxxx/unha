@@ -38,6 +38,7 @@ export type Profile = {
 	sack: number, -- nível da sacola: quantos ovos a mais cabem na caminhada
 	pets: { [string]: PetSave }, -- nome, acessório e aura de cada bicho seu
 	aura: string, -- aura do seu boneco ("" = nenhuma)
+	achados: { [string]: number },
 	correio: number, -- pombos-correio: mandam o que você carrega direto para casa
 	seen: number, -- última vez no jogo (os.time): os ovos continuam chocando enquanto você dorme
 }
@@ -79,6 +80,7 @@ export type ProfileView = {
 	pets: { [string]: PetSave },
 	aura: string,
 	correio: number,
+	achados: { [string]: number }, -- o que o mundo soltou e você pegou
 	nestIndex: number, -- qual ninho do quintal é seu (0 = nenhum)
 }
 

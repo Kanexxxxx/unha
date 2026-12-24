@@ -100,7 +100,7 @@ local function showModel()
 	if tryAcess ~= "" then
 		Vestir.put(m, tryAcess)
 	end
-	Ui.viewport(stage, m, { ZIndex = 9 }, true, 1.35)
+	Ui.viewport(stage, m, { ZIndex = 9 }, true, 1.16)
 	m:Destroy()
 end
 

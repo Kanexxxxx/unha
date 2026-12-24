@@ -666,7 +666,9 @@ function Nests.eggTargets(): { Item }
 				table.insert(out, it)
 			elseif it.state == "slot" then
 				local st = nests[it.nest]
-				if st and st.lockedUntil <= now() then
+				local dono = Nests.ownerOf(it.nest)
+				local alho = dono and dono:GetAttribute("Alho")
+				if st and st.lockedUntil <= now() and not (typeof(alho) == "number" and alho > os.clock()) then
 					table.insert(out, it)
 				end
 			end
