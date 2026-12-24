@@ -10,6 +10,8 @@ export type Achado = {
 	forca: number?,
 	ficha: boolean?, -- dá 1 ficha da quermesse
 	molde: string?, -- malha, quando não é "ach_<id>"
+	come: string?, -- fruta de comer na hora: o que a pessoa grita (não vai para a cesta)
+	corre: { number }?, -- {segundos, quanto} de perna ligeira de quem comeu
 }
 export type Coisa = {
 	ato: string,
@@ -52,7 +54,26 @@ Mexe.Achados = {
 	semente = { nome = "Semente de abóbora", cor = rgb(251, 238, 203), moedas = 6 },
 	pipoca = { nome = "Pipoca gigante", cor = rgb(255, 246, 214), moedas = 4 },
 	agulha = { nome = "A agulha do palheiro", cor = rgb(223, 232, 242), moedas = 60, ficha = true },
+	-- fruta de comer na hora
+	jaca = { nome = "Jaca mole", cor = rgb(200, 192, 82), moedas = 26, come = "GRUDOU TUDO!", corre = { 6, 0.85 } }, -- pesa, mas paga
+	caju = { nome = "Caju com castanha", cor = rgb(255, 90, 42), moedas = 7, come = "AMARROU A BOCA!", corre = { 10, 1.2 } },
+	laranja = { nome = "Laranja chupada", cor = rgb(255, 140, 26), moedas = 5, come = "SLUUURP!", corre = { 12, 1.15 } },
+	coco = { nome = "Coco gelado", cor = rgb(111, 174, 58), moedas = 6, come = "AAAH, GELADINHA!", corre = { 18, 1.15 } },
+	jabuticaba = { nome = "Jabuticaba no pé", cor = rgb(74, 42, 104), moedas = 3, come = "PLOC! PLOC!" },
+	jatoba = { nome = "Jatobá", cor = rgb(138, 82, 48), moedas = 8, come = "CHEIRO DE CHULÉ!", forca = 5 },
+	cacau = { nome = "Cacau maduro", cor = rgb(245, 165, 36), moedas = 9, come = "FUTURO CHOCOLATE!", forca = 4 },
+	buriti = { nome = "Buriti de escama", cor = rgb(200, 72, 44), moedas = 8, come = "CROC, CROC!", forca = 3 },
+	pessego = { nome = "Pêssego da Serra", cor = rgb(255, 140, 90), moedas = 8, come = "ESCORREU NO QUEIXO!", corre = { 8, 1.25 } },
+	geladinho = { nome = "Geladinho de três sabores", cor = rgb(255, 111, 168), moedas = 9, come = "CONGELOU O CÉREBRO!", corre = { 9, 1.3 } },
+	coxinha = { nome = "Coxinha do pé", cor = rgb(224, 150, 58), moedas = 10, come = "TÁ PELANDO!", forca = 6 },
+	umbu = { nome = "Umbu azedinho", cor = rgb(184, 204, 74), moedas = 5, come = "AZEDO QUE SÓ!", corre = { 14, 1.18 } },
+	abacate = { nome = "Abacate manteiga", cor = rgb(108, 172, 60), moedas = 8, come = "VIROU BIGODE!", forca = 5 },
 } :: { [string]: Achado }
+
+-- o caderno de frutas: uma de cada árvore do mapa. Quem prova todas ganha a festa (Systems/Achados).
+Mexe.Pomar = { "banana", "manga", "jaca", "caju", "laranja", "coco", "jabuticaba", "jatoba", "cacau", "acai", "buriti", "pinhao", "pessego", "geladinho", "coxinha", "umbu", "abacate", "pipoca" }
+Mexe.POMAR_FICHAS, Mexe.POMAR_MOEDAS = 15, 600
+Mexe.MADURA = { 16, 30 } -- de quantos em quantos segundos uma fruta cai de madura perto de quem passa
 
 Mexe.Coisas = {
 	-- Feira
@@ -63,7 +84,14 @@ Mexe.Coisas = {
 	abacaxizao = { ato = "piao", golpes = 2, espera = 80, solta = "abacaxi", grito = "VRUUUM!", som = "bate_fruta" },
 	garapa = { ato = "moenda", golpes = 3, espera = 60, solta = "garapa", grito = "NHÉC!", som = "bate_metal" },
 	frutas = { ato = "pulo", golpes = 1, espera = 70, solta = "manga", grito = "OPA!", som = "bate_palha" },
+	jaqueira = { ato = "sacode", golpes = 3, espera = 90, solta = "jaca", grito = "SAI DE BAIXO!", som = "galho" },
+	cajueiro = { ato = "sacode", golpes = 1, espera = 60, solta = "caju", n = 2, grito = "CHACOALHOU!", som = "galho" },
+	laranjeira = { ato = "sacode", golpes = 1, espera = 55, solta = "laranja", n = 3, grito = "TOC, TOC, TOC!", som = "galho" },
+	coqueiro = { ato = "estilingue", golpes = 2, espera = 75, solta = "coco", n = 2, grito = "OLHA O COCO!", som = "galho" },
 	-- Mata
+	jatobao = { ato = "sacode", golpes = 3, espera = 90, solta = "jatoba", n = 2, grito = "UUUUH…", som = "bate_madeira" },
+	cacaueiro = { ato = "sacode", golpes = 1, espera = 65, solta = "cacau", grito = "DESPENCOU!", som = "galho" },
+	jabuticabeira = { ato = "sacode", golpes = 1, espera = 55, solta = "jabuticaba", n = 5, grito = "CHOVEU PRETINHA!", som = "galho" },
 	embauba = { ato = "estilingue", golpes = 1, espera = 60, moedas = 2, grito = "FLOP!", som = "galho" },
 	samambaiacu = { ato = "caracol", golpes = 1, espera = 45, moedas = 2, grito = "ENROLOU!", som = "bate_planta" },
 	pedracara = {
@@ -72,6 +100,31 @@ Mexe.Coisas = {
 	},
 	troncocogumelo = { ato = "caracol", golpes = 2, espera = 60, solta = "cogumelo", grito = "PLOC!", som = "bate_madeira" },
 	-- Igarapé
+	buriti = { ato = "estilingue", golpes = 2, espera = 70, solta = "buriti", n = 2, grito = "BALANÇOU O LEQUE!", som = "galho" },
+	-- os tapa-vistas também respondem
+	tapacaixote = { ato = "equilibra", golpes = 3, espera = 90, solta = "laranja", n = 3, grito = "OLHA A FRUTA!", som = "bate_madeira" },
+	tapabalaio = { ato = "equilibra", golpes = 2, espera = 80, solta = "caju", n = 2, grito = "QUASE CAIU!", som = "bate_palha" },
+	bambuzal = { ato = "estilingue", golpes = 2, espera = 60, moedas = 5, grito = "RÉÉÉC!", som = "galho" },
+	raizama = { ato = "sacode", golpes = 2, espera = 70, solta = "cogumelo", grito = "ACORDOU A RAIZ!", som = "bate_madeira" },
+	aningal = { ato = "caracol", golpes = 1, espera = 60, moedas = 4, grito = "ABAIXA!", som = "bate_planta" },
+	canoasempe = { ato = "equilibra", golpes = 2, espera = 80, moedas = 9, grito = "NÃO VIRA!", som = "bate_madeira" },
+	pedraria = { ato = "equilibra", golpes = 3, espera = 90, moedas = 14, grito = "SEGURA AÍ!", som = "bate_pedra" },
+	orgaos = { ato = "nota", golpes = 1, espera = 8, solta = "lasca", chance = 0.3, azar = "SÓ MÚSICA", grito = "TUUUM!", som = "bate_pedra" },
+	formaspilha = { ato = "moenda", golpes = 2, espera = 80, solta = "geladinho", grito = "CREC, CREC!", som = "bate_vidro" },
+	potesorvete = { ato = "equilibra", golpes = 3, espera = 90, solta = "feijao", n = 3, grito = "ERA FEIJÃO DE NOVO!", som = "bate_borracha" },
+	torrepanela = { ato = "equilibra", golpes = 2, espera = 80, moedas = 11, grito = "BLÉIM, BLÉIM!", som = "bate_metal" },
+	lenheira = { ato = "sacode", golpes = 3, espera = 90, solta = "dente", grito = "CAIU A RÉSTIA!", som = "bate_madeira" },
+	mandacaruzal = { ato = "estilingue", golpes = 1, espera = 70, moedas = 8, grito = "AI, ESPINHO!", som = "bate_planta" },
+	lajedo = { ato = "resmungo", golpes = 1, espera = 25, grito = "PSIU.", som = "bate_pedra", falas = { "Quem me pintou jurou que um {ovo} caía {lado}. Uns {n} passos.", "Dez mil anos e ninguém lê o desenho: ovo {lado}, {n} passos.", "O bicho pintado aqui virou de cabeça. Aponta {lado}. {n} passos." } },
+	medapalha = { ato = "pulo", golpes = 2, espera = 80, solta = "pipoca", chance = 0.7, azar = "SÓ PALHA", moedas = 5, grito = "FOFO!", som = "bate_palha" },
+	tulhamilho = { ato = "sacode", golpes = 2, espera = 80, solta = "pipoca", n = 3, grito = "TRANSBORDOU!", som = "bate_madeira" },
+	-- novas dos outros reinos
+	pessegueiro = { ato = "sacode", golpes = 1, espera = 60, solta = "pessego", n = 2, grito = "CHUVA DE PÉTALA!", som = "galho" },
+	geladinheira = { ato = "sacode", golpes = 2, espera = 70, solta = "geladinho", grito = "TLIM, TLIM!", som = "trinca2" },
+	coxinheira = { ato = "sacode", golpes = 2, espera = 70, solta = "coxinha", n = 2, grito = "SAIU QUENTINHA!", som = "bate_palha" },
+	umbuzeiro = { ato = "sacode", golpes = 1, espera = 60, solta = "umbu", n = 3, grito = "SOMBRA BOA!", som = "galho" },
+	abacateiro = { ato = "sacode", golpes = 2, espera = 70, solta = "abacate", n = 2, grito = "PLOFT!", som = "galho" },
+	pipoqueira = { ato = "sacode", golpes = 1, espera = 60, solta = "pipoca", n = 3, grito = "POC POC POC!", som = "bate_palha" },
 	acaizeiro = { ato = "estilingue", golpes = 1, espera = 70, solta = "acai", grito = "CHICOTE!", som = "galho" },
 	sapo = { ato = "sapo", golpes = 1, espera = 40, moedas = 7, grito = "CROAC!", som = "bate_borracha" },
 	iperoxo = { ato = "sacode", golpes = 1, espera = 50, solta = "ipe", grito = "FLORIU!", som = "galho" },

@@ -97,8 +97,72 @@ local function pega(player: Player, c: Caido)
 	elseif novo then
 		Economy.addFicha(player, 1, `Achado novo: {def.nome}`)
 	end
+	if def.corre then
+		if def.corre[2] < 1 then
+			Achados.trava(player, def.corre[1], def.corre[2])
+		else
+			Achados.acelera(player, def.corre[1], def.corre[2])
+		end
+	end
+	-- caderno de frutas: conta quantas árvores a pessoa já provou; a última paga a festa, uma vez só
+	local provou, festa = 0, false
+	if table.find(Mexe.Pomar, c.achado) then
+		for _, id in Mexe.Pomar do
+			provou += if p.achados[id] ~= nil then 1 else 0
+		end
+		if provou >= #Mexe.Pomar and p.achados._pomar == nil then
+			p.achados._pomar = 1
+			festa = true
+			Economy.addFicha(player, Mexe.POMAR_FICHAS, "Provou todas as frutas!")
+			Economy.addCoins(player, Mexe.POMAR_MOEDAS, "Caderno de frutas completo", c.at)
+		end
+	end
 	PlayerData.markChanged(player)
-	fx("cata", { id = c.id, userId = player.UserId, achado = c.achado, novo = novo })
+	fx("cata", { id = c.id, userId = player.UserId, achado = c.achado, novo = novo, provou = if novo then provou else 0, festa = festa })
+end
+
+-- fruta madura cai sozinha: de tempos em tempos, numa árvore perto de cada pessoa
+local proxima: { [Player]: number } = {}
+local function madura(player: Player, t: number): number?
+	local r = player.Character and (player.Character :: Model):FindFirstChild("HumanoidRootPart")
+	if not r or not r:IsA("BasePart") then
+		return nil
+	end
+	local perto: { Alvo } = {}
+	for _, props in { Arquipelago.props :: { Alvo }, Plantio.props :: { Alvo } } do
+		for _, pr in props do
+			local dx, dz = pr.at.X - r.Position.X, pr.at.Z - r.Position.Z
+			if pr.tree and math.abs(dx) < 70 and math.abs(dz) < 70 and t >= pr.ready then
+				local c = Mexe.Coisas[pr.model.Name]
+				if c and c.solta then
+					table.insert(perto, pr)
+				end
+			end
+		end
+	end
+	if #perto == 0 then
+		return nil
+	end
+	local pr = perto[rng:NextInteger(1, #perto)]
+	local achado = Mexe.Coisas[pr.model.Name].solta :: string
+	local k = Achados.solta(player, achado, pr.at, pr.r + 1)
+	if k then
+		fx("madura", { model = pr.model, at = pr.at, id = k.id, achado = achado, to = k.to })
+		return k.id
+	end
+	return nil
+end
+local function pomar()
+	local t = os.clock()
+	for _, pl in Players:GetPlayers() do
+		local q = proxima[pl]
+		if not q then
+			proxima[pl] = t + rng:NextNumber(5, 12)
+		elseif t > q then
+			proxima[pl] = t + rng:NextNumber(Mexe.MADURA[1], Mexe.MADURA[2])
+			madura(pl, t)
+		end
+	end
 end
 
 local function passo()
@@ -284,7 +348,7 @@ function Achados.soco(player: Player, from: Vector3, look: Vector3): boolean
 			d.azar = c.azar
 		end
 	end
-	if m.Name == "pedracara" and c.falas then
+	if c.ato == "resmungo" and c.falas then
 		d.fala, d.alvo = dica(alvo.at, c.falas)
 	elseif c.falas then
 		d.fala = c.falas[rng:NextInteger(1, #c.falas)]
@@ -323,6 +387,7 @@ function Achados.init()
 		cantigas[player] = nil
 		boost[player] = nil
 		lerdo[player] = nil
+		proxima[player] = nil
 		for _, c in caidos do
 			if c.dono == player then
 				caidos[c.id] = nil
@@ -336,10 +401,13 @@ function Achados.start()
 	while true do
 		task.wait(0.15)
 		passo()
+		pomar()
 	end
 end
 
 Achados._passo = passo
+Achados._madura = madura
+Achados._pega = pega
 Achados._caidos = caidos
 Achados._mira = mira
 Achados._dica = dica

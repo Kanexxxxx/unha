@@ -394,7 +394,62 @@ local function onCata(d: { [string]: any })
 		if def then
 			Fx.comic(c.part.Position + Vector3.new(0, 1.6, 0), Ui.upper(def.nome) .. "!", def.cor, 0.75, 1)
 		end
+		if d.festa then
+			Fx.banner("CADERNO DE FRUTAS COMPLETO", `Você provou as {#Cfg.Pomar} do mapa: +{Cfg.POMAR_FICHAS} fichas e +{Cfg.POMAR_MOEDAS} moedas`, Color3.fromRGB(120, 176, 60), 5)
+		elseif (d.provou or 0) > 0 and def then
+			Fx.banner("FRUTA NOVA: " .. Ui.upper(def.nome), `{d.provou} de {#Cfg.Pomar} no caderno de frutas`, def.cor, 3)
+		end
 	end
+	-- fruta de comer: mastiga na hora, com farelo voando da boca
+	local def = Cfg.Achados[d.achado]
+	if def and def.come then
+		task.delay(0.36, function()
+			local cab = if char then (char :: any):FindFirstChild("Head") :: Instance? else nil
+			if not cab or not cab:IsA("BasePart") then
+				return
+			end
+			local a = Instance.new("Attachment")
+			a.Position = Vector3.new(0, -0.15, -0.55) * cab.Size
+			a.Parent = cab
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = Formas.get("respingo")
+			e.Color = ColorSequence.new(def.cor, def.cor:Lerp(Color3.new(1, 1, 1), 0.4))
+			e.Size = NumberSequence.new(0.42, 0)
+			e.Speed = NumberRange.new(5, 9)
+			e.Acceleration = Vector3.new(0, -30, 0)
+			e.Lifetime = NumberRange.new(0.35, 0.6)
+			e.SpreadAngle = Vector2.new(38, 38)
+			e.EmissionDirection = Enum.NormalId.Front
+			e.Enabled = false
+			e.Parent = a
+			game:GetService("Debris"):AddItem(a, 1.6)
+			for i = 0, 2 do
+				task.delay(i * 0.17, function()
+					if a.Parent then
+						e:Emit(7)
+						Audio.at("bate_fruta", cab.Position, { volume = 0.45, pitch = 1.7 + i * 0.16, vary = 0.08 }, 60)
+					end
+				end)
+			end
+			if pl == Players.LocalPlayer then
+				task.delay(0.3, function()
+					Fx.comic(cab.Position + Vector3.new(0, 2.6, 0), def.come :: string, def.cor, 0.9, 1.1)
+				end)
+			end
+		end)
+	end
+end
+
+-- caiu de madura: a árvore dá uma tremidinha e a fruta despenca do galho
+local function onMadura(d: { [string]: any })
+	local m = d.model :: BasePart?
+	if not m then
+		return
+	end
+	local de = Mundo.colhe(m)
+	Fx.shapes(de, "folha", Color3.fromRGB(110, 176, 76), 5)
+	Audio.at("galho", de, { volume = 0.35, pitch = 1.3, vary = 0.1 }, 60)
+	cai(d.id, d.achado, de, d.to)
 end
 
 ------------------------------------------------------------------ a pancada
@@ -405,6 +460,10 @@ local CACO: { [string]: { string } } = {
 	bananeira = { "folha", "6fb84a" }, embauba = { "folha", "8fc46a" }, acaizeiro = { "gota", "5c2470" }, samambaiacu = { "folha", "4f9a3c" }, araucaria = { "folha", "3f6b3a" },
 	iperoxo = { "coracao", "c86ae0" }, ipeamarelo = { "estrela", "ffcf26" }, loureiro = { "folha", "5f8f4a" }, couve = { "folha", "7fcf6a" }, sempreviva = { "estrela", "fff0d0" },
 	cactao = { "raio", "e8ffb0" }, palma = { "raio", "e2476a" }, pimenta = { "chama", "ff5a20" }, garapa = { "gota", "c8e05a" }, sacofeijao = { "semente", "7a2f22" },
+	jaqueira = { "folha", "3c8f44" }, cajueiro = { "folha", "b2cf58" }, laranjeira = { "folha", "48a23c" }, coqueiro = { "folha", "86bc42" }, cacaueiro = { "folha", "d88a5a" }, jabuticabeira = { "folha", "5aa846" },
+	buriti = { "folha", "6cb448" }, pessegueiro = { "coracao", "ff9ec4" }, geladinheira = { "floco", "d8f0fc" }, coxinheira = { "brasa", "ffc060" }, umbuzeiro = { "folha", "a4cc4c" }, abacateiro = { "folha", "5aa846" }, pipoqueira = { "semente", "fff3cf" },
+	tapacaixote = { "folha", "c08a4c" }, tapabalaio = { "pena", "e6c07a" }, bambuzal = { "folha", "9ac84c" }, raizama = { "folha", "4a8a38" }, aningal = { "folha", "5ab058" }, canoasempe = { "gota", "6ac0e0" }, pedraria = { "fumaca", "b8a894" }, orgaos = { "nota", "b88ae8" },
+	formaspilha = { "floco", "bfeaff" }, potesorvete = { "floco", "ffffff" }, torrepanela = { "estrela", "e8ecf4" }, lenheira = { "folha", "9c6a3e" }, mandacaruzal = { "raio", "e8ffb0" }, lajedo = { "fumaca", "e0a474" }, medapalha = { "folha", "f8dc90" }, tulhamilho = { "semente", "f8cc3a" },
 	feijaozao = { "semente", "9a4030" }, potao = { "floco", "ffffff" }, fogaozinho = { "fumaca", "e8e2d8" }, sapo = { "gota", "a8d870" }, bode = { "fumaca", "e0cba0" },
 	boicaveira = { "pena", "f0e8d4" }, pedracara = { "fumaca", "a8a49c" }, pedraequilibrio = { "fumaca", "b8a890" }, bonecodeneve = { "floco", "ffffff" }, abacaxizao = { "estrela", "f2a92c" },
 	troncocogumelo = { "bolha", "ff7a60" }, colherpau = { "nota", "e8b070" }, formagelo = { "floco", "a8e0ff" }, frutas = { "semente", "ff8a40" }, mangueira = { "folha", "5f9a3c" }, jatobao = { "folha", "3f7a34" },
@@ -528,7 +587,7 @@ local function onProp(d: any)
 			Fx.shapes(alto, caco[1], cor, 7)
 		end
 	end
-	if m.Name == "mangueira" or m.Name == "jatobao" then
+	if m:GetAttribute("Arvore") then
 		Mundo.arvore(m, at)
 	end
 	if d.fala and typeof(d.fala) == "string" then
@@ -559,7 +618,7 @@ local function onProp(d: any)
 		end
 		if typeof(d.caem) == "table" then
 			for _, k in d.caem do
-				cai(k.id, k.achado, alto, k.to)
+				cai(k.id, k.achado, if m:GetAttribute("Arvore") then Mundo.colhe(m) else alto, k.to)
 			end
 		elseif d.azar then
 			Fx.comic(alto + Vector3.new(0, 1, 0), d.azar, Color3.fromRGB(190, 190, 200), 0.8, 1.4)
@@ -702,6 +761,7 @@ function Mexe.init()
 	folder.Parent = Workspace
 	Fx.on("prop", onProp)
 	Fx.on("cata", onCata)
+	Fx.on("madura", onMadura)
 	Fx.on("efeito", onEfeito)
 end
 

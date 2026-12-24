@@ -58,6 +58,7 @@ local DEFAULT: Profile = {
 	cesta = {},
 	escolha = "",
 	moradores = {},
+	semana = { n = 0, pontos = {}, velhaN = 0, velha = {} },
 }
 
 local PlayerData = {}
@@ -180,6 +181,7 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		owned = p.owned,
 		album = p.album,
 		paginas = p.paginas,
+		semana = p.semana,
 		missions = p.missions,
 		stats = p.stats,
 		dailyStreak = p.dailyStreak,

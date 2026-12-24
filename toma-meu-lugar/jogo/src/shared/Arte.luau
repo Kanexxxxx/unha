@@ -12,6 +12,15 @@ local Arte = {
 	ce_dono = "rbxassetid://133832201363751",
 	ce_feira = "rbxassetid://70926999944343",
 	ce_fundo = "rbxassetid://89731235502137",
+	ch_barro = "rbxassetid://135659104643740",
+	ch_cais = "rbxassetid://83550501525084",
+	ch_circo = "rbxassetid://126297970548577",
+	ch_colmeia = "rbxassetid://79801982584836",
+	ch_confeito = "rbxassetid://95551409171580",
+	ch_forro = "rbxassetid://128396119244667",
+	ch_horta = "rbxassetid://118741769093797",
+	ch_igarape = "rbxassetid://114545472691907",
+	ch_praca = "rbxassetid://118548577677249",
 	es_espelho = "rbxassetid://97017720861293",
 	es_etiqueta = "rbxassetid://118656403261893",
 	es_fundo = "rbxassetid://107725887534163",
@@ -34,6 +43,12 @@ local Arte = {
 	pg_sertao = "rbxassetid://134052076415739",
 	pg_terreiro = "rbxassetid://80679458890116",
 	pg_varanda = "rbxassetid://93249898687067",
+	rk_concha = "rbxassetid://82319107050596",
+	rk_ouro = "rbxassetid://121087192950223",
+	rk_panos = "rbxassetid://117957827552046",
+	rk_parede = "rbxassetid://96288442887252",
+	rk_pratos = "rbxassetid://74946867034338",
+	rk_talha = "rbxassetid://130643356368489",
 }
 
 return Arte

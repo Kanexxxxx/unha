@@ -22,6 +22,8 @@ local Fita3 = require(ReplicatedStorage.Shared.Fita3) -- moradores e os bichinho
 local Fita4 = require(ReplicatedStorage.Shared.Fita4) -- o filme de nascimento
 local Fita5 = require(ReplicatedStorage.Shared.Fita5) -- usar os achados
 local Fita6 = require(ReplicatedStorage.Shared.Fita6) -- o filminho de abertura
+local Fita7 = require(ReplicatedStorage.Shared.Fita7) -- a parede de retratos
+local FITAS = { Fita, Fita2, Fita3, Fita4, Fita5, Fita6, Fita7 }
 local Sounds = require(ReplicatedStorage.Shared.Sounds)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 
@@ -90,31 +92,22 @@ local function find(name: string): (string?, { number }?)
 	if mark then
 		return Fita.id, mark
 	end
-	local v2 = Fita2.marks[name]
-	if v2 then
-		return Fita2.id, v2
-	end
-	local v3 = Fita3.marks[name]
-	if v3 then
-		return Fita3.id, v3
-	end
-	local v4 = Fita4.marks[name]
-	if v4 then
-		return Fita4.id, v4
-	end
-	local v5 = Fita5.marks[name]
-	if v5 then
-		return Fita5.id, v5
-	end
-	local v6 = Fita6.marks[name]
-	if v6 then
-		return Fita6.id, v6
+	for _, f in FITAS do
+		local m = f.marks[name]
+		if m then
+			return f.id, m
+		end
 	end
 	local id = (Sounds :: any)[name]
 	return if typeof(id) == "string" then id else nil, nil
 end
 function Audio.has(name: string): boolean
-	return Fita.marks[name] ~= nil or Fita2.marks[name] ~= nil or Fita3.marks[name] ~= nil or Fita4.marks[name] ~= nil or Fita5.marks[name] ~= nil or Fita6.marks[name] ~= nil or variants[name] ~= nil or typeof((Sounds :: any)[name]) == "string"
+	for _, f in FITAS do
+		if f.marks[name] then
+			return true
+		end
+	end
+	return variants[name] ~= nil or typeof((Sounds :: any)[name]) == "string"
 end
 
 local function makeSound(parent: Instance): Sound
@@ -262,17 +255,13 @@ function Audio.init()
 	task.spawn(function()
 		pcall(function()
 			ContentProvider:PreloadAsync({ ears[1].s } :: { Instance })
-			local outra = Instance.new("Sound")
-			outra.SoundId = Fita2.id
-			local terceira = Instance.new("Sound")
-			terceira.SoundId = Fita3.id
-			local quarta = Instance.new("Sound")
-			quarta.SoundId = Fita4.id
-			local quinta = Instance.new("Sound")
-			quinta.SoundId = Fita5.id
-			local sexta = Instance.new("Sound")
-			sexta.SoundId = Fita6.id
-			ContentProvider:PreloadAsync({ outra, terceira, quarta, quinta, sexta } :: { Instance })
+			local rolos: { Instance } = {}
+			for i = 2, #FITAS do
+				local r = Instance.new("Sound")
+				r.SoundId = FITAS[i].id
+				table.insert(rolos, r)
+			end
+			ContentProvider:PreloadAsync(rolos)
 		end)
 	end)
 	RunService.Heartbeat:Connect(function()

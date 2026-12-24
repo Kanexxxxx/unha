@@ -180,7 +180,7 @@ end
 
 ------------------------------------------------------------------ balanço
 type Bob = { part: BasePart, base: CFrame, kind: string, phase: number, foot: CFrame, gain: number, r: number, abre: number, soft: boolean, para: Vector3? }
-type Flag = { part: BasePart, base: CFrame, phase: number }
+type Flag = { part: BasePart, base: CFrame, phase: number, alto: number? }
 type Spin = { part: BasePart, base: CFrame, speed: number, turn: number }
 type Lamp = { part: BasePart, light: Light?, flies: ParticleEmitter?, on: boolean }
 local bobs: { Bob } = {}
@@ -259,6 +259,8 @@ local function collect(d: Instance)
 		table.insert(spins, { part = d, base = d.CFrame, speed = g, turn = 0 })
 	elseif d:GetAttribute("Bandeira") then
 		table.insert(flags, { part = d, base = d.CFrame, phase = (d.Position.X + d.Position.Z) * 0.35 })
+	elseif d:GetAttribute("Estandarte") then -- pano pendurado: balança pela barra de cima
+		table.insert(flags, { part = d, base = d.CFrame, phase = (d.Position.X + d.Position.Z) * 0.35, alto = d:GetAttribute("Estandarte") :: number })
 	elseif d:GetAttribute("Noite") then
 		table.insert(lamps, lampOf(d))
 	elseif d:GetAttribute("Espantalho") then
@@ -294,9 +296,21 @@ local function refreshNear(eye: Vector3)
 			table.insert(nearPend, p)
 		end
 	end
+	local camera = Workspace.CurrentCamera
+	local eyeCam = if camera then camera.CFrame.Position else eye
 	for _, b in bobs do
 		if (b.base.Position - eye).Magnitude < 210 then
 			table.insert(nearBobs, b)
+			-- câmera dentro da copa: a folhagem abre para não tampar a pessoa
+			if b.kind == "copa" or b.gain < 1 and b.part.Size.Y > 16 then
+				local o = b.base:PointToObjectSpace(eyeCam)
+				local s = b.part.Size
+				local dentro = math.abs(o.X) < s.X * 0.46 and math.abs(o.Z) < s.Z * 0.46 and o.Y > -s.Y * 0.2 and o.Y < s.Y * 0.5
+				local alvo = if dentro then 0.78 else 0
+				if b.part.LocalTransparencyModifier ~= alvo then
+					b.part.LocalTransparencyModifier = alvo
+				end
+			end
 		end
 	end
 	for _, f in flags do
@@ -345,8 +359,6 @@ local function gustAt(late: number): number
 	local i = math.clamp(math.floor(late * 30), 0, TRAIL - 1)
 	return past[(pastAt - i - 1) % TRAIL + 1]
 end
-local floorRay = RaycastParams.new()
-floorRay.FilterType = Enum.RaycastFilterType.Exclude
 local function swingPendants(t: number, dt: number, eye: Vector3)
 	local h = math.min(dt, 1 / 30)
 	local char = Players.LocalPlayer and Players.LocalPlayer.Character
@@ -354,25 +366,9 @@ local function swingPendants(t: number, dt: number, eye: Vector3)
 	local me = if root and root:IsA("BasePart") then root else nil
 	for i, p in nearPend do
 		if p.fall > 0 then
-			-- caiu: quica uma vez, some e nasce outra no lugar
+			-- já caiu (quem desenha a queda é o Mexe): espera e nasce outra no lugar
 			p.fall += h
-			if p.vy ~= 0 or p.fall < 0.1 then
-				p.vy -= 90 * h
-				local y = p.drop.Y + p.vy * h
-				if y <= p.vx then
-					y = p.vx
-					if p.vy < -16 then
-						Audio.at("manga_cai", p.drop, { volume = 0.55, vary = 0.12 }, 70)
-						p.vy *= -0.32
-					else
-						p.vy = 0
-					end
-				end
-				p.drop = Vector3.new(p.drop.X + p.az * h, y, p.drop.Z + p.ax * h)
-				p.part.CFrame = CFrame.new(p.drop) * CFrame.Angles(p.fall * 3, 0, p.fall * 2)
-			elseif p.fall > 5 and p.fall < 6 then
-				p.part.Size = p.full * math.max(0.02, 6 - p.fall)
-			elseif p.fall > 22 then
+			if p.fall > 22 then
 				local g = math.min(1, (p.fall - 22) / 2)
 				p.part.Size = p.full * math.max(0.02, g * (1 + 0.25 * math.sin(g * math.pi)))
 				p.part.CFrame = CFrame.new(p.pivot) * CFrame.new(p.rel.Position * g) * p.rel.Rotation
@@ -402,11 +398,24 @@ local function swingPendants(t: number, dt: number, eye: Vector3)
 	end
 end
 
--- soco na árvore: tudo que pende dela chacoalha e até duas mangas caem
+-- a fruta que caiu saiu de algum galho: solta a que pende ali e devolve de onde ela partiu
+function Mundo.colhe(tree: BasePart): Vector3
+	local reach = math.max(tree.Size.X, tree.Size.Z) * 0.55
+	for _, p in pendants do
+		local d = p.pivot - tree.Position
+		if p.kind == "fruta" and p.fall == 0 and Vector3.new(d.X, 0, d.Z).Magnitude < reach and math.abs(d.Y) < tree.Size.Y then
+			p.fall, p.vy = 6.01, 0 -- brota outra no lugar daqui a pouco
+			p.part.Size = p.full * 0.02
+			return p.part.Position
+		end
+	end
+	local a = math.random() * 6.28
+	return tree.Position + Vector3.new(math.cos(a) * tree.Size.X * 0.24, tree.Size.Y * 0.12, math.sin(a) * tree.Size.Z * 0.24)
+end
+
+-- soco na árvore: tudo que pende dela chacoalha
 local function shakeTree(tree: BasePart, from: Vector3)
-	local dropped = 0
 	local reach = math.max(tree.Size.X, tree.Size.Z) * 0.62
-	floorRay.FilterDescendantsInstances = { tree }
 	for _, p in pendants do
 		local d = p.pivot - tree.Position
 		if p.fall > 0 or Vector3.new(d.X, 0, d.Z).Magnitude > reach then
@@ -414,15 +423,6 @@ local function shakeTree(tree: BasePart, from: Vector3)
 		end
 		p.vx += (math.random() - 0.5) * 7
 		p.vz += (math.random() - 0.5) * 7
-		if p.kind == "fruta" and dropped < 2 and math.random() < 0.4 then
-			dropped += 1
-			local hit = Workspace:Raycast(p.pivot - Vector3.new(0, p.len + 0.5, 0), Vector3.new(0, -60, 0), floorRay)
-			p.fall = 0.001
-			p.drop = p.part.Position
-			p.vy = -1
-			p.vx = (if hit then hit.Position.Y else p.pivot.Y - 12) + p.full.Y * 0.3 -- altura do chão
-			p.az, p.ax = (math.random() - 0.5) * 6, (math.random() - 0.5) * 6
-		end
 	end
 	Audio.at("galho", from, { volume = 0.7, vary = 0.1 }, 80)
 	Fx.shapes(from + Vector3.new(0, tree.Size.Y * 0.35, 0), "folha", Color3.fromRGB(96, 168, 70), 14)
@@ -489,6 +489,12 @@ local function sway(t: number, eye: Vector3, dt: number?)
 				end
 			end
 			b.part.CFrame = b.foot * giro * b.foot:ToObjectSpace(b.base)
+		elseif b.kind == "pano" then -- roupa no varal: balança pela corda de cima
+			local alto = CFrame.new(0, b.part.Size.Y / 2, 0)
+			local blow = gustAt(math.clamp(((b.base.Position - eye):Dot(windward) + 90) / 55, 0, 5.9))
+			b.part.CFrame = b.base * alto * CFrame.Angles((0.01 + 0.035 * blow) * math.sin(t * 2.3 + p), 0, 0) * alto:Inverse()
+		elseif b.kind == "balao" then -- balão de São João: sobe, desce e gira devagar
+			b.part.CFrame = CFrame.new(b.base.Position + Vector3.new(math.sin(t * 0.5 + p * 9) * 0.6, math.sin(t * 0.8 + p * 7) * 0.9, math.cos(t * 0.45 + p * 5) * 0.6)) * CFrame.Angles(0, t * 0.22 + p, 0) * b.base.Rotation
 		elseif b.kind == "agua" then
 			b.part.CFrame = b.base * CFrame.new(0, math.sin(t * 1.2 + p) * 0.14, 0) * CFrame.Angles(math.sin(t * 0.9 + p) * 0.018, 0, math.cos(t * 1.1 + p) * 0.018)
 		else
@@ -497,6 +503,11 @@ local function sway(t: number, eye: Vector3, dt: number?)
 	end
 	if frameNo % 2 == 0 then
 		for _, f in nearFlags do
+			if f.alto then
+				local vai = math.sin(t * (1.3 + 1.2 * w) + f.phase)
+				f.part.CFrame = f.base * CFrame.new(0, f.alto, 0) * CFrame.Angles((0.05 + 0.22 * w) * (vai * 0.7 + 0.55), 0, 0.02 * math.sin(t * 1.9 + f.phase)) * CFrame.new(0, -f.alto, 0)
+				continue
+			end
 			f.part.CFrame = f.base * CFrame.new(0, 1, 0) * CFrame.Angles(0, 0, math.sin(t * (3 + 4 * w) + f.phase) * (0.2 + 0.4 * w)) * CFrame.new(0, -1, 0)
 		end
 	end

@@ -15,6 +15,7 @@ local Arquipelago = require(script.Parent.Arquipelago)
 local Mexe = require(ReplicatedStorage.Shared.Mexe)
 local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
+local Peca = require(script.Parent.Peca)
 local Pendura = require(script.Parent.Pendura)
 local TrecoModels = require(script.Parent.TrecoModels)
 
@@ -29,6 +30,8 @@ local Plantio = {}
 Plantio.spots = {} :: { [string]: { Vector3 } } -- cantos de ovo espalhados pela região
 Plantio.props = {} :: { Prop } -- o que reage a soco
 Plantio.portas = {} :: { Porta }
+Plantio.AO_LADO = Vector3.new(9.4, 0, -1.2) -- onde fica o estandarte, contado a partir da porta
+Plantio.arvores = 0
 Plantio.peak = Vector3.zero -- topo da Serra: é aqui que o raio gosta de cair
 Plantio.scarecrow = nil :: BasePart?
 
@@ -185,6 +188,9 @@ local function place(region: string, it: Item, x: number, z: number, k: number, 
 	if it.bob then
 		mp:SetAttribute("Bob", it.bob)
 	end
+	if it.trunk then
+		mp:SetAttribute("Arvore", true)
+	end
 	if it.soco then
 		mp:SetAttribute("Soco", true)
 		table.insert(Plantio.props, { at = g + Vector3.new(0, 3, 0), r = math.max(mp.Size.X, mp.Size.Z) / 2, model = mp, ready = 0 })
@@ -205,8 +211,6 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 	feira = {
 		chance = 0.32,
 		items = {
-			{ key = "bananeira", k = { 1.8, 2.7 }, w = 5, r = 1.1, trunk = { 0.5, 4.6 }, bob = "folha" },
-			{ key = "mangueira", k = { 2.1, 2.9 }, w = 2, r = 2.4, trunk = { 0.9, 4 }, bob = "copa" },
 			{ key = "caixote", k = { 1.3, 1.9 }, w = 2, r = 1.3, soco = true },
 			{ key = "sacofeijao", k = { 1.2, 1.8 }, w = 1.5, r = 1.2, soco = true },
 			{ key = "frutas", k = { 1.4, 1.9 }, w = 2, r = 1.2, soft = true },
@@ -217,9 +221,6 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 	mata = {
 		chance = 0.86,
 		items = {
-			{ key = "jatobao", k = { 2.3, 3.4 }, w = 2.4, r = 3.2, trunk = { 1.35, 6 }, sink = 0.2, bob = "copa" },
-			{ key = "embauba", k = { 2.4, 3.6 }, w = 3, r = 1.5, trunk = { 0.36, 6 }, bob = "folha" },
-			{ key = "samambaiacu", k = { 1.8, 3.1 }, w = 5, r = 1.6, trunk = { 0.42, 2.7 }, bob = "folha" },
 			{ key = "bromelia", k = { 1.5, 2.4 }, w = 3, r = 1.2, soft = true, bob = "folha" },
 			{ key = "pedracara", k = { 1.5, 2.8 }, w = 1.4, r = 2.1, sink = 0.25 },
 			{ key = "troncocogumelo", k = { 1.6, 2.3 }, w = 1.6, r = 1.5 },
@@ -229,23 +230,18 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 	igarape = {
 		chance = 0.42,
 		items = {
-			{ key = "acaizeiro", k = { 2.1, 3.2 }, w = 5, r = 1.2, trunk = { 0.5, 5 }, bob = "folha" },
-			{ key = "samambaiacu", k = { 1.6, 2.4 }, w = 2, r = 1.6, trunk = { 0.42, 2.7 }, bob = "folha" },
 			{ key = "heliconia", k = { 1.6, 2.2 }, w = 4, r = 1.2, soft = true, bob = "folha" },
 			{ key = "troncocogumelo", k = { 1.6, 2.1 }, w = 1.5, r = 1.5 },
 			{ key = "sapo", k = { 1.1, 1.6 }, w = 1.5, r = 1.2, soco = true },
-			{ key = "iperoxo", k = { 2.2, 2.9 }, w = 1, r = 2, trunk = { 0.5, 4 }, bob = "copa" },
 		},
 	},
 	serra = {
 		chance = 0.4,
 		items = {
-			{ key = "araucaria", k = { 2.2, 3.6 }, w = 4, r = 1.7, trunk = { 0.5, 6 }, steep = 0.75, sink = 0.3, bob = "copa" },
 			{ key = "canelaema", k = { 1.6, 2.6 }, w = 4, r = 1.1, soft = true, bob = "folha", steep = 0.9 },
 			{ key = "cristalraio", k = { 1.2, 2.6 }, w = 2, r = 1.7, steep = 0.9, sink = 0.25 },
 			{ key = "pedraequilibrio", k = { 1.5, 2.8 }, w = 1.3, r = 1.6, soco = true },
 			{ key = "sempreviva", k = { 1.5, 2.2 }, w = 4, r = 0.8, soft = true, bob = "folha", steep = 1 },
-			{ key = "ipeamarelo", k = { 2, 2.7 }, w = 1, r = 2, trunk = { 0.5, 4 }, bob = "copa" },
 		},
 	},
 	freezer = {
@@ -263,7 +259,6 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 	panelao = {
 		chance = 0.34,
 		items = {
-			{ key = "loureiro", k = { 2, 3.2 }, w = 3, r = 1.4, trunk = { 0.4, 3.5 }, bob = "folha" },
 			{ key = "alho", k = { 1.4, 2.8 }, w = 2.4, r = 1.3, soco = true },
 			{ key = "cebola", k = { 1.6, 2.8 }, w = 2, r = 1.4, soco = true },
 			{ key = "feijaozao", k = { 1.4, 2.8 }, w = 2, r = 1.7, soco = true },
@@ -289,13 +284,163 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 		items = {
 			{ key = "abobora", k = { 1.5, 2.4 }, w = 4, r = 1.5, soco = true },
 			{ key = "fardofeno", k = { 1.8, 2.3 }, w = 3, r = 1.4, soco = true },
-			{ key = "ipeamarelo", k = { 2, 2.8 }, w = 1.6, r = 2, trunk = { 0.5, 4 }, bob = "copa" },
 			{ key = "cercapau", k = { 1.7, 2 }, w = 1.4, r = 2.4 },
 			{ key = "carrodeboi", k = { 1.8, 2 }, w = 0.5, r = 2.6 },
 			{ key = "sacofeijao", k = { 1.2, 1.6 }, w = 1, r = 1.2, soco = true },
 		},
 	},
 }
+
+-- as árvores: {espécie, tamanho de, até, peso, raio da copa, raio do tronco, altura do tronco}. Copas podem se encostar, não se atravessar.
+type Arvore = { key: string, k: { number }, w: number, copa: number, trunk: { number }, steep: number?, sink: number?, bob: string? }
+local function A(key_: string, k0: number, k1: number, w: number, copa: number, tr: number, th: number, o: { [string]: any }?): Arvore
+	local o_: { [string]: any } = o or {}
+	return { key = key_, k = { k0, k1 }, w = w, copa = copa, trunk = { tr, th }, steep = o_.steep, sink = o_.sink, bob = o_.bob or "copa" }
+end
+local MATA: { [string]: { passo: number, chance: number, items: { Arvore } } } = {
+	feira = { passo = 31, chance = 0.62, items = {
+		A("mangueira", 3.2, 4.6, 3, 4.1, 0.75, 3.2), A("laranjeira", 2.9, 3.9, 3, 2.4, 0.36, 2.6), A("cajueiro", 2.9, 4, 2, 4, 0.55, 2),
+		A("bananeira", 2.9, 3.9, 3, 2.2, 0.55, 5, { bob = "folha" }), A("coqueiro", 3.2, 4.6, 2, 2.4, 0.42, 7, { bob = "folha" }), A("jaqueira", 2.9, 4.1, 1.6, 3, 0.62, 5),
+	} },
+	mata = { passo = 29, chance = 1, items = {
+		A("jatobao", 3.9, 6.2, 3, 4.6, 1.35, 6, { sink = 0.2 }), A("embauba", 4, 6, 2.6, 2.2, 0.36, 6, { bob = "folha" }), A("cacaueiro", 2.9, 3.8, 2.2, 2.9, 0.42, 2.6),
+		A("jabuticabeira", 2.9, 3.9, 1.8, 2.6, 0.7, 2.4), A("samambaiacu", 3, 4.6, 3, 2, 0.42, 2.8, { bob = "folha" }), A("jaqueira", 3, 4.2, 1, 3, 0.62, 5),
+	} },
+	igarape = { passo = 30, chance = 0.72, items = {
+		A("acaizeiro", 3.4, 4.8, 4, 2.6, 0.6, 5, { bob = "folha" }), A("buriti", 3.2, 4.6, 3, 2.8, 0.44, 8, { bob = "folha" }), A("samambaiacu", 2.8, 4, 1.6, 2, 0.42, 2.8, { bob = "folha" }),
+		A("iperoxo", 3.2, 4.4, 1.2, 3.1, 0.42, 4), A("coqueiro", 3.2, 4.4, 1, 2.4, 0.42, 7, { bob = "folha" }),
+	} },
+	serra = { passo = 32, chance = 0.62, items = {
+		A("araucaria", 3.6, 5.6, 5, 3.2, 0.52, 6, { steep = 0.75, sink = 0.3 }), A("pessegueiro", 2.9, 4, 2.4, 3, 0.38, 2.4), A("ipeamarelo", 3.2, 4.4, 1.2, 3.1, 0.42, 4),
+	} },
+	freezer = { passo = 36, chance = 0.5, items = { A("geladinheira", 3, 4.6, 1, 3.6, 0.52, 3) } },
+	panelao = { passo = 34, chance = 0.55, items = { A("loureiro", 3, 4.6, 2.4, 1.9, 0.42, 3.4), A("coxinheira", 2.9, 4.2, 2.6, 3.1, 0.55, 3.2) } },
+	sertao = { passo = 37, chance = 0.42, items = { A("umbuzeiro", 3, 4.4, 3, 4.6, 0.8, 1.7), A("cajueiro", 2.8, 3.8, 1.2, 4, 0.55, 2) } },
+	milharal = { passo = 36, chance = 0.45, items = { A("abacateiro", 3, 4.4, 2, 3.4, 0.52, 4), A("pipoqueira", 3, 4.4, 2.4, 2.8, 0.45, 3.6), A("ipeamarelo", 3.2, 4.4, 1.2, 3.1, 0.42, 4), A("laranjeira", 2.8, 3.6, 0.8, 2.4, 0.36, 2.6) } },
+}
+local copas: { [number]: { { number } } } = {} -- copas em quadras de 60 studs
+local function copaLivre(x: number, z: number, r: number): boolean
+	local cx, cz = math.floor(x / 60), math.floor(z / 60)
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			for _, u in copas[(cx + dx) * 1000 + cz + dz] or {} do
+				if (x - u[1]) ^ 2 + (z - u[2]) ^ 2 < ((u[3] + r) * 0.8) ^ 2 then
+					return false
+				end
+			end
+		end
+	end
+	return true
+end
+local function sorteia<T>(itens: { T & { w: number } }): T & { w: number }
+	local total = 0
+	for _, it in itens do
+		total += it.w
+	end
+	local pick = rng:NextNumber() * total
+	for _, q in itens do
+		pick -= q.w
+		if pick <= 0 then
+			return q
+		end
+	end
+	return itens[1]
+end
+-- tapa-vista: peça alta e larga, com a cara do reino, em anéis e nas divisas. De uma região não se vê a outra.
+local TAPA: { [string]: { string } } = {
+	feira = { "tapacaixote", "tapabalaio" }, mata = { "bambuzal", "raizama" }, igarape = { "aningal", "canoasempe" }, serra = { "pedraria", "orgaos" },
+	freezer = { "formaspilha", "potesorvete" }, panelao = { "torrepanela", "lenheira" }, sertao = { "mandacaruzal", "lajedo" }, milharal = { "medapalha", "tulhamilho" },
+}
+local FOLHUDO = { bambuzal = true, aningal = true }
+Plantio.tapas = 0
+local function tapaVista(): number
+	local n = 0
+	local ultimo: { [string]: number } = {}
+	local function poe(x: number, z: number, yaw: number)
+		local g = Continente.region(x, z)
+		local par = g and TAPA[g.id]
+		if not g or not par then
+			return
+		end
+		local k = rng:NextNumber(3.7, 4.9)
+		local lx, lz = math.cos(yaw), -math.sin(yaw) -- para onde a largura corre
+		for _, s in { -1, 0, 1 } do
+			if not free(x + lx * s * 3.1 * k, z + lz * s * 3.1 * k, 1.75 * k, 0.55) then
+				return
+			end
+		end
+		local vez = (ultimo[g.id] or 0) + 1
+		ultimo[g.id] = vez
+		local key_ = par[vez % 2 + 1]
+		if rng:NextNumber() < 0.5 then
+			yaw += math.pi -- metade fica de costas: o mesmo desenho não se repete lado a lado
+		end
+		local it: Item = { key = key_, k = { k, k }, w = 1, r = 0.4, soft = true, sink = 0.3, bob = if FOLHUDO[key_] then "folha" else nil }
+		local mp = place(g.id, it, x, z, k, yaw)
+		if mp then
+			-- corpo sólido um pouco menor que o desenho: ninguém bate em parede invisível
+			local s = mp.Size
+			local corpo = Kit.part(mp.Parent :: Instance, Vector3.new(8 * k, s.Y * 0.8, 2.1 * k), mp.CFrame * CFrame.new(0, -s.Y * 0.1, 0), C.Ink, M.SmoothPlastic, { Transparency = 1, CastShadow = false, CanQuery = false, CanTouch = false, Name = "TapaCorpo" })
+			corpo.Anchored = true
+			for _, q in { -1, 0, 1 } do
+				take(x + lx * q * 3.1 * k, z + lz * q * 3.1 * k, 1.75 * k)
+			end
+			n += 1
+		end
+	end
+	for i, r in { 262, 378, 470, 580, 760, 860 } do
+		local q = math.floor(2 * math.pi * r / 44)
+		for j = 1, q do
+			if (i + j) % 6 ~= 0 then
+				local a = (j + i * 0.37) / q * math.pi * 2
+				local rr = r + 22 * math.noise(math.cos(a) * 4, math.sin(a) * 4, i)
+				poe(math.cos(a) * rr, math.sin(a) * rr, math.pi / 2 - a + rng:NextNumber(-0.35, 0.35))
+			end
+		end
+		task.wait()
+	end
+	-- divisas entre os reinos: atravessadas no sentido da volta
+	for i = 0, 7 do
+		local a = math.rad(i * 45)
+		for r = 290, 900, 56 do
+			local b = a + rng:NextNumber(-10, 10) / r
+			poe(math.cos(b) * r, math.sin(b) * r, -a + rng:NextNumber(-0.4, 0.4))
+		end
+	end
+	return n
+end
+
+local function arvoredo(): number
+	local n = 0
+	for id, t in MATA do
+		for x = -1000, 1000, t.passo do
+			for z = -1000, 1000, t.passo do
+				local px, pz = x + rng:NextNumber(-10, 10), z + rng:NextNumber(-10, 10)
+				local g = Continente.region(px, pz)
+				if not g or g.id ~= id or rng:NextNumber() > t.chance * (1 + math.noise(px / 90, pz / 90, 51)) then
+					continue
+				end
+				local it = sorteia(t.items)
+				local k = rng:NextNumber(it.k[1], it.k[2])
+				local r = it.trunk[1] * k + 1.6
+				if copaLivre(px, pz, it.copa * k) and not busy(px, pz, it.copa * k * 0.5) and free(px, pz, r, it.steep or 0.6) then
+					local item: Item = { key = it.key, k = it.k, w = it.w, r = r / k, trunk = it.trunk, bob = it.bob, sink = it.sink }
+					local mp = place(id, item, px, pz, k, rng:NextNumber(0, 6.28))
+					if mp then
+						local q = math.floor(px / 60) * 1000 + math.floor(pz / 60)
+						copas[q] = copas[q] or {}
+						table.insert(copas[q], { px, pz, it.copa * k })
+						n += 1
+						if n % 60 == 0 then
+							task.wait()
+						end
+					end
+				end
+			end
+		end
+	end
+	return n
+end
 
 local function scatter()
 	local STEP = 19
@@ -491,6 +636,8 @@ local function door(id: string, cf: CFrame)
 	prompt.Parent = gap
 	table.insert(Plantio.portas, { id = id, frame = cf, model = m })
 	take(cf.X, cf.Z, 9)
+	local ao = cf * CFrame.new(Plantio.AO_LADO) -- ninguém planta em cima do estandarte
+	take(ao.X, ao.Z, 5)
 end
 
 local function doors()
@@ -743,6 +890,90 @@ local function villagers()
 	end
 end
 
+------------------------------------------------------------------ casario
+-- Uma casa com dono e história em cada região (duas na feira). Não se entra nelas: são de quem mora.
+-- `corpo`: caixas sólidas {meia largura, altura, meia fundura, x, z} em unidades da escultura.
+Plantio.casario = {} :: { { id: string, frame: CFrame, model: Model, porta: Vector3 } }
+local CASARIO: { { regiao: string, raio: number, lado: number, key: string, dono: string, k: number, base: number, chao: Color3, corpo: { { number } }, luz: Vector3 } } = {
+	{ regiao = "feira", raio = 420, lado = 1, key = "casamelancia", dono = "Dona Magali da Melancia", k = 3.5, base = 4.2, chao = Color3.fromRGB(198, 150, 98), corpo = { { 3.4, 5, 2.4, 0, 0 } }, luz = Vector3.new(0, 1.8, -3.2) },
+	{ regiao = "feira", raio = 560, lado = -1, key = "barbearia", dono = "Seu Tesoura", k = 3.4, base = 4.2, chao = Color3.fromRGB(150, 146, 140), corpo = { { 3.3, 6, 2.5, 0, 0 } }, luz = Vector3.new(0, 2.6, -3.2) },
+	{ regiao = "mata", raio = 440, lado = 1, key = "casaarvore", dono = "os três irmãos macacos", k = 4.2, base = 2.2, chao = Color3.fromRGB(92, 78, 50), corpo = { { 1.3, 9, 1.3, 0, 0.25 } }, luz = Vector3.new(-2.4, 3.6, -2.6) },
+	{ regiao = "igarape", raio = 430, lado = -1, key = "casabarco", dono = "Mestre Boto Teimoso", k = 3.6, base = 4.4, chao = Color3.fromRGB(150, 122, 84), corpo = { { 4.4, 7, 1.9, 0, 0 } }, luz = Vector3.new(0.9, 3.6, -2.2) },
+	{ regiao = "serra", raio = 430, lado = 1, key = "casaqueijo", dono = "a família Canastra", k = 3.6, base = 4, chao = Color3.fromRGB(150, 140, 122), corpo = { { 2.6, 7, 2.6, -0.8, 0.8 }, { 1.6, 7, 1.6, 1.4, 1.6 } }, luz = Vector3.new(-1.4, 2.4, -3.8) },
+	{ regiao = "freezer", raio = 440, lado = -1, key = "casapicole", dono = "Seu Pinguço Picolé", k = 3.6, base = 4.6, chao = Color3.fromRGB(226, 240, 250), corpo = { { 3.4, 6, 1.7, 0, 0 }, { 1.2, 8, 1.2, 4.2, 0.9 } }, luz = Vector3.new(0, 2.7, -2.8) },
+	{ regiao = "panelao", raio = 430, lado = 1, key = "casacuscuz", dono = "Tia Cuscuz", k = 3.6, base = 4.2, chao = Color3.fromRGB(110, 70, 58), corpo = { { 2.7, 7, 2.7, 0, 0 } }, luz = Vector3.new(-0.7, 3.4, -3.8) },
+	{ regiao = "sertao", raio = 440, lado = -1, key = "casacordel", dono = "o poeta Zé da Rima", k = 3.7, base = 4.4, chao = Color3.fromRGB(196, 120, 72), corpo = { { 3.6, 6, 2.2, 0, 0 } }, luz = Vector3.new(-0.9, 2.6, -3) },
+	{ regiao = "milharal", raio = 430, lado = 1, key = "casaespiga", dono = "o Vigia da Pamonha", k = 3.8, base = 3.6, chao = Color3.fromRGB(176, 132, 70), corpo = { { 2.4, 8, 2.4, 0, 0 }, { 1.1, 0.95, 1.1, 0, -2.75 } }, luz = Vector3.new(0, 2.5, -3.8) },
+}
+local function casario()
+	table.clear(Plantio.casario)
+	local ordem: { [string]: number } = {}
+	for i, g in Continente.List do
+		ordem[g.id] = i
+	end
+	for _, c in CASARIO do
+		local i = ordem[c.regiao] or 1
+		local r0 = c.base * c.k
+		local achou, nota = nil :: Vector3?, math.huge
+		for dr = -90, 330, 10 do
+			for ang = -21, 21, 1.5 do
+				local a = math.rad(22.5 + (i - 1) * 45 + ang)
+				local r = c.raio + dr
+				local x, z = math.cos(a) * r, math.sin(a) * r
+				if free(x, z, r0 + 3, 0.34) then
+					local via = Continente.road(x, z)
+					local v = math.abs(via - r0 - 15) * 1.2 + math.abs(dr) * 0.3 + slope(x, z, r0) * 160 + (if ang * c.lado > 0 then 0 else 14)
+					if v < nota then
+						achou, nota = Vector3.new(x, 0, z), v
+					end
+				end
+			end
+		end
+		if not achou then
+			warn(`[Plantio] sem lugar para a casa {c.key}`)
+			continue
+		end
+		local melhor: Vector3 = achou
+		-- a frente olha para a estrada mais perto
+		local menor: number, olha: Vector3 = math.huge, Vector3.new(0, 0, 1)
+		for k = 0, 35 do
+			local b = k / 36 * 6.283
+			local via = Continente.road(melhor.X + math.cos(b) * r0, melhor.Z + math.sin(b) * r0)
+			if via < menor then
+				menor, olha = via, Vector3.new(math.cos(b), 0, math.sin(b))
+			end
+		end
+		-- o terreiro nasce na altura da frente; a base de terra batida cobre o desnível de trás
+		local alto: number, baixo: number = -math.huge, math.huge
+		for k = 0, 11 do
+			local b = k / 12 * 6.283
+			local y = ground(melhor.X + math.cos(b) * r0 * 0.9, melhor.Z + math.sin(b) * r0 * 0.9).Y
+			alto = math.max(alto, y)
+			baixo = math.min(baixo, y)
+		end
+		local y = baixo + (alto - baixo) * 0.62 + 0.3
+		local cf = CFrame.lookAlong(Vector3.new(melhor.X, y, melhor.Z), olha :: Vector3)
+		local m = Kit.model(folder(c.regiao), "Casa_" .. c.key)
+		m:SetAttribute("Dono", c.dono)
+		local fundo = y - baixo + 3
+		Kit.cyl(m, fundo, r0 * 2 + 3, cf * CFrame.new(0, -fundo / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), c.chao, M.SmoothPlastic, { Name = "Terreiro" })
+		Kit.cyl(m, fundo + 1, r0 * 2 + 5, cf * CFrame.new(0, -fundo / 2 - 0.9, 0) * CFrame.Angles(0, 0, math.rad(90)), c.chao:Lerp(C.Ink, 0.25), M.SmoothPlastic, { Name = "Beirada" })
+		Peca.poe(m, c.key, cf, c.k, "Casa").CanQuery = true
+		for _, b in c.corpo do
+			Peca.corpo(m, Vector3.new(b[1] * 2, b[2], b[3] * 2) * c.k, cf * CFrame.new(b[4] * c.k, b[2] * c.k / 2, b[5] * c.k))
+		end
+		local lume = Kit.part(m, Vector3.new(0.4, 0.4, 0.4), cf * CFrame.new(c.luz * c.k), C.Egg, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false, Name = "Lume" })
+		local l = Instance.new("PointLight")
+		l.Color = Color3.fromRGB(255, 200, 120)
+		l.Range = 34
+		l.Brightness = 1.5
+		l.Parent = lume
+		lume:SetAttribute("Noite", true)
+		table.insert(Plantio.casario, { id = c.key, frame = cf, model = m, porta = (cf * CFrame.new(c.luz.X * c.k, 3, c.luz.Z * c.k)).Position })
+		take(melhor.X, melhor.Z, r0 + 5)
+	end
+end
+
 function Plantio.build()
 	local old = Workspace:FindFirstChild("Plantio")
 	if old then
@@ -765,7 +996,7 @@ function Plantio.build()
 			take(caixa.Position.X, caixa.Position.Z, 9)
 		end
 	end
-	for name, step in { gates :: any, doors, bridge, landmarks, villagers } do -- nesta ordem
+	for name, step in { gates :: any, doors, bridge, landmarks, villagers, casario } do -- nesta ordem
 		local ok, err = pcall(step)
 		if not ok then
 			warn(`[Plantio] "{name}" falhou: {err}`)
@@ -774,6 +1005,10 @@ function Plantio.build()
 	Workspace:SetAttribute("Pico", Plantio.peak) -- o clima do cliente acerta o raio no mesmo lugar
 	eggSpots()
 	cornfield()
+	task.wait()
+	Plantio.tapas = tapaVista()
+	task.wait()
+	Plantio.arvores = arvoredo()
 	task.wait()
 	scatter()
 end

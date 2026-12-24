@@ -36,6 +36,8 @@ local function ground(info: Info, x: number, z: number): Vector3
 	return if hit then hit.Position else (info.frame * CFrame.new(x, Relevo.height(info.ilha.id, x, z), z)).Position
 end
 
+-- árvore no coração da região: só o tronco segura a pessoa, e o tamanho acompanha o resto do mapa
+local TRONCO: { [string]: { number } } = { bananeira = { 0.55, 5 }, acaizeiro = { 0.6, 5 }, iperoxo = { 0.42, 4 }, ipeamarelo = { 0.42, 4 }, araucaria = { 0.52, 6 }, loureiro = { 0.42, 3.4 }, mangueira = { 0.75, 3.2 } }
 type Put = { yaw: number?, dy: number?, solid: boolean?, soco: boolean?, bob: string?, flat: boolean?, y: number? }
 local function put(info: Info, key: string, x: number, z: number, k: number, o: Put?): BasePart?
 	local opt: Put = o or {}
@@ -43,23 +45,32 @@ local function put(info: Info, key: string, x: number, z: number, k: number, o: 
 	if not mp or not cf then
 		return nil
 	end
+	local tronco = TRONCO[key]
+	if tronco then
+		k *= 1.5
+	end
 	local g = ground(info, x, z)
 	local y = if opt.y then info.ilha.y + (opt.y :: number) else g.Y + (opt.dy or -0.15 * k)
 	local base = CFrame.new(g.X, y, g.Z) * info.frame.Rotation * CFrame.Angles(0, math.rad(opt.yaw or 0), 0)
 	mp.Size *= k
 	mp.CFrame = base * CFrame.new(cf.Position * k) * cf.Rotation
-	mp.CanCollide = opt.solid ~= false
+	mp.CanCollide = opt.solid ~= false and tronco == nil
 	mp.CanQuery = true
 	mp.CastShadow = true
 	mp.Name = key
 	mp.Parent = info.model
-	table.insert(info.used, { x, z, math.max(mp.Size.X, mp.Size.Z) * 0.45 })
+	table.insert(info.used, { x, z, if tronco then tronco[1] * k + 2 else math.max(mp.Size.X, mp.Size.Z) * 0.45 })
+	if tronco then
+		mp:SetAttribute("Arvore", true)
+		local pole = Kit.cyl(info.model, tronco[2] * k, tronco[1] * 2 * k, base * CFrame.new(0, tronco[2] * k / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), C.Ink, M.SmoothPlastic, { Transparency = 1, CastShadow = false, Name = "Tronco" })
+		pole.CanTouch = false
+	end
 	if opt.bob then
 		mp:SetAttribute("Bob", opt.bob) -- o cliente balança (Mundo)
 	end
 	if opt.soco or Mexe.Coisas[key] then
 		mp:SetAttribute("Soco", true)
-		table.insert(Arquipelago.props, { at = g + Vector3.new(0, 3, 0), r = math.max(mp.Size.X, mp.Size.Z) / 2, model = mp, ready = 0 })
+		table.insert(Arquipelago.props, { at = g + Vector3.new(0, 3, 0), r = if tronco then tronco[1] * k else math.max(mp.Size.X, mp.Size.Z) / 2, model = mp, ready = 0, tree = tronco ~= nil })
 	end
 	return mp
 end

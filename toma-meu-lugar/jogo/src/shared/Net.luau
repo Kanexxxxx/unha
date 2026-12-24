@@ -27,7 +27,7 @@ export type RemoteName =
 	| "Bicho" -- C→S: enfeitar (id do Treco ou "" = você, campo, valor)
 	| "Pombo" -- C→S: mandar para casa o que está nas mãos
 	| "Usar" -- C→S: usar um achado da cesta (id) ou ("compra", produto, id)
-	| "Top" -- S→C: rankings (Brasil, mundo, região)
+	| "Top" -- S→C: rankings (quadros que mudaram, notícia) | C→S: pede todos
 	| "Bau" -- S→C: canastra do porão
 	| "FairBack" -- S→C: o que deu (tipo, dados)
 	| "Warp" -- S→C: a porta deixou passar? (sim/não, região)

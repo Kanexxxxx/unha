@@ -56,6 +56,7 @@ export type Item = {
 	since: number, -- quando entrou no estado atual (os.clock)
 	hot: number, -- disputa: até quando este ovo raro está "quente" (os.clock)
 	first: Player?, -- quem achou primeiro
+	tomaram: { [Player]: boolean }?, -- quem já interceptou este ovo (dois amigos não ficam passando ele de mão em mão)
 	chased: boolean, -- alguém chegou perto enquanto estava quente
 }
 
@@ -70,8 +71,8 @@ type NestState = {
 
 local Nests = {}
 
-Nests.Intercepted = Util.signal() :: Util.Signal<Player, Player> -- quem tomou, de quem
-Nests.Hatched = Util.signal() :: Util.Signal<Player, string, string> -- dono, id do Treco, raridade
+Nests.Intercepted = Util.signal() :: Util.Signal<Player, Player, string> -- quem tomou, de quem, id do ovo
+Nests.Hatched = Util.signal() :: Util.Signal<Player, string, string, string> -- dono, id do Treco, raridade, id do ovo
 
 local items: { [Model]: Item } = {}
 local carrying: { [Model]: Item } = {} -- quem carrega → o que carrega
@@ -437,7 +438,7 @@ local function hatch(item: Item)
 		fxAll("hatch", { egg = egg.id, at = pos, nest = i, slot = slot, id = def.id, rarity = def.rarity, userId = owner.UserId, first = first })
 	end
 	syncProfile(owner)
-	Nests.Hatched:Fire(owner, def.id, def.rarity)
+	Nests.Hatched:Fire(owner, def.id, def.rarity, egg.id)
 end
 
 ------------------------------------------------------------------ Chocadeira
@@ -538,11 +539,16 @@ local function contest(player: Player, char: Model, item: Item)
 	local order = Config.RarityOrder[item.rarity] - 2
 	local first = item.first
 	if first and first ~= player and item.hot > now() then
-		-- interceptou: a caça recomeça na mão de outra pessoa
-		Economy.addCoins(player, D.Steal * order, "Interceptou!", item.core.Position)
-		Economy.addForce(player, 15 * order)
-		PlayerData.bump(player, "intercepts")
-		Nests.Intercepted:Fire(player, first)
+		-- interceptou: a caça recomeça na mão de outra pessoa. Cada ovo paga uma vez só para cada um
+		local tomaram = item.tomaram or {}
+		item.tomaram = tomaram
+		if not tomaram[player] then
+			tomaram[player] = true
+			Economy.addCoins(player, D.Steal * order, "Interceptou!", item.core.Position)
+			Economy.addForce(player, 15 * order)
+			PlayerData.bump(player, "intercepts")
+			Nests.Intercepted:Fire(player, first, item.id)
+		end
 		fxAll("intercept", { userId = player.UserId, name = player.DisplayName, from = first.UserId, fromName = first.DisplayName, rarity = item.rarity, id = item.id, at = item.core.Position })
 	else
 		fxAll("hunt", { userId = player.UserId, name = player.DisplayName, rarity = item.rarity, id = item.id, seconds = D.Seconds, at = item.core.Position })

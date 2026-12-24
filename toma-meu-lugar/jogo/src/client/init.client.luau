@@ -49,6 +49,7 @@ local ORDER = {
 	"Mexe",
 	"Usos",
 	"Cesta",
+	"Ranking",
 	"Moradores",
 	"Balanco",
 	"Mapa",

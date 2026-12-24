@@ -11,6 +11,8 @@ export type SlotSave = {
 export type MissionSave = { id: string, progress: number, goal: number, reward: number, force: number }
 
 -- Progresso salvo de cada jogador. Só tipos que viram JSON.
+-- fama feita em cada lugar nesta semana; `velha` é a semana que acabou e ainda não teve o prêmio conferido
+export type Semana = { n: number, pontos: { [string]: number }, velhaN: number, velha: { [string]: number } }
 export type Profile = {
 	version: number,
 	coins: number,
@@ -23,6 +25,7 @@ export type Profile = {
 	owned: { [string]: boolean }, -- luvas e tênis comprados
 	album: { [string]: number }, -- Trecos já chocados (quantas vezes)
 	paginas: { [string]: boolean }, -- páginas do álbum já completadas
+	semana: Semana,
 	missions: { MissionSave },
 	stats: { [string]: number },
 	dailyStreak: number,
@@ -64,6 +67,7 @@ export type ProfileView = {
 	owned: { [string]: boolean },
 	album: { [string]: number },
 	paginas: { [string]: boolean },
+	semana: Semana,
 	missions: { MissionSave },
 	stats: { [string]: number },
 	dailyStreak: number,

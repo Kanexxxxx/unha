@@ -6,16 +6,12 @@
 local Workspace = game:GetService("Workspace")
 
 local Kit = require(script.Parent.Kit)
+local Pontos = require(script.Parent.PomarPontos)
 local TrecoModels = require(script.Parent.TrecoModels)
 
 local Pendura = {}
 
 -- onde cada coisa prende na copa (medido na malha da árvore, tamanho 1)
-local MANGA: { Vector3 } = {
-	Vector3.new(2.42, 4.87, 0.43), Vector3.new(1.36, 4.54, 1.45), Vector3.new(0.62, 4.55, 2.23),
-	Vector3.new(-0.88, 4.78, 1.9), Vector3.new(-2.22, 4.59, 1.15), Vector3.new(-2.39, 4.34, -0.39),
-	Vector3.new(-2.28, 4.45, -1.56), Vector3.new(-0.28, 4.88, -2.29), Vector3.new(1.4, 4.96, -2.56),
-}
 local CIPO: { Vector3 } = {
 	Vector3.new(2.25, 7.1, 0.82), Vector3.new(-0.82, 7.9, 2.25), Vector3.new(-2.18, 8.5, 1.01), Vector3.new(-2.82, 7.6, -1.03),
 	Vector3.new(-1.27, 7.3, -2.72), Vector3.new(0.82, 7.4, -2.25), Vector3.new(2.72, 7.6, -1.27),
@@ -115,10 +111,13 @@ end
 
 -- veste uma árvore recém-plantada; base = pé da árvore, k = tamanho dela
 function Pendura.dress(key: string, parent: Instance, base: CFrame, k: number, luck: number, ground: (number, number) -> Vector3)
-	if key == "mangueira" then
-		for i, p in MANGA do
-			hang(parent, "manga", base * CFrame.new(p * k) * CFrame.Angles(0, i * 2.4, 0), k * (0.62 + (i % 3) * 0.07), "fruta")
+	local pomar = Pontos[key]
+	if pomar then
+		for i, p in pomar.pontos do
+			hang(parent, "solta_" .. pomar.fruta, base * CFrame.new(p * k) * CFrame.Angles(0, i * 2.4, 0), k * (0.92 + (i % 3) * 0.12), "fruta")
 		end
+	end
+	if key == "mangueira" then
 		-- balanço só onde o pneu passa livre: mede o chão embaixo e nas duas pontas do vaivém
 		local clear = luck < 0.8
 		for _, z in { 0, -1.7, 1.7 } do
