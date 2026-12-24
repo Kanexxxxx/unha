@@ -57,6 +57,7 @@ export type Item = {
 	hot: number, -- disputa: até quando este ovo raro está "quente" (os.clock)
 	first: Player?, -- quem achou primeiro
 	tomaram: { [Player]: boolean }?, -- quem já interceptou este ovo (dois amigos não ficam passando ele de mão em mão)
+	nasceu: number?, -- até quando o recém-nascido não pode ser levado
 	chased: boolean, -- alguém chegou perto enquanto estava quente
 }
 
@@ -435,6 +436,12 @@ local function hatch(item: Item)
 		if Config.RarityOrder[def.rarity] >= Config.RarityOrder["epico"] then
 			Economy.progress(owner, "rare")
 		end
+		-- enquanto assiste ao nascimento ninguém bate no dono, e o recém-nascido não pode ser levado
+		local cena = now() + Config.Nascer.Cena[Config.RarityOrder[def.rarity] or 1]
+		t.nasceu = cena
+		if owner.Character and not carrying[owner.Character] then
+			owner:SetAttribute("CenaAte", cena)
+		end
 		fxAll("hatch", { egg = egg.id, at = pos, nest = i, slot = slot, id = def.id, rarity = def.rarity, userId = owner.UserId, first = first })
 	end
 	syncProfile(owner)
@@ -525,6 +532,9 @@ local function canTakeFrom(player: Player, item: Item): (boolean, string?)
 		if st.lockedUntil > now() then
 			return false, "Ninho trancado! Espere o cadeado abrir."
 		end
+		if item.nasceu and item.nasceu > now() then
+			return false, "Acabou de nascer. Espere ele abrir os olhos."
+		end
 		return true, nil
 	end
 	return false, nil
@@ -575,6 +585,7 @@ local function pick(player: Player)
 	if char:GetAttribute("Ragdolled") then
 		return
 	end
+	player:SetAttribute("CenaAte", nil) -- está jogando: acabou a proteção de quem assiste
 	local p = PlayerData.get(player)
 	local full = carrying[char] ~= nil
 	local sack = sacks[player] or {}

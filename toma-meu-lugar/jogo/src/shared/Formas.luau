@@ -27,6 +27,9 @@ local T: { [string]: string } = {
 	geada1 = "rbxassetid://101717013513274",
 	geada2 = "rbxassetid://121646644654600",
 	halo = "rbxassetid://94989284909506",
+	-- nascimento
+	furo = "rbxassetid://103511108895310",
+	luzmole = "rbxassetid://137842065474480",
 }
 local Formas = {}
 Formas.list = T

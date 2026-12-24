@@ -15,6 +15,5 @@ for i, q in { { "coxinha", "comum", true, 2.6 }, { "galinha", "raro", true, 2.6 
 	out["ns_" .. i] = guiRoot(sg)
 	c.root:Destroy()
 end
-N._note("coxinha", "comum") task.wait(0.8)
 out.ns_7 = guiRoot(sg)
 return game:GetService("HttpService"):JSONEncode(out)

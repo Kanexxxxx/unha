@@ -1,12 +1,13 @@
 --!strict
--- O momento em que um Treco nasce.
---   comum ou raro que já tem   um bilhetinho no canto, com um pedaço do cenário dele, sem tampar o jogo
---   novidade ou épico          o cenário DELE (shared/Cenarios) abre como livro de dobradura, ele pula no meio e
---                              cai o documento SÓ DELE (Lib/Documento)
---   lendário/mítico            filme: escuro, três batidas de coração que mostram a silhueta cada vez mais perto (a luz
---                              vai mudando de cor e engana), silêncio, estouro, a cena abre do jeito dele (Lib/Abertura),
---                              a câmera recua e só então vem o documento
--- A cena inteira é uma função do tempo (Cena.draw), então dá para fotografar qualquer instante.
+-- O momento em que um Treco nasce. TODO nascimento tem cena inteira, e nenhum toque corta nem adianta.
+--   comum, raro, épico   o cenário DELE (shared/Cenarios) chega, o ovo dele apronta do jeito dele (Lib/Parto), racha,
+--                        PARA, abre; ele entra e só então cai o documento SÓ DELE (Lib/Documento)
+--   lendário e mítico    filme: o ovo se mexe no breu e a luz apaga; três batidas de coração mostram a silhueta cada vez
+--                        mais perto (a luz muda de cor e engana), silêncio, estouro, a cena abre do jeito dele
+--                        (Lib/Abertura), a câmera recua e vem o documento
+-- Quem já tem o bicho vê a mesma cena com menos tempo de leitura. Com fila grande ela aperta mais um pouco.
+-- Se a pessoa está carregando um ovo, brigando na bacia ou com uma janela aberta, a cena espera por ela.
+-- A cena é uma função do tempo (Cena.draw), então dá para fotografar qualquer instante.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,17 +23,22 @@ local Suspenses = require(ReplicatedStorage.Shared.Suspenses)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Abertura = require(script.Parent.Parent.Lib.Abertura)
 local Documento = require(script.Parent.Parent.Lib.Documento)
+local Palco = require(script.Parent.Parent.Lib.Palco)
+local Parto = require(script.Parent.Parent.Lib.Parto)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Vitrine = require(script.Parent.Parent.Lib.Vitrine)
 local Audio = require(script.Parent.Audio)
 local Music = require(script.Parent.Music)
+local State = require(script.Parent.State)
 
 local C = Config.Colors
 local Nascimento = {}
 
 local TEMPO: { [string]: string } = { limpo = "de céu limpo", vento = "no meio da ventania", chuva = "debaixo de chuva", tempestade = "no meio do temporal" }
 local RISE = { 6, 9, 9, 22, 26 } -- desenhos dele que sobem
-local STAY = { 3.4, 3.8, 4.4, 7.2, 8 } -- quanto a cena dura depois do estouro
+-- quanto a cena dura depois do estouro: novidade, repetido, repetido com fila grande
+local STAY = { { 6, 6.4, 7.2, 9.6, 10.6 }, { 4.3, 4.6, 5.8, 8.6, 9.8 }, { 3.5, 3.7, 4.9, 8.6, 9.8 } }
+local CARTA = { 1.35, 1.5, 1.95, 2.35, 2.35 } -- do estouro até o documento: primeiro se olha para ele
 local CORPO = 262 -- lado do bicho
 local FOLGAS = { 1.6, 1.6, 1.6, 2.3, 2.3 } -- a vitrine é maior que ele: a aura que transborda precisa de espaço
 local ABRE = 1.15 -- quanto leva a abertura da cena dos superiores
@@ -46,11 +52,11 @@ local BATIDAS: { [number]: { Batida } } = {
 	-- no mítico a terceira diz "lendário" e para. Silêncio. Aí o coração dispara
 	[5] = { { t = 0.9, cor = "raro" }, { t = 1.85, cor = "epico" }, { t = 2.8, cor = "lendario" }, { t = 4.05, cor = "mitico" }, { t = 4.36, cor = "mitico" }, { t = 4.6, cor = "mitico" }, { t = 4.78, cor = "mitico" } },
 }
-local ESTOURO = { 0.42, 0.42, 0.42, 3.75, 5.2 }
+local ESTOURO = { 0, 0, 0, 3.75, 5.2 } -- depois que a luz do ovo apaga (superiores)
+local ALTO = 172 -- altura do ovo
 
-export type Cena = { draw: (t: number) -> (), burst: number, total: number, root: Frame, carta: number, batidas: { number }, abre: string?, engole: number }
+export type Cena = { draw: (t: number) -> (), burst: number, total: number, root: Frame, carta: number, batidas: { number }, abre: string?, engole: number, sons: { Parto.Som } }
 
-local screen: Ui.Screen -- bilhetes, dentro da área segura
 local tela: Ui.Screen -- a cena, de borda a borda do celular
 
 local function clamp01(x: number): number
@@ -79,7 +85,7 @@ local function quadro(parent: Instance, img: string, z: number): ImageLabel
 	return Ui.new("ImageLabel", { BackgroundTransparency = 1, BorderSizePixel = 0, Image = img, ScaleType = Enum.ScaleType.Stretch, ZIndex = z, Parent = parent })
 end
 
-function Nascimento.build(parent: Frame, id: string, rarity: string, first: boolean): Cena?
+function Nascimento.build(parent: Frame, id: string, rarity: string, first: boolean, ovoId: string?, curto: boolean?): Cena?
 	local def = Trecos.get(id)
 	local cen = Cenarios.get(id)
 	if not def or not cen then
@@ -93,9 +99,12 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 	local c1 = if traje then traje.cor else rc
 	local c2 = if traje then traje.cor2 else BRANCO
 	local tex = Formas.get(if traje then traje.forma else "estrela")
-	local burst = ESTOURO[rank]
-	local carta = burst + (if superior then 2.35 else 0.35)
-	local total = burst + STAY[rank]
+	local plano = Parto.plano(id, rank, curto)
+	local PRO = if superior then plano.abre else 0 -- o ovo no breu, antes do filme
+	local burst = if superior then ESTOURO[rank] else plano.abre
+	local carta = burst + CARTA[rank]
+	local total = burst + STAY[if first then 1 elseif curto then 3 else 2][rank]
+	local lado = plano.lado
 	local batidas = BATIDAS[rank] or {}
 	local susp = if superior then Suspenses.get(id) else nil
 
@@ -104,8 +113,15 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 	local breu: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 80, 1, 80), BackgroundColor3 = BREU, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1, Parent = root })
 	local fundo = quadro(root, cen.fundo, 2)
 	local frente = quadro(root, cen.frente, 9)
+	if lado > 0 then -- espelhado: ele nasce à direita e o documento cai à esquerda
+		for _, l in { fundo, frente } do
+			l.ImageRectSize = Vector2.new(-Cenarios.W, Cenarios.H)
+			l.ImageRectOffset = Vector2.new(Cenarios.W, 0)
+		end
+	end
 	local halo = shape(root, Formas.get("halo"), rc, 3)
 	local renda: ImageLabel? = if rank >= 5 then shape(root, Auras.RENDA, c1, 4) else nil
+	local mole = shape(root, Formas.get("luzmole"), c1, 3)
 	local rise: { ImageLabel } = {}
 	for i = 1, RISE[rank] do
 		rise[i] = shape(root, tex, if i % 3 == 0 then c2 else c1, if i % 4 == 0 then 8 else 5)
@@ -117,6 +133,7 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		return nil
 	end
 	local vp = vivo.vp
+	local ovo = Parto.ovo(root, ovoId or rarity, rarity, c1, 6)
 	-- do meio da vitrine até a sola do pé, em fração do lado dela
 	local pe = math.clamp(vivo.altura / 2 / (vivo.dist * math.tan(math.rad(15))) * 0.48 + 0.032 / FOLGA, 0.06, 0.4)
 
@@ -172,41 +189,127 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		if W < 100 then
 			W, H = 1040, 480
 		end
-		local px = W / 2 - 160 + 160 * meio
+		local px = W / 2 + lado * 160 * (1 - meio)
 		local py = H * 0.48 + 98 + 34 * meio
 		local E, P = 16, Cenarios.PE
-		local k = math.max((W / 2 - 160 + E) / P.X, (W / 2 + 160 + E) / (Cenarios.W - P.X), (H * 0.48 + 98 + E) / P.Y, (H * 0.52 - 98 + E) / (Cenarios.H - P.Y))
-		k = math.max(k * z, (px + E) / P.X, (H - py + E) / (Cenarios.H - P.Y))
+		local esq = if lado > 0 then Cenarios.W - P.X else P.X -- pintura que existe à esquerda do pé
+		local function cobre(x: number): number
+			return math.max((x + E) / esq, (W - x + E) / (Cenarios.W - esq))
+		end
+		local k = math.max(cobre(W / 2 + lado * 160), (H * 0.48 + 98 + E) / P.Y, (H * 0.52 - 98 + E) / (Cenarios.H - P.Y))
+		k = math.max(k * z, cobre(px), (H - py + E) / (Cenarios.H - P.Y))
 		return px, py, k, W, H
 	end
 	local function encaixa(l: ImageLabel, px: number, py: number, k: number)
-		l.Position = UDim2.fromOffset(px - Cenarios.PE.X * k, py - Cenarios.PE.Y * k)
+		l.Position = UDim2.fromOffset(px - (if lado > 0 then Cenarios.W - Cenarios.PE.X else Cenarios.PE.X) * k, py - Cenarios.PE.Y * k)
 		l.Size = UDim2.fromOffset(Cenarios.W * k, Cenarios.H * k)
 	end
 
-	local function draw(t: number)
+	-- superiores, antes do filme: o ovo sozinho no breu, com a luz que vaza dele. A luz apaga
+	local function prologo(t: number)
+		local px, py = camera(1.42, 1)
+		local p = plano.pose(t)
+		for _, g in { fundo, frente, vp } :: { GuiObject } do
+			g.Visible = false
+		end
+		breu.BackgroundColor3 = BREU
+		breu.BackgroundTransparency = 1 - clamp01(t / 0.3)
+		flash.BackgroundTransparency = 1
+		local vivoK = clamp01((t - 0.15) / 0.5)
+		if p.brilho == 0 and plano.jeito ~= "lamparina" then
+			p.luz = 0.62 * vivoK
+		end
+		halo.Visible = false
+		mole.Visible = true
+		mole.ImageTransparency = 1 - 0.62 * math.max(p.luz, p.brilho * 0.8) * (1 + 0.1 * math.sin(t * 5))
+		put(mole, px + p.x * ALTO, py - ALTO * 0.55, 620, 560)
+		if ovo then
+			ovo.raiz.Visible = true
+			ovo.passo(p, -1, px, py, ALTO * 1.12 * (1 + p.zoom))
+		end
+		for _, l in rise do
+			l.ImageTransparency = 1
+		end
+		for _, f in barras do
+			f.Size = UDim2.new(1, 0, 0, 34 * clamp01(t / 0.4))
+		end
+		for _, g in { fala, nome, faixa, abertura } :: { GuiObject } do
+			g.Visible = false
+		end
+		if renda then
+			renda.ImageTransparency = 1
+		end
+		if paper then
+			paper.frame.Visible = false
+		end
+		if p.sombra > 0 then
+			vp.Visible = true
+			Vitrine.passo(vivo, t, 0)
+			vp.ImageColor3 = Color3.new(0, 0, 0)
+			vp.ImageTransparency = 0.3
+			local q = ALTO * 0.62 * FOLGA
+			put(vp, px + (p.x + p.chuta * 0.05) * ALTO, py - ALTO * 0.52, q, q, p.rot + p.chuta * 12)
+		end
+	end
+
+	local function draw(quando: number)
+		if quando < PRO then
+			prologo(quando)
+			return
+		end
+		local t = quando - PRO
+		vp.Visible = true
+		mole.Visible = false
 		local b = t - burst
 		local sai = clamp01((t - (total - 0.4)) / 0.4)
 		local cai = sai * sai
 		local noEscuro = superior and b < 0
+		local noOvo = not superior and b < 0
+		local pose = if noOvo then plano.pose(t) else nil
 		-- a câmera segura de perto e recua quando o documento vem
-		local perto = if superior then 1 - suave((t - (carta - 0.5)) / 0.7) else 0
-		local px, py, k, _, H = camera(1 + 0.42 * perto, perto)
-		-- tremida do estouro (só dos superiores), some em meio segundo
-		if superior and b >= 0 and b < 0.7 then
-			local a = 15 * (1 - b / 0.7) ^ 2
+		local perto = 1 - suave((t - (carta - 0.5)) / 0.7)
+		local z = if superior then 0.42 else 0.2 + rank * 0.05 + (if pose then pose.zoom else 0.12 * math.exp(-math.max(0, b) * 3))
+		local px, py, k, W, H = camera(1 + z * perto, perto)
+		-- tremida do estouro, some em meio segundo
+		if b >= 0 and b < 0.7 then
+			local a = ({ 4, 5, 8, 15, 15 })[rank] * (1 - b / 0.7) ^ 2
 			px += math.sin(t * 97) * a
 			py += math.cos(t * 83) * a
 		end
 		local balanco = math.sin(t * 0.55) * 7
-		-- livro de dobradura: o fundo desce, a frente sobe; na saída fecha
-		local arma = if superior then 1 else outBack(t / 0.42)
-		local veio = if superior then 1 else outBack((t - 0.12) / 0.42)
-		encaixa(fundo, px + balanco, py - (1 - arma) * (H + 60) - cai * (H + 80), k)
-		encaixa(frente, px - balanco * 1.5, py + (1 - veio) * H * 0.8 + cai * H, k * (1.035 + 0.05 * perto))
+		-- como o cenário chega e vai embora: livro de dobradura, painel que corre no trilho, ou mergulho no escuro
+		local f1, f2, zoomIn, some = Vector2.zero, Vector2.zero, 1, 0
+		if not superior or cai > 0 then
+			local arma = if superior then 1 else outBack(t / 0.42)
+			local veio = if superior then 1 else outBack((t - 0.12) / 0.42)
+			if plano.palco == "trilho" then
+				f1 = Vector2.new(-lado * ((1 - arma) + cai) * (W + 90), 0)
+				f2 = Vector2.new(lado * ((1 - veio) + cai * 1.2) * (W + 160), 0)
+			elseif plano.palco == "mergulho" then
+				local e = if superior then 1 else suave(t / 0.55)
+				zoomIn = 1 + 0.55 * (1 - e) + 0.35 * cai
+				some = math.max(1 - e, sai)
+			else
+				f1 = Vector2.new(0, -(1 - arma) * (H + 60) - cai * (H + 80))
+				f2 = Vector2.new(0, (1 - veio) * H * 0.8 + cai * H)
+			end
+		end
+		encaixa(fundo, px + balanco + f1.X, py + f1.Y, k * zoomIn)
+		encaixa(frente, px - balanco * 1.5 + f2.X, py + f2.Y, k * zoomIn * (1.035 + 0.05 * perto))
 		fundo.Visible = not noEscuro
 		frente.Visible = not noEscuro
-		breu.BackgroundTransparency = if superior then (if b < 0 then 1 - clamp01(t / 0.35) else 1) else 1 - 0.72 * clamp01(t / 0.25) * (1 - sai)
+		-- a luz do lugar: baixa enquanto é só ovo, cai na pausa, acende quando abre
+		local claro = if pose then pose.luz elseif superior then 1 else 1 - 0.6 * math.exp(-b * 9)
+		local tinta = Color3.new(claro, claro, claro * (0.92 + 0.08 * claro) + (1 - claro) * 0.06)
+		fundo.ImageColor3, frente.ImageColor3 = tinta, tinta
+		fundo.ImageTransparency, frente.ImageTransparency = some, some
+		breu.BackgroundTransparency = if superior then (if b < 0 then 0 else 1) else 1 - (if plano.palco == "mergulho" then 1 else 0.72) * clamp01(t / 0.25) * (1 - sai)
+		if ovo then
+			ovo.raiz.Visible = noOvo or (b >= 0 and b < 1.5)
+			if ovo.raiz.Visible then
+				ovo.passo(pose or plano.pose(plano.abre), b, px, py, ALTO * (1 + 0.3 * perto) * (1 + (if pose then pose.zoom else 0.1)))
+			end
+		end
 
 		-- coração
 		local pulso, quem = 0, 0
@@ -230,24 +333,44 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		end
 
 		-- o bicho
-		local lado: number
-		local gx, gy = px, py
+		local tam: number
+		local gx, gy, giro = px, py, 0
 		if noEscuro then
 			-- cada batida, um passo mais perto
-			lado = CORPO * FOLGA * (1.02 + 0.2 * math.min(quem, 3) + 0.05 * math.max(0, quem - 3) + 0.05 * pulso)
+			tam = CORPO * FOLGA * (1.02 + 0.2 * math.min(quem, 3) + 0.05 * math.max(0, quem - 3) + 0.05 * pulso)
 			vp.ImageColor3 = Color3.new(0, 0, 0)
 			vp.ImageTransparency = 1 - math.min(1, pulso * 1.6)
+		elseif pose then -- ainda no ovo: no máximo o vulto dele contra a lâmpada
+			local alto = ALTO * (1 + 0.3 * perto) * (1 + pose.zoom)
+			tam = alto * 0.62 * FOLGA
+			vp.ImageColor3 = Color3.new(0, 0, 0)
+			vp.ImageTransparency = 1 - 0.7 * pose.sombra
+			gx += (pose.x + pose.chuta * 0.05) * alto
+			gy += tam * pe - alto * 0.5
+			giro = pose.rot + pose.chuta * 12
 		else
-			local up = if superior then outBack((b + 0.2) / 0.45) else outBack(b / 0.4)
-			lado = CORPO * FOLGA * (1 + 0.34 * perto) * math.max(up, 0)
-			gy -= math.abs(math.sin(b * 2.6)) * 6 - cai * H
-			if not superior then -- pula de trás do mato
-				gy += (1 - clamp01(b / 0.34)) ^ 2 * 200
+			local corpo = CORPO * FOLGA * (1 + 0.34 * perto)
+			local ent = if superior then nil else Parto.entrada(plano.entrada, b, lado)
+			if ent then
+				tam = corpo * ent.s
+				gx += ent.x * CORPO
+				gy -= ent.y * CORPO
+				giro = ent.rot
+				vp.ImageTransparency = if b < ent.chega then 1 else some
+			else
+				tam = corpo * math.max(outBack((b + 0.2) / 0.45), 0)
+				vp.ImageTransparency = some
 			end
-			vp.ImageTransparency = if b < 0 then 1 else 0
+			gy -= math.abs(math.sin(b * 2.6)) * 6
+			if plano.palco == "trilho" then
+				gx -= lado * cai * W
+			elseif plano.palco ~= "mergulho" then
+				gy += cai * H
+			end
+			giro += math.sin(b * 1.7) * 1.6
 			vp.ImageColor3 = BRANCO
 		end
-		put(vp, gx, gy - lado * pe, lado, lado, if noEscuro then 0 else math.sin(b * 1.7) * 1.6)
+		put(vp, gx, gy - tam * pe, tam, tam, giro)
 		-- a aura: no escuro só ameaça; no estouro transborda, depois assenta no tamanho da raridade
 		local forca: number
 		if noEscuro then
@@ -255,7 +378,8 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		elseif superior then
 			forca = 1 + 0.75 * (1 - suave((b - 0.5) / 1.6))
 		else
-			forca = if b < 0.05 then 0 else outBack((b - 0.05) / 0.7)
+			local chega = Parto.CHEGA[plano.entrada] or 0
+			forca = if b < chega + 0.05 then 0 else outBack((b - chega - 0.05) / 0.7)
 		end
 		Vitrine.passo(vivo, t, forca)
 
@@ -268,12 +392,12 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 			if ser and lig == 1 then
 				local cam = vivo.cam.CFrame
 				local at = cam:PointToObjectSpace((ser.core.CFrame * o.p).Position)
-				local e = lado / 2 / (math.max(0.1, -at.Z) * math.tan(math.rad(15)))
+				local e = tam / 2 / (math.max(0.1, -at.Z) * math.tan(math.rad(15)))
 				-- pisca devagar, uma vez, depois encara
 				local pisca = math.clamp(math.abs(((t * 0.9) % 1) - 0.5) * 9, 0.08, 1)
 				local lk = (cam:VectorToObjectSpace((ser.core.CFrame * o.p).LookVector)).Z
 				f.Visible = lk > 0.1
-				put(f, gx + at.X * e, gy - lado * pe - at.Y * e, o.w * 1.7 * e, o.h * 1.5 * e * pisca)
+				put(f, gx + at.X * e, gy - tam * pe - at.Y * e, o.w * 1.7 * e, o.h * 1.5 * e * pisca)
 			end
 		end
 
@@ -339,7 +463,7 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 			local wide = (96 + (i % 4) * 17 + rank * 4) * viva
 			local s = (17 + rank * 2 + (i % 4) * 5) * math.min(1, u * 6, (1 - u) * 6)
 			put(l, px + side * wide + math.sin(b * 3 + i) * 9, py - 4 - u * (220 + rank * 14) * viva, s, s, math.sin(b * 3 + i) * 24)
-			l.ImageTransparency = if b < 0.15 then 1 else math.max(clamp01(sai * 3), if rank >= 2 then clamp01((b - 1.6) / 1.2) * 0.85 else 0)
+			l.ImageTransparency = if b < 0.45 then 1 else math.max(clamp01(sai * 3), if rank >= 2 then clamp01((b - 1.6) / 1.2) * 0.85 else 0)
 		end
 		if renda then
 			local g = outBack((b - 0.3) / 0.6)
@@ -353,8 +477,8 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 			paper.frame.Visible = d > 0
 			if d > 0 then
 				local e = outBack(d / 0.4)
-				paper.frame.Position = UDim2.fromOffset(462 + cai * 620, 172 - (1 - e) * 420)
-				paper.frame.Rotation = 2 + (1 - e) * -14 + math.sin(b * 1.3) * 0.5 + cai * 30
+				paper.frame.Position = UDim2.fromOffset(310 - lado * (152 + cai * 620), 172 - (1 - e) * 420)
+				paper.frame.Rotation = -lado * (2 - (1 - e) * 14 + cai * 30) + math.sin(b * 1.3) * 0.5
 				for i, l in paper.linhas do
 					l.MaxVisibleGraphemes = math.floor(math.max(0, d - 0.45 - (i - 1) * 0.2) * 46)
 				end
@@ -372,58 +496,25 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 	draw(0)
 	local quando: { number } = {}
 	for i, q in batidas do
-		quando[i] = q.t
+		quando[i] = PRO + q.t
 	end
-	return { draw = draw, burst = burst, total = total, root = root, carta = carta, batidas = quando, abre = if superior then (if susp then susp.abre else "mare") else nil, engole = burst - 0.5 }
+	return { draw = draw, burst = PRO + burst, total = PRO + total, root = root, carta = PRO + carta, batidas = quando, sons = plano.sons, abre = if superior then (if susp then susp.abre else "mare") else nil, engole = PRO + burst - 0.5 }
 end
-
------------------------------------------------------------------- bilhetinho (o que a pessoa já tem)
-local notes = 0
-local function note(id: string, rarity: string)
-	local def = Trecos.get(id)
-	if not def then
-		return
-	end
-	notes += 1
-	local y = 128 + (notes - 1) % 3 * 58
-	local f: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 230, 0, y), Size = UDim2.fromOffset(204, 54), BackgroundColor3 = Color3.fromRGB(253, 246, 224), BorderSizePixel = 0, Rotation = 1.5, ZIndex = 5, Parent = screen.root })
-	Ui.stroke(f, C.Ink, 2)
-	-- à esquerda, uma janelinha do cenário dele com ele vivo dentro
-	local cen = Cenarios.get(id)
-	Ui.new("ImageLabel", { Size = UDim2.fromOffset(62, 54), BackgroundTransparency = 1, Image = if cen then cen.fundo else "", ImageRectOffset = Vector2.new(118, 60), ImageRectSize = Vector2.new(400, 348), ZIndex = 6, Parent = f })
-	Ui.new("Frame", { Position = UDim2.fromOffset(62, 0), Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = (Config.RarityColor :: any)[rarity] or C.Cream, BorderSizePixel = 0, ZIndex = 6, Parent = f })
-	Vitrine.viva(f, id, { props = { Size = UDim2.fromOffset(54, 54), Position = UDim2.fromOffset(4, -1), ZIndex = 7 }, folga = 1.06, aura = "" })
-	local a = Ui.label(f, { Position = UDim2.fromOffset(73, 6), Size = UDim2.new(1, -80, 0, 23), Text = def.name, Font = Ui.Display, TextSize = 16, TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
-	Ui.fit(a, 16, 10)
-	Ui.label(f, { Position = UDim2.fromOffset(73, 29), Size = UDim2.new(1, -80, 0, 18), Text = `mais um!  +{Formula.short(def.income)}/s`, Font = Ui.BodyBold, TextSize = 11, TextColor3 = C.GrassDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
-	Ui.tween(f, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(1, -14, 0, y) })
-	task.delay(2.6, function()
-		local tw = Ui.tween(f, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 230, 0, y) })
-		tw.Completed:Wait()
-		f:Destroy()
-		notes -= 1
-	end)
-end
-Nascimento._note = note
 
 ------------------------------------------------------------------ fila
-type Pedido = { id: string, rarity: string, first: boolean }
+type Pedido = { id: string, rarity: string, first: boolean, ovo: string? }
 local queue: { Pedido } = {}
 local busy = false
 
-local function play(p: Pedido)
-	local cena = Nascimento.build(tela.root, p.id, p.rarity, p.first)
+local function play(p: Pedido, curto: boolean)
+	local cena = Nascimento.build(tela.root, p.id, p.rarity, p.first, p.ovo, curto)
 	if not cena then
 		return
 	end
 	local rank = Config.RarityOrder[p.rarity] or 1
 	local superior = rank >= 4
-	local t, pula = 0, false
-	-- um toque adianta: no suspense vai direto ao estouro; depois do documento, fecha
-	local tap: TextButton = Ui.new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 40, Parent = cena.root })
-	tap.Activated:Connect(function()
-		pula = true
-	end)
+	-- segura todos os toques, de ponta a ponta. De propósito não faz nada: nenhum toque corta a cena
+	Ui.new("TextButton", { Name = "SeguraToque", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Active = true, Modal = true, ZIndex = 40, Parent = cena.root })
 	-- roteiro de som, em ordem
 	local fila: { { t: number, f: () -> () } } = {}
 	local function em(quando: number, nome: string, volume: number, tom: number?)
@@ -431,20 +522,25 @@ local function play(p: Pedido)
 			Audio.play(nome, { volume = volume, pitch = tom, vary = 0 })
 		end })
 	end
+	for _, q in cena.sons do
+		em(q.t, q.n, q.v, q.p)
+	end
+	Music.duck(cena.total)
 	if superior then
-		Music.duck(cena.total)
 		for i, q in cena.batidas do
 			em(q, "sus_batida", math.min(0.95, 0.55 + 0.13 * i), 1 + 0.03 * i)
 		end
 		em(cena.batidas[2] + 0.42, `v_{p.id}1`, 0.3, 0.8) -- ele, longe, no escuro
 		em(cena.engole, "sus_engole", 0.75)
 		em(cena.burst, "sus_impacto", 0.95)
+		em(cena.burst + 0.02, "ov_abre", 0.6)
 		em(cena.burst + 0.15, `ab_{cena.abre}`, 0.8)
 		em(cena.burst + 0.75, `v_{p.id}2`, 0.85)
 		em(cena.burst + 1.08, "sus_nome", 0.8)
 	else
-		em(0.02, "livro_abre", 0.7)
-		em(cena.burst + 0.3, `v_{p.id}2`, 0.6)
+		em(0.02, "livro_abre", 0.55)
+		em(cena.burst + 0.1, "nasce_" .. p.rarity, 0.75)
+		em(cena.burst + 0.5, `v_{p.id}2`, 0.7)
 	end
 	em(cena.carta + 0.02, "vira_papel", 0.6)
 	em(cena.carta + 1.08, "carta", 0.7)
@@ -455,17 +551,9 @@ local function play(p: Pedido)
 	table.sort(fila, function(x: { t: number, f: () -> () }, y: { t: number, f: () -> () }): boolean
 		return x.t < y.t
 	end)
-	local vez = 1
+	local vez, t = 1, 0
 	while t < cena.total do
 		t += math.min(Ui.renderStep():Wait(), 1 / 15)
-		if pula then
-			pula = false
-			local alvo = if superior and t > 0.8 and t < cena.engole then cena.engole elseif t > cena.carta + 0.9 then math.max(t, cena.total - 0.4) else t
-			while vez <= #fila and fila[vez].t < alvo - 0.01 do -- o que foi pulado não toca atrasado
-				vez += 1
-			end
-			t = alvo
-		end
 		while vez <= #fila and fila[vez].t <= t do
 			fila[vez].f()
 			vez += 1
@@ -475,28 +563,53 @@ local function play(p: Pedido)
 	cena.root:Destroy()
 end
 
-function Nascimento.show(id: string, rarity: string, first: boolean)
-	if not first and (Config.RarityOrder[rarity] or 1) <= 2 then
-		note(id, rarity)
-		return
-	end
-	table.insert(queue, { id = id, rarity = rarity, first = first })
+-- a cena não pode atropelar quem está no meio de outra coisa: correndo com ovo na mão, na briga da bacia, numa janela
+function Nascimento.livre(): boolean
+	return State.carrying() == nil and not Ui.anyModalOpen() and not Palco.ocupado() and not State.fighting()
+end
+function Nascimento.esperando(): number
+	return #queue
+end
+
+function Nascimento.show(id: string, rarity: string, first: boolean, ovoId: string?)
+	table.insert(queue, { id = id, rarity = rarity, first = first, ovo = ovoId })
 	if busy then
 		return
 	end
 	busy = true
 	while #queue > 0 do
+		while not Nascimento.livre() do
+			task.wait(0.15)
+		end
+		local muitos = #queue >= 3
+		-- com fila, os mais raros por último: a emoção sobe
+		if muitos then
+			local ordem: { [Pedido]: number } = {}
+			for i, q in queue do
+				ordem[q] = (Config.RarityOrder[q.rarity] or 1) * 100 + i
+			end
+			table.sort(queue, function(a: Pedido, b: Pedido): boolean
+				return ordem[a] < ordem[b]
+			end)
+		end
 		local p = table.remove(queue, 1) :: Pedido
-		local ok, err = pcall(play, p)
+		Palco.entra("nascimento", { "Nascimento" })
+		local ok, err = pcall(play, p, muitos and not p.first)
 		if not ok then
 			warn(`[Nascimento] {err}`)
+			for _, ch in tela.root:GetChildren() do
+				if ch.Name == "Nascimento" then
+					ch:Destroy()
+				end
+			end
 		end
+		Palco.sai("nascimento")
+		task.wait(0.12)
 	end
 	busy = false
 end
 
 function Nascimento.init()
-	screen = Ui.screen("Bilhetes", 59)
 	tela = Ui.screen("Nascimento", 60, true)
 end
 function Nascimento.root(): Frame

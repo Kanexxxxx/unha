@@ -116,7 +116,7 @@ local function guiNode(g: Instance, origin: Vector2): any
 			local ps = {}
 			for _, d in g:GetDescendants() do
 				if d:IsA("BasePart") and d.Transparency < 0.97 and (d:GetAttribute("MeshKey") or d.Name == "Palpebra") then
-					table.insert(ps, { mk = d:GetAttribute("MeshKey") or "", c = cfArr(d.CFrame), z = { rr(d.Size.X), rr(d.Size.Y), rr(d.Size.Z) }, k = hex(d.Color), t = rr(d.Transparency), m = d.Material.Name })
+					table.insert(ps, { mk = d:GetAttribute("MeshKey") or "", c = cfArr(d.CFrame), z = { rr(d.Size.X), rr(d.Size.Y), rr(d.Size.Z) }, k = hex(d.Color), t = rr(d.Transparency), m = d.Material.Name, x = if d:IsA("MeshPart") then string.match(d.TextureID, "%d+") else nil })
 				end
 			end
 			n.v3 = { cam = cfArr(cam.CFrame), fov = cam.FieldOfView, parts = ps }
@@ -180,7 +180,10 @@ local function exportScene(roots: { Instance }): any
 				shape = "Ellipsoid"
 				size = size * sm.Scale
 			end
-			if inst.Transparency < 0.98 then
+			local dec = inst.Name == "ChaoPintado" and inst:FindFirstChildOfClass("Decal")
+			if dec then
+				table.insert(parts, { dc = string.match(dec.Texture, "%d+"), z = { rr(size.X), rr(size.Y), rr(size.Z) }, c = cfArr(inst.CFrame), k = "ffffff", m = "SmoothPlastic", t = 0, rf = 0, n = "ChaoPintado" })
+			elseif inst.Transparency < 0.98 then
 				table.insert(parts, {
 					s = shape,
 					z = { rr(size.X), rr(size.Y), rr(size.Z) },

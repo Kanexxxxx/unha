@@ -18,6 +18,9 @@ Config.Growth = {
 	TickSeconds = 1,
 }
 
+-- Nascimento: quantos segundos a cena protege o dono (ninguém bate nele) e o recém-nascido (ninguém leva), por raridade
+Config.Nascer = { Cena = { 10, 11, 14, 17, 20 } }
+
 -- Soco: voo pela diferença de Força, corpo mole por um tempo
 Config.Punch = {
 	Range = 6.2,

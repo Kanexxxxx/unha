@@ -23,7 +23,8 @@ local Fita4 = require(ReplicatedStorage.Shared.Fita4) -- o filme de nascimento
 local Fita5 = require(ReplicatedStorage.Shared.Fita5) -- usar os achados
 local Fita6 = require(ReplicatedStorage.Shared.Fita6) -- o filminho de abertura
 local Fita7 = require(ReplicatedStorage.Shared.Fita7) -- a parede de retratos
-local FITAS = { Fita, Fita2, Fita3, Fita4, Fita5, Fita6, Fita7 }
+local Fita8 = require(ReplicatedStorage.Shared.Fita8) -- o ovo antes de abrir e a roda da sorte
+local FITAS = { Fita, Fita2, Fita3, Fita4, Fita5, Fita6, Fita7, Fita8 }
 local Sounds = require(ReplicatedStorage.Shared.Sounds)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 

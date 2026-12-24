@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Cascas = require(ReplicatedStorage.Shared.Cascas)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Novos = require(ReplicatedStorage.Shared.Novos)
 local Formula = require(ReplicatedStorage.Shared.Formula)
@@ -722,11 +723,12 @@ end
 
 ------------------------------------------------------------------ chocar
 -- a casca abre ao meio: a tampa voa girando, a metade de baixo tomba, os cacos espalham
-local function shellBurst(at: Vector3, color: Color3)
+local function shellBurst(at: Vector3, color: Color3, ovo: string?)
 	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
 	if not moldes then
 		return
 	end
+	local cq = if ovo then Cascas[ovo] else nil
 	local function piece(key: string, vel: Vector3, life: number, jitter: number)
 		local src = moldes:FindFirstChild(key)
 		if not src or not src:IsA("BasePart") then
@@ -739,9 +741,10 @@ local function shellBurst(at: Vector3, color: Color3)
 		p.CanQuery = false
 		p.CanTouch = false
 		p.CollisionGroup = "Default"
-		p.Color = color:Lerp(C.Cream, 0.45)
+		local pintura = if not cq then "" elseif key == "casca_topo" then cq.topo elseif key == "casca_base" then cq.base else ""
+		p.Color = if pintura ~= "" then C.White elseif cq then cq.cor else color:Lerp(C.Cream, 0.45)
 		if p:IsA("MeshPart") then
-			p.TextureID = ""
+			p.TextureID = pintura
 		end
 		p.Material = Enum.Material.SmoothPlastic
 		p.CFrame = CFrame.new(at + (if typeof(c) == "Vector3" then c else Vector3.new(0, 1.6, 0)) + Vector3.new(rng:NextNumber(-jitter, jitter), rng:NextNumber(0, jitter), rng:NextNumber(-jitter, jitter))) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
@@ -770,6 +773,14 @@ local function onHatch(d: { [string]: any })
 	local rarity = if typeof(d.rarity) == "string" then d.rarity else "comum"
 	local color = rarityColor(rarity)
 	local rank = rarityRank(rarity)
+	-- o dono assiste à cena do nascimento na hora. O que acontece no ninho não pode contar o final antes
+	if d.userId == myId() and typeof(d.id) == "string" then
+		local agora = Nascimento.livre()
+		task.spawn(Nascimento.show, d.id, rarity, d.first == true, if typeof(d.egg) == "string" then d.egg else nil)
+		if agora then
+			return
+		end
+	end
 	Audio.at("trinca3", at, { volume = 1, pitch = 0.85 })
 	task.delay(0.08, function()
 		-- cada raridade nasce com a sua música; quanto mais rara, mais longe se ouve
@@ -783,7 +794,7 @@ local function onHatch(d: { [string]: any })
 	end
 	flash(at + Vector3.new(0, 2, 0), color, 2, 9, 0.35)
 	ring(at + Vector3.new(0, 0.3, 0), color, 2, 12, 0.5, 0.3)
-	shellBurst(at, color)
+	shellBurst(at, color, if typeof(d.egg) == "string" then d.egg else nil)
 	for i = 1, rank do -- cada raridade acima solta mais uma onda
 		task.delay(i * 0.09, ring, at + Vector3.new(0, 0.3 + i * 0.5, 0), color, 2 + i, 12 + i * 5, 0.5, 0.25)
 	end
@@ -793,11 +804,6 @@ local function onHatch(d: { [string]: any })
 	end
 	chunks(at + Vector3.new(0, 3, 0), 10 + rank * 6, CONFETTI, Vector3.new(0.35, 0.05, 0.25), 26, 2.2)
 	sparkles(at + Vector3.new(0, 2.5, 0), color, 10 + rank * 6)
-	if d.userId == myId() then
-		local id = if typeof(d.id) == "string" then d.id else ""
-		-- primeiro a pessoa vê o Treco pular da casca; o cartão vem depois
-		task.delay(1.05, Nascimento.show, id, rarity, d.first == true)
-	end
 end
 
 ------------------------------------------------------------------ alarme / cadeado

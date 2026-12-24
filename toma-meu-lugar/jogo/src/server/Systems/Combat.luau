@@ -83,6 +83,10 @@ local function findTarget(attacker: Player, root: BasePart): Target?
 		if pl ~= attacker and c and alive(c) and not c:GetAttribute("Ragdolled") then
 			local grace = c:GetAttribute("GraceUntil")
 			local r = rootOf(c)
+			local cena = pl:GetAttribute("CenaAte") -- vendo o próprio Treco nascer
+			if typeof(cena) == "number" and os.clock() < cena and not Ring.isFighter(c) then
+				continue
+			end
 			local casca = pl:GetAttribute("Abobora") -- escondido dentro da abóbora
 			if r and not (typeof(grace) == "number" and os.clock() < grace) and (Ring.isFighter(c) or not (typeof(casca) == "number" and os.clock() < casca)) then
 				consider({ kind = "player", model = c, part = r, player = pl })
@@ -126,6 +130,7 @@ local function punch(player: Player, _dir: unknown)
 		return
 	end
 	st.last = t
+	player:SetAttribute("CenaAte", nil)
 	-- quem carrega não soca (mãos ocupadas): solta antes
 	if Nests.isCarrying(char) then
 		return

@@ -41,6 +41,15 @@ function State.carrying(): string?
 	return if typeof(c) == "string" then c else nil
 end
 
+-- lutando em cima da bacia agora?
+function State.fighting(): boolean
+	if ReplicatedStorage:GetAttribute("RingPhase") ~= "fight" then
+		return false
+	end
+	local _, _, root = State.character()
+	return root ~= nil and root.Position.Y > 48 and (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(0, 0, -66)).Magnitude < 44
+end
+
 function State.nestIndex(): number
 	local p = State.profile
 	return if p then p.nestIndex else 0
