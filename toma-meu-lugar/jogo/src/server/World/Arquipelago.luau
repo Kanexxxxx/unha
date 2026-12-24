@@ -21,7 +21,7 @@ export type Info = { ilha: Ilhas.Ilha, frame: CFrame, spots: { Vector3 }, model:
 
 local Arquipelago = {}
 Arquipelago.list = {} :: { [string]: Info }
-Arquipelago.props = {} :: { { at: Vector3, r: number, model: BasePart, ready: number } } -- coisas que reagem a soco
+Arquipelago.props = {} :: { { at: Vector3, r: number, model: BasePart, ready: number, tree: boolean? } } -- coisas que reagem a soco
 
 ------------------------------------------------------------------ objetos
 local ray = RaycastParams.new()

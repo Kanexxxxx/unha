@@ -219,7 +219,7 @@ end
 
 function Audio.init()
 	sfxGroup = group("Efeitos", 0.9)
-	musicGroup = group("Musica", 0.5)
+	musicGroup = group("Musica", 0.8)
 	for i = 1, EARS do
 		local s = makeSound(sfxGroup)
 		s.Name = `ouvido{i}`

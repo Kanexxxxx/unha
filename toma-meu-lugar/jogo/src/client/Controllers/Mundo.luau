@@ -4,6 +4,7 @@
 --   folha balança, vitória-régia boia, bandeirinha tremula;
 --   objeto socado chacoalha e solta o que tem dentro.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -186,6 +187,10 @@ local bobs: { Bob } = {}
 local flags: { Flag } = {}
 local spins: { Spin } = {}
 local lamps: { Lamp } = {}
+-- manga e cipó: pêndulo com peso. Vento, soco e gente passando empurram; a manga madura cai.
+type Pendant = { part: BasePart, pivot: Vector3, rel: CFrame, len: number, kind: string, ax: number, az: number, vx: number, vz: number, fall: number, drop: Vector3, vy: number, full: Vector3 }
+local pendants: { Pendant } = {}
+local nearPend: { Pendant } = {}
 local scare: { part: BasePart, base: CFrame }? = nil
 local shakes: { [BasePart]: { base: CFrame, at: number } } = {}
 -- só quem está perto da câmera se mexe; a lista é refeita duas vezes por segundo
@@ -230,10 +235,21 @@ local function collect(d: Instance)
 	end
 	local k = d:GetAttribute("Bob")
 	local g = d:GetAttribute("Gira")
-	if typeof(k) == "string" then
+	local hung = d:GetAttribute("Pende")
+	if typeof(hung) == "string" then
+		local top = d:GetAttribute("Preso")
+		if typeof(top) ~= "Vector3" then
+			return
+		end
+		table.insert(pendants, {
+			part = d, pivot = top, rel = CFrame.new(top):ToObjectSpace(d.CFrame), len = d.Size.Y, kind = hung,
+			ax = 0, az = 0, vx = 0, vz = 0, fall = 0, drop = Vector3.zero, vy = 0, full = d.Size,
+		})
+	elseif typeof(k) == "string" then
 		local cf = d.CFrame
 		-- planta alta e fina dobra mais que moita
-		local gain = math.clamp(d.Size.Y / math.max(2, math.max(d.Size.X, d.Size.Z)), 0.5, 1.5)
+		-- árvore grande só respira: o tronco é pesado
+		local gain = if k == "copa" then 0.2 else math.clamp(d.Size.Y / math.max(2, math.max(d.Size.X, d.Size.Z)), 0.5, 1.5)
 		table.insert(bobs, { part = d, base = cf, kind = k, phase = cf.X * 0.045 + cf.Z * 0.03, foot = CFrame.new(cf.X, cf.Y - d.Size.Y / 2, cf.Z), gain = gain })
 	elseif typeof(g) == "number" then
 		table.insert(spins, { part = d, base = d.CFrame, speed = g, turn = 0 })
@@ -252,6 +268,12 @@ end
 local function refreshNear(eye: Vector3)
 	table.clear(nearBobs)
 	table.clear(nearFlags)
+	table.clear(nearPend)
+	for _, p in pendants do
+		if (p.pivot - eye).Magnitude < 110 or p.fall > 0 then
+			table.insert(nearPend, p)
+		end
+	end
 	for _, b in bobs do
 		if (b.base.Position - eye).Magnitude < 210 then
 			table.insert(nearBobs, b)
@@ -303,6 +325,88 @@ local function gustAt(late: number): number
 	local i = math.clamp(math.floor(late * 30), 0, TRAIL - 1)
 	return past[(pastAt - i - 1) % TRAIL + 1]
 end
+local floorRay = RaycastParams.new()
+floorRay.FilterType = Enum.RaycastFilterType.Exclude
+local function swingPendants(t: number, dt: number, eye: Vector3)
+	local h = math.min(dt, 1 / 30)
+	local char = Players.LocalPlayer and Players.LocalPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local me = if root and root:IsA("BasePart") then root else nil
+	for i, p in nearPend do
+		if p.fall > 0 then
+			-- caiu: quica uma vez, some e nasce outra no lugar
+			p.fall += h
+			if p.vy ~= 0 or p.fall < 0.1 then
+				p.vy -= 90 * h
+				local y = p.drop.Y + p.vy * h
+				if y <= p.vx then
+					y = p.vx
+					if p.vy < -16 then
+						Audio.at("bate_fruta", p.drop, { volume = 0.55, vary = 0.12 }, 70)
+						p.vy *= -0.32
+					else
+						p.vy = 0
+					end
+				end
+				p.drop = Vector3.new(p.drop.X + p.az * h, y, p.drop.Z + p.ax * h)
+				p.part.CFrame = CFrame.new(p.drop) * CFrame.Angles(p.fall * 3, 0, p.fall * 2)
+			elseif p.fall > 5 and p.fall < 6 then
+				p.part.Size = p.full * math.max(0.02, 6 - p.fall)
+			elseif p.fall > 22 then
+				local g = math.min(1, (p.fall - 22) / 2)
+				p.part.Size = p.full * math.max(0.02, g * (1 + 0.25 * math.sin(g * math.pi)))
+				p.part.CFrame = CFrame.new(p.pivot) * CFrame.new(p.rel.Position * g) * p.rel.Rotation
+				if g >= 1 then
+					p.part.Size = p.full
+					p.fall, p.ax, p.az, p.vx, p.vz, p.vy = 0, 0, 0, 0, 0, 0
+				end
+			end
+			continue
+		end
+		local late = math.clamp(((p.pivot - eye):Dot(windward) + 90) / 55, 0, 5.9)
+		local blow = gustAt(late) * (if p.kind == "cipo" then 5 else 7) + 1.7 * math.sin(t * 1.3 + i * 1.7)
+		if me then
+			local d = p.pivot - Vector3.new(0, p.len * 0.7, 0) - me.Position
+			if d.Magnitude < 3.4 then
+				local v = me.AssemblyLinearVelocity
+				p.vx += v.Z * h * 1.4
+				p.vz -= v.X * h * 1.4
+			end
+		end
+		local k = 42 / math.max(1.4, p.len) -- fio curto balança depressa, comprido balança devagar
+		p.vx += (windward.Z * blow - p.ax * k - p.vx * 0.9) * h
+		p.vz += (-windward.X * blow - p.az * k - p.vz * 0.9) * h
+		p.ax = math.clamp(p.ax + p.vx * h, -1.1, 1.1)
+		p.az = math.clamp(p.az + p.vz * h, -1.1, 1.1)
+		p.part.CFrame = CFrame.new(p.pivot) * CFrame.Angles(-p.ax, 0, p.az) * p.rel
+	end
+end
+
+-- soco na árvore: tudo que pende dela chacoalha e até duas mangas caem
+local function shakeTree(tree: BasePart, from: Vector3)
+	local dropped = 0
+	local reach = math.max(tree.Size.X, tree.Size.Z) * 0.62
+	floorRay.FilterDescendantsInstances = { tree }
+	for _, p in pendants do
+		local d = p.pivot - tree.Position
+		if p.fall > 0 or Vector3.new(d.X, 0, d.Z).Magnitude > reach then
+			continue
+		end
+		p.vx += (math.random() - 0.5) * 7
+		p.vz += (math.random() - 0.5) * 7
+		if p.kind == "fruta" and dropped < 2 and math.random() < 0.4 then
+			dropped += 1
+			local hit = Workspace:Raycast(p.pivot - Vector3.new(0, p.len + 0.5, 0), Vector3.new(0, -60, 0), floorRay)
+			p.fall = 0.001
+			p.drop = p.part.Position
+			p.vy = -1
+			p.vx = (if hit then hit.Position.Y else p.pivot.Y - 12) + p.full.Y * 0.3 -- altura do chão
+			p.az, p.ax = (math.random() - 0.5) * 6, (math.random() - 0.5) * 6
+		end
+	end
+	Fx.shapes(from + Vector3.new(0, tree.Size.Y * 0.35, 0), "folha", Color3.fromRGB(96, 168, 70), 14)
+end
+
 local frameNo = 0
 local function sway(t: number, eye: Vector3, dt: number?)
 	frameNo += 1
@@ -325,7 +429,7 @@ local function sway(t: number, eye: Vector3, dt: number?)
 			continue
 		end
 		local p = b.phase
-		if b.kind == "folha" then
+		if b.kind == "folha" or b.kind == "copa" then
 			local gust = 0.5 + 0.5 * math.sin(t * (0.7 + 0.5 * w) - p)
 			gust *= gust
 			local fine = math.sin(t * (2.1 + 2.4 * w) + p * 7)
@@ -344,6 +448,7 @@ local function sway(t: number, eye: Vector3, dt: number?)
 			f.part.CFrame = f.base * CFrame.new(0, 1, 0) * CFrame.Angles(0, 0, math.sin(t * (3 + 4 * w) + f.phase) * (0.2 + 0.4 * w)) * CFrame.new(0, -1, 0)
 		end
 	end
+	swingPendants(t, dt or 1 / 60, eye)
 	for _, s in spins do
 		s.turn += (dt or 1 / 60) * s.speed * (0.25 + 2.4 * w)
 		if (s.base.Position - eye).Magnitude < 420 then
@@ -378,7 +483,11 @@ local function onProp(d: { [string]: any })
 		shakes[m].at = os.clock()
 	end
 	local at = if typeof(d.at) == "Vector3" then d.at else m.Position
-	Fx.shapes(at + Vector3.new(0, 2, 0), INSIDE[m.Name] or "estrela", Color3.fromRGB(255, 214, 90), 9)
+	if m:GetAttribute("Bob") then
+		shakeTree(m, at)
+	else
+		Fx.shapes(at + Vector3.new(0, 2, 0), INSIDE[m.Name] or "estrela", Color3.fromRGB(255, 214, 90), 9)
+	end
 	-- a coisa soa do que ela é feita
 	local mat = m.Material
 	local som = OCO[m.Name]

@@ -12,13 +12,14 @@ local Continente = require(ReplicatedStorage.Shared.Continente)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
+local Pendura = require(script.Parent.Pendura)
 local TrecoModels = require(script.Parent.TrecoModels)
 
 local C = Config.Colors
 local M = Enum.Material
 local rng = Random.new(4747)
 
-export type Prop = { at: Vector3, r: number, model: BasePart, ready: number }
+export type Prop = { at: Vector3, r: number, model: BasePart, ready: number, tree: boolean? }
 export type Porta = { id: string, frame: CFrame, model: Model }
 
 local Plantio = {}
@@ -184,8 +185,12 @@ local function place(region: string, it: Item, x: number, z: number, k: number, 
 	if it.soco then
 		mp:SetAttribute("Soco", true)
 		table.insert(Plantio.props, { at = g + Vector3.new(0, 3, 0), r = math.max(mp.Size.X, mp.Size.Z) / 2, model = mp, ready = 0 })
+	elseif it.trunk then
+		-- toda árvore responde ao soco: treme, solta folha e, se tiver, deixa cair fruta
+		table.insert(Plantio.props, { at = g + Vector3.new(0, 3, 0), r = it.trunk[1] * k, model = mp, ready = 0, tree = true })
 	end
 	take(x, z, it.r * k)
+	Pendura.dress(it.key, parent, base, k, rng:NextNumber(), ground)
 	return mp
 end
 
@@ -195,7 +200,7 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 		chance = 0.32,
 		items = {
 			{ key = "bananeira", k = { 1.8, 2.7 }, w = 5, r = 1.1, trunk = { 0.5, 4.6 }, bob = "folha" },
-			{ key = "mangueira", k = { 2.1, 2.9 }, w = 2, r = 2.4, trunk = { 0.9, 4 } },
+			{ key = "mangueira", k = { 2.1, 2.9 }, w = 2, r = 2.4, trunk = { 0.9, 4 }, bob = "copa" },
 			{ key = "caixote", k = { 1.3, 1.9 }, w = 2, r = 1.3, soco = true },
 			{ key = "sacofeijao", k = { 1.2, 1.8 }, w = 1.5, r = 1.2, soco = true },
 			{ key = "frutas", k = { 1.4, 1.9 }, w = 2, r = 1.2, soft = true },
@@ -206,7 +211,7 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 	mata = {
 		chance = 0.86,
 		items = {
-			{ key = "jatobao", k = { 2.3, 3.4 }, w = 2.4, r = 3.2, trunk = { 1.35, 6 }, sink = 0.2 },
+			{ key = "jatobao", k = { 2.3, 3.4 }, w = 2.4, r = 3.2, trunk = { 1.35, 6 }, sink = 0.2, bob = "copa" },
 			{ key = "embauba", k = { 2.4, 3.6 }, w = 3, r = 1.5, trunk = { 0.36, 6 }, bob = "folha" },
 			{ key = "samambaiacu", k = { 1.8, 3.1 }, w = 5, r = 1.6, trunk = { 0.42, 2.7 }, bob = "folha" },
 			{ key = "bromelia", k = { 1.5, 2.4 }, w = 3, r = 1.2, soft = true, bob = "folha" },
@@ -223,18 +228,18 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 			{ key = "heliconia", k = { 1.6, 2.2 }, w = 4, r = 1.2, soft = true, bob = "folha" },
 			{ key = "troncocogumelo", k = { 1.6, 2.1 }, w = 1.5, r = 1.5 },
 			{ key = "sapo", k = { 1.1, 1.6 }, w = 1.5, r = 1.2, soco = true },
-			{ key = "iperoxo", k = { 2.2, 2.9 }, w = 1, r = 2, trunk = { 0.5, 4 } },
+			{ key = "iperoxo", k = { 2.2, 2.9 }, w = 1, r = 2, trunk = { 0.5, 4 }, bob = "copa" },
 		},
 	},
 	serra = {
 		chance = 0.4,
 		items = {
-			{ key = "araucaria", k = { 2.2, 3.6 }, w = 4, r = 1.7, trunk = { 0.5, 6 }, steep = 0.75, sink = 0.3 },
+			{ key = "araucaria", k = { 2.2, 3.6 }, w = 4, r = 1.7, trunk = { 0.5, 6 }, steep = 0.75, sink = 0.3, bob = "copa" },
 			{ key = "canelaema", k = { 1.6, 2.6 }, w = 4, r = 1.1, soft = true, bob = "folha", steep = 0.9 },
 			{ key = "cristalraio", k = { 1.2, 2.6 }, w = 2, r = 1.7, steep = 0.9, sink = 0.25 },
 			{ key = "pedraequilibrio", k = { 1.5, 2.8 }, w = 1.3, r = 1.6, soco = true },
 			{ key = "sempreviva", k = { 1.5, 2.2 }, w = 4, r = 0.8, soft = true, bob = "folha", steep = 1 },
-			{ key = "ipeamarelo", k = { 2, 2.7 }, w = 1, r = 2, trunk = { 0.5, 4 } },
+			{ key = "ipeamarelo", k = { 2, 2.7 }, w = 1, r = 2, trunk = { 0.5, 4 }, bob = "copa" },
 		},
 	},
 	freezer = {
@@ -278,7 +283,7 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 		items = {
 			{ key = "abobora", k = { 1.5, 2.4 }, w = 4, r = 1.5, soco = true },
 			{ key = "fardofeno", k = { 1.8, 2.3 }, w = 3, r = 1.4, soco = true },
-			{ key = "ipeamarelo", k = { 2, 2.8 }, w = 1.6, r = 2, trunk = { 0.5, 4 } },
+			{ key = "ipeamarelo", k = { 2, 2.8 }, w = 1.6, r = 2, trunk = { 0.5, 4 }, bob = "copa" },
 			{ key = "cercapau", k = { 1.7, 2 }, w = 1.4, r = 2.4 },
 			{ key = "carrodeboi", k = { 1.8, 2 }, w = 0.5, r = 2.6 },
 			{ key = "sacofeijao", k = { 1.2, 1.6 }, w = 1, r = 1.2, soco = true },
@@ -579,7 +584,7 @@ local function landmarks()
 	end
 	-- Mata: a árvore-mãe no fim da estrada, um tronco oco em cima do caminho e potes de vaga-lume
 	local jx, jz = spoke(2, 716, 0)
-	place("mata", solid("jatobao", 3.2, { trunk = { 1.35, 6 }, sink = 0.2 }), jx, jz, 5.4, math.atan2(jx, jz))
+	place("mata", solid("jatobao", 3.2, { trunk = { 1.35, 6 }, sink = 0.2, bob = "copa" }), jx, jz, 5.4, math.atan2(jx, jz))
 	-- a estrada faz curva: procura o ponto dela a 500 do centro
 	local bestV, bv = 0, 99
 	for v = -16, 16 do

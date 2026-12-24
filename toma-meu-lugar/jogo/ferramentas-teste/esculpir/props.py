@@ -159,22 +159,42 @@ def copa(S, C, R, n, cores, seed, k=.35, sq=.7):
         return np.maximum(np.maximum(g, C0[1] - R * .75 - P[:, 1]), np.where((i % 3 == 0) == par, -9, 9))
     S.paint(lambda P: leaf(P, False), cores[3]); S.paint(lambda P: leaf(P, True), cores[2])
 @reg
-def mangueira():  # mangueira velha com balanço de pneu
+def mangueira():  # mangueira velha (manga e balanço são peças soltas, para balançar)
     S = Sculpt('mangueira'); b = '8a5f40'; S.cap((0, -.3, 0), (.15, 2.9, 0), .62, b, rb=.5, k=0)
     for i in range(6): a = i * 1.05 + .3; S.cap((0, .7, 0), (np.cos(a) * 1.35, -.25, np.sin(a) * 1.35), .34, b, rb=.12, k=.25)
     for t in ((2.0, 4.6, .8), (-1.7, 4.7, 1.0), (.5, 4.9, -1.7), (-.8, 5.2, -.6)): S.cap((.15, 2.6, 0), t, .42, b, rb=.2, k=.2)
     S.cap((.6, 3.1, -.3), (2.9, 3.75, -1.5), .2, b, rb=.13, k=.15)
     S.paint(lambda P: np.maximum(np.abs(np.sin(np.arctan2(P[:, 2], P[:, 0]) * 7 + np.sin(P[:, 1] * 2.4))) - .16, P[:, 1] - 3.4), '6a4630', soft=.08)
     copa(S, (0, 6.0, 0), 3.5, 26, ('2f7a34', '3f9a3c', '6fc04a', '256629'), 5)
-    r = np.random.default_rng(3)
-    for i in range(15):
-        a = i / 15 * 6.283 + r.uniform(-.15, .15); q = r.uniform(1.9, 3.0); y = 4.05 - r.uniform(0, .35); c = V(np.cos(a) * q, y, np.sin(a) * q)
-        S.cap(c + V(0, .3, 0), c + V(0, 1.7, 0), .075, '4a3a20', k=0); S.ell(c, (.27, .38, .25), ['ffb43c', 'ff8a3a', 'f2c94a'][i % 3], k=0); S.paint(lambda P, c=c: d_ell(P, c + V(.12, .15, 0), V(.2, .22, .3)), 'f2654a', soft=.12)
-    for sx in (-.28, .28): S.cap((2.6 + sx * .3, 3.8, -1.38), (2.6 + sx, 1.3, -1.38), .075, 'e6d3a0', k=0)
-    S.torus((2.6, .95, -1.38), .5, .19, '26262b', k=.02, R=rotm(rx=np.pi / 2)); S.paint(lambda P: np.abs(np.sqrt((P[:, 0] - 2.6) ** 2 + (P[:, 1] - .95) ** 2) - .5) - .035 + 9 * (np.abs(P[:, 2] + 1.38) > .25), 'f4f0e4')
+    for sx in (-.1, .1): S.torus((2.6 + sx * .8, 3.72, -1.38), .2, .05, 'e6d3a0', k=0, R=rotm(rz=np.pi / 2))  # nó da corda; o pneu é outra peça
     p, n = surface_point(S, (0, 1.5, -9), (0, 0, 1))  # coração entalhado com D + C
     for sx in (1, -1): S.paint(lambda P, sx=sx: np.abs(d_ell(P, p + V(sx * .13, .06, 0), V(.17, .22, .3), rotm(rz=sx * .5))) - .03, 'f0cf9a')
     return S
+@reg
+def manga():  # pendurada: o alto do cabinho fica em y=0
+    S = Sculpt('manga'); S.cap((0, 0, 0), (.02, -.75, 0), .055, '4a3a20', rb=.045, k=0)
+    S.ell((.03, -1.22, 0), (.36, .5, .32), 'ffb43c', k=.02); S.ell((.14, -1.52, 0), (.2, .22, .2), 'ffb43c', k=.14); S.ell((-.08, -.86, 0), (.2, .16, .2), 'f2c94a', k=.1)
+    S.paint(lambda P: d_ell(P, V(-.22, -1.02, -.1), V(.34, .42, .4)), 'f2543a', soft=.22); S.paint(lambda P: d_ell(P, V(.2, -1.5, .1), V(.2, .2, .3)), 'a8c84a', soft=.18)
+    r = np.random.default_rng(2); [S.paint(lambda P, c=V(*(np.array([.03, -1.2, 0]) + r.normal(size=3) * [.2, .28, .2])): np.linalg.norm(P - c, axis=1) - .032, 'ffe08a', soft=.02) for _ in range(26)]
+    leafblade(S, (0, -.45, 0), (.8, .1, .3), .75, .15, '3f9a3c', .5, '56b048', k=.02, seg=5); leafblade(S, (0, -.38, 0), (-.6, .2, -.5), .6, .13, '2f7a34', .5, k=.02, seg=5); return S
+@reg
+def pneu():  # balanço: corda trançada, nó, pneu careca com remendo. Dobradiça em y=0
+    S = Sculpt('pneu')
+    for sx in (-1, 1):
+        n = 9
+        for i in range(n):
+            t0, t1 = i / n, (i + 1) / n; a, b = V(sx * (.1 + .32 * t0), -2.35 * t0, 0), V(sx * (.1 + .32 * t1), -2.35 * t1, 0); S.cap(a, b, .062, 'e6d3a0' if i % 2 else 'cdb684', k=0)
+        S.ell((sx * .42, -2.36, 0), (.13, .16, .13), 'cdb684', k=.03); S.cap((sx * .42, -2.4, .06), (sx * .5, -2.72, .16), .035, 'e6d3a0', k=.02)
+    S.torus((0, -2.95, 0), .62, .235, '2b2b31', k=.02, R=rotm(rx=np.pi / 2)); A = lambda P: np.arctan2(P[:, 1] + 2.95, P[:, 0]); Q = lambda P: np.hypot(P[:, 0], P[:, 1] + 2.95)
+    S.paint(lambda P: np.maximum(np.abs(((A(P) * 9 / np.pi + np.sign(P[:, 2]) * .25) % 1) - .5) - .12, np.maximum(.76 - Q(P), 0 * P[:, 0] - 1)), '17171b'); S.paint(lambda P: np.maximum(np.abs(Q(P) - .6) - .035, .12 - np.abs(P[:, 2])), 'f4f0e4')
+    S.paint(lambda P: np.maximum(np.maximum(np.abs(P[:, 0] + .45) - .13, np.abs(P[:, 1] + 3.38) - .1), .05 - np.abs(P[:, 2])), 'd23b2e'); return S
+@reg
+def cipo():  # cipó da mata: trança torta com folha e flor. Preso em y=0
+    S = Sculpt('cipo'); f = lambda t, o: (.16 * np.sin(t * 7 + o), -3.9 * t, .16 * np.cos(t * 7 + o)); n = 22
+    for o, c in ((0, '7a6238'), (3.14, '5f7a34')): [S.cap(f(i / n, o), f((i + 1) / n, o), .085 - .03 * i / n, c, k=.02) for i in range(n)]
+    for i in range(9): a = i * 2.4; leafblade(S, f(.08 + i * .1, 0), (np.cos(a), .15, np.sin(a)), .62, .2, ['4f9a3c', '6fb84a', '3a7a34'][i % 3], .7, k=.02, seg=4)
+    for j in range(5): a = j * TAU / 5; S.ell((.13 * np.cos(a), -3.98, .13 * np.sin(a)), (.13, .06, .13), 'e85a9a', k=.02)
+    S.ell((0, -4.02, 0), (.08, .06, .08), 'ffd23a', k=0); return S
 def _ipe(nome, cores, chao):
     S = Sculpt(nome); b = '7d6350'; pts = [(0, -.2, 0), (.25, 1.4, .1), (-.1, 2.8, -.1), (.2, 4.0, 0)]
     for i, (a, c) in enumerate(zip(pts, pts[1:])): S.cap(a, c, .36 - i * .07, b, rb=.3 - i * .07, k=.12)

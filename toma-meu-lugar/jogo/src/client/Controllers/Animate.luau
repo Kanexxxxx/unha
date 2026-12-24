@@ -33,6 +33,7 @@ Animate.TOSS_TOTAL = 0.5
 Animate.PET_TOTAL = 1.7
 -- Sentir escreve aqui o que o tempo faz com o corpo de quem joga
 Animate.frio = 0 -- 0..1
+Animate.balanco = false -- a pessoa está no pneu
 Animate.vento = Vector3.zero -- direção da rajada; o tamanho é a força
 
 type Joint = {
@@ -446,6 +447,20 @@ local function stepRig(rig: Rig, now: number, dt: number)
 		local r = rig.run
 		add(rig, "Waist", -15 * r, 0, 0)
 		add(rig, "Neck", 11 * r, 0, 0)
+	end
+
+	-- no balanço: mãos na corda, perna estica na ida e dobra na volta
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local seat = hum and hum.SeatPart
+	if seat and seat:GetAttribute("Balanco") then
+		local go = math.clamp(seat.AssemblyLinearVelocity:Dot(seat.CFrame.LookVector) / 14, -1, 1)
+		for s, sg in SIDES do
+			add(rig, s .. "Shoulder", 128, 0, sg * 10, 1)
+			add(rig, s .. "Elbow", 34, 0, 0, 1)
+			add(rig, s .. "Knee", 46 * go - 6, 0, 0)
+		end
+		add(rig, "Waist", 14 * go, 0, 0)
+		add(rig, "Neck", -12 * go, 0, 0)
 	end
 
 	local mine = model == (Players.LocalPlayer and Players.LocalPlayer.Character)

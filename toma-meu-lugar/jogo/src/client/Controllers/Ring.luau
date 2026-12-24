@@ -166,7 +166,6 @@ local function registerFx()
 	h.ringCall = function(_d)
 		Audio.play("gongo", { volume = 0.9, vary = 0 })
 		Hud.toast("REI DA BACIA! Pule na cama elástica do pátio", C.Tomato)
-		Music.excite(15)
 	end
 	h.ringJump = function(d)
 		local to = d.to
@@ -189,7 +188,7 @@ local function registerFx()
 	end
 	h.ringFight = function(_d)
 		Audio.play("ja", { volume = 1, vary = 0 })
-		Music.excite(60)
+		Music.scene("ringue", 75)
 	end
 	h.ringOut = function(d)
 		local at = d.at
@@ -211,7 +210,7 @@ local function registerFx()
 	h.ringWin = function(d)
 		local mine = d.userId == myId()
 		Audio.play("torcida", { volume = if mine then 1 else 0.6 })
-		Music.excite(8)
+		Music.scene("", 0)
 		kingBanner(tostring(d.name or "?"), tonumber(d.knocks) or 0, tonumber(d.coins) or 0, mine)
 		if mine then
 			Shake.add(0.4)

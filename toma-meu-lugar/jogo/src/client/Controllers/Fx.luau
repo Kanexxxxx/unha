@@ -829,9 +829,6 @@ local function onPunch(d: { [string]: any })
 	elseif d.kind == "espantalho" then
 		Audio.at("bate_palha", at, { volume = 1 })
 	end
-	if cruzado then
-		Music.excite(10)
-	end
 end
 
 ------------------------------------------------------------------ chocar
@@ -911,9 +908,6 @@ local function onHatch(d: { [string]: any })
 		local id = if typeof(d.id) == "string" then d.id else ""
 		-- primeiro a pessoa vê o Treco pular da casca; o cartão vem depois
 		task.delay(1.05, reveal, id, rarity, d.first == true)
-		if rank >= 3 then
-			Music.excite(10)
-		end
 		if rank >= 4 then
 			Music.duck(2.5)
 		end
@@ -948,7 +942,6 @@ local function onAlarm(d: { [string]: any })
 	end
 	if d.victim == myId() then
 		alarmUntil = os.clock() + 3.5
-		Music.excite(15)
 		Shake.add(0.2)
 		Fx.banner("LADRÃO NO SEU NINHO!", if d.thief == 0 then "Um gambá está levando seu ovo! Soca ele!" else "Corre lá e dá um soco nele!", C.Tomato, 2.4)
 	end
@@ -1061,7 +1054,6 @@ end
 local function onRain(d: { [string]: any })
 	local name = if typeof(d.name) == "string" then d.name else "alguém"
 	Fx.banner("CHUVA DE OVOS!", `Presente de {name} para o quintal inteiro`, C.Sky, 3)
-	Music.excite(30)
 	Audio.play("torcida", { volume = 0.9 })
 end
 
@@ -1084,7 +1076,6 @@ local function onRebirth(d: { [string]: any })
 		Fx.banner("RENASCEU!", `Agora tudo rende ×{1 + n * Config.Rebirth.MultPerRebirth}. Os Trecos continuam no ninho.`, C.Pink, 3.2)
 		Audio.play("renasce", { volume = 1, vary = 0 })
 		Music.duck(2.5)
-		Music.excite(12)
 		Shake.add(0.3)
 	end
 end
@@ -1283,7 +1274,6 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 			if d.stolen then
 				Fx.comic(r.Position + Vector3.new(0, 3.6, 0), "ROUBOU!", C.Lilac, 1.1, 1.2)
 				if d.userId == myId() then
-					Music.excite(12)
 					Hud.toast("Roubou! Agora leva pro SEU ninho antes que te soquem!", C.Lilac)
 				end
 			end
@@ -1463,7 +1453,6 @@ handlers.intercept = function(d)
 	end
 	if d.userId == myId() then
 		Fx.banner("INTERCEPTADO!", `{nameOf(d.id)} é seu. Agora a caça é você`, C.Lilac, 2.4)
-		Music.excite(12)
 	elseif d.from == myId() then
 		Fx.banner("TOMARAM SEU OVO!", "Vai atrás: ainda dá para derrubar", C.Tomato, 2.2)
 	end
@@ -1588,7 +1577,6 @@ handlers.arcoiris = function(d)
 	if mine then
 		if d.both then
 			Fx.banner("ATRAVESSOU O ARCO-ÍRIS!", `De uma ponta à outra: +{tostring(d.coins)} moedas`, C.Pink, 3)
-			Music.excite(10)
 		else
 			Hud.toast(`Ponta do arco-íris! +{tostring(d.coins)}. Corre até a outra antes que ele suma!`, C.Gold)
 		end

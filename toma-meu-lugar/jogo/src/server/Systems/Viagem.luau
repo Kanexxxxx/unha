@@ -233,8 +233,8 @@ function Viagem.punchProp(player: Player, from: Vector3, look: Vector3): boolean
 	local coins = 0
 	local t = os.clock()
 	if t > best.ready then
-		best.ready = t + 12
-		coins = Economy.addCoins(player, rng:NextInteger(4, 14), "Soco", best.at)
+		best.ready = t + (if best.tree then 40 else 12)
+		coins = Economy.addCoins(player, if best.tree then rng:NextInteger(1, 4) else rng:NextInteger(4, 14), "Soco", best.at)
 	end
 	Economy.addForce(player, 1)
 	Net.event("Fx"):FireAllClients("prop", { model = best.model, at = best.at, userId = player.UserId, coins = coins })
