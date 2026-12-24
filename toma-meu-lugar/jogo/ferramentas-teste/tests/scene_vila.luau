@@ -10,7 +10,7 @@ if W:FindFirstChild("Arraial") then
 	local g, e = pcall(function()
 		local Q = require(SSS.Server.Systems.Quermesse) Q.init()
 		local CQ = require(game:GetService("StarterPlayer").StarterPlayerScripts.Client.Controllers.Quermesse)
-		CQ.setup(workspace.Quermesse) CQ._setWheel(-72)
+		CQ.setup(workspace.Quermesse)
 	end)
 	if not g then print("arraial", e) end
 end

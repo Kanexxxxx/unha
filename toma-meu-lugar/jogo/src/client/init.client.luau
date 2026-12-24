@@ -59,6 +59,7 @@ local ORDER = {
 	"Transicao",
 	"Portas",
 	"Companheiro",
+	"Roleta",
 	"Quermesse",
 	"Casas",
 	"Clima",

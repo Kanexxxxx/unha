@@ -389,8 +389,8 @@ local function veggieGarden(parent: Instance, base: Vector3)
 	local m = Kit.model(parent, "Horta")
 	local cf = CFrame.lookAt(base, Vector3.new(0, base.Y, 0))
 	Peca.poe(m, "hortaboa", cf, 2, "Canteiros")
-	Peca.poe(m, "espantalhao", cf * CFrame.new(-9, 0, 2) * CFrame.Angles(0, -0.35, 0), 2, "EspantalhoAmigo")
-	Peca.poste(m, cf * CFrame.new(-9, 0, 2), 0.7, 9)
+	Peca.poe(m, "espantalhao", cf * CFrame.new(9, 0, 2) * CFrame.Angles(0, 0.35, 0), 2, "EspantalhoAmigo")
+	Peca.poste(m, cf * CFrame.new(9, 0, 2), 0.7, 9)
 end
 
 -- Bandeirinhas de festa junina: fio com barriga e triângulos coloridos alternados

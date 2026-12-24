@@ -7,7 +7,7 @@ falta conferir|64|Renascer apaga mais do que avisa|O cartão lista tudo o que ze
 falta conferir|65|Missão dos 25 socos parada em 19|Soco que acerta conta, em qualquer coisa.|
 falta conferir|44|Câmera presa no ninho|A câmera desvia, ou a peça da frente fica transparente.|
 falta conferir|12|Câmera perde o personagem|O que fica entre a câmera e o personagem some aos poucos. O capim abaixa perto da câmera.|
-meio|45|Roleta entrega o prêmio antes de parar|Dica, mochila e contadores só mudam depois da parada.|
+falta conferir|45|Roleta entrega o prêmio antes de parar|Dica, mochila e contadores só mudam depois da parada.|v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular
 falta conferir|6|Caixa de dica ilegível|Texto curto, uma linha por ideia, bolinhas fora do texto.|
 falta conferir|7|Dica trava no passo do ovo|A dica acompanha o que a pessoa está fazendo.|
 falta conferir|8|Seta amarela cortada|Seta inteira, longe da borda e dos botões.|
@@ -46,8 +46,8 @@ a fazer|81|Dois avisos da Bacia juntos, e "0s" parado|Um aviso só, que some no 
 falta conferir|22|Fala recomeça|Uma conversa de cada vez, até o fim.|
 falta conferir|20|Relógio do ovo parado|Os dois contam juntos.|
 a fazer|30|Nome do ovo tapado|Nome acima do capim, com fundo.|
-a fazer|46|Fichas pulam|Muda uma vez só.|
-meio|53|Tacho da Sorte sem graça|A câmera vai até a roda do mundo, com clique, suspense e festa.|
+falta conferir|46|Fichas pulam|Muda uma vez só.|v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular
+falta conferir|53|Tacho da Sorte sem graça|A câmera vai até a roda do mundo, com clique, suspense e festa.|v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular
 falta conferir|54|Não diz pra onde foi o ovo|Um aviso, com o lugar certo.|
 a fazer|56|Carroça do Ovo confusa|"Menos de 1%", letra igual, tudo carregado junto.|
 a fazer|55|Cor do botão muda de sentido|Verde pode, cinza não pode, em todo lugar.|
@@ -105,7 +105,7 @@ a fazer|X17|localização e acessibilidade|Testes com texto longo, daltonismo e 
 meio|G01|escala compacta|Comparar rotas e taxa de ovos antes/depois|Medir studs, velocidade, travessia e densidade de encontros; expandir com conteúdo
 a fazer|G02|aura de raridade de ovos|Testar perto/longe, noite/dia, sem radar|Distância limitada, oclusão e assinatura visual por raridade
 decisão da pessoa|G03|radar Robux|Grátis continua encontrando ovos; compra só após aprovação|Entitlement servidor, sinal de proximidade/direção, sem coordenada global
-meio|G04|roletas 4h/2h, C45/46/53|Testar reconexão, relógio manipulado, giro concorrente e prêmio único|Duas estruturas, cooldown persistente, apresentação sincronizada
+falta conferir|G04|roletas 4h/2h, C45/46/53|Testar reconexão, relógio manipulado, giro concorrente e prêmio único|v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular
 meio|G05|pegadas e clima|Sem partículas obstruindo avatar, custo medido|Rastros temporários por material, chuva e frio no mundo/corpo
 meio|G06|NPCs vivos|NPC não atravessa sólido, não bloqueia rota e diálogo acessível|Rotinas, pathfinding, idle e gestos; loja localizável
 decisão da pessoa|G07|direção artística|Aprovação de Kanex antes de replicar|Bíblia visual derivada de álbum/cordel/feira; amostra vertical

@@ -49,6 +49,10 @@ local Arte = {
 	rk_parede = "rbxassetid://96288442887252",
 	rk_pratos = "rbxassetid://74946867034338",
 	rk_talha = "rbxassetid://130643356368489",
+	rl_bilhete = "rbxassetid://128407722557980",
+	rl_boi = "rbxassetid://73440624954459",
+	rl_tacho = "rbxassetid://94837027540231",
+	ui_rodaboi = "rbxassetid://100054478822805",
 }
 
 return Arte

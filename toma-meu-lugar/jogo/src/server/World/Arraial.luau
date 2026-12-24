@@ -1,6 +1,6 @@
 --!strict
 -- O arraial da quermesse, num canto livre do quintal: carroça do ovo, tacho da sorte com a galinha
--- que aponta, três moringas de barro com cara, fogueira e bandeirinha. Só monta; quem manda é
+-- que bica os pinos, roda de carro de boi com o Boi Estrela que lambe, três moringas de barro com cara, fogueira e bandeirinha. Só monta; quem manda é
 -- Systems/Quermesse.
 
 local Kit = require(script.Parent.Kit)
@@ -13,7 +13,7 @@ export type Info = {
 	center: CFrame,
 	stall: Vector3,
 	nests: { CFrame }, -- onde pousa cada ovo à venda
-	wheel: Vector3,
+	wheels: { [string]: Vector3 },
 	pots: { [string]: Vector3 },
 }
 
@@ -82,7 +82,7 @@ function Arraial.build(root: Instance): Info
 	local m = Kit.model(root, "Quermesse")
 	local at = Vector3.new(math.cos(ANGLE) * RADIUS, FLOOR, math.sin(ANGLE) * RADIUS)
 	local base = CFrame.lookAt(at, Vector3.new(0, FLOOR, 0)) -- frente (-Z) para o meio do quintal
-	local info: Info = { model = m, center = base, stall = Vector3.zero, nests = {}, wheel = Vector3.zero, pots = {} }
+	local info: Info = { model = m, center = base, stall = Vector3.zero, nests = {}, wheels = {}, pots = {} }
 
 	-- carroça do ovo, à esquerda de quem chega
 	local k = 1.75
@@ -96,27 +96,37 @@ function Arraial.build(root: Instance): Info
 	prompt(counter, "Quermesse_ovo", "Ver os ovos", "Carroça do Ovo", 12)
 	info.stall = counter.Position
 
-	-- tacho da sorte no meio
-	k = 1.5
-	local stand = base * CFrame.new(0, 0, 4)
-	put(m, "tachobase", stand, k, "Cavalete")
-	local hub = stand * CFrame.new(0, 5 * k, -0.35 * k)
-	local wheel = Instance.new("Model")
-	wheel.Name = "Roda"
-	local q = k * 1.1
-	local disc = put(wheel, "tacho", hub * CFrame.new(0, -4 * q, 0), q, "Disco")
-	local face = Kit.part(wheel, Vector3.new(6 * q, 6 * q, 0.05), hub * CFrame.new(0, 0, -0.26 * q), Color3.new(1, 1, 1), M.SmoothPlastic, { Transparency = 1, CanCollide = false, CastShadow = false, Name = "Face" })
-	wheel:SetAttribute("Eixo", hub)
-	wheel.Parent = m
-	if disc then
-		disc.CanCollide = false
+	-- as duas rodas: pé, disco que gira no eixo e cabeça que mexe no pescoço (quem anima é o cliente)
+	local function roda(id: string, stand: CFrame, pe: string, disco: string, cabeca: string, z: number, pescoco: Vector3, meia: number, nome: string)
+		local k = 1.5
+		put(m, pe, stand, k, "Cavalete_" .. id)
+		local hub = stand * CFrame.new(0, 5 * k, z * k)
+		local w = Instance.new("Model")
+		w.Name = "Roda_" .. id
+		local q = k * 1.1
+		local disc = put(w, disco, hub * CFrame.new(0, -4 * q, 0), q, "Disco")
+		local head = put(w, cabeca, stand, k, "Cabeca")
+		local face = Kit.part(w, Vector3.new(6 * q, 6 * q, 0.05), hub * CFrame.new(0, 0, -0.27 * q), Color3.new(1, 1, 1), M.SmoothPlastic, { Transparency = 1, CanCollide = false, CastShadow = false, Name = "Face" })
+		w:SetAttribute("Eixo", hub)
+		w:SetAttribute("Pescoco", stand * CFrame.new(pescoco * k))
+		w:SetAttribute("Pe", stand)
+		w.Parent = m
+		for _, d in { disc, head } do
+			if d then
+				d.CanCollide = false
+			end
+		end
+		for _, sx in { 1, -1 } do
+			wall(m, Vector3.new(1.4, 9, 5), stand * CFrame.new(sx * meia * k, 4.5, 0))
+		end
+		wall(m, Vector3.new((meia * 2 + 1.3) * k, 11, 1), stand * CFrame.new(0, 6, 0))
+		prompt(face, "Quermesse_roda_" .. id, "Girar", nome, 15)
+		info.wheels[id] = face.Position
 	end
-	for _, sx in { 1, -1 } do
-		wall(m, Vector3.new(1.4, 9, 5), stand * CFrame.new(sx * 2.6 * k, 4.5, 0))
-	end
-	wall(m, Vector3.new(6.5 * k, 11, 1), stand * CFrame.new(0, 6, 0))
-	prompt(face, "Quermesse_roda", "Girar", "Tacho da Sorte", 15)
-	info.wheel = face.Position
+	roda("tacho", base * CFrame.new(0, 0, 4), "tachope", "tacho", "tachobico", -0.35, Vector3.new(0, 10.05, 0), 2.6, "Tacho da Sorte")
+	local ali = (base * CFrame.new(-17, 0, -28)).Position
+	local olha = (base * CFrame.new(4, 0, -46)).Position
+	roda("boi", CFrame.lookAt(ali, olha), "boipe", "boidisco", "boicabeca", -0.1, Vector3.new(0, 10.9, -0.3), 4.1, "Roda do Boi Estrela")
 
 	-- moringas em cima da esteira de palha, à direita
 	local mat = base * CFrame.new(-12.6, 0.12, 0.8) * CFrame.Angles(0, math.rad(-22), 0)
@@ -148,12 +158,12 @@ function Arraial.build(root: Instance): Info
 	local tops: { Vector3 } = {}
 	for i, c in { { 21, -7 }, { 19, 9.5 }, { -19, 9.5 }, { -21, -7 } } do
 		local foot = base * Vector3.new(c[1], -0.4, c[2])
-		Kit.tube(m, foot, foot + Vector3.new(0, 19.4, 0), 0.5, Color3.fromRGB(236, 226, 204), M.SmoothPlastic, { CastShadow = true })
-		for j = 0, 8 do
+		Kit.tube(m, foot, foot + Vector3.new(0, 24.4, 0), 0.5, Color3.fromRGB(236, 226, 204), M.SmoothPlastic, { CastShadow = true })
+		for j = 0, 11 do
 			Kit.cyl(m, 0.7, 0.56, CFrame.new(foot + Vector3.new(0, 1.6 + j * 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), BAND[(i + j) % #BAND + 1], M.SmoothPlastic, { CanCollide = false, CastShadow = false })
 		end
-		Kit.ball(m, 0.95, foot + Vector3.new(0, 19.7, 0), Color3.fromRGB(242, 183, 5), M.SmoothPlastic, { CanCollide = false })
-		tops[i] = foot + Vector3.new(0, 19.1, 0)
+		Kit.ball(m, 0.95, foot + Vector3.new(0, 24.7, 0), Color3.fromRGB(242, 183, 5), M.SmoothPlastic, { CanCollide = false })
+		tops[i] = foot + Vector3.new(0, 24.1, 0)
 	end
 	string_(m, tops[1], tops[2], 1, 0)
 	string_(m, tops[2], tops[3], 1.6, 2)

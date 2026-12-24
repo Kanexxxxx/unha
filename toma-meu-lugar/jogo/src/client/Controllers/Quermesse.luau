@@ -1,6 +1,6 @@
 --!strict
--- Quermesse no celular: a roda que gira com pino batendo no bico da galinha, as moringas de barro
--- vivas (uma ronca, uma se balança, uma pula) que viram caco, a fogueira, e as três telas.
+-- Quermesse no celular: as moringas de barro vivas (uma ronca, uma se balança, uma pula) que viram caco, a fogueira, a
+-- carroça do ovo e as telas delas. As duas rodas da sorte moram em Controllers/Roleta.
 -- Sorteio, preço e prêmio vêm do servidor; aqui só se mostra. As chances na tela saem da mesma
 -- tabela que o servidor usa (shared/Quermesse).
 
@@ -22,95 +22,14 @@ local Animate = require(script.Parent.Animate)
 local Audio = require(script.Parent.Audio)
 local Fx = require(script.Parent.Fx)
 local Hud = require(script.Parent.Hud)
+local Roleta = require(script.Parent.Roleta)
 local State = require(script.Parent.State)
 
 local C = Config.Colors
-local STEP = 360 / #Regra.Wheel
 local ICON: { [string]: string } = { coins = "moedas", force = "luva", ficha = "ficha" }
 
 local Quermesse = {}
 local rng = Random.new()
-
------------------------------------------------------------------- a roda
-type Spin = { from: number, to: number, t0: number, dur: number, slice: number, mine: boolean }
-local wheel: { model: Model, hub: CFrame, disc: BasePart?, discRel: CFrame, face: BasePart, faceRel: CFrame, image: ImageLabel }? = nil
-local angle = 0
-local spinNow: Spin? = nil
-local wheelImage: ImageLabel? = nil
-local beak: GuiObject? = nil
-local revealWheel: ((slice: number) -> ())? = nil
-
--- arranque curto e freada longa: a última fatia passa devagar
-local function ease(x: number): number
-	return 1 - (1 - math.clamp(x, 0, 1)) ^ 3.4
-end
-Quermesse._ease = ease
-
-function Quermesse.target(from: number, slice: number, jitter: number): number
-	local want = -(slice - 1) * STEP + jitter
-	return from + 5 * 360 + (want - from) % 360
-end
-
--- qual fatia está debaixo do bico
-function Quermesse.sliceAt(a: number): number
-	return math.floor(((-a + STEP / 2) % 360) / STEP) + 1
-end
-
-local function startSpin(slice: number, mine: boolean)
-	spinNow = { from = angle, to = Quermesse.target(angle, slice, rng:NextNumber(-STEP * 0.33, STEP * 0.33)), t0 = os.clock(), dur = Regra.SPIN_TIME - 0.6, slice = slice, mine = mine }
-end
-
-local function setWheel(a: number)
-	angle = a
-	local w = wheel
-	if w then
-		local turn = w.hub * CFrame.Angles(0, 0, math.rad(a))
-		if w.disc then
-			w.disc.CFrame = turn * w.discRel
-		end
-		w.face.CFrame = turn * w.faceRel
-	end
-	if wheelImage then
-		wheelImage.Rotation = a % 360
-	end
-end
-Quermesse._setWheel = setWheel
-
-local function stepWheel(now: number, dt: number)
-	local s = spinNow
-	if beak then
-		beak.Rotation += (0 - beak.Rotation) * math.min(1, dt * 16)
-	end
-	if not s then
-		return
-	end
-	local x = (now - s.t0) / s.dur
-	local before = math.floor(angle / STEP + 0.5)
-	setWheel(s.from + (s.to - s.from) * ease(x))
-	if math.floor(angle / STEP + 0.5) ~= before then
-		-- pino no bico
-		local w = wheel
-		if s.mine then
-			Audio.play("roleta", { volume = 0.7 })
-			if beak then
-				beak.Rotation = -22
-			end
-		elseif w then
-			Audio.at("roleta", w.face.Position, { volume = 0.5 }, 60)
-		end
-	end
-	if x >= 1 then
-		spinNow = nil
-		setWheel(s.to % 360)
-		local w = wheel
-		if w then
-			Fx.shapes(w.face.Position, "estrela", C.Egg, 16, C.Tomato)
-		end
-		if s.mine and revealWheel then
-			revealWheel(s.slice)
-		end
-	end
-end
 
 ------------------------------------------------------------------ moringas
 type Pot = { id: string, model: Model, clay: BasePart, foot: CFrame, rel: CFrame, size: Vector3, mood: string, t0: number, phase: number, snore: number }
@@ -233,18 +152,6 @@ local function relOf(part: BasePart, to: CFrame): CFrame
 end
 
 function Quermesse.setup(root: Instance)
-	local w = root:WaitForChild("Roda", 20)
-	if w and w:IsA("Model") then
-		local face = w:WaitForChild("Face", 10)
-		local disc = w:FindFirstChild("Disco")
-		local hub = w:GetAttribute("Eixo")
-		if face and face:IsA("BasePart") and typeof(hub) == "CFrame" then
-			local g: SurfaceGui = Ui.new("SurfaceGui", { Name = "Pintura", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 60, LightInfluence = 1, Parent = face })
-			local image: ImageLabel = Ui.new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Formas.icon("roda"), Parent = g })
-			local d = if disc and disc:IsA("BasePart") then disc else nil
-			wheel = { model = w, hub = hub, disc = d, discRel = if d then relOf(d, hub) else CFrame.identity, face = face, faceRel = relOf(face, hub), image = image }
-		end
-	end
 	for i, def in Regra.Pots do
 		local m = root:WaitForChild("Moringa_" .. def.id, 10)
 		local clay = m and m:FindFirstChild("Barro")
@@ -404,70 +311,10 @@ function Quermesse.openEggs()
 	Ui.openModal(eggPanel)
 end
 
------------------------------------------------------------------- tela 2: tacho
-local wheelPanel: Ui.Panel
-local wheelFichas: TextLabel
-local spinButton: Ui.Button
-local prizeBox: Frame
-local waiting = false
-local ondeText: TextLabel? = nil
 local porContar: Regra.Prize? = nil -- prêmio já mostrado, esperando o servidor dizer onde o ovo ficou
+local moringaDeve = false -- a moringa já contou o prêmio; a entrega que vem é dela
 
-local function syncFichas()
-	local v = State.profile
-	if v and wheelFichas and not waiting then
-		wheelFichas.Text = tostring(v.fichas)
-	end
-end
-
-local function showPrize(prize: Regra.Prize)
-	prizeBox:ClearAllChildren()
-	local paper = Ui.sticker(prizeBox, { size = UDim2.fromScale(1, 1), color = C.Egg, radius = 10, shadow = 4, zindex = 10 })
-	local ic: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(68, 68), BackgroundTransparency = 1, ZIndex = 11, Parent = paper })
-	prizeIcon(ic, prize, 12)
-	local t = Ui.label(paper, { Position = UDim2.fromOffset(80, 8), Size = UDim2.new(1, -88, 0, 36), Text = Ui.upper(prize.text), Font = Ui.Display, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 12 })
-	Ui.fit(t, 24, 13)
-	ondeText = Ui.label(paper, { Position = UDim2.fromOffset(80, 42), Size = UDim2.new(1, -88, 0, 30), Text = where(prize), Font = Ui.BodyBold, TextSize = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 12 })
-	prizeBox.Visible = true
-	Ui.pop(prizeBox, 1.15)
-end
-Quermesse._showPrize = showPrize
-
-local function spinPressed()
-	local v = State.profile
-	if waiting or spinNow then
-		return
-	end
-	if v and v.fichas < Regra.SPIN_COST then
-		Audio.play("nao", { volume = 0.7 })
-		Hud.toast("Sem ficha. Cumpra uma missão que ela vem!", C.Tomato)
-		return
-	end
-	waiting = true
-	ondeFicou = ""
-	porContar = nil
-	prizeBox.Visible = false
-	spinButton.setEnabled(false)
-	Net.event("Fair"):FireServer("roda")
-	-- internet caiu no meio: solta o botão
-	task.delay(Regra.SPIN_TIME + 4, function()
-		if waiting and not spinNow then
-			waiting = false
-			spinButton.setEnabled(true)
-			syncFichas()
-		end
-	end)
-end
-
-function Quermesse.openWheel()
-	syncFichas()
-	if wheelImage then
-		wheelImage.Rotation = angle % 360
-	end
-	Ui.openModal(wheelPanel)
-end
-
------------------------------------------------------------------- tela 3: moringa
+------------------------------------------------------------------ tela 2: moringa
 local potPanel: Ui.Panel
 local potBody: Frame
 
@@ -532,28 +379,6 @@ local function buildPanels()
 	clockText = Ui.label(eggPanel.body, { Position = UDim2.new(1, -250, 0, -32), Size = UDim2.fromOffset(210, 26), Text = "", Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 8 })
 	cards = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = eggPanel.body })
 
-	wheelPanel = Ui.panel("TACHO DA SORTE", Vector2.new(610, 356), C.Sky)
-	local body = wheelPanel.body
-	local rim: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(278, 278), BackgroundColor3 = Color3.fromRGB(201, 112, 58), ZIndex = 7, Parent = body })
-	Ui.round(rim)
-	Ui.stroke(rim, C.Ink, 3, 0)
-	wheelImage = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(258, 258), BackgroundTransparency = 1, Image = Formas.icon("roda"), ZIndex = 8, Parent = rim })
-	-- bico da galinha: aponta de cima e leva tranco de cada pino
-	local tip: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.3), Position = UDim2.new(0.5, 0, 0, 2), Size = UDim2.fromOffset(44, 60), BackgroundTransparency = 1, ZIndex = 10, Parent = rim })
-	for i, s in { { 34, 0, C.Ink }, { 25, 0, Color3.fromRGB(242, 154, 31) }, { 9, -7, Color3.fromRGB(255, 214, 130) } } do
-		local d: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 22 + (s[2] :: number)), Size = UDim2.fromOffset(s[1] :: number, s[1] :: number), Rotation = 45, BackgroundColor3 = s[3] :: Color3, ZIndex = 10 + i, Parent = tip })
-		Ui.corner(d, 4)
-	end
-	beak = tip
-	wheelFichas = fichaPill(body, { Position = UDim2.fromOffset(310, 0) })
-	Ui.label(body, { Position = UDim2.fromOffset(310, 42), Size = UDim2.new(1, -310, 0, 40), Text = "Dez fatias iguais: cada uma sai 1 vez em 10.", Font = Ui.BodyBold, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
-	local how: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(310, 90), Size = UDim2.new(1, -310, 0, 98), BackgroundColor3 = C.Paper, ZIndex = 7, Parent = body })
-	Ui.corner(how, 8)
-	Ui.label(how, { Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -20, 0, 20), Text = "COMO GANHAR FICHA", Font = Ui.Display, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
-	Ui.label(how, { Position = UDim2.fromOffset(12, 26), Size = UDim2.new(1, -20, 0, 68), Text = "Missão cumprida: 1\nPresente do dia: 2\nEspantar 4 gambás: 1\nSer Rei da Bacia: 3", Font = Ui.BodyBold, TextSize = 13, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 8 })
-	prizeBox = Ui.new("Frame", { Name = "Premio", Position = UDim2.fromOffset(306, 98), Size = UDim2.new(1, -302, 0, 82), BackgroundTransparency = 1, Visible = false, ZIndex = 10, Parent = body })
-	spinButton = Ui.button(body, { text = `GIRAR: {Regra.SPIN_COST} fichas`, color = C.Tomato, size = UDim2.new(1, -310, 0, 58), position = UDim2.new(0, 310, 1, -62), textSize = 24, zindex = 9, sound = "None", onClick = spinPressed })
-
 	potPanel = Ui.panel("MORINGA BANGUELA", Vector2.new(600, 290), Color3.fromRGB(158, 74, 46))
 	potBody = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = potPanel.body })
 end
@@ -564,24 +389,12 @@ local function conta(prize: Regra.Prize)
 		porContar = prize
 		return
 	end
-	if not Ui.isOpen(wheelPanel) then
-		Fx.banner(Ui.upper(prize.text), where(prize), C.Egg, 2.8)
-	end
+	Fx.banner(Ui.upper(prize.text), where(prize), C.Egg, 2.8)
 end
 
 function Quermesse.init()
 	buildPanels()
-	revealWheel = function(slice: number)
-		waiting = false
-		spinButton.setEnabled(true)
-		syncFichas()
-		local prize = Regra.Wheel[slice]
-		celebrate(prize)
-		showPrize(prize)
-		conta(prize)
-	end
 	State.ProfileChanged:connect(function()
-		syncFichas()
 		if Ui.isOpen(eggPanel) then
 			renderEggs()
 		end
@@ -590,18 +403,12 @@ function Quermesse.init()
 		if typeof(d) ~= "table" then
 			return
 		end
+		if (kind == "roda" or kind == "entrega") and Roleta.resposta(kind, d) then
+			return
+		end
 		if d.ok ~= true then
-			waiting = false
-			spinButton.setEnabled(true)
 			Audio.play("nao", { volume = 0.7 })
 			Hud.toast(tostring(d.why or "Agora não dá."), C.Tomato)
-		elseif kind == "roda" and typeof(d.slice) == "number" then
-			local v = State.profile
-			if v then
-				wheelFichas.Text = tostring(math.max(0, v.fichas - Regra.SPIN_COST))
-			end
-			Audio.play("ficha", { volume = 0.9 })
-			startSpin(d.slice :: number, true)
 		elseif kind == "ovo" then
 			local o = Ovos.get(tostring(d.egg))
 			Audio.play("gasta", { volume = 0.9 })
@@ -616,13 +423,16 @@ function Quermesse.init()
 				Hud.badge("bag", true)
 			end
 			local pc = porContar
-			if ondeText and ondeText.Parent and pc then
-				ondeText.Text = where(pc)
-			end
 			if pc and pc.kind == "egg" then
 				porContar = nil
 				conta(pc)
+			elseif not moringaDeve then
+				-- giro que terminou com a pessoa fora (caiu a internet, saiu, ninho cheio): o prêmio guardado chegou agora
+				local o = Ovos.get(tostring(d.egg))
+				local nome = if o then o.name elseif d.kind == "coins" then `{Formula.short(tonumber(d.n) or 0)} moedas` elseif d.kind == "force" then `+{tostring(d.n)} de Força` else `{tostring(d.n)} ficha(s)`
+				Fx.banner(Ui.upper(nome), if o then ONDE[ondeFicou] else "Prêmio da roda que estava guardado.", C.Egg, 2.8)
 			end
+			moringaDeve = false
 		elseif kind == "moringa" then
 			local def = Regra.pot(tostring(d.id))
 			local prize: Regra.Prize? = nil
@@ -635,6 +445,7 @@ function Quermesse.init()
 			end
 			if prize then
 				local got = prize
+				moringaDeve = true
 				task.delay(SHAKE + 0.45, function()
 					celebrate(got)
 					conta(got)
@@ -645,12 +456,6 @@ function Quermesse.init()
 	Fx.on("ficha", function(d)
 		Audio.play("ficha", { volume = 0.8 })
 		Hud.toast(`+{tostring(d.amount)} ficha{if d.amount == 1 then "" else "s"} da quermesse: {tostring(d.why)}`, C.Turquoise)
-	end)
-	Fx.on("roda", function(d)
-		local me = Players.LocalPlayer
-		if typeof(d.slice) == "number" and (not me or d.userId ~= me.UserId) and not (spinNow and spinNow.mine) then
-			startSpin(d.slice :: number, false)
-		end
 	end)
 	Fx.on("moringa", function(d)
 		-- quem pagou quebra no soco
@@ -668,16 +473,15 @@ function Quermesse.init()
 		end
 		if what == "ovo" then
 			Quermesse.openEggs()
-		elseif what == "roda" then
-			Quermesse.openWheel()
+		elseif string.sub(what, 1, 5) == "roda_" then
+			Roleta.abre(string.sub(what, 6))
 		else
 			Quermesse.openPot(what)
 		end
 	end)
 end
 
-function Quermesse.step(now: number, dt: number)
-	stepWheel(now, dt)
+function Quermesse.step(now: number)
 	for _, p in pots do
 		stepPot(p, now)
 	end
@@ -693,9 +497,8 @@ function Quermesse.start()
 	local tick_ = 0
 	RunService.PreRender:Connect(function(dt)
 		local cam = Workspace.CurrentCamera
-		-- de longe ninguém vê: só continua se há um giro seu para terminar
-		if (cam and (cam.CFrame.Position - center).Magnitude < 170) or spinNow then
-			Quermesse.step(os.clock(), dt)
+		if cam and (cam.CFrame.Position - center).Magnitude < 170 then -- de longe ninguém vê
+			Quermesse.step(os.clock())
 		end
 		tick_ += dt
 		if tick_ > 1 then

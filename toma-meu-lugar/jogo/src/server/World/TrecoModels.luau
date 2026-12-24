@@ -961,9 +961,9 @@ function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 			mp.Parent = folder
 		end
 	end
-	-- peças da aura que brota da pele (client/Lib/Broto) e do véu que envolve o corpo (client/Lib/Veu)
+	-- peças da aura que brota da pele (client/Lib/Broto), do véu que envolve o corpo (client/Lib/Veu) e prêmios das rodas
 	for key in MeshIds.list do
-		if string.sub(key, 1, 6) == "broto_" or string.sub(key, 1, 3) == "ki_" then
+		if string.sub(key, 1, 6) == "broto_" or string.sub(key, 1, 3) == "ki_" or string.sub(key, 1, 8) == "ilha_pre" then
 			local mp, cf = TrecoModels.meshClone(key)
 			if mp and cf then
 				mp.CFrame = cf

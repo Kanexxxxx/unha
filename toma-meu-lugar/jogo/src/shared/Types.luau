@@ -49,6 +49,7 @@ export type Profile = {
 	escolha: string, -- achado escolhido na última compra de punhado
 	moradores: { [string]: number }, -- favores feitos a cada morador
 	pendente: { PremioSave }, -- prêmio sorteado que a roleta ainda está mostrando
+	gratis: { [string]: number }, -- hora (os.time do servidor) do último giro de graça em cada roda
 	correio: number, -- pombos-correio: mandam o que você carrega direto para casa
 	seen: number, -- última vez no jogo (os.time): os ovos continuam chocando enquanto você dorme
 }
@@ -82,6 +83,7 @@ export type ProfileView = {
 	doors: { [string]: boolean },
 	mate: string,
 	fichas: number,
+	gratis: { [string]: number },
 	bag: { SlotSave },
 	bagSize: number,
 	nestLevel: number,

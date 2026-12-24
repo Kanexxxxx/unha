@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 83 · 🟨 meio: 21 · 🟦 falta conferir: 28 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 82 · 🟨 meio: 18 · 🟦 falta conferir: 32 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -14,7 +14,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **65** Missão dos 25 socos parada em 19. Deve ficar: Soco que acerta conta, em qualquer coisa.
 - 🟦 **44** Câmera presa no ninho. Deve ficar: A câmera desvia, ou a peça da frente fica transparente.
 - 🟦 **12** Câmera perde o personagem. Deve ficar: O que fica entre a câmera e o personagem some aos poucos. O capim abaixa perto da câmera.
-- 🟨 **45** Roleta entrega o prêmio antes de parar. Deve ficar: Dica, mochila e contadores só mudam depois da parada.
+- 🟦 **45** Roleta entrega o prêmio antes de parar. Deve ficar: Dica, mochila e contadores só mudam depois da parada. _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟦 **6** Caixa de dica ilegível. Deve ficar: Texto curto, uma linha por ideia, bolinhas fora do texto.
 - 🟦 **7** Dica trava no passo do ovo. Deve ficar: A dica acompanha o que a pessoa está fazendo.
 - 🟦 **8** Seta amarela cortada. Deve ficar: Seta inteira, longe da borda e dos botões.
@@ -55,8 +55,8 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **22** Fala recomeça. Deve ficar: Uma conversa de cada vez, até o fim.
 - 🟦 **20** Relógio do ovo parado. Deve ficar: Os dois contam juntos.
 - ⬜ **30** Nome do ovo tapado. Deve ficar: Nome acima do capim, com fundo.
-- ⬜ **46** Fichas pulam. Deve ficar: Muda uma vez só.
-- 🟨 **53** Tacho da Sorte sem graça. Deve ficar: A câmera vai até a roda do mundo, com clique, suspense e festa.
+- 🟦 **46** Fichas pulam. Deve ficar: Muda uma vez só. _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
+- 🟦 **53** Tacho da Sorte sem graça. Deve ficar: A câmera vai até a roda do mundo, com clique, suspense e festa. _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟦 **54** Não diz pra onde foi o ovo. Deve ficar: Um aviso, com o lugar certo.
 - ⬜ **56** Carroça do Ovo confusa. Deve ficar: "Menos de 1%", letra igual, tudo carregado junto.
 - ⬜ **55** Cor do botão muda de sentido. Deve ficar: Verde pode, cinza não pode, em todo lugar.
@@ -118,7 +118,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **G01** escala compacta. Deve ficar: Comparar rotas e taxa de ovos antes/depois _Medir studs, velocidade, travessia e densidade de encontros; expandir com conteúdo_
 - ⬜ **G02** aura de raridade de ovos. Deve ficar: Testar perto/longe, noite/dia, sem radar _Distância limitada, oclusão e assinatura visual por raridade_
 - 🙋 **G03** radar Robux. Deve ficar: Grátis continua encontrando ovos; compra só após aprovação _Entitlement servidor, sinal de proximidade/direção, sem coordenada global_
-- 🟨 **G04** roletas 4h/2h, C45/46/53. Deve ficar: Testar reconexão, relógio manipulado, giro concorrente e prêmio único _Duas estruturas, cooldown persistente, apresentação sincronizada_
+- 🟦 **G04** roletas 4h/2h, C45/46/53. Deve ficar: Testar reconexão, relógio manipulado, giro concorrente e prêmio único _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟨 **G05** pegadas e clima. Deve ficar: Sem partículas obstruindo avatar, custo medido _Rastros temporários por material, chuva e frio no mundo/corpo_
 - 🟨 **G06** NPCs vivos. Deve ficar: NPC não atravessa sólido, não bloqueia rota e diálogo acessível _Rotinas, pathfinding, idle e gestos; loja localizável_
 - 🙋 **G07** direção artística. Deve ficar: Aprovação de Kanex antes de replicar _Bíblia visual derivada de álbum/cordel/feira; amostra vertical_

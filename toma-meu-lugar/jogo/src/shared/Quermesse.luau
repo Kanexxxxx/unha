@@ -28,11 +28,63 @@ local function egg(id: string): Prize
 	return { kind = "egg", n = 1, egg = id, text = if o then o.name else "Ovo" }
 end
 
--- Dez fatias do mesmo tamanho: cada uma sai 1 vez em 10. Na ordem do desenho (Formas.icon "roda"),
--- a partir do alto, no sentido do relógio.
-Quermesse.SPIN_COST = 2
-Quermesse.SPIN_TIME = 5.2
-Quermesse.Wheel = { coins(150), egg("comum"), force(80), coins(400), fichas(2), egg("raro"), force(250), coins(1000), egg("epico"), fichas(1) } :: { Prize }
+-- As duas rodas. O tamanho da fatia no desenho É a chance (w em cem), na ordem do disco: a primeira fica centrada no
+-- alto e as outras seguem no sentido do relógio. Cada roda dá um giro de graça de tempos em tempos (a hora é contada
+-- no servidor e guardada no perfil); fora disso, ficha.
+export type Roda = { id: string, name: string, cost: number, espera: number, renasc: number, tempo: number, fatias: { Odd } }
+local H = 3600
+Quermesse.Rodas = {
+	tacho = { id = "tacho", name = "Tacho da Sorte", cost = 2, espera = 4 * H, renasc = 0, tempo = 7.4, fatias = {
+		{ w = 10, prize = coins(150) },
+		{ w = 10, prize = egg("comum") },
+		{ w = 10, prize = force(80) },
+		{ w = 10, prize = coins(400) },
+		{ w = 10, prize = fichas(2) },
+		{ w = 10, prize = egg("raro") },
+		{ w = 10, prize = force(250) },
+		{ w = 10, prize = coins(1000) },
+		{ w = 10, prize = egg("epico") },
+		{ w = 10, prize = fichas(1) },
+	} },
+	-- a do Boi é para quem já renasceu
+	boi = { id = "boi", name = "Roda do Boi Estrela", cost = 8, espera = 2 * H, renasc = 1, tempo = 8.6, fatias = {
+		{ w = 24, prize = coins(800) },
+		{ w = 16, prize = egg("raro") },
+		{ w = 14, prize = force(400) },
+		{ w = 7, prize = coins(5000) },
+		{ w = 9, prize = egg("epico") },
+		{ w = 18, prize = coins(2000) },
+		{ w = 10, prize = fichas(3) },
+		{ w = 2, prize = egg("lendario") },
+	} },
+} :: { [string]: Roda }
+
+-- meio da fatia e metade da largura dela, em graus, a partir do alto
+function Quermesse.fatia(r: Roda, i: number): (number, number)
+	local a = -r.fatias[1].w * 1.8
+	for k = 1, i - 1 do
+		a += r.fatias[k].w * 3.6
+	end
+	local meia = r.fatias[i].w * 1.8
+	return a + meia, meia
+end
+
+-- qual fatia está debaixo do ponteiro com o disco girado `giro` graus
+function Quermesse.sob(r: Roda, giro: number): number
+	local x = (-giro + r.fatias[1].w * 1.8) % 360
+	for i, f in r.fatias do
+		x -= f.w * 3.6
+		if x < 0 then
+			return i
+		end
+	end
+	return #r.fatias
+end
+
+-- quantos segundos faltam para o próximo giro de graça (0 = já pode)
+function Quermesse.falta(r: Roda, ultimo: number?, agora: number): number
+	return math.max(0, (ultimo or 0) + r.espera - agora)
+end
 
 Quermesse.SMASH_TIME = 2.4
 Quermesse.Pots = {
@@ -62,20 +114,23 @@ function Quermesse.pot(id: string): Pot?
 	return nil
 end
 
--- x de 0 a 1 → prêmio
-function Quermesse.draw(odds: { Odd }, x: number): Prize
+-- x de 0 a 1 → qual linha da tabela
+function Quermesse.sorteia(odds: { Odd }, x: number): number
 	local total = 0
 	for _, o in odds do
 		total += o.w
 	end
 	local at = x * total
-	for _, o in odds do
+	for i, o in odds do
 		at -= o.w
 		if at < 0 then
-			return o.prize
+			return i
 		end
 	end
-	return odds[#odds].prize
+	return #odds
+end
+function Quermesse.draw(odds: { Odd }, x: number): Prize
+	return odds[Quermesse.sorteia(odds, x)].prize
 end
 
 ------------------------------------------------------------------ carroça do ovo

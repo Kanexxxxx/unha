@@ -129,7 +129,7 @@ local function buyEgg(player: Player, slot: unknown, i: Arraial.Info)
 	answer(player, "ovo", { ok = true, slot = slot, egg = id, onde = onde })
 end
 
--- Cobra a ficha e entrega. Devolve falso (e explica) se algo impedir.
+-- Cobra a ficha. Devolve falso (e explica) se algo impedir. Tudo sem pausa no meio: dois toques não viram dois giros.
 local function play(player: Player, kind: string, cost: number, at: Vector3): boolean
 	local p = PlayerData.get(player)
 	if not p then
@@ -156,15 +156,35 @@ local function play(player: Player, kind: string, cost: number, at: Vector3): bo
 	return true
 end
 
-local function spin(player: Player, i: Arraial.Info)
-	if not play(player, "roda", Regra.SPIN_COST, i.wheel) then
+-- pedido: "tacho" ou "boi"; com ":gratis" no fim é o giro da casa. Se a hora ainda não chegou, recusa: nunca troca
+-- sozinho um giro de graça por um pago
+local function spin(player: Player, pedido: string, i: Arraial.Info)
+	local id, sufixo = string.match(pedido, "^(%a+)(.*)$")
+	local roda = if id then Regra.Rodas[id] else nil
+	local at = if id then i.wheels[id] else nil
+	local p = PlayerData.get(player)
+	if not roda or not at or not p or (sufixo ~= "" and sufixo ~= ":gratis") then
 		return
 	end
-	local slice = rng:NextInteger(1, #Regra.Wheel)
+	if p.rebirths < roda.renasc then
+		return refuse(player, "roda", "O Boi Estrela só gira para quem já renasceu uma vez.")
+	end
+	local gratis = sufixo == ":gratis"
+	local agora = os.time()
+	if gratis and Regra.falta(roda, p.gratis[roda.id], agora) > 0 then
+		return refuse(player, "roda", "O giro de graça ainda não voltou.")
+	end
+	if not play(player, "roda", if gratis then 0 else roda.cost, at) then
+		return
+	end
+	if gratis then
+		p.gratis[roda.id] = agora
+	end
+	local slice = Regra.sorteia(roda.fatias, rng:NextNumber())
 	PlayerData.bump(player, "giros")
-	anota(player, Regra.Wheel[slice], Regra.SPIN_TIME)
-	answer(player, "roda", { ok = true, slice = slice })
-	Net.event("Fx"):FireAllClients("roda", { slice = slice, userId = player.UserId })
+	anota(player, roda.fatias[slice].prize, roda.tempo)
+	answer(player, "roda", { ok = true, id = roda.id, slice = slice, gratis = gratis })
+	Net.event("Fx"):FireAllClients("roda", { id = roda.id, slice = slice, userId = player.UserId })
 end
 
 local function smash(player: Player, id: string, i: Arraial.Info)
@@ -190,8 +210,8 @@ function Quermesse.request(player: Player, kind: unknown, arg: unknown)
 	end
 	if kind == "ovo" then
 		buyEgg(player, arg, i)
-	elseif kind == "roda" then
-		spin(player, i)
+	elseif kind == "roda" and typeof(arg) == "string" and #arg < 16 then
+		spin(player, arg, i)
 	elseif kind == "moringa" and typeof(arg) == "string" and #arg < 16 then
 		smash(player, arg, i)
 	end

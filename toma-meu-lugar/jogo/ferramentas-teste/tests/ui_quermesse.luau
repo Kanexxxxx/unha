@@ -57,7 +57,5 @@ local Q = require(Client.Controllers.Quermesse) pcall(Q.init) Q.setup(info.model
 local pr = State.profile
 if pr then pr.fichas = 7 pr.coins = 12800 pr.album = pr.album or {} pr.album.chinelo = 3 pr.album.panela = 1 pr.album.picole = 1 pr.album.capivara = 1 pr.album.galinha = 2 end
 Q.openEggs() task.wait(1) out.q_ovo = guiRoot(sg) Ui.closeModal(true) task.wait(0.3)
-Q._setWheel(-108) Q.openWheel() task.wait(0.8) out.q_roda1 = guiRoot(sg)
-Q._setWheel(-288 + 9) Q._showPrize(require(game.ReplicatedStorage.Shared.Quermesse).Wheel[9]) task.wait(0.6) out.q_roda2 = guiRoot(sg) Ui.closeModal(true) task.wait(0.3)
 Q.openPot("moringa3") task.wait(0.8) out.q_pote = guiRoot(sg)
 return game:GetService("HttpService"):JSONEncode(out)
