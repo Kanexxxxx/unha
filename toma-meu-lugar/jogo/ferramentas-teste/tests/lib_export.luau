@@ -111,6 +111,16 @@ local function guiNode(g: Instance, origin: Vector2): any
 		n.vp = m and m.Name
 		n.ic = hex(g.ImageColor3)
 		n.it = rr(g.ImageTransparency)
+		local cam = g.CurrentCamera
+		if cam then
+			local ps = {}
+			for _, d in g:GetDescendants() do
+				if d:IsA("BasePart") and d.Transparency < 0.97 and (d:GetAttribute("MeshKey") or d.Name == "Palpebra") then
+					table.insert(ps, { mk = d:GetAttribute("MeshKey") or "", c = cfArr(d.CFrame), z = { rr(d.Size.X), rr(d.Size.Y), rr(d.Size.Z) }, k = hex(d.Color), t = rr(d.Transparency), m = d.Material.Name })
+				end
+			end
+			n.v3 = { cam = cfArr(cam.CFrame), fov = cam.FieldOfView, parts = ps }
+		end
 	end
 	if g:IsA("ImageLabel") or g:IsA("ImageButton") then
 		n.im = g.Image

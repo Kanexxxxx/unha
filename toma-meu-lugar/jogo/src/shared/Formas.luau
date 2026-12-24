@@ -20,6 +20,7 @@ local T: { [string]: string } = {
 	pena = "rbxassetid://124740055739980",
 	semente = "rbxassetid://73997798047070",
 	vento = "rbxassetid://122138351262911",
+	mordida = "rbxassetid://76237594395526", -- ferramentas-teste/fundos/mordida.py
 	-- clima (ferramentas-teste/esculpir/climaimg.py)
 	risco = "rbxassetid://126410167016918",
 	cortina = "rbxassetid://139451778833674",

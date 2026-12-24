@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Cfg = require(ReplicatedStorage.Shared.Mexe)
 local Formas = require(ReplicatedStorage.Shared.Formas)
+local Ui = require(script.Parent.Parent.Lib.Ui)
 local Balao = require(script.Parent.Parent.Lib.Balao)
 local Audio = require(script.Parent.Audio)
 local Fx = require(script.Parent.Fx)
@@ -391,7 +392,7 @@ local function onCata(d: { [string]: any })
 		Audio.play(`moeda{colheita}`, { volume = 0.6 })
 		local def = Cfg.Achados[d.achado]
 		if def then
-			Fx.comic(c.part.Position + Vector3.new(0, 1.6, 0), string.upper(def.nome) .. "!", def.cor, 0.75, 1)
+			Fx.comic(c.part.Position + Vector3.new(0, 1.6, 0), Ui.upper(def.nome) .. "!", def.cor, 0.75, 1)
 		end
 	end
 end

@@ -1,0 +1,30 @@
+--!strict
+-- GERADO por ferramentas-teste/som/sons4.py. Quarta fita: o filme de nascimento dos superiores (coração, sucção,
+-- impacto, um som de abertura por bicho) e o livro de dobradura dos outros. Tudo sintetizado por nós.
+local marks: { [string]: { number } } = {
+	sus_batida = { 0.050, 0.640 },
+	sus_engole = { 0.700, 1.179 },
+	sus_impacto = { 1.239, 3.069 },
+	sus_nome = { 3.129, 4.913 },
+	livro_abre = { 4.973, 6.946 },
+	livro_fecha = { 7.006, 7.413 },
+	vira_papel = { 7.473, 7.851 },
+	ab_garra = { 7.911, 9.104 },
+	ab_pano = { 9.164, 10.219 },
+	ab_mare = { 10.279, 11.620 },
+	ab_enchente = { 11.680, 13.047 },
+	ab_fogo = { 13.107, 14.267 },
+	ab_vapor = { 14.327, 15.556 },
+	ab_cinema = { 15.616, 17.062 },
+	ab_raio = { 17.122, 18.249 },
+	ab_folhas = { 18.309, 19.396 },
+	ab_mordida = { 19.456, 20.443 },
+	ab_chuva = { 20.503, 21.713 },
+	ab_fole = { 21.773, 23.018 },
+	ab_tampa = { 23.078, 24.180 },
+	ab_olho = { 24.240, 25.535 },
+	ab_calendario = { 25.595, 27.184 },
+	ab_redemoinho = { 27.244, 28.475 },
+	ab_chapeu = { 28.535, 30.723 },
+}
+return { id = "rbxassetid://101282726401089", marks = marks }
