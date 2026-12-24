@@ -1,7 +1,6 @@
 --!strict
--- Três janelas pequenas do menu:
+-- Duas janelas pequenas do menu (o Renascer mora em Renascer.luau):
 --   PRESENTE  caixa do dia com a sequência de 7 dias (volte amanhã e o presente cresce)
---   RENASCER  troca moedas, Força e Pique por um multiplicador para sempre (os Trecos ficam)
 --   SOM       liga/desliga a música
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -88,68 +87,6 @@ local function buildDaily()
 	})
 end
 
------------------------------------------------------------------- renascer
-local rebirthPanel: Ui.Panel
-local rebirthButton: Ui.Button
-local costBar: Frame
-local costText: TextLabel
-local multText: TextLabel
-local slotText: TextLabel
-
-local function renderRebirth(view: Types.ProfileView)
-	local cost = view.rebirthCost
-	local k = math.clamp(view.coins / math.max(1, cost), 0, 1)
-	Ui.tween(costBar, Ui.SMOOTH, { Size = UDim2.fromScale(math.max(k, 0.02), 1) })
-	costText.Text = `{Formula.short(view.coins)} / {Formula.short(cost)} moedas`
-	local now = 1 + view.rebirths * Config.Rebirth.MultPerRebirth
-	local after = now + Config.Rebirth.MultPerRebirth
-	multText.Text = `Força, Pique e moedas: ×{now}  →  ×{after}`
-	local slotsAfter = Formula.slotCount(view.rebirths + 1, view.passes, view.nestLevel)
-	slotText.Text = if slotsAfter > view.slotCount then `Vagas no ninho: {view.slotCount} → {slotsAfter}` else `Vagas no ninho: {view.slotCount} (máximo por renascer)`
-	rebirthButton.setEnabled(view.coins >= cost and view.rebirths < Config.Rebirth.MaxRebirths)
-end
-
-local function buildRebirth()
-	rebirthPanel = Ui.panel("RENASCER", Vector2.new(520, 300), C.Pink)
-	local body = rebirthPanel.body
-	local what = Ui.label(body, {
-		Position = UDim2.fromOffset(30, 6),
-		Size = UDim2.new(1, -40, 0, 48),
-		Text = "Você volta a ter Força 1 e zero moedas…\nmas os Trecos do ninho ficam, e tudo rende mais para sempre.",
-		Font = Ui.Hand,
-		TextSize = 16,
-		TextColor3 = C.Ink,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 7,
-	})
-	Ui.fit(what, 16, 10)
-	multText = Ui.label(body, { Position = UDim2.fromOffset(30, 60), Size = UDim2.new(1, -40, 0, 24), Text = "", Font = Ui.Display, TextSize = 19, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
-	Ui.fit(multText, 19, 11)
-	slotText = Ui.label(body, { Position = UDim2.fromOffset(30, 86), Size = UDim2.new(1, -40, 0, 22), Text = "", Font = Ui.Display, TextSize = 16, TextColor3 = C.SkyDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
-	local track: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(30, 118), Size = UDim2.new(1, -60, 0, 26), BackgroundColor3 = C.Cream, ZIndex = 7, Parent = body })
-	Ui.corner(track, 13)
-	Ui.stroke(track, C.Ink, 1.5, 0.3)
-	costBar = Ui.new("Frame", { Size = UDim2.fromScale(0.1, 1), BackgroundColor3 = C.Gold, ZIndex = 8, Parent = track })
-	Ui.corner(costBar, 13)
-	costText = Ui.label(track, { Size = UDim2.fromScale(1, 1), Text = "", Font = Ui.Display, TextSize = 15, ZIndex = 9 })
-	rebirthButton = Ui.button(body, {
-		text = "RENASCER!",
-		color = C.Pink,
-		size = UDim2.fromOffset(230, 56),
-		position = UDim2.new(0.5, 0, 1, -8),
-		anchor = Vector2.new(0.5, 1),
-		textSize = 26,
-		depth = 6,
-		zindex = 8,
-		sound = "forca",
-		onClick = function()
-			Net.event("Rebirth"):FireServer()
-			Ui.closeModal(true)
-		end,
-	})
-end
-
 ------------------------------------------------------------------ som
 local function toggleSound()
 	local on = Music.toggle()
@@ -158,7 +95,6 @@ end
 
 function Daily.init()
 	buildDaily()
-	buildRebirth()
 	Hud.menu.daily = function()
 		local view = State.profile
 		if view then
@@ -166,20 +102,10 @@ function Daily.init()
 		end
 		Ui.openModal(dailyPanel)
 	end
-	Hud.menu.rebirth = function()
-		local view = State.profile
-		if view then
-			renderRebirth(view)
-		end
-		Ui.openModal(rebirthPanel)
-	end
 	Hud.menu.sound = toggleSound
 	State.ProfileChanged:connect(function(view: Types.ProfileView)
 		if Ui.isOpen(dailyPanel) then
 			renderDaily(view)
-		end
-		if Ui.isOpen(rebirthPanel) then
-			renderRebirth(view)
 		end
 	end)
 end

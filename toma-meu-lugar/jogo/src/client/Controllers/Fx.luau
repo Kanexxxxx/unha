@@ -28,6 +28,7 @@ local Formas = require(ReplicatedStorage.Shared.Formas)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Shake = require(script.Parent.Parent.Lib.Shake)
 local Recados = require(script.Parent.Parent.Lib.Recados)
+local Palco = require(script.Parent.Parent.Lib.Palco)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Animate = require(script.Parent.Animate)
 local Audio = require(script.Parent.Audio)
@@ -685,7 +686,8 @@ end
 
 ------------------------------------------------------------------ chocar
 -- a casca abre ao meio: a tampa voa girando, a metade de baixo tomba, os cacos espalham
-local function shellBurst(at: Vector3, color: Color3, ovo: string?)
+local function shellBurst(at: Vector3, color: Color3, ovo: string?, escala: number?)
+	local ke = escala or 1
 	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
 	if not moldes then
 		return
@@ -709,7 +711,8 @@ local function shellBurst(at: Vector3, color: Color3, ovo: string?)
 			p.TextureID = pintura
 		end
 		p.Material = Enum.Material.SmoothPlastic
-		p.CFrame = CFrame.new(at + (if typeof(c) == "Vector3" then c else Vector3.new(0, 1.6, 0)) + Vector3.new(rng:NextNumber(-jitter, jitter), rng:NextNumber(0, jitter), rng:NextNumber(-jitter, jitter))) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
+		p.Size *= ke
+		p.CFrame = CFrame.new(at + (if typeof(c) == "Vector3" then c else Vector3.new(0, 1.6, 0)) * ke + Vector3.new(rng:NextNumber(-jitter, jitter), rng:NextNumber(0, jitter), rng:NextNumber(-jitter, jitter))) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
 		p.Parent = folder
 		p.AssemblyLinearVelocity = vel
 		p.AssemblyAngularVelocity = Vector3.new(rng:NextNumber(-12, 12), rng:NextNumber(-6, 6), rng:NextNumber(-12, 12))
@@ -911,27 +914,73 @@ local function onRain(d: { [string]: any })
 	Audio.play("torcida", { volume = 0.9 })
 end
 
+-- Um ovo de luar brota do chão e fecha em volta da pessoa; treme, racha três vezes e abre. Quem está perto vê igual.
+local CHOCA = 2.1
 local function onRebirth(d: { [string]: any })
 	local char = charOf(d.userId)
 	local root = rootOf(char)
-	if root then
-		local at = root.Position
-		local beam = fxPart(Vector3.new(160, 6, 6), CFrame.new(at + Vector3.new(0, 80, 0)) * CFrame.Angles(0, 0, math.rad(90)), C.Pink, Enum.Material.Neon, Enum.PartType.Cylinder)
-		beam.Transparency = 0.3
-		tween(beam, 2.5, { Transparency = 1, Size = Vector3.new(160, 0.5, 0.5) })
-		Debris:AddItem(beam, 2.6)
-		chunks(at + Vector3.new(0, 3, 0), 30, CONFETTI, Vector3.new(0.35, 0.05, 0.25), 30, 2.5)
-		if char then
-			Animate.cheer(char)
+	local meu = d.userId == myId()
+	local n = if typeof(d.n) == "number" then d.n else 1
+	if meu then
+		Palco.entra("renascer", { "Efeitos" })
+		Music.duck(CHOCA + 2)
+	end
+	local function acaba()
+		if meu then
+			Palco.sai("renascer")
+			Fx.banner("RENASCEU!", `Força ×{(string.gsub(tostring(Formula.forceMult(n, {})), "%.", ","))}, Pique e moedas também rendem mais. Os bichos continuam no ninho.`, C.Lilac, 4)
 		end
 	end
-	if d.userId == myId() then
-		local n = if typeof(d.n) == "number" then d.n else 1
-		Fx.banner("RENASCEU!", `Agora tudo rende ×{1 + n * Config.Rebirth.MultPerRebirth}. Os Trecos continuam no ninho.`, C.Pink, 3.2)
-		Audio.play("renasce", { volume = 1, vary = 0 })
-		Music.duck(2.5)
-		Shake.add(0.3)
+	local egg = if root then eggModel("luar") else nil
+	if not root or not char or not egg then
+		acaba()
+		return
 	end
+	local _, tam = egg:GetBoundingBox()
+	local alvo = 7.4 / math.max(0.1, tam.Y)
+	egg:ScaleTo(0.05)
+	local t0, racha = os.clock(), 0
+	local conn: RBXScriptConnection? = nil
+	local function chao(): Vector3
+		return root.Position - Vector3.new(0, 2.6, 0)
+	end
+	local function abre()
+		if conn then
+			conn:Disconnect()
+			conn = nil
+		end
+		egg:Destroy()
+		if root.Parent then
+			local at = chao()
+			shellBurst(at, C.Lilac, "luar", alvo)
+			Fx.shapes(at + Vector3.new(0, 4, 0), "pena", C.Cream, 26, C.Lilac)
+			Fx.shapes(at + Vector3.new(0, 5, 0), "brilho", C.Egg, 18, C.White)
+			dust(at, 14, Color3.fromRGB(232, 196, 104))
+			Audio.at("renasce", at, { volume = 1, vary = 0 }, 160)
+			Animate.cheer(char)
+			Shake.add(if meu then 0.45 else near(at, 60) * 0.2)
+		end
+		acaba()
+	end
+	conn = RunService.PreRender:Connect(function()
+		local t = os.clock() - t0
+		if t >= CHOCA or not root.Parent then
+			abre()
+			return
+		end
+		-- cresce com quique, depois treme cada vez mais forte
+		local x = math.min(1, t / 0.45)
+		local k = 1 + 2.7 * (x - 1) ^ 3 + 1.7 * (x - 1) ^ 2
+		local u = math.clamp((t - 0.6) / (CHOCA - 0.6), 0, 1)
+		egg:ScaleTo(math.max(0.05, alvo * k * (1 + u * 0.04 * math.sin(t * 40))))
+		egg:PivotTo(CFrame.new(chao()) * CFrame.Angles(math.sin(t * 37) * 0.12 * u * u, 0, math.sin(t * 29) * 0.16 * u * u))
+		local r = if u > 0.85 then 3 elseif u > 0.5 then 2 elseif u > 0.15 then 1 else 0
+		if r > racha then
+			racha = r
+			Audio.at("trinca" .. r, chao(), { volume = 1 }, 90)
+			Fx.shapes(chao() + Vector3.new(0, 4, 0), "brilho", C.Egg, 5 + r * 3, C.White)
+		end
+	end)
 end
 
 ------------------------------------------------------------------ carinho, perigos, pouso do ovo

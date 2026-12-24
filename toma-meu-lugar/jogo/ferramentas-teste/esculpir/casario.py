@@ -24,7 +24,7 @@ def gatinho(S, p, cor='f09a3a', s=1.):
     p = V(*p); S.ell(tuple(p + V(0, .26, .1) * s), (.24 * s, .28 * s, .3 * s), cor, k=.04); S.ell(tuple(p + V(0, .64, -.08) * s), (.25 * s, .22 * s, .22 * s), cor, k=.04); [S.cap(tuple(p + V(e * .13, .78, -.08) * s), tuple(p + V(e * .18, .98, -.08) * s), .08 * s, cor, rb=.02, k=.02) for e in (-1, 1)]; [S.ell(tuple(p + V(e * .1, .67, -.27) * s), (.045 * s, .06 * s, .03), '181818', k=0) for e in (-1, 1)]; S.cap(tuple(p + V(.15, .15, .35) * s), tuple(p + V(.5, .5, .5) * s), .07 * s, cor, k=.04)
 def degraus(S, x, z, n, w, cor, dz=.4, h=.18): [S.rbox((x, h * (n - i) * .5, z - i * dz), (w, h * (n - i) * .5 + .02, dz * .6), .04, cor, k=0) for i in range(n)]
 
-@ce(18000, .065)
+@ce(15500, .065)
 def casachica():  # a casa nº 47: varanda, azulejo, fogão a lenha fumegando e uma galinha do tamanho do telhado chocando a cumeeira
     S = Sculpt('casachica'); OC, AZ = 'f8d070', '2a6ab0'
     S.rbox((0, .3, -.4), (5.2, .32, 3.5), .08, 'b84e38', k=0); S.paint(lambda P: np.maximum(np.where((np.floor(P[:, 0] * 1.4) + np.floor(P[:, 2] * 1.4)) % 2 == 0, -1., 1.), .6 - P[:, 1]), 'e8c8a0'); so(S, 0)
@@ -45,7 +45,7 @@ def casachica():  # a casa nº 47: varanda, azulejo, fogão a lenha fumegando e 
     # a galinha gigante de barro
     g = V(-1.2, 6.55, .75); BR = 'fff4e4'; S.ell(tuple(g + V(0, .75, 0)), (1.65, 1.15, 1.15), BR, k=.05); S.cap(tuple(g + V(-1.0, 1.1, -.1)), tuple(g + V(-1.35, 2.35, -.25)), .72, BR, rb=.52, k=.2); S.cap(tuple(g + V(1.2, 1.1, 0)), tuple(g + V(2.1, 2.1, 0)), .55, BR, rb=.2, k=.25); [S.cap(tuple(g + V(1.5, 1.2, 0)), tuple(g + V(2.2 + .1 * j, 1.5 + .5 * j, .0)), .2, c, rb=.12, k=.03) for j, c in enumerate(('2f7fc0', 'e8485a', 'f4b82a'))]; h = g + V(-1.35, 2.5, -.25); S.ell(tuple(h), (.58, .56, .52), BR, k=.1)
     [S.ell(tuple(h + V(.3 - j * .28, .58 + .08 * (j == 1), 0)), (.2, .26, .14), 'e8283a', k=.04) for j in range(3)]; S.cap(tuple(h + V(-.1, -.02, -.45)), tuple(h + V(-.18, -.08, -.9)), .17, 'ffa020', rb=.03, k=.01); S.ell(tuple(h + V(-.1, -.42, -.42)), (.13, .24, .1), 'e8283a', k=.02); [olho(S, tuple(h + V(s * .27 - .06, .12, -.4)), .16, (s * .25, 0, -1)) for s in (-1, 1)]; S.ell(tuple(g + V(.25, .85, -1.0)), (.85, .55, .25), 'f8dcb8', k=.03, R=rotm(rz=.15)); [S.paint(lambda P, x=x, y=y: np.maximum(np.linalg.norm(P - g - V(x, y, -1.0), axis=1) - .3, np.abs(np.hypot(P[:, 0] - g[0] - x, P[:, 1] - g[1] - y) - .13) - .04), 'e8485a') for x, y in ((-.2, .8), (.25, .95), (.7, .85), (.2, .55))]; [S.cap(tuple(g + V(x, -.1, z)), tuple(g + V(x * 1.25, -.35 - .2 * abs(z), z * 1.35)), .1, ['ffdc74', 'e8b848'][i % 2], k=.01) for i, (x, z) in enumerate([(np.cos(a) * 1.5, np.sin(a) * 1.05) for a in np.arange(0, 6.2, .28)])]; return S
-@ce(18000, .065)
+@ce(15500, .065)
 def lajefesta():  # três puxadinhos empilhados: embaixo mora o tio, no meio a prima, em cima é a laje do churrasco e da pipa
     S = Sculpt('lajefesta'); g = rg(2)
     S.rbox((0, 1.6, 0), (3.3, 1.6, 2.4), .07, '4ab8a8', k=0); S.rbox((0, 3.3, 0), (3.6, .16, 2.75), .05, 'd8d2c4', k=0); i1 = len(S.shapes); S.rbox((.5, 4.75, .2), (2.6, 1.35, 2.0), .06, 'f4a03a', k=0); S.rbox((.3, 6.2, .1), (3.15, .15, 2.45), .05, 'd8d2c4', k=0); S.rbox((1.8, 7.3, .9), (1.3, 1.0, 1.3), .06, 'c8603c', k=0); tijolo(S, lambda P: 6.35 - P[:, 1], .4, .2); so(S, -1); S.rbox((1.8, 8.4, .9), (1.5, .1, 1.5), .04, 'd8d2c4', k=0)
@@ -90,7 +90,7 @@ def casamelancia():  # FEIRA. Barraca que virou casa: duas fatias de melancia en
     S.rbox((0, 2.95, -2.7), (1.2, .1, .42), .05, 'f0485a', k=0, R=rotm(rx=-.3)); S.cyl((-3.0, 1.0, -3.0), .62, 1.5, 'c8f0f0', rad=.25, k=0); S.paint(lambda P: np.maximum(np.hypot(P[:, 0] + 3.0, P[:, 2] + 3.0) - .66, P[:, 1] - 1.4), 'f0607a'); S.cyl((-3.0, 1.85, -3.0), .45, .2, 'e8c040', rad=.05, k=.02); S.cap((-3.0, 1.9, -3.0), (-2.5, 3.0, -3.1), .07, 'ffffff', k=0)
     for i, (x, z, r) in enumerate(((2.9, -3.1, .62), (3.6, -2.3, .5), (2.3, -3.7, .42))): S.ell((x, r * .85 + .1, z), (r * 1.2, r * .9, r * .9), '3a9a44', k=0); S.paint(lambda P, x=x, z=z, r=r: np.maximum(np.linalg.norm((P - V(x, r * .85 + .1, z)) / V(1.2, .9, .9), axis=1) - r * 1.06, np.sin(np.arctan2(P[:, 2] - z, P[:, 1] - r * .85 - .1) * 6 + .5 * np.sin(P[:, 0] * 8))), '1c5a28')
     rope(S, bend([(0, 5.4, 0), (.2, 6.0, .1), (.7, 6.3, 0), (.6, 6.8, -.2), (.2, 6.7, -.2)]), .13, .06, '5ab040', .04); [leafblade(S, (.2, 5.9, 0), (np.cos(a), .6, np.sin(a)), 1.1, .35, '5ab040', .5) for a in (.5, 2.6, 4.4)]; return S
-@ce(19000, .065)
+@ce(15500, .065)
 def casaarvore():  # MATA. Casa dos três irmãos macacos-prego: um tronco, três cogumelos de morar, ponte e balde-elevador
     S = Sculpt('casaarvore'); TR = '8a6040'; galho(S, [(0, -.1, .3), (.2, 2.5, .2), (-.15, 5.0, .3), (.1, 7.2, .2), (0, 9.0, .2)], 1.15, .55, TR, k=.2); raizes(S, 7, .5, .9, TR, 1.2, 2.3, 3); S.paint(lambda P: np.sin(np.arctan2(P[:, 2] - .25, P[:, 0]) * 9 + np.sin(P[:, 1] * 1.7) * 1.4) - .75, '64422a', soft=.3); so(S, 0); S.paint(lambda P: np.maximum(np.abs(np.sin(P[:, 1] * .9 + np.arctan2(P[:, 2], P[:, 0]))) * -1 + .9, P[:, 1] - 3), '6aa84a', soft=.2); so(S, 0)
     for x, y, z, r, c, pc, ch in ((-2.7, 2.6, -.6, 1.25, 'e8483a', 'fff4d8', 'b8e0a0'), (2.6, 4.7, -.4, 1.15, 'f0a030', 'fff4d8', 'f8d8b0'), (-1.5, 7.2, -.7, 1.0, '4a9ad8', 'eaf6ff', 'f4c8d8')):
@@ -104,7 +104,7 @@ def casaarvore():  # MATA. Casa dos três irmãos macacos-prego: um tronco, trê
     S.cap((3.6, 4.7, -1.6), (3.6, 1.4, -1.6), .035, 'e8d8a0', k=0); S.add(lambda P: smax(np.hypot(P[:, 0] - 3.6, P[:, 2] + 1.6) - .32 - .1 * (P[:, 1] - 1.0), np.abs(P[:, 1] - 1.05) - .35, .04), 'c8504a', 0); S.ell((3.6, 1.45, -1.6), (.25, .24, .22), '7a5038', k=0); S.ell((3.6, 1.42, -1.77), (.17, .15, .1), 'e8c8a0', k=0); [S.ell((3.6 + s * .07, 1.47, -1.86), (.03, .04, .02), '181010', k=0) for s in (-1, 1)]; [S.ell((3.6 + s * .26, 1.5, -1.58), (.09, .1, .05), 'e8c8a0', k=.01) for s in (-1, 1)]
     for a, y in ((.3, 8.6), (1.5, 9.1), (2.7, 8.5), (3.9, 9.0), (5.1, 8.7)): e = V(np.cos(a) * 1.9, y + .7, .2 + np.sin(a) * 1.7); S.cap((0, y - .8, .2), tuple(e), .25, TR, rb=.12, k=.1); S.ell(tuple(e + V(0, .4, 0)), (1.35, .75, 1.3), '4a9a3a', k=.15); S.ell(tuple(e + V(.2, .85, -.2)), (.85, .45, .85), '6cc04a', k=.12)
     [S.cap((x, y, z), (x, y - .4, z), .025, '4a3a2a', k=0) or S.ell((x, y - .55, z), (.16, .22, .16), 'ffd860', k=0) for x, y, z in ((-3.9, 4.2, -1.6), (3.9, 6.3, -1.3), (-2.4, 8.7, -1.6))]; return S
-@ce(18000, .065)
+@ce(15500, .065)
 def casabarco():  # IGARAPÉ. O regatão "Boto Teimoso" encalhou numa cheia e virou casa em cima das estacas
     S = Sculpt('casabarco'); BR, AZ, VM = 'fbf8ee', '2a78c0', 'e0483a'
     for x in (-3.4, -1.2, 1.2, 3.2):
@@ -184,7 +184,7 @@ def casacordel():  # SERTÃO. A casa do poeta: taipa rachada e, no lugar do telh
     S.cyl((3.6, .4, -2.9), .5, .75, '2a3a6a', rad=.14, k=0); S.cyl((3.6, .82, -2.9), .3, .16, '2a3a6a', rad=.04, k=.02); S.cap((3.6, .8, -2.9), (4.3, 3.4, -2.6), .06, 'f4f0e4', k=0); [S.ell((3.85 + j * .11, 1.7 + j * .4, -2.8 + j * .045), (.3 - .03 * abs(j - 1), .34, .07), ['fffaf0', 'f0e4d0'][j % 2], k=.06, R=rotm(rz=-.27)) for j in range(5)]
     for x, h in ((4.6, 2.9),): S.cap((x, -.1, .6), (x, h, .6), .4, '4a9a4a', k=0); S.cap((x, 1.3, .6), (x + .8, 1.5, .6), .25, '4a9a4a', k=.08); S.cap((x + .8, 1.5, .6), (x + .85, 2.4, .6), .25, '4a9a4a', k=.08); S.ell((x, h + .45, .6), (.24, .2, .24), 'f04a7a', k=0)
     o = V(.0, 6.0, -.6); S.ell(tuple(o + V(0, .5, 0)), (.5, .6, .45), 'a86a3a', k=0); S.ell(tuple(o + V(0, .45, -.25)), (.33, .42, .28), 'f0d0a0', k=0); [olho(S, tuple(o + V(s * .2, .85, -.36)), .2, (0, -.1, -1), iris='2a1c10', branco='fff0b0') for s in (-1, 1)]; [S.torus(tuple(o + V(s * .2, .85, -.5)), .21, .03, 'd8a020', k=0, R=RX) for s in (-1, 1)]; S.cap(tuple(o + V(0, .72, -.45)), tuple(o + V(0, .6, -.6)), .06, 'f0a030', rb=.02, k=0); [S.cap(tuple(o + V(s * .25, 1.05, 0)), tuple(o + V(s * .38, 1.35, 0)), .12, 'a86a3a', rb=.03, k=.03) for s in (-1, 1)]; return S
-@ce(18000, .065)
+@ce(15500, .065)
 def casaespiga():  # MILHARAL. Torre do Vigia da Pamonha: espiga oca, palha de telhado e a pipoca que estourou a chaminé
     S = Sculpt('casaespiga'); ML = 'ffcc3a'; r = lambda y: 2.35 * np.sqrt(np.clip(1 - (np.clip(y - 2.0, 0, 9) / 7.2) ** 2.2, 0, 1)) + .0; cor = lambda P: np.hypot(P[:, 0], P[:, 2]); an = lambda P: np.arctan2(P[:, 2], P[:, 0])
     gr = lambda P: (lambda u, v: .16 * np.sqrt(np.clip(1 - (u / .5) ** 2, 0, 1)) * np.sqrt(np.clip(1 - (v / .5) ** 2, 0, 1)))(((an(P) / TAU * 18 + 20) % 1) - .5, ((P[:, 1] / .62 + 20) % 1) - .5)

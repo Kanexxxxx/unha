@@ -1,0 +1,142 @@
+# Dos vídeos: graves
+falta conferir|1|Nascimento some rápido demais|Nenhum toque fecha a cena. Balão e botões somem antes. O documento fica o tempo de ler.|
+falta conferir|2|Nascimento sem suspense|Ovo treme, racha, escurece, silêncio, revelação e tempo de leitura. Só começa em momento seguro ou com aviso antes.|
+falta conferir|43|Picolé Friorento nasce sem cena|A mesma cena completa de qualquer nascimento.|
+meio|3|Abertura e historinha genéricas|Alguma coisa acontece já no primeiro segundo, com movimento, profundidade e letra grande. O título fica o tempo de ser visto.|
+falta conferir|64|Renascer apaga mais do que avisa|O cartão lista tudo o que zera, com os números da pessoa, e pede uma confirmação.|novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)
+falta conferir|65|Missão dos 25 socos parada em 19|Soco que acerta conta, em qualquer coisa.|
+falta conferir|44|Câmera presa no ninho|A câmera desvia, ou a peça da frente fica transparente.|
+falta conferir|12|Câmera perde o personagem|O que fica entre a câmera e o personagem some aos poucos. O capim abaixa perto da câmera.|
+meio|45|Roleta entrega o prêmio antes de parar|Dica, mochila e contadores só mudam depois da parada.|
+falta conferir|6|Caixa de dica ilegível|Texto curto, uma linha por ideia, bolinhas fora do texto.|
+falta conferir|7|Dica trava no passo do ovo|A dica acompanha o que a pessoa está fazendo.|
+falta conferir|8|Seta amarela cortada|Seta inteira, longe da borda e dos botões.|
+falta conferir|11|Botão em cima do personagem|Botão num lugar fixo, perto do polegar, nunca no meio.|
+falta conferir|13|Companheiro tampa a tela|Perto da câmera ele fica transparente ou muda de lado.|
+falta conferir|10|Fala escondida|O balão respeita a área livre e fecha quando a pessoa se afasta.|
+a fazer|9|Aviso REI DA BACIA encavalado|Título e texto separados, dentro da caixa.|
+a fazer|73|Aviso PONTA DO ARCO-ÍRIS com o mesmo defeito|Consertar o molde do aviso, para valer em todos.|
+falta conferir|14|Avisos sem contraste|Letra clara com contorno, maior, em até duas linhas.|
+falta conferir|47|Três faixas no renascimento|Só a festa do renascimento. O resto espera.|novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)
+a fazer|15|Personagem dentro do cacto e da planta|Bater e parar, ou a planta dobrar.|
+a fazer|66|O ovo some da mão logo depois de pegar|O pombo aparece, pega o ovo e sai voando, com aviso que dá pra ler.|
+a fazer|4|Efeitos repetidos|Cada efeito com desenho e movimento próprios.|
+a fazer|68|Loja com desenhos repetidos|Cada item com formato próprio.|
+a fazer|5|Música com fala|Só música instrumental.|
+# Dos vídeos: médios
+a fazer|67|Quatro reformas do ninho em meio segundo|Cada reforma tem confirmação ou pausa, e uma cena curta do ninho mudando.|
+a fazer|69|As luvas parecem duas bolas|Luva de boxe de verdade, com polegar, punho e cadarço.|
+a fazer|70|Boneco de braços abertos em Minha Aura|Boneco iluminado, respirando e reagindo à aura.|
+meio|72|Círculos e coluna lisos demais|Efeito com desenho e movimento, próprio de cada momento.|coluna rosa trocada pelo ovo de luar; falta varrer os outros discos lisos (Fx.ring/flash)
+a fazer|71|Poça de chuva parece buraco|Água que reflete o céu, com borda irregular e pingo.|
+a fazer|23|Chão com triângulos e borrões|Passagens suaves, com detalhe de perto.|
+a fazer|27|Corte seco entre regiões|Faixa de mistura, com plantas e chão dos dois lados.|
+a fazer|26|Sertão e Panelão vermelhos demais|Barro, areia e marrom.|
+a fazer|24|Árvore solta do chão|Raiz enterrada, acompanhando a ladeira.|
+a fazer|78|Troncos brancos com pé cortado reto|Pé alargado, com raiz.|
+a fazer|48|Ninho com informação demais|Menos luz. Nome só do bicho mais perto.|
+falta conferir|50|Moedas voando sobre os números|Poucas moedas, só no ícone.|
+a fazer|51|PISE: TRANCA atrás do SOCO|A placa muda de lado.|
+a fazer|17|Álbum abre sem as folhas|O livro já abre pronto.|
+a fazer|16|Janela vaza ao girar|Tudo se move junto, preso na moldura.|
+a fazer|18|Etiqueta escondida no álbum|A etiqueta fica na frente.|
+a fazer|19|Texto cortado nas luvas|Texto mais curto ou cartão maior.|
+falta conferir|21|Aviso repetido|Um só. Se repetir, mostra ×2.|
+a fazer|81|Dois avisos da Bacia juntos, e "0s" parado|Um aviso só, que some no zero.|
+falta conferir|22|Fala recomeça|Uma conversa de cada vez, até o fim.|
+falta conferir|20|Relógio do ovo parado|Os dois contam juntos.|
+a fazer|30|Nome do ovo tapado|Nome acima do capim, com fundo.|
+a fazer|46|Fichas pulam|Muda uma vez só.|
+meio|53|Tacho da Sorte sem graça|A câmera vai até a roda do mundo, com clique, suspense e festa.|
+falta conferir|54|Não diz pra onde foi o ovo|Um aviso, com o lugar certo.|
+a fazer|56|Carroça do Ovo confusa|"Menos de 1%", letra igual, tudo carregado junto.|
+a fazer|55|Cor do botão muda de sentido|Verde pode, cinza não pode, em todo lugar.|
+a fazer|57|Enfeite some no bicho|Aura mais baixa na prova, troca sem sumir.|
+falta conferir|59|Placa de liberar região|O botão aparece já em frente à placa, em lugar livre, e diz o que a compra dá.|
+falta conferir|60|Pombo sem ovo|Aparece só com ovo na mão.|
+a fazer|74|Placa de barulho em cima da fala|Barulho, número e fala em lugares separados.|
+a fazer|52|Mapa com texto encavalado|Uma linha por informação e portas separadas.|
+falta conferir|58|Etiqueta ×2 esconde o ganho|Mostrar os dois.|
+a fazer|28|Moldura de gelo com corte reto|Tirar da tela. O frio aparece no corpo e no mundo.|
+a fazer|29|Bolas de vapor|Vapor fino, que sobe e se desfaz.|
+a fazer|25|Lampião estoura a tela|Luz fraca perto da câmera.|
+a fazer|49|Lago chapado|Água com fundo, borda e onda.|
+a fazer|75|Aba Robux toda cinza|Esconder a aba até existir o que vender, ou abrir em outra.|
+decisão da pessoa|76|Lendário comprado sem sorte|Decisão sua, antes de qualquer venda.|
+# Dos vídeos: leves
+a fazer|31|Letra pequena demais|Tamanho mínimo de letra no celular.|
+a fazer|32|Retrato demora a carregar|Mostrar tudo junto.|
+a fazer|80|Estante monta em pedaços|Abrir já montada.|
+a fazer|40|Itens Robux sem figura|Figura própria.|
+falta conferir|42|Folha gigante|Menor, e some perto da câmera.|
+a fazer|41|Chuva de risco grosso|Fio fino, de tamanhos variados.|
+a fazer|61|Bandeirinha vira faixa preta|Fica transparente de perto.|
+a fazer|62|Coisa gigante atrás da estante|Bicho não passa na frente da câmera com janela aberta.|
+a fazer|63|Tela lavada depois do mapa|Neblina que não apague o que está perto.|
+a fazer|77|Mata toda verde-água|Cor só na luz do lugar, sem tingir os bichos.|
+a fazer|79|Pedras pretas na neve|Pedra com textura e neve em cima.|
+a fazer|33|Pote de aura sem vidro|Pote primeiro.|
+a fazer|34|Minha Aura ignora a compra|Abrir já com ela no corpo.|
+a fazer|35|Não diz quanto falta|"Faltam 1.200 moedas."|
+a fazer|36|Pombo comprado um por um|Botão de comprar 5 ou 10.|
+a fazer|37|Aba Casa vazia|Mostrar o ninho por dentro, antes e depois.|
+a fazer|38|Frase igual nos enfeites|Frase própria para cada um.|
+a fazer|39|Marca real em enfeite|"Palha de aço".|
+a fazer|82|Lista puxa e volta sem precisar|Só rola quando tem mais coisa embaixo.|
+a fazer|83|Letra de tamanhos diferentes lado a lado|O mesmo tamanho na mesma tela.|
+# Do pacote das 3 auditorias (X e G)
+falta conferir|X01|19/25 após caixa, cacto e bode|Testar cada alvo, 25 hits válidos completam, inválidos não contam e feedback explica|Definir alvos elegíveis; servidor emite hit válido e missão atualiza; comunicar exceções
+a fazer|X02|nenhum PvP visto em ~9 min|Alcance, cooldown, mira, hitstop e knockback legíveis; sem dano indevido|Testar loop soco/roubo com dois clientes; não inferir ausência de PvP
+a fazer|X03|objetivo ignorável e risco pouco legível, C7/8|Novato conclui sem ajuda; cada transição limpa dica e seta|Estado carregar/soltar/roubar/entregar/autoentregar; distância, direção e risco explícitos
+a fazer|X04|109K esconde +16, moedas sem nome|+16 visível sem sobrepor HUD; reconciliação com servidor|Saldo exato acessível, ganho incremental e nomes
+a fazer|X05|estante sem busca, filtro e critério|Testar 40 criaturas, equipar melhores conforme critério exibido|Ordenar renda/raridade, comparar e explicar melhores
+a fazer|X06|preços $, verbos e atributos ambíguos|Cada compra informa custo, saldo, efeito e estado equipado|Moeda identificada, ações consistentes, comparação e preview
+a fazer|X07|Robux em breve, C40|Nenhum botão de compra morto|Ocultar itens indisponíveis sem apagar catálogo interno
+a fazer|X08|7,3K→1,3M; auras 9K–4M|Curva justificável e aprovada, sem alteração arbitrária de saldo|Modelar renda, preços, tempo até compra e retorno; simular progressão
+decisão da pessoa|X09|Luva de Ouro, Tênis Turbo, Encomenda Lendária, cadeado|Testar confronto pago/grátis; política e modelo comercial documentados|Avaliar vantagem paga no PvP, alternativas cosméticas/conveniência; aprovação de Kanex
+a fazer|X10|0% ???; X hipótese original corrigida|Tabela coerente com servidor, sem chance ambígua|Auditar probabilidades reais, arredondamento, elegibilidade e restrições
+a fazer|X11|relógio ~116×, eventos curtos|Jogador consegue planejar evento sem urgência falsa|Medir ciclo e duração; ajustar com consequências e antecipação
+meio|X12|braços abertos, deslize e pet teleportando|Corrida, carga, salto, encosta e soco sem glide indevido|Estados de animação e follow com velocidade/offset
+a fazer|X13|prompt pneu duplicado e menus vulneráveis|Um prompt; teste PvP com menu aberto sem imunidade explorável|Árbitro de prompts; regra de risco em menus explícita
+a fazer|X14|zonas vazias e hub cheio, C48|Rotas reconhecíveis sem placa; hub legível cheio|NPCs, atividades, landmarks, hierarquia de ninho próprio/alheio
+a fazer|X15|nomes personalizados, remotes, privacidade|Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados|Filtragem Roblox, validação servidor, limites e moderação
+a fazer|X16|renda idle pode eclipsar soco|Loop ativo significativo sem punir descanso|Medir progressão ativa/passiva e incentivos
+a fazer|X17|localização e acessibilidade|Testes com texto longo, daltonismo e modo reduzido|Decidir BR vs tradução; contraste, símbolos, redução de movimento/flash
+meio|G01|escala compacta|Comparar rotas e taxa de ovos antes/depois|Medir studs, velocidade, travessia e densidade de encontros; expandir com conteúdo
+a fazer|G02|aura de raridade de ovos|Testar perto/longe, noite/dia, sem radar|Distância limitada, oclusão e assinatura visual por raridade
+decisão da pessoa|G03|radar Robux|Grátis continua encontrando ovos; compra só após aprovação|Entitlement servidor, sinal de proximidade/direção, sem coordenada global
+meio|G04|roletas 4h/2h, C45/46/53|Testar reconexão, relógio manipulado, giro concorrente e prêmio único|Duas estruturas, cooldown persistente, apresentação sincronizada
+meio|G05|pegadas e clima|Sem partículas obstruindo avatar, custo medido|Rastros temporários por material, chuva e frio no mundo/corpo
+meio|G06|NPCs vivos|NPC não atravessa sólido, não bloqueia rota e diálogo acessível|Rotinas, pathfinding, idle e gestos; loja localizável
+decisão da pessoa|G07|direção artística|Aprovação de Kanex antes de replicar|Bíblia visual derivada de álbum/cordel/feira; amostra vertical
+falta conferir|G08|árvore cai|Aproximação repetida, multiplayer, sem queda involuntária|Separar árvore estática/interativa; testar Anchored, assemblies, ownership, scripts
+meio|G09|modelos/cards incoerentes|Cada criatura comparada com card e animações|Inventário unitário de modelos, rigs, materiais, thumbnails fiéis
+meio|G10|história e intro|Novato entende objetivo; skip não quebra estado|Assistir versão completa; roteiro, storyboard, gancho, skip
+a fazer|G11|áudio|Nenhuma música com voz; spam de ações sem fadiga|Ouvir faixa inteira, ID/licença, voz, loop, mix e SFX
+a fazer|G12|desempenho e segurança|Metas acordadas, testes de carga, rede ruim, reentrada e rollback|Baseline em dispositivos reais, streaming/LOD, memória, servidor autoritativo
+# Pedidos da pessoa
+meio|P01|Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar||falta tronco com raiz (24, 78) e conferir no celular
+meio|P02|Casas maiores, mais casas, cada uma com história||11 casas novas esculpidas; árvore e barco ainda pesadas demais
+meio|P03|Centro refeito: praça, geladeira, ninhos, porquinho|Nada genérico|peças novas enviadas; falta foto de cada ninho
+meio|P04|250 bichos, do fofo ao sombrio|53 hoje|
+a fazer|P05|Chefões||
+a fazer|P06|Caverna na serra e subsolos||
+meio|P07|Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo||
+meio|P08|Telas de portal por bioma||
+meio|P09|Clima mexe no mundo e no corpo, não na tela||
+meio|P10|Música calma, instrumental, uma por região||falta trocar as que restam antigas e ouvir todas
+meio|P11|Várias pessoas competindo, interceptar ovo, luta melhor, rankings||
+decisão da pessoa|P12|Loja com Robux e assinatura barata||montar tudo; criar produto só com o sim da pessoa
+meio|P13|20 achados úteis e compráveis||
+meio|P14|Aura faz parte do corpo do bicho||gostou; estender a todos
+meio|P15|Interagir com tudo do mapa e soltar recompensa||
+a fazer|P16|Lembrar a pessoa de dizer o que não gostou nos cards||lembrado uma vez
+a fazer|P17|Guardar cópia no Drive da versão nova||
+a fazer|P18|Rodar todos os testes e conferir permissões antes de cada publicação||
+a fazer|P19|Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas||
+a fazer|P20|Contar do meu erro das ~110 figuras repetidas na conta||
+a fazer|P21|Avisar que o documento 02 do Xinka não veio no ZIP||
+a fazer|P22|Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto||
+a fazer|P23|Reler as mensagens antigas da pessoa e as três auditorias, item por item, antes de dizer "acabou"||
+a fazer|P24|Base das casas novas é um cilindro liso|Terreiro com pedra, terra e degrau, encaixado no chão|visto nas fotos do casario
+a fazer|P25|Luz na porta das casas novas estoura|Luz mais fraca e da cor da casa|

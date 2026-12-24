@@ -99,7 +99,7 @@ function Formula.short(n: number): string
 			local v = n / u.v
 			local s = if math.abs(v) >= 100 then string.format("%d", math.floor(v)) else string.format("%.1f", v)
 			s = string.gsub(s, "%.0$", "")
-			return s .. u.s
+			return (string.gsub(s, "%.", ",")) .. u.s -- vírgula, como se escreve aqui
 		end
 	end
 	return tostring(math.floor(n))

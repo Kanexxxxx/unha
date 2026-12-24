@@ -38,7 +38,7 @@ local L=require(RS.Shared.Usos) local MX=require(RS.Shared.Mexe) local G=require
 for _,p in {A,B} do P[p].achados={} P[p].cesta={} P[p].escolha="" P[p].moradores={} P[p].pique=0 end
 local p=P[A] local at=Vector3.new(0,6,0)
 -- catálogo
-local n=0 for id in MX.Achados do n+=1 t("tem uso: "..id,L.get(id)~=nil and Us._acoes[id]~=nil) end t("21 usos",#L.List==21 and n==21,#L.List)
+local n=0 for id,d in MX.Achados do if (d::any).come~=nil and L.get(id)==nil then t("fruta de comer na hora: "..id,(d::any).forca~=nil or (d::any).corre~=nil or (d::any).pula~=nil or (d::any).moedas~=nil) continue end n+=1 t("tem uso: "..id,L.get(id)~=nil and Us._acoes[id]~=nil) end t("21 usos",#L.List==21 and n==21,#L.List)
 local vis={} local rep=0 for _,u in L.List do local o=L.recorte(u.id) local k=tostring(o) if vis[k] or vis[u.verbo] or vis[u.faz] then rep+=1 end vis[k]=true vis[u.verbo]=true vis[u.faz]=true end t("nenhum repetido",rep==0,rep)
 for _,c in L.Cestas do local ok2=c.productId==0 for id,q in c.leva do ok2=ok2 and L.get(id)~=nil and q>0 end t(c.key.." desligada e com itens que existem",ok2) end t("punhado desligado",L.Punhado.productId==0)
 -- quem não tem não usa

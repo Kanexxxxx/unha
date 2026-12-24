@@ -8,7 +8,10 @@ def req(method, url, body=None):
         with urllib.request.urlopen(r, timeout=60) as resp: return resp.status, json.loads(resp.read() or b"{}")
     except urllib.error.HTTPError as e: return e.code, e.read().decode()
 base = f"https://apis.roblox.com/cloud/v2/universes/{U}/places/{P}/versions/{version}/luau-execution-session-tasks"
-code, task = req("POST", base, {"script": script, "timeout": timeout})
+for _ in range(12):
+    code, task = req("POST", base, {"script": script, "timeout": timeout})
+    if code != 429: break
+    time.sleep(12)
 print("create", code, task if code != 200 else task.get("path"))
 if code != 200: sys.exit(1)
 path = task["path"]

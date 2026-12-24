@@ -69,8 +69,9 @@ import pymeshlab
 def _enxuga(self, v, fc, faces):
     # menos triângulos sem furar nem costurar pedaços vizinhos: quádricas com peso no plano, sem virar triângulo, sem mudar a topologia
     if len(fc) > faces:
-        ms = pymeshlab.MeshSet(verbose=False); ms.add_mesh(pymeshlab.Mesh(v, fc)); ms.meshing_decimation_quadric_edge_collapse(targetfacenum=faces, qualitythr=.4, preservenormal=True, preservetopology=True, optimalplacement=True, planarquadric=True, planarweight=.004, autoclean=True)
+        ms = pymeshlab.MeshSet(verbose=False); ms.add_mesh(pymeshlab.Mesh(v, fc)); ms.meshing_decimation_quadric_edge_collapse(targetfacenum=faces, qualitythr=.4 if os.environ.get('TOPO', '1') == '1' else .05, preservenormal=os.environ.get('TOPO', '1') == '1', preservetopology=os.environ.get('TOPO', '1') == '1', optimalplacement=True, planarquadric=True, planarweight=.004, autoclean=True)
         q = ms.current_mesh(); v2, f2 = q.vertex_matrix(), q.face_matrix()
+        if len(f2) > faces * 1.06: v2, f2 = fast_simplification.simplify(v2.astype(np.float32), f2.astype(np.int32), target_count=int(faces), agg=2)
     else: v2, f2 = v, fc
     m = trimesh.Trimesh(v2, f2, process=False)
     for _ in range(2): P = m.vertices; m.vertices = P - self.normal(P) * np.clip(self.sdf(P), -.04, .04)[:, None]

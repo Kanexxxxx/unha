@@ -1,0 +1,157 @@
+# Caderno de pendências
+
+Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
+
+⬜ a fazer: 83 · 🟨 meio: 23 · 🟦 falta conferir: 26 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
+
+## Dos vídeos: graves
+
+- 🟦 **1** Nascimento some rápido demais. Deve ficar: Nenhum toque fecha a cena. Balão e botões somem antes. O documento fica o tempo de ler.
+- 🟦 **2** Nascimento sem suspense. Deve ficar: Ovo treme, racha, escurece, silêncio, revelação e tempo de leitura. Só começa em momento seguro ou com aviso antes.
+- 🟦 **43** Picolé Friorento nasce sem cena. Deve ficar: A mesma cena completa de qualquer nascimento.
+- 🟨 **3** Abertura e historinha genéricas. Deve ficar: Alguma coisa acontece já no primeiro segundo, com movimento, profundidade e letra grande. O título fica o tempo de ser visto.
+- 🟦 **64** Renascer apaga mais do que avisa. Deve ficar: O cartão lista tudo o que zera, com os números da pessoa, e pede uma confirmação. _novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)_
+- 🟦 **65** Missão dos 25 socos parada em 19. Deve ficar: Soco que acerta conta, em qualquer coisa.
+- 🟦 **44** Câmera presa no ninho. Deve ficar: A câmera desvia, ou a peça da frente fica transparente.
+- 🟦 **12** Câmera perde o personagem. Deve ficar: O que fica entre a câmera e o personagem some aos poucos. O capim abaixa perto da câmera.
+- 🟨 **45** Roleta entrega o prêmio antes de parar. Deve ficar: Dica, mochila e contadores só mudam depois da parada.
+- 🟦 **6** Caixa de dica ilegível. Deve ficar: Texto curto, uma linha por ideia, bolinhas fora do texto.
+- 🟦 **7** Dica trava no passo do ovo. Deve ficar: A dica acompanha o que a pessoa está fazendo.
+- 🟦 **8** Seta amarela cortada. Deve ficar: Seta inteira, longe da borda e dos botões.
+- 🟦 **11** Botão em cima do personagem. Deve ficar: Botão num lugar fixo, perto do polegar, nunca no meio.
+- 🟦 **13** Companheiro tampa a tela. Deve ficar: Perto da câmera ele fica transparente ou muda de lado.
+- 🟦 **10** Fala escondida. Deve ficar: O balão respeita a área livre e fecha quando a pessoa se afasta.
+- ⬜ **9** Aviso REI DA BACIA encavalado. Deve ficar: Título e texto separados, dentro da caixa.
+- ⬜ **73** Aviso PONTA DO ARCO-ÍRIS com o mesmo defeito. Deve ficar: Consertar o molde do aviso, para valer em todos.
+- 🟦 **14** Avisos sem contraste. Deve ficar: Letra clara com contorno, maior, em até duas linhas.
+- 🟦 **47** Três faixas no renascimento. Deve ficar: Só a festa do renascimento. O resto espera. _novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)_
+- ⬜ **15** Personagem dentro do cacto e da planta. Deve ficar: Bater e parar, ou a planta dobrar.
+- ⬜ **66** O ovo some da mão logo depois de pegar. Deve ficar: O pombo aparece, pega o ovo e sai voando, com aviso que dá pra ler.
+- ⬜ **4** Efeitos repetidos. Deve ficar: Cada efeito com desenho e movimento próprios.
+- ⬜ **68** Loja com desenhos repetidos. Deve ficar: Cada item com formato próprio.
+- ⬜ **5** Música com fala. Deve ficar: Só música instrumental.
+
+## Dos vídeos: médios
+
+- ⬜ **67** Quatro reformas do ninho em meio segundo. Deve ficar: Cada reforma tem confirmação ou pausa, e uma cena curta do ninho mudando.
+- ⬜ **69** As luvas parecem duas bolas. Deve ficar: Luva de boxe de verdade, com polegar, punho e cadarço.
+- ⬜ **70** Boneco de braços abertos em Minha Aura. Deve ficar: Boneco iluminado, respirando e reagindo à aura.
+- 🟨 **72** Círculos e coluna lisos demais. Deve ficar: Efeito com desenho e movimento, próprio de cada momento. _coluna rosa trocada pelo ovo de luar; falta varrer os outros discos lisos (Fx.ring/flash)_
+- ⬜ **71** Poça de chuva parece buraco. Deve ficar: Água que reflete o céu, com borda irregular e pingo.
+- ⬜ **23** Chão com triângulos e borrões. Deve ficar: Passagens suaves, com detalhe de perto.
+- ⬜ **27** Corte seco entre regiões. Deve ficar: Faixa de mistura, com plantas e chão dos dois lados.
+- ⬜ **26** Sertão e Panelão vermelhos demais. Deve ficar: Barro, areia e marrom.
+- ⬜ **24** Árvore solta do chão. Deve ficar: Raiz enterrada, acompanhando a ladeira.
+- ⬜ **78** Troncos brancos com pé cortado reto. Deve ficar: Pé alargado, com raiz.
+- ⬜ **48** Ninho com informação demais. Deve ficar: Menos luz. Nome só do bicho mais perto.
+- 🟦 **50** Moedas voando sobre os números. Deve ficar: Poucas moedas, só no ícone.
+- ⬜ **51** PISE: TRANCA atrás do SOCO. Deve ficar: A placa muda de lado.
+- ⬜ **17** Álbum abre sem as folhas. Deve ficar: O livro já abre pronto.
+- ⬜ **16** Janela vaza ao girar. Deve ficar: Tudo se move junto, preso na moldura.
+- ⬜ **18** Etiqueta escondida no álbum. Deve ficar: A etiqueta fica na frente.
+- ⬜ **19** Texto cortado nas luvas. Deve ficar: Texto mais curto ou cartão maior.
+- 🟦 **21** Aviso repetido. Deve ficar: Um só. Se repetir, mostra ×2.
+- ⬜ **81** Dois avisos da Bacia juntos, e "0s" parado. Deve ficar: Um aviso só, que some no zero.
+- 🟦 **22** Fala recomeça. Deve ficar: Uma conversa de cada vez, até o fim.
+- 🟦 **20** Relógio do ovo parado. Deve ficar: Os dois contam juntos.
+- ⬜ **30** Nome do ovo tapado. Deve ficar: Nome acima do capim, com fundo.
+- ⬜ **46** Fichas pulam. Deve ficar: Muda uma vez só.
+- 🟨 **53** Tacho da Sorte sem graça. Deve ficar: A câmera vai até a roda do mundo, com clique, suspense e festa.
+- 🟦 **54** Não diz pra onde foi o ovo. Deve ficar: Um aviso, com o lugar certo.
+- ⬜ **56** Carroça do Ovo confusa. Deve ficar: "Menos de 1%", letra igual, tudo carregado junto.
+- ⬜ **55** Cor do botão muda de sentido. Deve ficar: Verde pode, cinza não pode, em todo lugar.
+- ⬜ **57** Enfeite some no bicho. Deve ficar: Aura mais baixa na prova, troca sem sumir.
+- 🟦 **59** Placa de liberar região. Deve ficar: O botão aparece já em frente à placa, em lugar livre, e diz o que a compra dá.
+- 🟦 **60** Pombo sem ovo. Deve ficar: Aparece só com ovo na mão.
+- ⬜ **74** Placa de barulho em cima da fala. Deve ficar: Barulho, número e fala em lugares separados.
+- ⬜ **52** Mapa com texto encavalado. Deve ficar: Uma linha por informação e portas separadas.
+- 🟦 **58** Etiqueta ×2 esconde o ganho. Deve ficar: Mostrar os dois.
+- ⬜ **28** Moldura de gelo com corte reto. Deve ficar: Tirar da tela. O frio aparece no corpo e no mundo.
+- ⬜ **29** Bolas de vapor. Deve ficar: Vapor fino, que sobe e se desfaz.
+- ⬜ **25** Lampião estoura a tela. Deve ficar: Luz fraca perto da câmera.
+- ⬜ **49** Lago chapado. Deve ficar: Água com fundo, borda e onda.
+- ⬜ **75** Aba Robux toda cinza. Deve ficar: Esconder a aba até existir o que vender, ou abrir em outra.
+- 🙋 **76** Lendário comprado sem sorte. Deve ficar: Decisão sua, antes de qualquer venda.
+
+## Dos vídeos: leves
+
+- ⬜ **31** Letra pequena demais. Deve ficar: Tamanho mínimo de letra no celular.
+- ⬜ **32** Retrato demora a carregar. Deve ficar: Mostrar tudo junto.
+- ⬜ **80** Estante monta em pedaços. Deve ficar: Abrir já montada.
+- ⬜ **40** Itens Robux sem figura. Deve ficar: Figura própria.
+- 🟦 **42** Folha gigante. Deve ficar: Menor, e some perto da câmera.
+- ⬜ **41** Chuva de risco grosso. Deve ficar: Fio fino, de tamanhos variados.
+- ⬜ **61** Bandeirinha vira faixa preta. Deve ficar: Fica transparente de perto.
+- ⬜ **62** Coisa gigante atrás da estante. Deve ficar: Bicho não passa na frente da câmera com janela aberta.
+- ⬜ **63** Tela lavada depois do mapa. Deve ficar: Neblina que não apague o que está perto.
+- ⬜ **77** Mata toda verde-água. Deve ficar: Cor só na luz do lugar, sem tingir os bichos.
+- ⬜ **79** Pedras pretas na neve. Deve ficar: Pedra com textura e neve em cima.
+- ⬜ **33** Pote de aura sem vidro. Deve ficar: Pote primeiro.
+- ⬜ **34** Minha Aura ignora a compra. Deve ficar: Abrir já com ela no corpo.
+- ⬜ **35** Não diz quanto falta. Deve ficar: "Faltam 1.200 moedas."
+- ⬜ **36** Pombo comprado um por um. Deve ficar: Botão de comprar 5 ou 10.
+- ⬜ **37** Aba Casa vazia. Deve ficar: Mostrar o ninho por dentro, antes e depois.
+- ⬜ **38** Frase igual nos enfeites. Deve ficar: Frase própria para cada um.
+- ⬜ **39** Marca real em enfeite. Deve ficar: "Palha de aço".
+- ⬜ **82** Lista puxa e volta sem precisar. Deve ficar: Só rola quando tem mais coisa embaixo.
+- ⬜ **83** Letra de tamanhos diferentes lado a lado. Deve ficar: O mesmo tamanho na mesma tela.
+
+## Do pacote das 3 auditorias (X e G)
+
+- 🟦 **X01** 19/25 após caixa, cacto e bode. Deve ficar: Testar cada alvo, 25 hits válidos completam, inválidos não contam e feedback explica _Definir alvos elegíveis; servidor emite hit válido e missão atualiza; comunicar exceções_
+- ⬜ **X02** nenhum PvP visto em ~9 min. Deve ficar: Alcance, cooldown, mira, hitstop e knockback legíveis; sem dano indevido _Testar loop soco/roubo com dois clientes; não inferir ausência de PvP_
+- ⬜ **X03** objetivo ignorável e risco pouco legível, C7/8. Deve ficar: Novato conclui sem ajuda; cada transição limpa dica e seta _Estado carregar/soltar/roubar/entregar/autoentregar; distância, direção e risco explícitos_
+- ⬜ **X04** 109K esconde +16, moedas sem nome. Deve ficar: +16 visível sem sobrepor HUD; reconciliação com servidor _Saldo exato acessível, ganho incremental e nomes_
+- ⬜ **X05** estante sem busca, filtro e critério. Deve ficar: Testar 40 criaturas, equipar melhores conforme critério exibido _Ordenar renda/raridade, comparar e explicar melhores_
+- ⬜ **X06** preços $, verbos e atributos ambíguos. Deve ficar: Cada compra informa custo, saldo, efeito e estado equipado _Moeda identificada, ações consistentes, comparação e preview_
+- ⬜ **X07** Robux em breve, C40. Deve ficar: Nenhum botão de compra morto _Ocultar itens indisponíveis sem apagar catálogo interno_
+- ⬜ **X08** 7,3K→1,3M; auras 9K–4M. Deve ficar: Curva justificável e aprovada, sem alteração arbitrária de saldo _Modelar renda, preços, tempo até compra e retorno; simular progressão_
+- 🙋 **X09** Luva de Ouro, Tênis Turbo, Encomenda Lendária, cadeado. Deve ficar: Testar confronto pago/grátis; política e modelo comercial documentados _Avaliar vantagem paga no PvP, alternativas cosméticas/conveniência; aprovação de Kanex_
+- ⬜ **X10** 0% ???; X hipótese original corrigida. Deve ficar: Tabela coerente com servidor, sem chance ambígua _Auditar probabilidades reais, arredondamento, elegibilidade e restrições_
+- ⬜ **X11** relógio ~116×, eventos curtos. Deve ficar: Jogador consegue planejar evento sem urgência falsa _Medir ciclo e duração; ajustar com consequências e antecipação_
+- 🟨 **X12** braços abertos, deslize e pet teleportando. Deve ficar: Corrida, carga, salto, encosta e soco sem glide indevido _Estados de animação e follow com velocidade/offset_
+- ⬜ **X13** prompt pneu duplicado e menus vulneráveis. Deve ficar: Um prompt; teste PvP com menu aberto sem imunidade explorável _Árbitro de prompts; regra de risco em menus explícita_
+- ⬜ **X14** zonas vazias e hub cheio, C48. Deve ficar: Rotas reconhecíveis sem placa; hub legível cheio _NPCs, atividades, landmarks, hierarquia de ninho próprio/alheio_
+- ⬜ **X15** nomes personalizados, remotes, privacidade. Deve ficar: Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados _Filtragem Roblox, validação servidor, limites e moderação_
+- ⬜ **X16** renda idle pode eclipsar soco. Deve ficar: Loop ativo significativo sem punir descanso _Medir progressão ativa/passiva e incentivos_
+- ⬜ **X17** localização e acessibilidade. Deve ficar: Testes com texto longo, daltonismo e modo reduzido _Decidir BR vs tradução; contraste, símbolos, redução de movimento/flash_
+- 🟨 **G01** escala compacta. Deve ficar: Comparar rotas e taxa de ovos antes/depois _Medir studs, velocidade, travessia e densidade de encontros; expandir com conteúdo_
+- ⬜ **G02** aura de raridade de ovos. Deve ficar: Testar perto/longe, noite/dia, sem radar _Distância limitada, oclusão e assinatura visual por raridade_
+- 🙋 **G03** radar Robux. Deve ficar: Grátis continua encontrando ovos; compra só após aprovação _Entitlement servidor, sinal de proximidade/direção, sem coordenada global_
+- 🟨 **G04** roletas 4h/2h, C45/46/53. Deve ficar: Testar reconexão, relógio manipulado, giro concorrente e prêmio único _Duas estruturas, cooldown persistente, apresentação sincronizada_
+- 🟨 **G05** pegadas e clima. Deve ficar: Sem partículas obstruindo avatar, custo medido _Rastros temporários por material, chuva e frio no mundo/corpo_
+- 🟨 **G06** NPCs vivos. Deve ficar: NPC não atravessa sólido, não bloqueia rota e diálogo acessível _Rotinas, pathfinding, idle e gestos; loja localizável_
+- 🙋 **G07** direção artística. Deve ficar: Aprovação de Kanex antes de replicar _Bíblia visual derivada de álbum/cordel/feira; amostra vertical_
+- 🟦 **G08** árvore cai. Deve ficar: Aproximação repetida, multiplayer, sem queda involuntária _Separar árvore estática/interativa; testar Anchored, assemblies, ownership, scripts_
+- 🟨 **G09** modelos/cards incoerentes. Deve ficar: Cada criatura comparada com card e animações _Inventário unitário de modelos, rigs, materiais, thumbnails fiéis_
+- 🟨 **G10** história e intro. Deve ficar: Novato entende objetivo; skip não quebra estado _Assistir versão completa; roteiro, storyboard, gancho, skip_
+- ⬜ **G11** áudio. Deve ficar: Nenhuma música com voz; spam de ações sem fadiga _Ouvir faixa inteira, ID/licença, voz, loop, mix e SFX_
+- ⬜ **G12** desempenho e segurança. Deve ficar: Metas acordadas, testes de carga, rede ruim, reentrada e rollback _Baseline em dispositivos reais, streaming/LOD, memória, servidor autoritativo_
+
+## Pedidos da pessoa
+
+- 🟨 **P01** Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar _falta tronco com raiz (24, 78) e conferir no celular_
+- 🟨 **P02** Casas maiores, mais casas, cada uma com história _11 casas novas esculpidas; árvore e barco ainda pesadas demais_
+- 🟨 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _peças novas enviadas; falta foto de cada ninho_
+- 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje
+- ⬜ **P05** Chefões
+- ⬜ **P06** Caverna na serra e subsolos
+- 🟨 **P07** Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo
+- 🟨 **P08** Telas de portal por bioma
+- 🟨 **P09** Clima mexe no mundo e no corpo, não na tela
+- 🟨 **P10** Música calma, instrumental, uma por região _falta trocar as que restam antigas e ouvir todas_
+- 🟨 **P11** Várias pessoas competindo, interceptar ovo, luta melhor, rankings
+- 🙋 **P12** Loja com Robux e assinatura barata _montar tudo; criar produto só com o sim da pessoa_
+- 🟨 **P13** 20 achados úteis e compráveis
+- 🟨 **P14** Aura faz parte do corpo do bicho _gostou; estender a todos_
+- 🟨 **P15** Interagir com tudo do mapa e soltar recompensa
+- ⬜ **P16** Lembrar a pessoa de dizer o que não gostou nos cards _lembrado uma vez_
+- ⬜ **P17** Guardar cópia no Drive da versão nova
+- ⬜ **P18** Rodar todos os testes e conferir permissões antes de cada publicação
+- ⬜ **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas
+- ⬜ **P20** Contar do meu erro das ~110 figuras repetidas na conta
+- ⬜ **P21** Avisar que o documento 02 do Xinka não veio no ZIP
+- ⬜ **P22** Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto
+- ⬜ **P23** Reler as mensagens antigas da pessoa e as três auditorias, item por item, antes de dizer "acabou"
+- ⬜ **P24** Base das casas novas é um cilindro liso. Deve ficar: Terreiro com pedra, terra e degrau, encaixado no chão _visto nas fotos do casario_
+- ⬜ **P25** Luz na porta das casas novas estoura. Deve ficar: Luz mais fraca e da cor da casa

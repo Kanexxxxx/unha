@@ -8,7 +8,7 @@ for l in open(sys.argv[1]):
 assert set(bad) == {'W', 'R', 'C'}, 'saida de permissoes.luau incompleta'
 fs = glob.glob(sys.argv[2] + '/**/*.luau', recursive=True)
 own = {m for f in fs for m in re.findall(r'function [\w.]+[:.](\w+)', open(f).read())}
-own |= {m for f in fs for m in re.findall(r'^(?:local )?(?:\w+\.)?(\w+) = ', open(f).read(), re.M)} | {'State', 'Disconnect'}  # nomes nossos; Disconnect é da conexão
+own |= {m for f in fs for m in re.findall(r'^(?:local )?(?:\w+\.)?(\w+) = ', open(f).read(), re.M)} | {'State', 'Disconnect', 'Enable', 'Disable'}  # nomes nossos; Disconnect é da conexão; Enable e Disable são do módulo de controles do jogador
 n = 0
 for f in fs:
     for i, l in enumerate(open(f), 1):

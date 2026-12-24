@@ -40,6 +40,7 @@ local ORDER = {
 	"Mochila",
 	"Album",
 	"Daily",
+	"Renascer",
 	"Filme",
 	"Tutorial",
 	"Nascimento",
