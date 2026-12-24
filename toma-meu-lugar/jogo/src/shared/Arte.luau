@@ -25,6 +25,7 @@ local Arte = {
 	ch_horta = "rbxassetid://118741769093797",
 	ch_igarape = "rbxassetid://114545472691907",
 	ch_praca = "rbxassetid://118548577677249",
+	ch_vida = "rbxassetid://132305699676669",
 	ef_marcas = "rbxassetid://103384906094537",
 	ef_seta = "rbxassetid://82828670803247",
 	es_espelho = "rbxassetid://97017720861293",

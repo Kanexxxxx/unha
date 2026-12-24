@@ -173,7 +173,7 @@ local function groups(info: Info, n: number, heroes: { Bit }, small: { Bit }, ke
 				local b = small[rng:NextInteger(1, #small)]
 				local q, w = rng:NextNumber(0, math.pi * 2), rng:NextNumber(5, 9)
 				local sx, sz = x + math.cos(q) * w, z + math.sin(q) * w
-				if free(info, sx, sz, 1.4, keep) then
+				if free(info, sx, sz, if b.soft then 1.4 else 2.7, keep) then
 					drop(b, sx, sz, rng:NextNumber(0, 360))
 				end
 			end
@@ -189,9 +189,9 @@ local function sprinkle(info: Info, n: number, bits: { Bit }, keep: (number, num
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = math.sqrt(rng:NextNumber(0, 1)) * (info.ilha.radius - 16)
 		local x, z = math.cos(a) * r, math.sin(a) * r
-		if free(info, x, z, 1.4, keep, steep) then
+		local b = bits[(made + 1) % #bits + 1]
+		if free(info, x, z, if b.soft then 1.4 else 2.7, keep, steep) then
 			made += 1
-			local b = bits[made % #bits + 1]
 			put(info, b.key, x, z, b.k * rng:NextNumber(0.8, 1.25), { yaw = rng:NextNumber(0, 360), soco = b.soco, solid = not b.soft, bob = b.bob })
 		end
 	end
@@ -222,7 +222,7 @@ function BUILD.feira(info)
 	for _, p in { { -52, -70 }, { -60, 4 }, { -46, 58 }, { -86, 26 }, { 70, -60 }, { 62, 0 }, { 90, 8 }, { 44, 86 }, { -36, 92 } } do
 		put(info, "bananeira", p[1], p[2], rng:NextNumber(1.7, 2.6), { yaw = rng:NextNumber(0, 360), bob = "folha" })
 	end
-	for _, p in { { -44, -34 }, { -49, -30 }, { 47, 22 }, { 52, 26 }, { -40, 30 } } do
+	for _, p in { { -44, -36 }, { -51, -29 }, { 46, 21 }, { 53, 28 }, { -40, 30 } } do
 		put(info, "caixote", p[1], p[2], 1.8, { yaw = rng:NextNumber(0, 360), soco = true })
 	end
 	spots(info, { { -42, -58 }, { 44, -52 }, { -48, -10 }, { 46, 6 }, { -44, 44 }, { 40, 52 }, { -70, 40 }, { 74, 74 }, { 0, 92 }, { 84, -22 }, { -80, -58 } })
@@ -235,11 +235,11 @@ function BUILD.feira(info)
 		{ key = "sacofeijao", k = 1.7, soco = true },
 		{ key = "garapa", k = 1.9, soco = true },
 	}, {
-		{ key = "frutas", k = 1.6, soft = true },
+		{ key = "frutas", k = 1.6, soco = true },
 		{ key = "sacofeijao", k = 1.15, soco = true },
 		{ key = "caixote", k = 1.05, soco = true },
 	}, off)
-	sprinkle(info, 14, { { key = "frutas", k = 1.5, soft = true } }, function(x, z)
+	sprinkle(info, 14, { { key = "frutas", k = 1.5, soco = true } }, function(x, z)
 		return math.abs(x) > 13
 	end)
 end

@@ -231,16 +231,22 @@ end
 ------------------------------------------------------------------ avisos
 local EVENT_ICON: { [string]: string } = { noite = "lua", luar = "lua_0", chuva = "chuva", tempestade = "tempestade", arcoiris = "sol_noiva" }
 local tagTurn = 0
-function Mapa.announce(id: string)
+function Mapa.announce(id: string, antes: boolean?)
 	local e = Ceu.Eventos[id]
 	if not e then
 		return
 	end
+	Mapa.avisa(e.name, if antes then e.antes else e.dica, EVENT_ICON[id] or "sol", if antes then C.Cream else C.Egg)
+end
+
+-- etiqueta que entra pela direita, embaixo do mapinha, e sai sozinha
+function Mapa.avisa(nome: string, dica: string, icone: string, cor: Color3)
 	tagTurn += 1
 	local mine = tagTurn
-	tagTitle.Text = e.name
-	tagHint.Text = e.dica
-	tagIcon.Image = Formas.icon(EVENT_ICON[id] or "sol")
+	tagTitle.Text = nome
+	tagHint.Text = dica
+	tagTitle.TextColor3 = cor
+	tagIcon.Image = Formas.icon(icone)
 	tag.Visible = true
 	tag.Position = UDim2.new(1, 40, 0, 58)
 	Ui.tween(tag, Ui.BOUNCY, { Position = UDim2.new(1, -SIZE - 18, 0, 58) })
@@ -254,6 +260,11 @@ function Mapa.announce(id: string)
 			end
 		end
 	end)
+end
+
+-- mais um pontinho no mapa pequeno (`at` devolve nil quando não é para aparecer)
+function Mapa.ponto(cor: Color3, tam: number, at: () -> Vector3?)
+	table.insert(dots, { f = dot(disc, cor, tam), at = at, edge = true })
 end
 
 local placeTurn = 0
@@ -527,6 +538,7 @@ end
 ------------------------------------------------------------------ a cada quadro
 local slow = 0
 local was: { [string]: boolean }? = nil
+local avisado: { [string]: boolean } = {}
 local function frame(dt: number)
 	local _, _, root = State.character()
 	local cam = Workspace.CurrentCamera
@@ -589,6 +601,21 @@ local function frame(dt: number)
 		end
 	end
 	was = on
+	-- 40 s antes: dá tempo de guardar o ovo e ir para o lugar certo. Temporal já traz chuva: um aviso só
+	local vem = Ceu.vem(t)
+	for id in avisado do
+		if not table.find(vem, id) then
+			avisado[id] = nil
+		end
+	end
+	for _, id in EVENT_ORDER do
+		if table.find(vem, id) and not avisado[id] then
+			avisado[id] = true
+			if not (id == "chuva" and table.find(vem, "tempestade")) then
+				Mapa.announce(id, true)
+			end
+		end
+	end
 end
 Mapa._frame = frame
 

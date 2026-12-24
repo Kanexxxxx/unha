@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Papelao = require(ReplicatedStorage.Shared.Papelao)
 local Continente = require(ReplicatedStorage.Shared.Continente)
 local Gente = require(ReplicatedStorage.Shared.Moradores)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
@@ -15,6 +16,7 @@ local Arquipelago = require(script.Parent.Arquipelago)
 local Mexe = require(ReplicatedStorage.Shared.Mexe)
 local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
+local Largo = require(script.Parent.Largo)
 local Peca = require(script.Parent.Peca)
 local Pendura = require(script.Parent.Pendura)
 local Terreno = require(script.Parent.Terreno)
@@ -44,6 +46,9 @@ local function key(x: number, z: number): number
 	return math.floor(x / 40) * 1000 + math.floor(z / 40)
 end
 local function busy(x: number, z: number, r: number): boolean
+	if (x - Papelao.CENTRO.X) ^ 2 + (z - Papelao.CENTRO.Z) ^ 2 < (Largo.LIVRE + r) ^ 2 then
+		return true -- o Largo da Mudança fica limpo para a briga
+	end
 	for dx = -1, 1 do
 		for dz = -1, 1 do
 			local list = used[key(x + dx * 40, z + dz * 40)]
@@ -225,7 +230,7 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 		items = {
 			{ key = "bromelia", k = { 1.5, 2.4 }, w = 3, r = 1.2, soft = true, bob = "folha" },
 			{ key = "pedracara", k = { 1.5, 2.8 }, w = 1.4, r = 2.1, sink = 0.25 },
-			{ key = "troncocogumelo", k = { 1.6, 2.3 }, w = 1.6, r = 1.5 },
+			{ key = "troncocogumelo", k = { 1.6, 2.3 }, w = 1.6, r = 2.3 },
 			{ key = "heliconia", k = { 1.6, 2.2 }, w = 2, r = 1.2, soft = true, bob = "folha" },
 		},
 	},
@@ -233,7 +238,7 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 		chance = 0.42,
 		items = {
 			{ key = "heliconia", k = { 1.6, 2.2 }, w = 4, r = 1.2, soft = true, bob = "folha" },
-			{ key = "troncocogumelo", k = { 1.6, 2.1 }, w = 1.5, r = 1.5 },
+			{ key = "troncocogumelo", k = { 1.6, 2.1 }, w = 1.5, r = 2.3 },
 			{ key = "sapo", k = { 1.1, 1.6 }, w = 1.5, r = 1.2, soco = true },
 		},
 	},
@@ -276,7 +281,7 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 			{ key = "cactao", k = { 1.4, 3 }, w = 5, r = 2.4, sink = 0.3 },
 			{ key = "palma", k = { 1.4, 1.9 }, w = 4, r = 1.5 },
 			{ key = "potebarro", k = { 1, 1.8 }, w = 1.6, r = 1.6, soco = true },
-			{ key = "cercapau", k = { 1.7, 2 }, w = 1.6, r = 2.4 },
+			{ key = "cercapau", k = { 1.7, 2 }, w = 1.6, r = 3 },
 			{ key = "bode", k = { 1.4, 1.7 }, w = 1.4, r = 2, soco = true },
 			{ key = "boicaveira", k = { 1, 1.8 }, w = 0.6, r = 3 },
 		},
@@ -286,7 +291,7 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 		items = {
 			{ key = "abobora", k = { 1.5, 2.4 }, w = 4, r = 1.5, soco = true },
 			{ key = "fardofeno", k = { 1.8, 2.3 }, w = 3, r = 1.4, soco = true },
-			{ key = "cercapau", k = { 1.7, 2 }, w = 1.4, r = 2.4 },
+			{ key = "cercapau", k = { 1.7, 2 }, w = 1.4, r = 3 },
 			{ key = "carrodeboi", k = { 1.8, 2 }, w = 0.5, r = 2.6 },
 			{ key = "sacofeijao", k = { 1.2, 1.6 }, w = 1, r = 1.2, soco = true },
 		},
@@ -777,9 +782,9 @@ local function landmarks()
 		local x, z = spoke(i, r, side)
 		return x, z
 	end
-	local px, pz = near(8, 470, 40, 11)
+	local px, pz = near(8, 470, 44, 16)
 	local rx, rz = spoke(8, 470, 0)
-	place("milharal", solid("paiol", 2.9, { sink = 0.02 }), px, pz, 4, math.atan2(px - rx, pz - rz))
+	place("milharal", solid("paiol", 4.1, { sink = 0.02 }), px, pz, 4, math.atan2(px - rx, pz - rz))
 	local cx, cz = near(8, 520, -34, 8)
 	local tower = place("milharal", solid("cataventotorre", 1.6, { sink = 0.05 }), cx, cz, 4.2, 0.6)
 	local wheel, wcf = TrecoModels.meshClone("ilha_cataventoroda")

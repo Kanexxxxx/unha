@@ -14,6 +14,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Economy = require(script.Parent.Economy)
 local Nests = require(script.Parent.Nests)
 local Achados = require(script.Parent.Achados)
+local Chefe = require(script.Parent.Chefe)
 local PlayerData = require(script.Parent.PlayerData)
 local Ring = require(script.Parent.Ring)
 local Thieves = require(script.Parent.Thieves)
@@ -99,7 +100,7 @@ local function findTarget(attacker: Player, root: BasePart): Target?
 
 	for _, pl in Combat._gente() do
 		local c = pl.Character
-		if pl ~= attacker and c and alive(c) and not c:GetAttribute("Ragdolled") then
+		if pl ~= attacker and c and alive(c) and not Chefe.tregua(root.Position, c:GetPivot().Position) and not c:GetAttribute("Ragdolled") then
 			local grace = c:GetAttribute("GraceUntil")
 			local r = rootOf(c)
 			local cena = pl:GetAttribute("CenaAte") -- vendo o próprio Treco nascer
@@ -160,6 +161,27 @@ local function punch(player: Player, _dir: unknown)
 	if typeof(casca) == "number" and casca > t then
 		player:SetAttribute("Abobora", 0)
 		Net.event("Fx"):FireAllClients("usoFim", { kind = "semente", userId = player.UserId })
+	end
+
+	-- briga com o chefe: ele e as caixas dele vêm antes de qualquer outro alvo
+	local forte = st.combo >= 2 and t - st.lastHit <= P.ComboWindow
+	local noChefe = Chefe.soco(player, root, p.force, forte)
+	if noChefe then
+		st.combo = if forte then 0 elseif t - st.lastHit <= P.ComboWindow then st.combo + 1 else 1
+		st.lastHit = t
+		Economy.addForce(player, G.ForcePerPunchHit * (if forte then 2 else 1))
+		Economy.progress(player, "hit")
+		Net.event("Fx"):FireAllClients("punch", {
+			userId = player.UserId,
+			kind = "chefe",
+			at = noChefe,
+			power = 1,
+			speed = 46,
+			cruzado = forte,
+			glove = p.glove,
+			dir = root.CFrame.LookVector * Vector3.new(1, 0, 1),
+		})
+		return
 	end
 
 	local target = findTarget(player, root)

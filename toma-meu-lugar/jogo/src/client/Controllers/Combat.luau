@@ -24,6 +24,9 @@ local P = Config.Punch
 local localPlayer = Players.LocalPlayer
 
 local Combat = {}
+-- quem liga estes dois é o Controllers/Chefe (ele usa o Fx, que usa este aqui)
+Combat.alvosDoChefe = nil :: (() -> { BasePart })?
+Combat.tregua = nil :: ((Vector3, Vector3) -> boolean)?
 
 local lastPunch = 0
 local combo = 0
@@ -34,9 +37,10 @@ local lastPet = 0
 
 ------------------------------------------------------------------ mira
 local function candidates(soGente: boolean?): { BasePart }
-	local out: { BasePart } = {}
+	local out: { BasePart } = if Combat.alvosDoChefe then Combat.alvosDoChefe() else {}
+	local _, _, eu = State.character()
 	for _, p in Players:GetPlayers() do
-		if p ~= localPlayer and p.Character then
+		if p ~= localPlayer and p.Character and not (eu and Combat.tregua and Combat.tregua(eu.Position, p.Character:GetPivot().Position)) then
 			local r = p.Character:FindFirstChild("HumanoidRootPart")
 			if r and r:IsA("BasePart") and not p.Character:GetAttribute("Ragdolled") then
 				table.insert(out, r)
@@ -71,16 +75,19 @@ local function aimTarget(root: BasePart, soGente: boolean?): BasePart?
 	for _, part in candidates(soGente) do
 		local d = part.Position - root.Position
 		local flat = d * Vector3.new(1, 0, 1)
+		-- coisa grande (o chefe, as caixas): conta a partir da beirada, não do meio
+		local raio = part:GetAttribute("Raio")
+		local r = if typeof(raio) == "number" then raio else 0
 		local dist = flat.Magnitude
-		if d.Magnitude > P.Range then
+		if (if r > 0 then dist else d.Magnitude) - r > P.Range then
 			continue
 		end
 		local dot = if dist > 0.1 then look:Dot(flat.Unit) else 1
-		if dot < P.ConeDot and dist > P.Range * 0.45 then
+		if dot < P.ConeDot and dist > P.Range * 0.45 + r then
 			continue
 		end
 		-- prefere quem está na frente, depois quem está perto
-		local score = dist * (1.6 - dot)
+		local score = math.max(0, dist - r) * (1.6 - dot)
 		if score < bestScore then
 			best, bestScore = part, score
 		end

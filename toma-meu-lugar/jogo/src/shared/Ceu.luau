@@ -8,8 +8,8 @@ local Workspace = game:GetService("Workspace")
 
 local Ceu = {}
 
-Ceu.DAY = 720 -- segundos de um dia
-Ceu.SLOT = 150 -- segundos de cada tempo
+Ceu.DAY = 960 -- segundos de um dia: 16 minutos, dá para sair, achar o ovo da noite e voltar
+Ceu.SLOT = 200 -- segundos de cada tempo
 Ceu.NIGHT_FROM = 18.6
 Ceu.NIGHT_TO = 5.6
 
@@ -144,7 +144,9 @@ end
 -- "chuva com sol, casamento de viúva": metade das chuvas de dia cai com o céu aberto
 function Ceu.wedding(t: number): boolean
 	local s = t // Ceu.SLOT
-	return kindOf(s) == "chuva" and Ceu.dark(t) < 0.3 and Random.new(s * 131 + 3):NextNumber() < 0.5
+	-- decide uma vez só, para a chuva inteira: se escurecer no meio, não começa
+	local ini = s * Ceu.SLOT
+	return kindOf(s) == "chuva" and Ceu.dark(ini) < 0.3 and Ceu.dark(ini + Ceu.SLOT) < 0.3 and Random.new(s * 131 + 3):NextNumber() < 0.5
 end
 
 -- a lua é um queijo: cada noite o ratinho come mais um pedaço (0 = inteira, 7 = só a casca)
@@ -172,14 +174,19 @@ function Ceu.sun(t: number): string
 end
 
 -- arco-íris: 0 = não tem; sobe pintando de uma ponta à outra. Vem depois da chuva ou junto do casamento
-Ceu.BOW = 100 -- segundos que ele fica
+Ceu.BOW = 130 -- segundos que ele fica
 function Ceu.bow(t: number): (number, number)
 	local s = t // Ceu.SLOT
 	local gone = t % Ceu.SLOT
 	local wet = kindOf(s - 1) == "chuva" or kindOf(s - 1) == "tempestade"
 	local dry = kindOf(s) ~= "chuva" and kindOf(s) ~= "tempestade"
 	local start = if wet and dry then 6 elseif Ceu.wedding(t) then 30 else -1
-	if start < 0 or gone < start or gone > start + Ceu.BOW or Ceu.dark(t) > 0.5 then
+	if start < 0 or gone < start or gone > start + Ceu.BOW then
+		return 0, s
+	end
+	-- só nasce se ficar claro até o fim. Antes ele sumia com 10 s e a pessoa corria à toa
+	local ini = s * Ceu.SLOT + start
+	if Ceu.dark(ini) > 0.5 or Ceu.dark(ini + Ceu.BOW) > 0.5 then
 		return 0, s
 	end
 	local u = gone - start
@@ -205,25 +212,41 @@ function Ceu.strikeIndex(t: number): number
 end
 
 -- eventos que trazem bicho: o que está acontecendo agora
-export type Evento = { id: string, name: string, dica: string }
+-- `antes` = o aviso que chega Ceu.AVISO segundos antes, com o que dá para preparar
+export type Evento = { id: string, name: string, dica: string, antes: string }
 Ceu.Eventos = {
-	noite = { id = "noite", name = "NOITE DE LAMPIÃO", dica = "Ovo Lampião aceso no mato" },
-	luar = { id = "luar", name = "LUA DE QUEIJO", dica = "Ovo Lunar nos lugares altos" },
-	chuva = { id = "chuva", name = "PÉ-D'ÁGUA", dica = "Ovo Poça brota na chuva" },
-	arcoiris = { id = "arcoiris", name = "PONTA DO ARCO-ÍRIS", dica = "Corra até onde ele encosta no chão" },
-	tempestade = { id = "tempestade", name = "TEMPORAL", dica = "Corra para onde o raio cair!" },
+	noite = { id = "noite", name = "NOITE DE LAMPIÃO", dica = "Ovo Lampião aceso no mato", antes = "Anoitece em 40 s" },
+	luar = { id = "luar", name = "LUA DE QUEIJO", dica = "Ovo Lunar nos lugares altos", antes = "Em 40 s: suba num morro" },
+	chuva = { id = "chuva", name = "PÉ-D'ÁGUA", dica = "Ovo Poça brota na chuva", antes = "Chove em 40 s" },
+	arcoiris = { id = "arcoiris", name = "PONTA DO ARCO-ÍRIS", dica = "Corra até onde ele encosta no chão", antes = "Em 40 s: esvazie as mãos" },
+	tempestade = { id = "tempestade", name = "TEMPORAL", dica = "Corra para onde o raio cair!", antes = "Em 40 s: olho nos círculos" },
 } :: { [string]: Evento }
 function Ceu.eventsNow(t: number): { [string]: boolean }
 	local w, left = Ceu.weather(t)
 	local h = Ceu.hour(t)
+	-- a chuva leva 8 s para pegar; se já vinha chovendo, ela não para e recomeça
 	local settled = Ceu.SLOT - left > 8
+	local vinha = kindOf(t // Ceu.SLOT - 1)
 	return {
 		noite = Ceu.isNight(t),
 		luar = h >= 21.5 or h < 3.5,
-		chuva = settled and (w == "chuva" or w == "tempestade"),
-		tempestade = settled and w == "tempestade",
+		chuva = (settled or vinha == "chuva" or vinha == "tempestade") and (w == "chuva" or w == "tempestade"),
+		tempestade = (settled or vinha == "tempestade") and w == "tempestade",
 		arcoiris = (Ceu.bow(t)) > 0,
 	}
+end
+
+-- o que começa daqui a Ceu.AVISO segundos (ou menos) e ainda não começou
+Ceu.AVISO = 40
+function Ceu.vem(t: number): { string }
+	local ja, logo = Ceu.eventsNow(t), Ceu.eventsNow(t + Ceu.AVISO)
+	local out = {}
+	for id, on in logo do
+		if on and not ja[id] then
+			table.insert(out, id)
+		end
+	end
+	return out
 end
 
 return Ceu

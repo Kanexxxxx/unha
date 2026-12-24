@@ -19,6 +19,7 @@ local AJUSTE: { [string]: { fundo: number, largo: number } } = {
 	bone = { fundo = 0.42, largo = 1 },
 	cangaceiro = { fundo = 0.36, largo = 1 },
 	panela = { fundo = 0.40, largo = 0.98 },
+	caixa = { fundo = -0.33, largo = 0.92 },
 	laco = { fundo = 0.1, largo = 0.62 },
 	flor = { fundo = 0.12, largo = 0.72 },
 	antena = { fundo = 0.12, largo = 0.8 },

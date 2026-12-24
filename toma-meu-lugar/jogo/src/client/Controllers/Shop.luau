@@ -256,6 +256,9 @@ local function dosEnfeites(view: Types.ProfileView): { Item }
 	local quem = companheiro(view)
 	for _, a in Enfeites.Acessorios do
 		local meu = view.owned["ac_" .. a.id] == true
+		if a.feito and not meu then
+			continue -- troféu não fica à venda
+		end
 		table.insert(out, {
 			key = a.id, nome = a.name, frase = a.line, numero = "Serve em todos os seus bichos", preco = a.moeda,
 			estado = if meu then "tem" else "compra", botao = "VESTIR NUM BICHO",

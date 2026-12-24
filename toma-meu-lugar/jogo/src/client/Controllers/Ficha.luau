@@ -70,6 +70,12 @@ local function petNow(): (string, string, string)
 	return if pet then pet.nome else "", if pet then pet.acess else "", if pet then pet.aura else ""
 end
 
+-- enfeite que se ganha em vez de comprar
+local function trofeu(item: string): boolean
+	local a = Enfeites.acessorio(item)
+	return a ~= nil and a.feito ~= nil
+end
+
 local function owns(kind: string, item: string): boolean
 	local v = State.profile
 	return item == "" or (v ~= nil and v.owned[(if kind == "acess" then "ac_" else "au_") .. item] == true)
@@ -163,9 +169,13 @@ local function paint()
 		mainButton.setText(if item == "" then "TIRAR" else "VESTIR")
 		mainButton.setColor(C.Turquoise)
 		mainButton.setEnabled(true)
+	elseif def2.feito then
+		mainButton.setText(string.upper(def2.feito))
+		mainButton.setColor(NAO)
+		mainButton.setEnabled(true)
 	else
 		local price = def2.moeda :: number
-		mainButton.setText(if v.coins >= price then `COMPRAR $ {Formula.pontos(price)}` else `FALTAM {Formula.pontos(price - v.coins)} MOEDAS`)
+		mainButton.setText(if v.coins >= price then `COMPRAR POR {Formula.pontos(price)}` else `FALTAM {Formula.pontos(price - v.coins)} MOEDAS`)
 		mainButton.setColor(if v.coins >= price then C.Grass else NAO)
 		mainButton.setEnabled(true)
 	end
@@ -208,6 +218,11 @@ local function pressMain()
 		return
 	end
 	local def: any = if last == "acess" then Enfeites.acessorio(item) else Enfeites.aura(item)
+	if def.feito then
+		Ui.sfx("nao")
+		Hud.toast("Não se compra: ele acorda toda noite no largo, atrás dos ninhos.", C.Gold)
+		return
+	end
 	if v.coins < def.moeda then
 		Ui.sfx("nao")
 		Hud.toast(`Faltam {Formula.pontos(def.moeda - v.coins)} moedas para {def.name}.`, C.Tomato)
@@ -263,7 +278,7 @@ local function chip(grid: Frame, kind: "acess" | "aura", item: string, order: nu
 			Ui.label(plate, { Position = UDim2.fromScale(0, 0.3), Size = UDim2.fromScale(1, 0.6), Text = "sem", Font = Ui.Display, TextSize = 14, TextColor3 = C.InkSoft, ZIndex = 21 })
 		end
 	end
-	local tag = Ui.label(plate, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.new(1, 0, 0, 15), Text = "$" .. Formula.short(price), Font = Ui.Display, TextSize = 13, TextColor3 = C.Egg, Visible = false, ZIndex = 22 })
+	local tag = Ui.label(plate, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.new(1, 0, 0, 15), Text = if kind == "acess" and trofeu(item) then "TROFÉU" else Formula.short(price), Font = Ui.Display, TextSize = 13, TextColor3 = C.Egg, Visible = false, ZIndex = 22 })
 	Ui.textStroke(tag, C.Ink, 2)
 	local press: TextButton = Ui.new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 24, Parent = plate })
 	press.Activated:Connect(function()

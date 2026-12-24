@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 12 · 🟨 meio: 18 · 🟦 falta conferir: 104 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 10 · 🟨 meio: 18 · 🟦 falta conferir: 106 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -108,7 +108,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **X08** 7,3K→1,3M; auras 9K–4M. Deve ficar: Curva justificável e aprovada, sem alteração arbitrária de saldo _v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda_
 - 🙋 **X09** Luva de Ouro, Tênis Turbo, Encomenda Lendária, cadeado. Deve ficar: Testar confronto pago/grátis; política e modelo comercial documentados _Avaliar vantagem paga no PvP, alternativas cosméticas/conveniência; aprovação de Kanex_
 - 🟦 **X10** 0% ???; X hipótese original corrigida. Deve ficar: Tabela coerente com servidor, sem chance ambígua _v188: abaixo de 1% vira "1 em 250"; por cento com uma casa e soma 100_
-- ⬜ **X11** relógio ~116×, eventos curtos. Deve ficar: Jogador consegue planejar evento sem urgência falsa _Medir ciclo e duração; ajustar com consequências e antecipação_
+- 🟦 **X11** relógio ~116×, eventos curtos. Deve ficar: Jogador consegue planejar evento sem urgência falsa _v199: dia de 16 min e tempo de 200 s; aviso 40 s antes de cada evento, com o que preparar; arco-íris não some mais no meio (antes 50 em 30 h duravam menos de 1 min); chuva seguida não é anunciada duas vezes; teste ceu_dura_
 - 🟨 **X12** braços abertos, deslize e pet teleportando. Deve ficar: Corrida, carga, salto, encosta e soco sem glide indevido _Estados de animação e follow com velocidade/offset_
 - 🟦 **X13** prompt pneu duplicado e menus vulneráveis. Deve ficar: Um prompt; teste PvP com menu aberto sem imunidade explorável _v190: um botão só (Chamado); regra: janela aberta não protege, ela fecha e diz quem bateu; teste regras_tela_
 - ⬜ **X14** zonas vazias e hub cheio, C48. Deve ficar: Rotas reconhecíveis sem placa; hub legível cheio _NPCs, atividades, landmarks, hierarquia de ninho próprio/alheio_
@@ -134,7 +134,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **P02** Casas maiores, mais casas, cada uma com história _11 casas novas esculpidas; árvore e barco ainda pesadas demais_
 - 🟨 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _peças novas enviadas; falta foto de cada ninho_
 - 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje
-- ⬜ **P05** Chefões
+- 🟦 **P05** Chefões _Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes._
 - ⬜ **P06** Caverna na serra e subsolos
 - 🟨 **P07** Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo
 - 🟨 **P08** Telas de portal por bioma

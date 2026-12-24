@@ -969,7 +969,7 @@ function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 		loja[key] = true
 	end
 	for key in MeshIds.list do
-		if loja[key] or string.sub(key, 1, 6) == "broto_" or string.sub(key, 1, 3) == "ki_" or string.sub(key, 1, 8) == "ilha_pre" or string.sub(key, 1, 8) == "ilha_mi_" or string.sub(key, 1, 9) == "ilha_pomb" then
+		if loja[key] or string.sub(key, 1, 6) == "broto_" or string.sub(key, 1, 3) == "ki_" or string.sub(key, 1, 8) == "ilha_pre" or string.sub(key, 1, 8) == "ilha_mi_" or string.sub(key, 1, 9) == "ilha_pomb" or string.sub(key, 1, 8) == "ilha_pap" then
 			local mp, cf = TrecoModels.meshClone(key)
 			if mp and cf then
 				mp.CFrame = cf

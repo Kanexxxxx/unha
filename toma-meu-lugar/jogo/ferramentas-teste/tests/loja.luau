@@ -17,7 +17,7 @@ local function txt() local o = {} for _, d in sg:GetDescendants() do if (d:IsA("
 local function tem(p) return string.find(txt(), p, 1, true) ~= nil end
 local function acha(n) return sg:FindFirstChild(n, true) end
 local vistos = {}
-for _, a in { { "glove", #Cat.Gloves }, { "shoe", #Cat.Shoes }, { "casa", 9 }, { "acess", #Enf.Acessorios }, { "aura", #Enf.Auras } } do
+for _, a in { { "glove", #Cat.Gloves }, { "shoe", #Cat.Shoes }, { "casa", 9 }, { "acess", #Enf.Acessorios - 1 }, { "aura", #Enf.Auras } } do
 	Shop.open(a[1]) t("a venda existe", sg:FindFirstChild("Shop", true) ~= nil or acha("Estante") ~= nil) local n = 0
 	for _, d in acha("Estante"):GetChildren() do if string.sub(d.Name, 1, 2) == "M_" then n += 1 end end
 	t("aba " .. a[1] .. " completa", n == a[2], n .. " de " .. a[2])
@@ -38,7 +38,7 @@ v.coins = 1e6 Shop.open("casa", "ninho2") muda() t("reforma mostra antes e depoi
 v.nestCost = 0 v.nestLevel = 7 muda() t("obra pronta: nada para reformar", tem("FEITA") and not tem("DEPOIS")) v.nestCost = 3000 v.nestLevel = 1
 v.sackCost = 0 v.sack = 2 v.carryMax = 3 muda() Shop.open("casa", "sacola") t("sacola no máximo", tem("A MAIOR QUE TEM") and tem(Cat.sacola(2).name))
 Shop.open("casa", "pombo") for _, n in { 1, 5, 10 } do t("lote " .. n, acha("Lote" .. n) ~= nil) end
-for _, a in Enf.Acessorios do Shop.open("acess", a.id) t("frase de " .. a.id, tem(a.line) and not vistos[a.line]) vistos[a.line] = true end
+for _, a in Enf.Acessorios do if a.feito then continue end Shop.open("acess", a.id) t("frase de " .. a.id, tem(a.line) and not vistos[a.line]) vistos[a.line] = true end
 Ui.closeModal(true) Ficha.open("coxinha", "coroa") t("ficha abre provando a coroa", tem("Coroa de tampinha")) Ui.closeModal(true)
 Net.event = ev
 for n = 1, 7 do t("foto do ninho " .. n, Arte["nf_" .. n] ~= nil) end

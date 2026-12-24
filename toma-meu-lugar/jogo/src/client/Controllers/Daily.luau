@@ -36,7 +36,7 @@ local function renderDaily(view: Types.ProfileView)
 		local today = i == nextDay and view.dailyReady
 		b.paper.BackgroundColor3 = if today then C.Egg elseif done then C.Grass:Lerp(C.Cream, 0.5) else C.Cream
 		b.check.Visible = done and not today
-		b.amount.Text = "$" .. Formula.short(Levels.dailyReward(i) * (1 + view.rebirths))
+		b.amount.Text = "+" .. Formula.short(Levels.dailyReward(i) * (1 + view.rebirths))
 		local holder = b.paper.Parent :: Frame
 		holder.Rotation = if today then -4 else (i % 2) * 2 - 1
 	end

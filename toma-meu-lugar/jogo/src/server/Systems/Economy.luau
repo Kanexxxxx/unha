@@ -236,7 +236,7 @@ local function buyItem(player: Player, kind: unknown, id: unknown)
 		price, name = s.price, s.name
 	elseif kind == "acess" then
 		local a = Enfeites.acessorio(id)
-		if not a then
+		if not a or a.feito then
 			return
 		end
 		price, name = a.moeda, a.name

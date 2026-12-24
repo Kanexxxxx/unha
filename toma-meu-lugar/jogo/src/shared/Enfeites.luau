@@ -3,7 +3,7 @@
 -- server/World/AcessorioModels; o das auras, em client/Controllers/Aura.
 -- `moeda` = preço em moedas; `robux` só aparece na loja (id 0 = "em breve").
 
-export type Acessorio = { id: string, name: string, moeda: number, line: string }
+export type Acessorio = { id: string, name: string, moeda: number, line: string, feito: string? } -- `feito`: não se compra, se ganha
 export type Aura = { id: string, name: string, moeda: number, aura: string, forma: string, cor: Color3, cor2: Color3, line: string }
 
 local rgb = Color3.fromRGB
@@ -19,6 +19,7 @@ Enfeites.Acessorios = {
 	{ id = "antena", name = "Antena de palha de aço", moeda = 60000, line = "Pega três canais e uma rádio de Goiás." },
 	{ id = "cangaceiro", name = "Chapéu de cangaceiro", moeda = 150000, line = "Estrela, moeda e costura. Impõe respeito até em pato." },
 	{ id = "coroa", name = "Coroa de tampinha", moeda = 600000, line = "Doze tampinhas e um reino inteiro." },
+	{ id = "caixa", name = "Caixa de mudança", moeda = 0, line = "Este lado para cima. Mais ou menos.", feito = "Vença o Bicho-Papelão" },
 } :: { Acessorio }
 
 Enfeites.Auras = {

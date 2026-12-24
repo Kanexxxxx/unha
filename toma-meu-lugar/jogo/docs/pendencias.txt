@@ -95,7 +95,7 @@ falta conferir|X07|Robux em breve, C40|Nenhum botão de compra morto|v190: aba d
 falta conferir|X08|7,3K→1,3M; auras 9K–4M|Curva justificável e aprovada, sem alteração arbitrária de saldo|v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda
 decisão da pessoa|X09|Luva de Ouro, Tênis Turbo, Encomenda Lendária, cadeado|Testar confronto pago/grátis; política e modelo comercial documentados|Avaliar vantagem paga no PvP, alternativas cosméticas/conveniência; aprovação de Kanex
 falta conferir|X10|0% ???; X hipótese original corrigida|Tabela coerente com servidor, sem chance ambígua|v188: abaixo de 1% vira "1 em 250"; por cento com uma casa e soma 100
-a fazer|X11|relógio ~116×, eventos curtos|Jogador consegue planejar evento sem urgência falsa|Medir ciclo e duração; ajustar com consequências e antecipação
+falta conferir|X11|relógio ~116×, eventos curtos|Jogador consegue planejar evento sem urgência falsa|v199: dia de 16 min e tempo de 200 s; aviso 40 s antes de cada evento, com o que preparar; arco-íris não some mais no meio (antes 50 em 30 h duravam menos de 1 min); chuva seguida não é anunciada duas vezes; teste ceu_dura
 meio|X12|braços abertos, deslize e pet teleportando|Corrida, carga, salto, encosta e soco sem glide indevido|Estados de animação e follow com velocidade/offset
 falta conferir|X13|prompt pneu duplicado e menus vulneráveis|Um prompt; teste PvP com menu aberto sem imunidade explorável|v190: um botão só (Chamado); regra: janela aberta não protege, ela fecha e diz quem bateu; teste regras_tela
 a fazer|X14|zonas vazias e hub cheio, C48|Rotas reconhecíveis sem placa; hub legível cheio|NPCs, atividades, landmarks, hierarquia de ninho próprio/alheio
@@ -119,7 +119,7 @@ meio|P01|Árvores maiores no mapa todo, espécies diferentes, fruta que dá para
 meio|P02|Casas maiores, mais casas, cada uma com história||11 casas novas esculpidas; árvore e barco ainda pesadas demais
 meio|P03|Centro refeito: praça, geladeira, ninhos, porquinho|Nada genérico|peças novas enviadas; falta foto de cada ninho
 meio|P04|250 bichos, do fofo ao sombrio|53 hoje|
-a fazer|P05|Chefões||
+falta conferir|P05|Chefões||Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes.
 a fazer|P06|Caverna na serra e subsolos||
 meio|P07|Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo||
 meio|P08|Telas de portal por bioma||
