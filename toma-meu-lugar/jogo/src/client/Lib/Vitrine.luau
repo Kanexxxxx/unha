@@ -4,6 +4,7 @@
 -- Um laço só cuida de todas: as que aparecem na tela se revezam, para o celular não desenhar seis de uma vez.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cenarios = require(ReplicatedStorage.Shared.Cenarios)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
@@ -192,6 +193,43 @@ function Vitrine.viva(parent: Instance, id: string, op: Opcoes?): Jogo?
 		end
 	end
 	return j
+end
+
+------------------------------------------------------------------ o bicho no lugar dele
+export type Janela = { raiz: Frame, cena: ImageLabel, jogo: Jogo?, assenta: () -> () }
+
+-- põe a vitrine com os pés em (px, py) da moldura (0 a 1); `lado` = tamanho dela em relação à altura da moldura
+function Vitrine.assenta(j: Jogo, px: number, py: number)
+	local meia = j.dist * math.tan(math.rad(15))
+	local pe = 0.5 + 0.5 * (j.altura / 2 * 0.955) / meia
+	j.vp.AnchorPoint = Vector2.new(0.5, pe)
+	j.vp.Position = UDim2.fromScale(px, py)
+end
+
+-- moldura com um pedaço do cenário do bicho e ele vivo na frente. `lado` = largura do pedaço, em pixels da pintura
+function Vitrine.janela(parent: Instance, id: string, size: UDim2, position: UDim2, z: number, canto: number, lado: number?, op: Opcoes?): Janela
+	local raiz: Frame = Ui.new("Frame", { Name = "Janela", Size = size, Position = position, BackgroundTransparency = 1, ZIndex = z, Parent = parent })
+	local cena: ImageLabel = Ui.new("ImageLabel", { Name = "Cena", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Config.Colors.Ink, BorderSizePixel = 0, ZIndex = z, Parent = raiz })
+	Ui.new("UICorner", { CornerRadius = if canto >= 1 then UDim.new(0.5, 0) else UDim.new(canto, 0), Parent = cena })
+	local c = Cenarios.get(id)
+	local L = lado or 330
+	if c then
+		cena.Image = c.fundo
+		cena.ImageRectSize = Vector2.new(L, L)
+		cena.ImageRectOffset = Vector2.new(math.max(0, Cenarios.PE.X - L / 2), math.max(0, math.min(512 - L, Cenarios.PE.Y - L * 0.84)))
+	end
+	local o: Opcoes = op or {}
+	local props: { [string]: any } = o.props or {}
+	props.ZIndex = props.ZIndex or z + 2
+	o.props = props
+	local j = Vitrine.viva(raiz, id, o)
+	local function assenta()
+		if j then
+			Vitrine.assenta(j, 0.5, if c then (Cenarios.PE.Y - cena.ImageRectOffset.Y) / L else 0.84)
+		end
+	end
+	assenta()
+	return { raiz = raiz, cena = cena, jogo = j, assenta = assenta }
 end
 
 return Vitrine

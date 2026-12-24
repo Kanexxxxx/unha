@@ -649,6 +649,22 @@ function Ui.setModalLayer(layer: Frame)
 	end)
 end
 
+-- Janela sem chapa nenhuma: quem abre pinta o próprio fundo (livro, estante, cenário). Só o X é igual em todas.
+function Ui.quadro(nome: string, size: Vector2, fecha: UDim2?, onClose: (() -> ())?): Panel
+	local layer = modalLayer
+	assert(layer, "camada de janelas não criada")
+	local holder: Frame = Ui.new("Frame", { Name = "Quadro_" .. nome, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size.X, size.Y), BackgroundTransparency = 1, Visible = false, ZIndex = 5, Parent = layer })
+	local body: Frame = Ui.new("Frame", { Name = "Body", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = holder })
+	local title = Ui.label(body, { Name = "Titulo", Size = UDim2.fromOffset(10, 10), Text = nome, Visible = false })
+	local close = Ui.button(holder, { text = "X", color = C.Tomato, size = UDim2.fromOffset(46, 48), position = fecha or UDim2.new(1, 14, 0, -14), anchor = Vector2.new(1, 0), textSize = 24, radius = 23, depth = 5, sound = "None", zindex = 60, onClick = function()
+		Ui.closeModal()
+	end })
+	if onClose then
+		modalClosed[holder] = onClose
+	end
+	return { frame = holder, body = body, title = title, close = close }
+end
+
 -- Folha de caderno arrancada: papel pautado, etiqueta de título colada torta e fita no canto
 function Ui.panel(title: string, size: Vector2, accent: Color3?, onClose: (() -> ())?): Panel
 	local layer = modalLayer

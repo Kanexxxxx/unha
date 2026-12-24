@@ -22,6 +22,7 @@ export type Profile = {
 	shoe: string,
 	owned: { [string]: boolean }, -- luvas e tênis comprados
 	album: { [string]: number }, -- Trecos já chocados (quantas vezes)
+	paginas: { [string]: boolean }, -- páginas do álbum já completadas
 	missions: { MissionSave },
 	stats: { [string]: number },
 	dailyStreak: number,
@@ -60,6 +61,7 @@ export type ProfileView = {
 	shoe: string,
 	owned: { [string]: boolean },
 	album: { [string]: number },
+	paginas: { [string]: boolean },
 	missions: { MissionSave },
 	stats: { [string]: number },
 	dailyStreak: number,

@@ -72,10 +72,4 @@ Ficha.open("") shot("n_aura") Ui.closeModal(true) task.wait(0.3)
 Shop.open("casa") shot("n_casa") Shop.open("acess") shot("n_acess") Shop.open("aura") shot("n_auras") Shop.open("robux") shot("n_robux") Ui.closeModal(true) task.wait(0.3)
 Hud.setPigeon(3) Hud.setActionMode("drop") Fx.banner("INTERCEPTE!", "Ana_Lua achou Ovo de Trovão. Derrube e fique com ele", Color3.fromRGB(255, 186, 30), 5) Hud.toast("Na sacola: 1 de 2")
 shot("n_aviso")
-local Album = require(Client.Controllers.Album) Album.init()
-for i, d in require(game.ReplicatedStorage.Shared.Trecos).List do if i % 3 ~= 0 then pr.album[d.id] = i end end
-Album.open() shot("n_album")
-local g = sg:FindFirstChildWhichIsA("ScrollingFrame", true) for _, q in sg:GetDescendants() do if q:IsA("ScrollingFrame") and q:FindFirstChild("boiuna") then q.CanvasPosition = Vector2.new(0, 9999) end end
-shot("n_album2") Ui.closeModal(true) task.wait(0.3)
-Ficha.open("mapinguari") shot("n_ficha2")
 return game:GetService("HttpService"):JSONEncode(out)

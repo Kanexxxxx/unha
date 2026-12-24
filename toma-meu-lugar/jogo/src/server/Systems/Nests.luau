@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ovos = require(ReplicatedStorage.Shared.Ovos)
+local Paginas = require(ReplicatedStorage.Shared.Paginas)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -863,7 +864,7 @@ local function assign(player: Player, p: Types.Profile)
 	local O = Config.Offline
 	local slept = math.min(away, O.MaxHours * 3600)
 	if slept > 120 and income > 0 then
-		st.stored = income * slept * O.CoinShare
+		st.stored = income * (1 + Paginas.bonus(p.paginas)) * slept * O.CoinShare
 		task.delay(6, function()
 			if player.Parent then
 				Economy.notify(player, "Enquanto você dormia o cofrinho juntou moeda. Passe lá!", C.Egg)
@@ -1146,7 +1147,7 @@ local function tick(dt: number)
 			for _, it in ready do
 				hatch(it)
 			end
-			income *= 1 + buff.renda
+			income *= (1 + buff.renda) * (1 + (if p then Paginas.bonus(p.paginas) else 0))
 			if buff.forca > 0 then
 				Economy.addForce(owner, buff.forca * dt)
 			end

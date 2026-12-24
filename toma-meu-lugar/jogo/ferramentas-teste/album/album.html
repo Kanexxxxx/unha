@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf8"><style>body{margin:0;background:transparent}#f{overflow:hidden}</style></head><body><div id="f"></div>
+<script src="../fundos/base.js"></script><script>
+const P = {}; const arte = (id, w, h, fn) => { P[id] = { w, h, fn }; };
+window.desenha = id => { DF = ''; N = 0; const { w, h, fn } = P[id]; const q = fn(); const gr = `<filter id="gr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 .2  0 0 0 0 .14  0 0 0 0 .1  0 0 0 .55 -.2"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
+  const e = document.getElementById('f'); e.style.width = w + 'px'; e.style.height = h + 'px'; e.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs>${DF}${gr}</defs>${q}</svg>`; return [w, h]; };
+window.artes = () => Object.keys(P);
+window.imagens = () => Promise.all([...document.querySelectorAll('image')].map(i => new Promise(r => { const m = new Image(); m.onload = m.onerror = r; m.src = i.getAttribute('href'); })));
+</script><script src="paginas.js"></script><script src="figurinhas.js"></script><script src="pecas.js"></script></body></html>
