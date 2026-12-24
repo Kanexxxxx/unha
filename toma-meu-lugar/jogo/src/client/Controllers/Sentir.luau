@@ -115,9 +115,12 @@ local function wear(char: Model)
 	mouth.Name = "Boca"
 	mouth.CFrame = CFrame.new(0, -head.Size.Y * 0.18, -head.Size.Z * 0.55) * CFrame.Angles(math.rad(-80), 0, 0)
 	mouth.Parent = head
-	local breath = emitter(mouth, "fumaca", rgb(244, 250, 255), seq(0, 0.25, 1, 1.5), seq(0, 0.45, 0.4, 0.62, 1, 1), NumberRange.new(0.9, 1.4), NumberRange.new(1.6, 2.6), Vector3.new(0, 0.9, 0))
-	breath.SpreadAngle = Vector2.new(9, 9)
-	breath.RotSpeed = NumberRange.new(-30, 30)
+	-- bafo: fiapo de vapor que sai fino da boca, sobe e se desfaz (era uma bola branca)
+	local breath = emitter(mouth, "vento", rgb(238, 247, 255), seq(0, 0.12, 0.35, 0.5, 1, 1.15), seq(0, 1, 0.12, 0.66, 0.5, 0.82, 1, 1), NumberRange.new(0.7, 1.2), NumberRange.new(1.1, 2.9), Vector3.new(0, 1.3, 0))
+	breath.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	breath.SpreadAngle = Vector2.new(5, 5)
+	breath.RotSpeed = NumberRange.new(-14, 14)
+	breath.Drag = 1.6
 	local brow = Instance.new("Attachment")
 	brow.Name = "Testa"
 	brow.CFrame = CFrame.new(0, head.Size.Y * 0.4, 0)
@@ -154,51 +157,6 @@ local function drawSnow(b: Corpo)
 		local s = Vector3.new(c.full.X * (0.55 + 0.45 * k), c.full.Y * k, c.full.Z * (0.55 + 0.45 * k))
 		c.part.Size = Vector3.new(math.max(s.X, 0.05), math.max(s.Y, 0.05), math.max(s.Z, 0.05))
 		c.weld.C0 = c.seat * CFrame.new(0, s.Y * 0.18, 0)
-	end
-end
-
------------------------------------------------------------------- geada nos cantos
-local frost: { ImageLabel } = {}
-local frostGui: ScreenGui?
-local function buildFrost(host: Instance)
-	local g = Instance.new("ScreenGui")
-	g.Name = "Geada"
-	g.IgnoreGuiInset = true
-	g.ResetOnSpawn = false
-	g.DisplayOrder = 1 -- por baixo de todos os botões
-	g.Enabled = false
-	g.Parent = host
-	for i = 1, 4 do
-		local right, low = i % 2 == 0, i > 2
-		local p = Instance.new("ImageLabel")
-		p.BackgroundTransparency = 1
-		p.Image = Formas.get(if i == 1 or i == 4 then "geada1" else "geada2")
-		p.AnchorPoint = Vector2.new(if right then 1 else 0, if low then 1 else 0)
-		p.Position = UDim2.fromScale(if right then 1 else 0, if low then 1 else 0)
-		p.ImageColor3 = rgb(232, 246, 255)
-		p.ImageTransparency = 1
-		-- o desenho cresce do canto de cima à esquerda; nos outros cantos ele é espelhado
-		p.ImageRectSize = Vector2.new(if right then -512 else 512, if low then -512 else 512)
-		p.ImageRectOffset = Vector2.new(if right then 512 else 0, if low then 512 else 0)
-		local sq = Instance.new("UIAspectRatioConstraint")
-		sq.DominantAxis = Enum.DominantAxis.Height
-		sq.Parent = p
-		p.Parent = g
-		frost[i] = p
-	end
-	frostGui = g
-end
-function Sentir.drawFrost(k: number)
-	local g = frostGui
-	if not g then
-		return
-	end
-	g.Enabled = k > 0.02
-	for i, p in frost do
-		local low = i > 2
-		local s = (if low then 0.3 else 0.42) * (0.45 + 0.55 * k)
-		p.Size = UDim2.fromScale(s, s)
-		p.ImageTransparency = 1 - k * (if low then 0.45 else 0.7)
 	end
 end
 
@@ -250,7 +208,7 @@ local function step(dt: number)
 	-- bafo: ritmo de respiração, mais curto correndo
 	if cold > 0.3 and now > b.breathAt then
 		b.breathAt = now + (if speed > 10 then 1.1 else 2.4) * rng:NextNumber(0.9, 1.1)
-		b.breath:Emit(if speed > 10 then 3 else 4)
+		b.breath:Emit(if speed > 10 then 5 else 7)
 	end
 	if Sentir.calor > 0.5 and now > b.sweatAt then
 		b.sweatAt = now + (if speed > 10 then 1 else 2) * rng:NextNumber(0.8, 1.3)
@@ -285,17 +243,8 @@ local function step(dt: number)
 
 	Animate.frio = math.clamp((cold - 0.45) / 0.45, 0, 1)
 	Animate.vento = if under then Vector3.zero else Clima.windDir * (Clima.gust * (0.4 + 0.6 * mix.vento))
-	local f = math.clamp((cold - 0.4) / 0.6, 0, 1)
-	Sentir.drawFrost(f * f * (3 - 2 * f))
 end
 
-function Sentir.init()
-	local p = Players.LocalPlayer
-	if p then
-		buildFrost(p:WaitForChild("PlayerGui"))
-	end
-end
-Sentir._buildFrost = buildFrost
 Sentir._wear = wear
 
 function Sentir.start()

@@ -193,7 +193,10 @@ local function buildRain()
 		e.Parent = parent
 		return e
 	end
-	rainFall = fall(rainBox, "risco", 2.6, 0.2, 82, 0.5)
+	rainFall = fall(rainBox, "risco", 2.2, 0.42, 82, 0.5)
+	-- fio, não risco: cada gota tem o seu comprimento e é bem mais alta que larga
+	rainFall.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.1, 1.1), NumberSequenceKeypoint.new(1, 2.1, 1.1) })
+	rainFall.Squash = NumberSequence.new(1.1)
 	-- cortinas: pancadas de água ao longe, que é o que faz a chuva ter tamanho
 	rainWall = hidden("Cortina", Vector3.new(130, 1, 60))
 	rainFar = fall(rainWall, "cortina", 30, 0.62, 62, 0.95)
@@ -222,10 +225,10 @@ local function buildRain()
 		r.Enabled = false
 		r.Parent = at
 		local v = Instance.new("ParticleEmitter")
-		v.Texture = Formas.get("fumaca")
+		v.Texture = "rbxasset://textures/particles/smoke_main.dds"
 		v.Color = ColorSequence.new(rgb(255, 246, 236))
-		v.Size = NumberSequence.new(0.6, 3.6)
-		v.Transparency = seq(0, 0.4, 1, 1)
+		v.Size = NumberSequence.new(0.3, 2.4)
+		v.Transparency = seq(0, 1, 0.15, 0.6, 1, 1)
 		v.Lifetime = NumberRange.new(0.9, 1.5)
 		v.Speed = NumberRange.new(4, 7)
 		v.RotSpeed = NumberRange.new(-60, 60)
@@ -988,7 +991,7 @@ local function tick(t: number, eye: Vector3, dt: number)
 	local w = mixNow.vento
 	local puff = Ceu.gust(t) * (0.25 + 0.75 * w)
 	Clima.gust = puff
-	rainFall.Rate = 260 * rain
+	rainFall.Rate = 330 * rain
 	rainFar.Rate = 14 * if cold then 0 else mixNow.chuva * (if Clima.indoors then 0 else 1)
 	rainFall.Enabled = rain > 0.03
 	rainFar.Enabled = rainFar.Rate > 0.5
@@ -1042,7 +1045,7 @@ local function frame(dt: number)
 	flash = if flash > 0.02 then flash * math.exp(-dt * 7) else 0
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.zAxis
-	rainBox.CFrame = CFrame.new(eye + flat * 16 + Vector3.new(0, 24, 0) - WINDDIR * (4 + 8 * mixNow.vento))
+	rainBox.CFrame = CFrame.new(eye + flat * 40 + Vector3.new(0, 24, 0) - WINDDIR * (4 + 8 * mixNow.vento))
 	rainWall.CFrame = CFrame.lookAlong(eye + flat * 88 + Vector3.new(0, 30, 0) - WINDDIR * 8, flat)
 	windBox.CFrame = CFrame.new(eye + flat * 26 + Vector3.new(0, 3, 0))
 	if rainFall.Enabled then

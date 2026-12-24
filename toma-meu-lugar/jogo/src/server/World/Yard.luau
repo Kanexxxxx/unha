@@ -22,6 +22,7 @@ local Yard = {}
 Yard.IslandRadius = 182
 Yard.PatioRadius = 26
 Yard.Pond = Vector3.zero
+Yard.PondLado = Vector3.zAxis -- para que lado fica a prainha
 
 export type Layout = {
 	root: Folder,
@@ -54,11 +55,11 @@ local function island(parent: Instance)
 	local f = Kit.model(parent, "Ilha")
 	local terrain = Workspace.Terrain
 	-- as cores do chão ficam todas em World/Terreno (COLORS)
-	terrain.WaterColor = Color3.fromRGB(58, 104, 96)
-	terrain.WaterTransparency = 0.55
-	terrain.WaterWaveSize = 0.06
+	terrain.WaterColor = Color3.fromRGB(38, 128, 132) -- verde de lagoa funda; a areia aparece no raso
+	terrain.WaterTransparency = 0.72
+	terrain.WaterWaveSize = 0.11
 	terrain.WaterWaveSpeed = 6
-	terrain.WaterReflectance = 0.6
+	terrain.WaterReflectance = 0.42
 
 	local R = Yard.IslandRadius
 	local down = CFrame.Angles(0, 0, 0)
@@ -138,36 +139,55 @@ local function island(parent: Instance)
 		terrain:FillCylinder(CFrame.new(c.X, -2, c.Z), 4, 20, Enum.Material.LeafyGrass)
 	end
 
-	-- laguinho com borda de areia, entre dois ninhos, perto do pátio
+	-- lagoa em forma de feijão, entre dois ninhos: duas bacias que se encontram, rasa na prainha e funda no meio
 	local pa = 3.5 * math.pi * 2 / n
 	local pond = Vector3.new(math.cos(pa), 0, math.sin(pa)) * 62
+	local tang = Vector3.new(-math.sin(pa), 0, math.cos(pa))
 	Yard.Pond = pond
-	terrain:FillCylinder(CFrame.new(pond + Vector3.new(0, -2, 0)), 4, 15, Enum.Material.Sand)
-	terrain:FillBall(pond + Vector3.new(0, 3, 0), 11.5, Enum.Material.Air)
-	terrain:FillCylinder(CFrame.new(pond + Vector3.new(0, -4.6, 0)), 6.4, 10.5, Enum.Material.Water)
-	terrain:FillBall(pond + Vector3.new(0, -9, 0), 6, Enum.Material.Mud)
-	-- pedras de beira de lago
-	for i = 1, 9 do
-		local a = i / 9 * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
-		local rr = rng:NextNumber(11.5, 13.5)
-		local s = rng:NextNumber(1.6, 3)
-		Kit.part(f, Vector3.new(s * 1.3, s * 0.7, s), CFrame.new(pond + Vector3.new(math.cos(a) * rr, 0.1, math.sin(a) * rr)) * CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)), P.Rock:Lerp(P.Concrete, rng:NextNumber(0, 0.3)), Enum.Material.Concrete, nc())
+	Yard.PondLado = tang
+	local rasa = pond + tang * 9
+	-- areia, depois o buraco, depois a água até a mesma altura e lodo só no fundo
+	for _, b in { { pond, 13.6 }, { rasa, 9.6 }, { pond + tang * 5, 11.2 } } :: { { any } } do
+		terrain:FillCylinder(CFrame.new((b[1] :: Vector3) + Vector3.new(0, -2, 0)), 4, b[2] :: number, Enum.Material.Sand)
 	end
-	-- taboas na beira (caule fino + espiga marrom)
-	for i = 1, 14 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local rr = rng:NextNumber(9, 11)
-		local base = pond + Vector3.new(math.cos(a) * rr, -1.2, math.sin(a) * rr)
-		local h = rng:NextNumber(3.5, 5.5)
-		local top = base + Vector3.new(rng:NextNumber(-0.4, 0.4), h, rng:NextNumber(-0.4, 0.4))
-		Kit.tube(f, base, top, 0.16, P.LeafDeep, Enum.Material.Grass, nc({ CastShadow = false }))
-		Kit.ellipsoid(f, Vector3.new(0.42, 1.2, 0.42), CFrame.new(top - Vector3.new(0, 0.9, 0)), P.WoodDark, Enum.Material.Fabric, nc())
+	terrain:FillBall(pond + Vector3.new(0, 3.4, 0), 11.8, Enum.Material.Air)
+	terrain:FillBall(rasa + Vector3.new(0, 4.4, 0), 9.2, Enum.Material.Air)
+	terrain:FillCylinder(CFrame.new(pond + Vector3.new(0, -4.6, 0)), 6.4, 10.8, Enum.Material.Water)
+	terrain:FillCylinder(CFrame.new(rasa + Vector3.new(0, -2.9, 0)), 3, 7.6, Enum.Material.Water)
+	terrain:FillBall(pond + Vector3.new(0, -11.2, 0), 5.2, Enum.Material.Mud)
+	-- pedras com limo na linha da água; a prainha (lado raso) fica livre para entrar andando
+	local molhe = { 0.35, 1.25, 2.3, 3.0, 3.95, 5.2 } -- ângulos contados a partir da prainha
+	for i, g in molhe do
+		local d = tang * math.cos(g) + Vector3.new(math.cos(pa), 0, math.sin(pa)) * math.sin(g)
+		local centro = if math.cos(g) > 0.3 then rasa else pond
+		local rr = if math.cos(g) > 0.3 then 9.2 else 12.4
+		if i == 1 then
+			d = tang * math.cos(1.15) + Vector3.new(math.cos(pa), 0, math.sin(pa)) * math.sin(1.15)
+		end
+		local pe = centro + d * rr
+		local chave = if i % 2 == 0 then "pedralago1" else "pedralago2"
+		if Peca.tem(chave) then
+			Peca.poe(f, chave, CFrame.new(pe + Vector3.new(0, -0.75, 0)) * CFrame.Angles(0, g * 2.7, 0), rng:NextNumber(0.85, 1.25), "PedraLago")
+		elseif Peca.tem("mi_pedrinhas") then
+			Peca.poe(f, "mi_pedrinhas", CFrame.new(pe + Vector3.new(0, -0.6, 0)) * CFrame.Angles(0, g * 2.7, 0), rng:NextNumber(2.4, 3.2), "PedraLago")
+		end
 	end
-	-- vitórias-régias
-	for i = 1, 5 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local rr = rng:NextNumber(2, 7)
-		Kit.cyl(f, 0.12, rng:NextNumber(1.6, 2.4), CFrame.new(pond + Vector3.new(math.cos(a) * rr, -1.35, math.sin(a) * rr)) * CFrame.Angles(0, 0, math.rad(90)), P.Leaf, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
+	-- taboa em duas moitas, no fundo da lagoa, com o pé na água
+	for i = 1, 7 do
+		local g = if i <= 4 then 2.55 + i * 0.16 else 4.1 + i * 0.15
+		local d = tang * math.cos(g) + Vector3.new(math.cos(pa), 0, math.sin(pa)) * math.sin(g)
+		local t = Peca.poe(f, "taboa", CFrame.new(pond + d * rng:NextNumber(8.8, 10.2) + Vector3.new(0, -2, 0)) * CFrame.Angles(0, i * 1.9, 0), rng:NextNumber(1, 1.4), "Taboa")
+		t:SetAttribute("Bob", "folha")
+	end
+	-- vitória-régia: uma grande com flor e três pequenas, boiando
+	for i, v in { { -3.2, 2.6, 0.62 }, { 2.4, -4.6, 0.42 }, { -6.2, -2.2, 0.36 }, { 6.4, 3.4, 0.3 } } do
+		local pos = pond + tang * v[1] + Vector3.new(math.cos(pa), 0, math.sin(pa)) * v[2] + Vector3.new(0, -1.55, 0)
+		local folha = Peca.poe(f, "vitoriaregia", CFrame.new(pos) * CFrame.Angles(0, i * 1.7, 0), v[3], "Regia")
+		folha:SetAttribute("Bob", "agua")
+		if i == 1 then
+			local flor = Peca.poe(f, "florregia", CFrame.new(pos + Vector3.new(0.7, 0.12, 0.4)), 0.34, "FlorRegia")
+			flor:SetAttribute("Bob", "agua")
+		end
 	end
 
 	-- florzinhas soltas: poucas e pequenas (a grama do terreno já faz o volume)
@@ -184,7 +204,7 @@ local function island(parent: Instance)
 				break
 			end
 		end
-		if inNest or (pos - pond).Magnitude < 16 then
+		if inNest or (pos - pond).Magnitude < 20 then
 			continue
 		end
 		local c = flowerColors[i % #flowerColors + 1]

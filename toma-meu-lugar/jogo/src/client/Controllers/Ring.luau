@@ -49,7 +49,7 @@ local function buildPlate(root: Frame)
 		Name = "ReiDaBacia",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.fromOffset(250, 52),
+		Size = UDim2.fromOffset(276, 54),
 		BackgroundTransparency = 1,
 		Visible = false, -- só depois que o servidor disser a hora da rodada
 		Parent = root,
@@ -77,7 +77,7 @@ local function buildPlate(root: Frame)
 	})
 	plateScale = Ui.scaleOf(plateHolder)
 	Ui.fit(title, 20, 13)
-	Ui.fit(sub, 14, 11)
+	Ui.fit(sub, 15, 12)
 	Ui.textStroke(title, C.Ink, 2)
 	Ui.textStroke(sub, C.Ink, 1.6)
 	joinButton = Ui.button(plateHolder, {
@@ -207,8 +207,18 @@ local function update()
 		plateHolder.Visible = false
 		return
 	end
-	plateHolder.Visible = true
 	local left = untilT - serverNow()
+	-- zerou: a placa sai e quem conta o resultado é a faixa. Dois avisos juntos e "0s" parado confundiam
+	if left <= 0 then
+		plateHolder.Visible = false
+		joinButton.root.Visible = false
+		Recados.reserva("bacia", nil)
+		if padSign then
+			padSign.Enabled = false
+		end
+		return
+	end
+	plateHolder.Visible = true
 	local count = attr("RingCount")
 	local king = attr("RingKing")
 	if phase == "call" then
@@ -221,7 +231,7 @@ local function update()
 		if typeof(pad) == "Vector3" and hrp and hrp:IsA("BasePart") then
 			near = (hrp.Position - pad).Magnitude <= Config.Ring.JoinReach - 4
 		end
-		sub.Text = if near then "Pule na cama elástica ou aperte ENTRAR" else "Corra até a cama elástica do pátio"
+		sub.Text = if near then "Pule na cama ou aperte ENTRAR" else "Corra até a cama elástica"
 		joinButton.root.Visible = near
 		local pulse = 1 + math.abs(math.sin(os.clock() * 6)) * 0.06
 		plateScale.Scale = pulse
@@ -236,7 +246,7 @@ local function update()
 		plateHolder.Visible = left < 60
 		setLook(C.SkyDeep)
 		title.Text = `REI DA BACIA em {Ui.clock(left)}`
-		sub.Text = if typeof(king) == "string" and king ~= "" then `Rei atual: {king}` else "Corra para a cama elástica no gongo"
+		sub.Text = if typeof(king) == "string" and king ~= "" then `Rei atual: {king}` else "Cama elástica do pátio, no gongo"
 		joinButton.root.Visible = false
 		plateScale.Scale = 1
 	end

@@ -66,7 +66,9 @@ end
 local function desenha(a: Aviso): Vivo
 	local grande = a.tipo == "faixa"
 	local letras = utf8.len(texto(a)) or #a.texto
-	local larg = if grande then 330 else math.clamp(40 + letras * 7.6, 130, 340)
+	local sub = if a.sub then utf8.len(a.sub) or #a.sub else 0
+	-- a placa cresce com o que está escrito: título e linha de baixo nunca disputam o mesmo espaço
+	local larg = if grande then math.clamp(44 + math.max(letras * 13.5, sub * 8), 210, 400) else math.clamp(40 + letras * 7.6, 130, 340)
 	local duas = not grande and letras > 40
 	local alt = if grande then (if a.sub then 52 else 36) elseif duas then 44 else 28
 	local holder: Frame = Ui.new("Frame", { Name = "Aviso", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, topo()), Size = UDim2.fromOffset(larg, alt), BackgroundTransparency = 1, ZIndex = 40, Parent = host })

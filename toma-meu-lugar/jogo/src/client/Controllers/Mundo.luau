@@ -309,6 +309,12 @@ local function refreshNear(eye: Vector3)
 	local dark = Ceu.dark(Ceu.now()) > 0.35
 	for _, l in lamps do
 		local on = dark and (l.part.Position - eye).Magnitude < 190
+		if l.light then
+			-- de cara no lampião a luz não lava a tela: baixa até um terço
+			local cheia = (l.light:GetAttribute("Cheia") :: number?) or l.light.Brightness
+			l.light:SetAttribute("Cheia", cheia)
+			l.light.Brightness = cheia * math.clamp(((l.part.Position - eye).Magnitude - 4) / 18, 0.33, 1)
+		end
 		if on ~= l.on then
 			l.on = on
 			if l.light then
@@ -491,6 +497,8 @@ local function sway(t: number, eye: Vector3, dt: number?)
 	end
 	if frameNo % 2 == 0 then
 		for _, f in nearFlags do
+			-- colada na lente a bandeirinha virava uma faixa preta: vai sumindo de 7 studs para dentro
+			f.part.LocalTransparencyModifier = math.clamp((7 - (f.base.Position - eye).Magnitude) / 4, 0, 1)
 			if f.alto then
 				local vai = math.sin(t * (1.3 + 1.2 * w) + f.phase)
 				f.part.CFrame = f.base * CFrame.new(0, f.alto, 0) * CFrame.Angles((0.05 + 0.22 * w) * (vai * 0.7 + 0.55), 0, 0.02 * math.sin(t * 1.9 + f.phase)) * CFrame.new(0, -f.alto, 0)

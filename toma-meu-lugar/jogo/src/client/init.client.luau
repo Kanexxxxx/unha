@@ -66,6 +66,7 @@ local ORDER = {
 	"Clima",
 	"Passos",
 	"Miudezas",
+	"Lagoa",
 	"Sentir",
 	"Olho",
 }
