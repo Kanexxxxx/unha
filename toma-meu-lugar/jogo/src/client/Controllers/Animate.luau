@@ -172,6 +172,14 @@ function Animate.punch(model: Model, heavy: boolean?)
 	rig.punchAt = os.clock()
 end
 
+-- o tranco do golpe: o braço para esticado por um instante
+function Animate.trava(model: Model, segundos: number)
+	local rig = track(model)
+	if rig and os.clock() - rig.punchAt < rig.punchDur then
+		rig.punchAt += segundos
+	end
+end
+
 function Animate.cheer(model: Model)
 	local rig = track(model)
 	if rig then

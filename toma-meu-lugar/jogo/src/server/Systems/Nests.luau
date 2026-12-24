@@ -64,6 +64,7 @@ export type Item = {
 type NestState = {
 	owner: Player?,
 	slots: { [number]: Item },
+	espera: { [number]: Types.SlotSave }, -- quem mora em vaga que hoje está fechada
 	stored: number, -- moedas brutas no cofrinho (o multiplicador entra ao coletar)
 	lockedUntil: number,
 	lockReadyAt: number,
@@ -216,6 +217,8 @@ local function destroyItem(item: Item)
 end
 
 ------------------------------------------------------------------ salvar o ninho no perfil
+-- a vaga abriu (passe confirmado, ninho reformado): quem estava guardado volta para ela
+local acorda: (i: number) -> ()
 local function syncProfile(player: Player)
 	local p = PlayerData.get(player)
 	local i = nestOf[player]
@@ -223,14 +226,11 @@ local function syncProfile(player: Player)
 		return
 	end
 	local st = nests[i]
+	acorda(i)
 	local out: { [string]: Types.SlotSave } = {}
 	-- vagas além das abertas hoje (ex.: perdeu o VIP) continuam guardadas
-	local open = PlayerData.slotCount(player)
-	for key, s in p.nest do
-		local n = tonumber(key)
-		if n and n > open then
-			out[key] = s
-		end
+	for n, s in st.espera do
+		out[tostring(n)] = s
 	end
 	for slot, item in st.slots do
 		out[tostring(slot)] = { kind = item.kind, id = item.id, left = math.ceil(item.left) }
@@ -246,6 +246,7 @@ local function freeSlot(i: number): number?
 	if not owner then
 		return nil
 	end
+	acorda(i)
 	local open = PlayerData.slotCount(owner)
 	for s = 1, open do
 		if not st.slots[s] then
@@ -288,6 +289,9 @@ local function releaseCarry(item: Item)
 	if carrier then
 		carrying[carrier] = nil
 		carrier:SetAttribute("Carrying", nil)
+		-- soltou, perdeu ou entregou: acabou a caça e acabou o roubo (senão o aviso ficava na tela)
+		carrier:SetAttribute("Cacado", nil)
+		carrier:SetAttribute("Roubado", nil)
 		local pl = playerOf(carrier)
 		if pl then
 			pl:SetAttribute("Carrying", nil)
@@ -318,6 +322,7 @@ local function attach(item: Item, carrier: Model)
 	local pl = playerOf(carrier)
 	if pl then
 		pl:SetAttribute("Carrying", item.kind)
+		carrier:SetAttribute("Roubado", if item.home and item.home ~= pl then true else nil)
 		-- quem carrega é dono da física do que carrega (sem tranco)
 		pcall(function()
 			item.core:SetNetworkOwner(pl)
@@ -747,6 +752,7 @@ local function refreshSign(i: number)
 end
 
 local function refreshSlots(i: number)
+	acorda(i)
 	local st = nests[i]
 	local info = World.nests[i]
 	local open = if st.owner then PlayerData.slotCount(st.owner) else 0
@@ -881,7 +887,9 @@ local function assign(player: Player, p: Types.Profile)
 	local income = 0
 	for key, s in p.nest do
 		local n = tonumber(key)
-		if n and n >= 1 and n <= open then
+		if n and n > open and (if s.kind == "egg" then Ovos.get(s.id) ~= nil else Trecos.get(s.id) ~= nil) then
+			st.espera[n] = s -- vaga que hoje não está aberta (passe vencido ou ainda não confirmado): guardado até ela abrir
+		elseif n and n >= 1 and n <= open then
 			local valid = if s.kind == "egg" then Ovos.get(s.id) ~= nil else Trecos.get(s.id) ~= nil
 			if valid then
 				local it = newItem(s.kind, s.id)
@@ -929,6 +937,7 @@ local function unassign(player: Player)
 		destroyItem(it)
 	end
 	st.slots = {}
+	st.espera = {}
 	st.owner = nil
 	st.stored = 0
 	nestOf[player] = nil
@@ -959,6 +968,30 @@ local function bagRoom(player: Player): boolean
 end
 
 -- guarda um ovo ou Treco: primeiro numa vaga do ninho, senão na mochila. Devolve onde ficou.
+acorda = function(i: number)
+	local st = nests[i]
+	local owner = st.owner
+	local p = owner and PlayerData.get(owner)
+	if not owner or not p or next(st.espera) == nil then
+		return
+	end
+	local open = PlayerData.slotCount(owner)
+	for n, s in table.clone(st.espera) do
+		if n <= open and st.espera[n] == s then
+			st.espera[n] = nil
+			if st.slots[n] then
+				table.insert(p.bag, { kind = s.kind, id = s.id, left = s.left })
+			else
+				local it = newItem(s.kind, s.id)
+				if s.kind == "egg" then
+					it.left = math.max(1, s.left)
+				end
+				putInSlot(it, i, n)
+			end
+		end
+	end
+end
+
 function Nests.stow(player: Player, s: Types.SlotSave, quiet: boolean?): string?
 	local p = PlayerData.get(player)
 	if not p then
@@ -992,6 +1025,9 @@ end
 -- vaga do ninho → mochila
 function Nests.takeSlot(player: Player, slot: number): Types.SlotSave?
 	local i = nestOf[player]
+	if i then
+		acorda(i)
+	end
 	local it = i and nests[i].slots[slot]
 	if not i or not it then
 		return nil
@@ -1004,6 +1040,9 @@ end
 
 function Nests.putSlot(player: Player, slot: number, s: Types.SlotSave): boolean
 	local i = nestOf[player]
+	if i then
+		acorda(i)
+	end
 	if not i or nests[i].slots[slot] or slot < 1 or slot > PlayerData.slotCount(player) then
 		return false
 	end
@@ -1300,7 +1339,7 @@ function Nests.init()
 	holding.Name = "OvosEmVoo"
 	holding.Parent = ServerStorage
 	for i, info in World.nests do
-		nests[i] = { owner = nil, slots = {}, stored = 0, lockedUntil = 0, lockReadyAt = 0, prompt = nil }
+		nests[i] = { owner = nil, slots = {}, espera = {}, stored = 0, lockedUntil = 0, lockReadyAt = 0, prompt = nil }
 		refreshSign(i)
 		refreshSlots(i)
 		-- cadeado: botão vermelho com toque/tecla

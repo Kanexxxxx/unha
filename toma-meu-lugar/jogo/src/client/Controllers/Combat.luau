@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Mira = require(script.Parent.Parent.Lib.Mira)
 local Shake = require(script.Parent.Parent.Lib.Shake)
 local Animate = require(script.Parent.Animate)
 local Audio = require(script.Parent.Audio)
@@ -32,12 +33,12 @@ local petTarget: Model? = nil
 local lastPet = 0
 
 ------------------------------------------------------------------ mira
-local function candidates(): { BasePart }
+local function candidates(soGente: boolean?): { BasePart }
 	local out: { BasePart } = {}
 	for _, p in Players:GetPlayers() do
 		if p ~= localPlayer and p.Character then
 			local r = p.Character:FindFirstChild("HumanoidRootPart")
-			if r and r:IsA("BasePart") then
+			if r and r:IsA("BasePart") and not p.Character:GetAttribute("Ragdolled") then
 				table.insert(out, r)
 			end
 		end
@@ -51,6 +52,9 @@ local function candidates(): { BasePart }
 			end
 		end
 	end
+	if soGente then
+		return out
+	end
 	local nest = State.myNest()
 	local bag = nest and nest:FindFirstChild("Bag", true)
 	if bag and bag:IsA("BasePart") then
@@ -59,20 +63,20 @@ local function candidates(): { BasePart }
 	return out
 end
 
-local function aimTarget(root: BasePart): BasePart?
+local function aimTarget(root: BasePart, soGente: boolean?): BasePart?
 	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	look = if look.Magnitude > 0 then look.Unit else Vector3.new(0, 0, -1)
 	local best: BasePart? = nil
 	local bestScore = math.huge
-	for _, part in candidates() do
+	for _, part in candidates(soGente) do
 		local d = part.Position - root.Position
 		local flat = d * Vector3.new(1, 0, 1)
 		local dist = flat.Magnitude
-		if dist > P.Range + 2.5 or math.abs(d.Y) > 8 then
+		if d.Magnitude > P.Range then
 			continue
 		end
 		local dot = if dist > 0.1 then look:Dot(flat.Unit) else 1
-		if dot < -0.2 and dist > P.Range * 0.45 then
+		if dot < P.ConeDot and dist > P.Range * 0.45 then
 			continue
 		end
 		-- prefere quem está na frente, depois quem está perto
@@ -247,8 +251,15 @@ local function onRagdoll(velocity: unknown, duration: unknown)
 	end
 	ragdollUntil = os.clock() + duration
 	hum:ChangeState(Enum.HumanoidStateType.Physics)
-	root.AssemblyLinearVelocity = velocity
-	root.AssemblyAngularVelocity = Vector3.new(math.random() * 14 - 7, math.random() * 8 - 4, math.random() * 14 - 7)
+	-- o tranco: o corpo prende no golpe e só então voa. É o que faz o soco ter peso
+	root.AssemblyLinearVelocity = Vector3.zero
+	local meu = ragdollUntil
+	task.delay(P.Trava, function()
+		if ragdollUntil == meu and root.Parent then
+			root.AssemblyLinearVelocity = velocity
+			root.AssemblyAngularVelocity = Vector3.new(math.random() * 14 - 7, math.random() * 8 - 4, math.random() * 14 - 7)
+		end
+	end)
 	Shake.add(math.clamp(velocity.Magnitude / 160, 0.25, 0.8))
 	Shake.kick(8)
 	Audio.play("cai", { volume = 0.9, pitch = 0.6, stopAfter = math.min(duration, 1.4) })
@@ -295,7 +306,16 @@ function Combat.init()
 	end)
 end
 
+-- a marca só aparece quando o soco pega mesmo: mãos livres, de pé e alguém no alcance
+local function mira()
+	local _, _, root = State.character()
+	local livre = root ~= nil and State.carrying() == nil and os.clock() >= ragdollUntil
+	Mira.passo(if livre and root then aimTarget(root, true) else nil, os.clock())
+end
+Combat._mira = aimTarget
+
 function Combat.start()
+	RunService.RenderStepped:Connect(mira)
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt

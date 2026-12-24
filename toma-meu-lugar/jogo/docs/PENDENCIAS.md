@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 15 · 🟨 meio: 18 · 🟦 falta conferir: 101 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 12 · 🟨 meio: 18 · 🟦 falta conferir: 104 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -99,8 +99,8 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 ## Do pacote das 3 auditorias (X e G)
 
 - 🟦 **X01** 19/25 após caixa, cacto e bode. Deve ficar: Testar cada alvo, 25 hits válidos completam, inválidos não contam e feedback explica _Definir alvos elegíveis; servidor emite hit válido e missão atualiza; comunicar exceções_
-- ⬜ **X02** nenhum PvP visto em ~9 min. Deve ficar: Alcance, cooldown, mira, hitstop e knockback legíveis; sem dano indevido _Testar loop soco/roubo com dois clientes; não inferir ausência de PvP_
-- ⬜ **X03** objetivo ignorável e risco pouco legível, C7/8. Deve ficar: Novato conclui sem ajuda; cada transição limpa dica e seta _Estado carregar/soltar/roubar/entregar/autoentregar; distância, direção e risco explícitos_
+- 🟦 **X02** nenhum PvP visto em ~9 min. Deve ficar: Alcance, cooldown, mira, hitstop e knockback legíveis; sem dano indevido _v193: mira no chão = soco acerta, tranco, parede segura, aviso de caça/roubo com palavra e cor, apaga ao soltar; teste soco 28/28; falta duas pessoas de verdade_
+- 🟦 **X03** objetivo ignorável e risco pouco legível, C7/8. Deve ficar: Novato conclui sem ajuda; cada transição limpa dica e seta _v193: mira no chão = soco acerta, tranco, parede segura, aviso de caça/roubo com palavra e cor, apaga ao soltar; teste soco 28/28; falta duas pessoas de verdade_
 - 🟦 **X04** 109K esconde +16, moedas sem nome. Deve ficar: +16 visível sem sobrepor HUD; reconciliação com servidor _ganho aparece no placar; tocar mostra o saldo exato com o nome da moeda_
 - 🟦 **X05** estante sem busca, filtro e critério. Deve ficar: Testar 40 criaturas, equipar melhores conforme critério exibido _v190: estante em 4 ordens, critério escrito no botão, comparação com quem sairia do ninho_
 - 🟦 **X06** preços $, verbos e atributos ambíguos. Deve ficar: Cada compra informa custo, saldo, efeito e estado equipado _v190: a moeda desenhada no lugar do $; etiqueta É SEU/EM USO/preço; prévia no espelho_
@@ -112,7 +112,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **X12** braços abertos, deslize e pet teleportando. Deve ficar: Corrida, carga, salto, encosta e soco sem glide indevido _Estados de animação e follow com velocidade/offset_
 - 🟦 **X13** prompt pneu duplicado e menus vulneráveis. Deve ficar: Um prompt; teste PvP com menu aberto sem imunidade explorável _v190: um botão só (Chamado); regra: janela aberta não protege, ela fecha e diz quem bateu; teste regras_tela_
 - ⬜ **X14** zonas vazias e hub cheio, C48. Deve ficar: Rotas reconhecíveis sem placa; hub legível cheio _NPCs, atividades, landmarks, hierarquia de ninho próprio/alheio_
-- ⬜ **X15** nomes personalizados, remotes, privacidade. Deve ficar: Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados _Filtragem Roblox, validação servidor, limites e moderação_
+- 🟦 **X15** nomes personalizados, remotes, privacidade. Deve ficar: Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados _v192: malicia.luau manda 7015 pedidos tortos nos 23 canais: 0 erro, 0 moeda, 0 bicho; troca e passe VIP não perdem mais bicho; nomes filtrados pelo Roblox_
 - 🟦 **X16** renda idle pode eclipsar soco. Deve ficar: Loop ativo significativo sem punir descanso _v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda_
 - 🟨 **X17** localização e acessibilidade. Deve ficar: Testes com texto longo, daltonismo e modo reduzido _movimento reduzido feito (tremor, clarão); falta texto longo e daltonismo_
 - 🟨 **G01** escala compacta. Deve ficar: Comparar rotas e taxa de ovos antes/depois _Medir studs, velocidade, travessia e densidade de encontros; expandir com conteúdo_

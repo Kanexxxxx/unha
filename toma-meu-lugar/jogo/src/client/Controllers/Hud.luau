@@ -615,30 +615,25 @@ end
 local compass: Frame
 local compassArrow: Frame
 local compassText: TextLabel
+local compassTabua: ImageLabel
+local compassIcone: ImageLabel
 
 local function buildCompass(root: Frame)
-	compass = Ui.new("Frame", { Name = "SetaNinho", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(120, 96), BackgroundTransparency = 1, Visible = false, Parent = root })
+	compass = Ui.new("Frame", { Name = "SetaNinho", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(120, 112), BackgroundTransparency = 1, Visible = false, Parent = root })
 	compassArrow = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.fromOffset(56, 56), BackgroundTransparency = 1, ZIndex = 20, Parent = compass })
-	-- seta desenhada: haste + duas pontas
-	local stem: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(14, 34), BackgroundColor3 = C.Egg, ZIndex = 20, Parent = compassArrow })
-	Ui.corner(stem, 4)
-	Ui.stroke(stem, C.Ink, 1.5, 0.3)
-	for _, r in { 45, -45 } do
-		local wing: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, if r > 0 then -9 else 9, 0, 2),
-			Size = UDim2.fromOffset(14, 32),
-			Rotation = r,
-			BackgroundColor3 = C.Egg,
-			ZIndex = 21,
-			Parent = compassArrow,
+	-- a tábua gira para o ninho; o desenho em cima dela fica sempre em pé
+	local function casa(n: number, tam: number, z: number, pai: Frame): ImageLabel
+		return Ui.new("ImageLabel", {
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(tam, tam), BackgroundTransparency = 1, Image = Arte.ef_seta,
+			ImageRectOffset = Vector2.new(n * 256, 0), ImageRectSize = Vector2.new(256, 256), ZIndex = z, Parent = pai,
 		})
-		Ui.corner(wing, 4)
-		Ui.stroke(wing, C.Ink, 1.5, 0.3)
 	end
-	local tag = Ui.sticker(compass, { size = UDim2.fromOffset(116, 30), position = UDim2.new(0, 2, 1, -32), color = C.Cream, radius = 8, shadow = 3, stroke = 2, zindex = 20 })
-	compassText = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = "SEU NINHO", Font = Ui.Display, TextSize = 15, ZIndex = 22 })
-	Ui.scaleOf(compass).Scale = 0.72
+	compassTabua = casa(0, 76, 20, compassArrow)
+	compassIcone = casa(2, 32, 22, compass)
+	compassIcone.Position = compassArrow.Position
+	local tag = Ui.sticker(compass, { size = UDim2.fromOffset(186, 34), position = UDim2.new(0.5, -93, 1, -34), color = C.Cream, radius = 8, shadow = 3, stroke = 2, zindex = 20 })
+	compassText = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = "SEU NINHO", Font = Ui.Display, TextSize = 20, ZIndex = 22 })
+	Ui.scaleOf(compass).Scale = 0.86
 end
 
 local function nestCenter(): Vector3?
@@ -650,7 +645,7 @@ end
 -- Onde a seta cabe inteira: anda do meio da tela na direção do ninho e para antes da borda ou de qualquer botão.
 -- `livre` = { x, y, largura, altura } das coisas que já estão na tela. Tudo na medida da tela, já sem o recorte.
 export type Caixa = { number }
-Hud.SETA = Vector2.new(92, 74)
+Hud.SETA = Vector2.new(162, 98)
 function Hud.setaNaBorda(w: number, h: number, dir: Vector2, ocupado: { Caixa }): Vector2
 	local mx, my = Hud.SETA.X / 2 + 6, Hud.SETA.Y / 2 + 6
 	local function bate(x: number, y: number): boolean
@@ -664,8 +659,8 @@ function Hud.setaNaBorda(w: number, h: number, dir: Vector2, ocupado: { Caixa })
 		end
 		return false
 	end
-	local ok = Vector2.new(w / 2, h / 2) + dir * 50
-	for k = 60, math.max(w, h), 6 do
+	local ok = Vector2.new(w / 2, h / 2)
+	for k = 6, math.max(w, h), 6 do
 		local x, y = w / 2 + dir.X * k, h / 2 + dir.Y * k
 		if bate(x, y) then
 			break
@@ -704,6 +699,22 @@ function Hud.tapado(em: Vector3): boolean
 	return false
 end
 
+-- o que a plaquinha da seta diz, e se há risco. `falta` = segundos de caça que ainda restam
+function Hud.estadoDaCarga(tipo: string?, falta: number, roubado: boolean): (string, boolean)
+	if falta > 0 then
+		return `CORRA! {math.ceil(falta)}s`, true
+	end
+	if roubado then
+		return "FUJA COM ELE", true
+	end
+	return if tipo == "egg" then "LEVE O OVO" else "LEVE PARA CASA", false
+end
+
+function Hud.pintaSeta(risco: boolean)
+	compassTabua.ImageRectOffset = Vector2.new(if risco then 256 else 0, 0)
+	compassIcone.ImageRectOffset = Vector2.new(if risco then 768 else 512, 0)
+end
+
 local function updateCompass()
 	local carrying = State.carrying()
 	local target = if carrying then nestCenter() else nil
@@ -719,7 +730,10 @@ local function updateCompass()
 		return
 	end
 	compass.Visible = true
-	compassText.Text = `SEU NINHO · {math.floor(dist * 0.28)} m`
+	local estado, risco = Hud.estadoDaCarga(carrying, State.cacado(), State.roubado())
+	compassText.Text = `{estado} · {math.floor(dist * 0.28)} m`
+	-- risco muda a cor E a palavra: quem não distingue vermelho de amarelo lê "CORRA"
+	Hud.pintaSeta(risco)
 	local sp = cam:WorldToViewportPoint(target + Vector3.new(0, 10, 0))
 	local s = screen.scale()
 	-- a tela do placar começa depois do recorte da câmera e da barra do Roblox: tudo é contado a partir dela

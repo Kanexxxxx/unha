@@ -730,6 +730,9 @@ local function onPunch(d: { [string]: any })
 		local quem = Players:GetPlayerByUserId(if typeof(d.userId) == "number" then d.userId else 0)
 		Hud.toast(if quem then `{quem.DisplayName} te acertou! Com janela aberta também vale soco.` else "Você apanhou! Com janela aberta também vale soco.", C.Tomato)
 	end
+	if attacker then
+		Animate.trava(attacker, Config.Punch.Trava)
+	end
 	if mine then
 		Combat.confirmedHit(cruzado)
 		Shake.add(if cruzado then 0.45 else 0.18 + strength * 0.15)

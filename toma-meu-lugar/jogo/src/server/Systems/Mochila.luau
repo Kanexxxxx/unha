@@ -137,8 +137,11 @@ function Mochila.op(player: Player, op: unknown, pos: unknown, id: unknown, slot
 		end
 	elseif op == "trocar" then
 		local s = whole(slot, 1, Config.Nest.MaxSlots)
-		local out = if s then Nests.takeSlot(player, s) else nil
-		if s and Nests.putSlot(player, s, entry) then
+		if not s or s > PlayerData.slotCount(player) then
+			return false -- vaga que não existe: recusa antes de mexer em qualquer coisa
+		end
+		local out = Nests.takeSlot(player, s)
+		if Nests.putSlot(player, s, entry) then
 			if out then
 				p.bag[at] = out
 			else
@@ -146,6 +149,8 @@ function Mochila.op(player: Player, op: unknown, pos: unknown, id: unknown, slot
 			end
 			Nests.sync(player)
 			return true
+		elseif out then
+			Nests.putSlot(player, s, out) -- não deu: quem estava lá volta para o lugar
 		end
 	elseif op == "vender" and entry.kind == "treco" then
 		local def = Trecos.get(entry.id)

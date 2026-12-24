@@ -26,6 +26,7 @@ local Arte = {
 	ch_igarape = "rbxassetid://114545472691907",
 	ch_praca = "rbxassetid://118548577677249",
 	ef_marcas = "rbxassetid://103384906094537",
+	ef_seta = "rbxassetid://82828670803247",
 	es_espelho = "rbxassetid://97017720861293",
 	es_etiqueta = "rbxassetid://118656403261893",
 	es_fundo = "rbxassetid://107725887534163",

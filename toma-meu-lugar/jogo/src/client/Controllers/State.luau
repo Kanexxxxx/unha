@@ -41,6 +41,18 @@ function State.carrying(): string?
 	return if typeof(c) == "string" then c else nil
 end
 
+-- segundos de caça que ainda faltam (0 = ninguém está atrás de mim)
+function State.cacado(): number
+	local char = State.character()
+	local ate = if char then char:GetAttribute("Cacado") else nil
+	return if typeof(ate) == "number" then math.max(0, ate - Workspace:GetServerTimeNow()) else 0
+end
+-- o que levo na mão saiu do ninho de outra pessoa?
+function State.roubado(): boolean
+	local char = State.character()
+	return char ~= nil and char:GetAttribute("Roubado") == true
+end
+
 -- lutando em cima da bacia agora?
 function State.fighting(): boolean
 	if ReplicatedStorage:GetAttribute("RingPhase") ~= "fight" then

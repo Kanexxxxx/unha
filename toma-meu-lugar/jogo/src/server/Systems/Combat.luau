@@ -5,6 +5,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -52,6 +53,21 @@ end
 
 type Target = { kind: string, model: Model?, part: BasePart, player: Player? }
 
+function Combat._gente(): { Player }
+	return Players:GetPlayers()
+end
+
+-- parede de verdade (parada e dura) entre um e outro. Grade baixa e degrau não contam: o raio passa na altura da cabeça
+local function parede(de: BasePart, ate: BasePart, alvo: Model?): boolean
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	rp.RespectCanCollide = true
+	rp.FilterDescendantsInstances = { de.Parent :: Instance, alvo :: Instance, World.items, World.npcs }
+	local alto = Vector3.new(0, 1.2, 0)
+	local hit = Workspace:Raycast(de.Position + alto, ate.Position - de.Position, rp)
+	return hit ~= nil and hit.Instance.Anchored and hit.Instance:FindFirstAncestorOfClass("Model") ~= nil
+end
+
 -- Quem está na frente: personagens, gambás e sacos de pancada
 local function findTarget(attacker: Player, root: BasePart): Target?
 	local look = root.CFrame.LookVector
@@ -63,7 +79,7 @@ local function findTarget(attacker: Player, root: BasePart): Target?
 	local function consider(t: Target)
 		local off = t.part.Position - root.Position
 		local d = off.Magnitude
-		if d > P.Range or d < 0.01 then
+		if d > P.Range + P.Folga or d < 0.01 then
 			return
 		end
 		local dir = Vector3.new(off.X, 0, off.Z)
@@ -74,11 +90,14 @@ local function findTarget(attacker: Player, root: BasePart): Target?
 		end
 		local score = dot * 2 - d / P.Range
 		if score > bestScore then
+			if t.kind == "player" and parede(root, t.part, t.model) then
+				return -- tem parede no meio: soco não atravessa casa
+			end
 			best, bestScore = t, score
 		end
 	end
 
-	for _, pl in Players:GetPlayers() do
+	for _, pl in Combat._gente() do
 		local c = pl.Character
 		if pl ~= attacker and c and alive(c) and not c:GetAttribute("Ragdolled") then
 			local grace = c:GetAttribute("GraceUntil")

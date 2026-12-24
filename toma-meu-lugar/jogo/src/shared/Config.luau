@@ -23,7 +23,9 @@ Config.Nascer = { Cena = { 10, 11, 14, 17, 20 } }
 
 -- Soco: voo pela diferença de Força, corpo mole por um tempo
 Config.Punch = {
-	Range = 6.2,
+	Range = 6.2, -- o que a tela promete (a mira no chão)
+	Folga = 1.4, -- o servidor perdoa isto a mais: no celular o outro já andou quando o pedido chega
+	Trava = 0.07, -- o tranco: tudo para um instante no golpe
 	ConeDot = 0.35, -- precisa estar mais ou menos na frente (cos ~70°)
 	Cooldown = 0.42,
 	BaseLaunch = 62, -- studs/s de voo com Forças iguais
