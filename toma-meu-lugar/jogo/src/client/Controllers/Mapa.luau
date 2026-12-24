@@ -395,7 +395,7 @@ local function buildMarcos(map: ImageLabel)
 		local toque: TextButton = Ui.new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 15, Parent = h })
 		toque.Activated:Connect(function()
 			local p = State.profile
-			if p and p.marcos[m.id] then
+			if p and p.marcos and p.marcos[m.id] then
 				Hud.toast(`{m.nome}: {m.frase}`, C.Egg)
 			else
 				Hud.toast(`Tem alguma coisa estranha por aqui, em {Mapa.placeName(m.regiao)}. Vá ver de perto.`, C.Cream)
@@ -407,7 +407,7 @@ end
 function Mapa.marcos()
 	local p = State.profile
 	for id, s in selos do
-		local on = p ~= nil and p.marcos[id] ~= nil
+		local on = p ~= nil and p.marcos ~= nil and p.marcos[id] ~= nil
 		s.img.Visible = on
 		s.vago.Visible = not on
 	end

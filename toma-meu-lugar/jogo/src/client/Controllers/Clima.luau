@@ -28,6 +28,7 @@ local Clima = {}
 Clima.sheltered = false
 Clima.indoors = false -- quem liga é Casas
 Clima.region = "quintal"
+Clima.breu = 0 -- 0 a 1: escuridão de caverna (quem liga é Gruta)
 
 local rgb = Color3.fromRGB
 local rng = Random.new()
@@ -144,6 +145,15 @@ local function light(t: number, mix: Ceu.Mistura)
 		g.Brightness = 0.02 + dark * 0.03
 	end
 	Lighting.ColorShift_Top = m.top
+	local breu = Clima.breu
+	if breu > 0 then
+		-- escuro de caverna, mas nunca preto: no celular ainda dá para ver o vulto da parede
+		local fundo = rgb(44, 38, 74)
+		Lighting.Ambient = Lighting.Ambient:Lerp(fundo, breu)
+		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(fundo, breu)
+		Lighting.Brightness *= 1 - breu
+		Lighting.ExposureCompensation = lerp(Lighting.ExposureCompensation, 0.1, breu)
+	end
 	local a = atm
 	if a then
 		a.Color = m.air
@@ -151,6 +161,12 @@ local function light(t: number, mix: Ceu.Mistura)
 		a.Haze = m.haze
 		a.Density = m.dens
 		a.Glare = 0.3 + gold * 0.5
+		if breu > 0 then
+			a.Color = a.Color:Lerp(rgb(20, 16, 40), breu)
+			a.Decay = a.Decay:Lerp(rgb(10, 8, 24), breu)
+			a.Haze = lerp(a.Haze, 0, breu)
+			a.Glare *= 1 - breu
+		end
 	end
 	local c = clouds
 	if c then

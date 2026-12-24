@@ -13,8 +13,8 @@ local Ma=require(RS.Shared.Marcos) local M=require(Co.Marcos) M._acha() local W=
 local cam=workspace.CurrentCamera or Instance.new("Camera",workspace) workspace.CurrentCamera=cam
 -- corpo
 local ch=Instance.new("Model") local r=Instance.new("Part") r.Size=Vector3.new(1.4,1.4,.7) r.Anchored=true r.Name="HumanoidRootPart" r.Parent=ch local hd=Instance.new("Part") hd.Size=Vector3.new(.8,.8,.8) hd.Anchored=true hd.Name="Head" hd.Parent=ch local h=Instance.new("Humanoid") h.Parent=ch ch.PrimaryPart=r ch.Parent=workspace M._eu=1 M._char=function(i) return i==1 and ch or nil end
-local MOV={orelhao={"Fone"},pinguim={"Pinguim"},osso={"Costela1","Costela2","Costela3","Costela4","Costela5"},chaleira={"Tampa"},disco={"Disco"},jacare={"mcjacare"},sebo={"Sino"}}
-local LIM={orelhao=.9,pinguim=4,osso=1.6,chaleira=5.5,disco=1.6,jacare=1.5,sebo=1.4}
+local MOV={gruta={},orelhao={"Fone"},pinguim={"Pinguim"},osso={"Costela1","Costela2","Costela3","Costela4","Costela5"},chaleira={"Tampa"},disco={"Disco"},jacare={"mcjacare"},sebo={"Sino"}}
+local LIM={gruta=1,orelhao=.9,pinguim=4,osso=1.6,chaleira=5.5,disco=1.6,jacare=1.5,sebo=1.4}
 local function caixa(p) local cf,s=p.CFrame,p.Size return (math.abs(cf.RightVector.Y)*s.X+math.abs(cf.UpVector.Y)*s.Y+math.abs(cf.LookVector.Y)*s.Z)/2 end
 for _,m in Ma.List do local f=Ma.frame(m) cam.CFrame=CFrame.new(f.Position+Vector3.new(0,20,40)) local ini={} for _,n in MOV[m.id] do local p=W[m.id][n] ini[n]={p.Position,p.Size} end
  local ant={} local st0,now0=500000,os.clock() for q=0,40*30 do local s=q/30 local g,e=pcall(M._passo,st0+s,now0+s) if not g then t("passo "..m.id,false,e) break end

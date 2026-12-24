@@ -24,6 +24,10 @@ local T: { [string]: string } = {
 	-- pedaço rasgado do chefe e pipoca (ferramentas-teste/esculpir/peda.py)
 	papelao = "rbxassetid://95956788814597",
 	pipoca = "rbxassetid://81035261527346",
+	-- pinturas da Gruta do Eco (ferramentas-teste/esculpir/rupestre.js)
+	rupestre1 = "rbxassetid://93960691443009",
+	rupestre2 = "rbxassetid://137573815118277",
+	rupestre3 = "rbxassetid://124033876288076",
 	-- clima (ferramentas-teste/esculpir/climaimg.py)
 	risco = "rbxassetid://126410167016918",
 	-- poça de chuva (ferramentas-teste/esculpir/pocaimg.py)
@@ -81,6 +85,7 @@ local P: { [string]: string } = {
 	mc_disco = "rbxassetid://123262588652043",
 	mc_jacare = "rbxassetid://73384325850715",
 	mc_sebo = "rbxassetid://109834420288904",
+	mc_gruta = "rbxassetid://115112517948115",
 }
 -- peças das passagens das portas (ferramentas-teste/esculpir/portais.py)
 local Q: { [string]: string } = {

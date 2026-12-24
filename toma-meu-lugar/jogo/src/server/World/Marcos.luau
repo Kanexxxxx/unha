@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Marcos = require(ReplicatedStorage.Shared.Marcos)
+local Gruta = require(script.Parent.Gruta)
 local Kit = require(script.Parent.Kit)
 local Peca = require(script.Parent.Peca)
 local Terreno = require(script.Parent.Terreno)
@@ -158,6 +159,11 @@ MONTA.sebo = function(m: Model, f: CFrame, k: number)
 		local a = rad(45 + i * 90)
 		Peca.poe(m, "caixote", f * T(math.sin(a) * 11.5, 0, math.cos(a) * 11.5) * A(0, a, 0), 0.85)
 	end
+end
+
+MONTA.gruta = function(m: Model, f: CFrame, k: number)
+	Gruta.cava(f)
+	Gruta.monta(m, f, k)
 end
 
 -- ninguém planta em cima

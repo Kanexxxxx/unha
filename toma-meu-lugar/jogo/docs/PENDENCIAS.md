@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 8 · 🟨 meio: 19 · 🟦 falta conferir: 107 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 8 · 🟨 meio: 18 · 🟦 falta conferir: 108 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -135,7 +135,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _peças novas enviadas; falta foto de cada ninho_
 - 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje
 - 🟦 **P05** Chefões _Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes._
-- 🟨 **P06** Caverna na serra e subsolos _Gruta do Eco na crista da serra (-618,528): soco vira lanterna, eco aponta o tunel, morcegos levam embora_
+- 🟦 **P06** Caverna na serra e subsolos _Gruta do Eco pronta no rascunho: boca do gigante bocejando na serra, corredor escuro, salão com ovo de pedra, três túneis; soco acende as paredes e as pinturas, eco responde de um túnel, barulho acorda os morcegos que levam embora. Regras, luzes e voo testados; falta sentir no celular_
 - 🟨 **P07** Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo
 - 🟨 **P08** Telas de portal por bioma
 - 🟨 **P09** Clima mexe no mundo e no corpo, não na tela

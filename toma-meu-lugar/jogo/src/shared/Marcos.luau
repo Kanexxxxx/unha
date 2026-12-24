@@ -3,7 +3,7 @@
 -- Aqui ficam só endereço, medida e conta. O servidor (Systems/Marcos) confere e paga; o celular (Controllers/Marcos)
 -- desenha com a mesma conta, então telefone, chaleira e pinguim funcionam igual para todo mundo sem gastar rede.
 --   orelhão que cacareja · pinguim do "batatinha frita" · galinhossauro que vira xilofone · chaleira que atira para o alto
---   disco de tampa de panela · jacaré que engole e cospe · pau de sebo com sino na ponta
+--   disco de tampa de panela · jacaré que engole e cospe · pau de sebo com sino na ponta · gruta em que o soco é lanterna (shared/Gruta)
 
 local Marcos = {}
 
@@ -17,6 +17,7 @@ Marcos.List = {
 	{ id = "disco", regiao = "milharal", nome = "Tampa Voadora", frase = "Fique parado na luz. Ela sabe onde tem ovo bom.", x = 840, z = -370, y = 19, raio = 20, faixa = 12 },
 	{ id = "jacare", regiao = "igarape", nome = "Jacaré Escorregador", frase = "Entra pela boca e sai pela língua.", x = -450, z = 830, y = 2, raio = 24, faixa = 14 },
 	{ id = "sebo", regiao = "feira", nome = "Pau de Sebo", frase = "Bata no SOCO sem parar para subir. O sino está lá em cima.", x = 830, z = 330, y = 20, raio = 15, faixa = 12 },
+	{ id = "gruta", regiao = "serra", nome = "Gruta do Eco", frase = "No escuro, o soco é lanterna. Mas não acorde ninguém.", x = -640, z = 500, y = 43, raio = 12, faixa = 10 },
 } :: { Marco }
 
 local porId: { [string]: Marco } = {}
@@ -37,7 +38,7 @@ Marcos.ACHOU = 34 -- a essa distância da beirada o lugar conta como descoberto
 Marcos.DESCANSO = 300 -- segundos até o mesmo marco pagar moedas de novo; a ficha é uma por dia em cada um
 
 ------------------------------------------------------------------ medidas das peças
-Marcos.K = { orelhao = 2.6, pinguim = 5.2, osso = 3, chaleira = 3.2, disco = 4, jacare = 4, sebo = 2.1 } :: { [string]: number }
+Marcos.K = { orelhao = 2.6, pinguim = 5.2, osso = 3, chaleira = 3.2, disco = 4, jacare = 4, sebo = 2.1, gruta = 4.7 } :: { [string]: number }
 
 ------------------------------------------------------------------ pinguim: a música sai da hora do servidor
 -- blocos de 40 s sempre completos; dentro de cada um as cantorias têm tamanhos sorteados pelo número do bloco

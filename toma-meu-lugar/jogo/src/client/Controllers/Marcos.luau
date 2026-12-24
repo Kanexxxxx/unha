@@ -702,7 +702,13 @@ EV.sino = function(d)
 		end
 	end
 end
+M.outros = {} :: { [string]: (d: { [string]: any }) -> () } -- marco com arquivo próprio (a gruta)
 function M._evento(d: { [string]: any })
+	local proprio = M.outros[d.m]
+	if proprio and d.k ~= "achou" then
+		proprio(d)
+		return
+	end
 	local f = EV[d.k]
 	if f and Marcos.get(d.m) then
 		f(d)
@@ -742,6 +748,9 @@ local function meuCorpo()
 	end
 end
 M._corpo = meuCorpo
+M._corpoDe = corpoDe
+M._carrega = carrega
+M._plana = plana
 M._puxa = desvia
 M._leva = function(): boolean
 	return leva ~= nil

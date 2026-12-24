@@ -30,6 +30,7 @@ Combat.tregua = nil :: ((Vector3, Vector3) -> boolean)?
 -- e estes dois, o Controllers/Marcos
 Combat.alvosDoOsso = nil :: (() -> { BasePart })? -- costelas que tocam
 Combat.desvia = nil :: (() -> boolean)? -- subindo no pau de sebo o soco vira puxada
+Combat.socou = nil :: ((BasePart) -> ())? -- na gruta o soco acende a parede
 
 local lastPunch = 0
 local combo = 0
@@ -136,6 +137,9 @@ function Combat.punch()
 	Audio.play(if heavy then "golpeforte" else "golpe", { volume = 0.8, vary = 0.1 })
 	Hud.punchFeedback()
 	Net.event("Punch"):FireServer(root.CFrame.LookVector)
+	if Combat.socou then
+		Combat.socou(root)
+	end
 end
 
 -- O servidor confirmou que um soco meu acertou: conta o combo

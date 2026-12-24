@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Continente = require(ReplicatedStorage.Shared.Continente)
+local Gruta = require(ReplicatedStorage.Shared.Gruta)
 local Marcos = require(ReplicatedStorage.Shared.Marcos)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Obra = require(script.Parent.Parent.World.Marcos)
@@ -236,6 +237,9 @@ function M._osso()
 end
 -- chamado pelo Combat: devolve o ponto do osso socado, ou nil
 function M.soco(player: Player, root: BasePart): Vector3?
+	if M.eco(player, root) then
+		return nil
+	end
 	local f = frames.osso
 	local p = f:PointToObjectSpace(root.Position)
 	if math.abs(p.X) > 20 or math.abs(p.Z) > 32 or math.abs(p.Y) > 14 then
@@ -279,6 +283,102 @@ function M.soco(player: Player, root: BasePart): Vector3?
 end
 function M._musica(): Musica?
 	return musica
+end
+
+------------------------------------------------------------------ gruta do eco
+-- tunel: o que está respondendo para esta pessoa; certos: quantos já acertou; barulho: o que os morcegos ouviram dela
+type Explora = { tunel: number, repete: number, certos: number, barulho: number, t: number, foge: number }
+local explora: { [Player]: Explora } = {}
+local function outroTunel(e: Explora)
+	local n = rng:NextInteger(1, #Gruta.NICHOS)
+	if n == e.tunel then
+		e.repete += 1
+		if e.repete >= 2 then -- nunca o mesmo três vezes
+			n = n % #Gruta.NICHOS + 1
+		end
+	end
+	if n ~= e.tunel then
+		e.repete = 0
+	end
+	e.tunel = n
+end
+local function revoada(player: Player, e: Explora, motivo: string)
+	e.certos, e.barulho, e.foge = 0, 0, M._rel() + 6
+	outroTunel(e)
+	local b = corpo(player)
+	if b then
+		b.model:SetAttribute("GraceUntil", M._rel() + 7)
+	end
+	fx({ m = "gruta", k = "leva", userId = player.UserId, motivo = motivo })
+end
+-- soco dado dentro da gruta: acende, faz barulho e, no lugar certo, resolve. Devolve se foi mesmo lá dentro
+function M.eco(player: Player, root: BasePart): boolean
+	local p = frames.gruta:PointToObjectSpace(root.Position)
+	local onde = Gruta.lugar(p)
+	if not onde then
+		return false
+	end
+	local t = M._rel()
+	local e = explora[player]
+	if not e then
+		e = { tunel = rng:NextInteger(1, #Gruta.NICHOS), repete = 0, certos = 0, barulho = 0, t = t, foge = 0 }
+		explora[player] = e
+	end
+	if t < e.foge then
+		return true
+	end
+	e.barulho = Gruta.acalma(e.barulho, t - e.t) + 1
+	e.t = t
+	fx({ m = "gruta", k = "luz", userId = player.UserId, at = root.Position })
+	local n = tonumber(string.match(onde, "nicho(%d)"))
+	if n and ((p - Gruta.NICHOS[n]) * FLAT).Magnitude < Gruta.PEGA then
+		if e.certos >= Gruta.ACERTOS then
+			so(player, { m = "gruta", k = "volta" })
+		elseif n == e.tunel then
+			e.certos += 1
+			e.barulho = 0 -- a nota do cristal acalma todo mundo
+			outroTunel(e)
+			fx({ m = "gruta", k = "certo", userId = player.UserId, n = n, certos = e.certos })
+		else
+			revoada(player, e, "errado")
+		end
+		return true
+	end
+	if e.barulho >= Gruta.ACORDA then
+		revoada(player, e, "barulho")
+		return true
+	end
+	if onde == "salao" then
+		if e.certos >= Gruta.ACERTOS then
+			if ((p - Gruta.OVO) * FLAT).Magnitude < Gruta.PEGA then
+				e.certos = 0
+				e.barulho = 0
+				fx({ m = "gruta", k = "abre", userId = player.UserId })
+				M.paga(player, "gruta", "Gruta do Eco")
+			end
+			return true
+		end
+		so(player, { m = "gruta", k = "responde", n = e.tunel, barulho = e.barulho })
+	else
+		so(player, { m = "gruta", k = "barulho", barulho = e.barulho })
+	end
+	return true
+end
+function M._gruta()
+	for player in explora do
+		local b = corpo(player)
+		local e = explora[player]
+		-- saiu andando: da próxima vez começa de novo
+		if not b or not player.Parent or (M._rel() > e.foge and not Gruta.lugar(aqui(b, "gruta")) and aqui(b, "gruta").Magnitude > 40) then
+			explora[player] = nil
+			if player.Parent then
+				so(player, { m = "gruta", k = "zera" })
+			end
+		end
+	end
+end
+function M._explora(player: Player): Explora?
+	return explora[player]
 end
 
 ------------------------------------------------------------------ chaleira: quem estava na tampa na hora ganha
@@ -474,7 +574,7 @@ function M.init()
 	Players.PlayerRemoving:Connect(function(player)
 		ligou[player], pista[player], antesP[player] = nil, nil, nil
 		naLuz[player], prontoDisco[player], prontoJacare[player] = nil, nil, nil
-		subindo[player] = nil
+		subindo[player], explora[player] = nil, nil
 		if musica and musica.player == player then
 			acaba("saiu")
 		end
@@ -482,7 +582,7 @@ function M.init()
 end
 
 function M._zera(player: Player) -- testes
-	ligou[player], pista[player], antesP[player], naLuz[player], prontoDisco[player], prontoJacare[player], subindo[player] = nil, nil, nil, nil, nil, nil, nil
+	ligou[player], pista[player], antesP[player], naLuz[player], prontoDisco[player], prontoJacare[player], subindo[player], explora[player] = nil, nil, nil, nil, nil, nil, nil, nil
 	musica = nil
 	soltou = -1
 end
@@ -502,6 +602,7 @@ function M.start()
 			end
 			if n % 10 == 0 then
 				M._descobre()
+				M._gruta()
 			end
 		end
 	end)

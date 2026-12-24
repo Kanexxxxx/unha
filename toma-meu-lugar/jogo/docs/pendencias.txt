@@ -120,7 +120,7 @@ meio|P02|Casas maiores, mais casas, cada uma com história||11 casas novas escul
 meio|P03|Centro refeito: praça, geladeira, ninhos, porquinho|Nada genérico|peças novas enviadas; falta foto de cada ninho
 meio|P04|250 bichos, do fofo ao sombrio|53 hoje|
 falta conferir|P05|Chefões||Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes.
-meio|P06|Caverna na serra e subsolos||Gruta do Eco na crista da serra (-618,528): soco vira lanterna, eco aponta o tunel, morcegos levam embora
+falta conferir|P06|Caverna na serra e subsolos||Gruta do Eco pronta no rascunho: boca do gigante bocejando na serra, corredor escuro, salão com ovo de pedra, três túneis; soco acende as paredes e as pinturas, eco responde de um túnel, barulho acorda os morcegos que levam embora. Regras, luzes e voo testados; falta sentir no celular
 meio|P07|Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo||
 meio|P08|Telas de portal por bioma||
 meio|P09|Clima mexe no mundo e no corpo, não na tela||

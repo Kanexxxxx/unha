@@ -309,5 +309,28 @@ local function exportTerrain(half: number, y0: number, y1: number, cx: number?, 
 		local c = workspace.Terrain:GetMaterialColor((Enum.Material :: any)[n])
 		tinta[n] = { rr(c.R * 255), rr(c.G * 255), rr(c.B * 255) }
 	end
-	return { agua = agua, tinta = tinta, min = { rr(minC.X), rr(minC.Z) }, nx = size.X, nz = size.Z, cell = 4, top = top, bot = bot, mat = mt, names = list }
+	-- caverna: manda o miolo também (ocupação e material de cada cubo), porque altura por coluna só sabe fazer morro
+	local vox = nil
+	if _G.VOXEL then
+		local oc, mt3 = table.create(size.X * size.Z), table.create(size.X * size.Z)
+		for x = 1, size.X do
+			for z = 1, size.Z do
+				local a, b = table.create(size.Y), table.create(size.Y)
+				for y = 1, size.Y do
+					local nm = mats[x][y][z].Name
+					local o = if nm == "Air" then 0 else occ[x][y][z]
+					if o > 0.02 and not names[nm] then
+						table.insert(list, nm)
+						names[nm] = #list
+					end
+					a[y] = string.char(48 + math.round(o * 40))
+					b[y] = string.char(48 + (if o > 0.02 then names[nm] else 0))
+				end
+				table.insert(oc, table.concat(a))
+				table.insert(mt3, table.concat(b))
+			end
+		end
+		vox = { y0 = rr(minC.Y), ny = size.Y, occ = oc, mat = mt3 }
+	end
+	return { vox = vox, agua = agua, tinta = tinta, min = { rr(minC.X), rr(minC.Z) }, nx = size.X, nz = size.Z, cell = 4, top = top, bot = bot, mat = mt, names = list }
 end
