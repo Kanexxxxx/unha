@@ -5,7 +5,7 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- v186 (24/12/2026, no ar): o Roblox desenha o chão 2 studs acima da ocupação do cubo; `Terreno.MEIA` corrige e `tests/chao.luau` mede (antes tudo ficava enterrado). Terreiro das casas moldado no terreno, raízes, pombo novo, telas revistas (`tests/telas.luau`). v176: conta do Roblox liberada (recurso aceito). Chão novo sem tinta dupla, água e areia na mesma célula (WriteVoxelChannels), lagoa refeita, miudezas, poças, calombos do quintal retirados. Antes de enviar textura: `esculpir/verpele.py` e anotar como revisada.
+- v222 (24/12/2026, no ar, privado): chefe Bicho-Papelão toda noite, oito lugares estranhos com brincadeira própria (shared/Marcos) e a Gruta do Eco (shared/Gruta). v186: o Roblox desenha o chão 2 studs acima da ocupação do cubo; `Terreno.MEIA` corrige e `tests/chao.luau` mede (antes tudo ficava enterrado). Terreiro das casas moldado no terreno, raízes, pombo novo, telas revistas (`tests/telas.luau`). v176: conta do Roblox liberada (recurso aceito). Chão novo sem tinta dupla, água e areia na mesma célula (WriteVoxelChannels), lagoa refeita, miudezas, poças, calombos do quintal retirados. Antes de enviar textura: `esculpir/verpele.py` e anotar como revisada.
 - Experiência privada: universo 10773597787, lugar 137970458750917. Pendências, uma por uma: `jogo/docs/PENDENCIAS.md`. O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (controladores) e comum.
 - Mundo: continente único de 2.240 studs com 8 regiões em volta do quintal; céu com hora, chuva, temporal, raio, arco-íris
@@ -36,5 +36,5 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 `apis.roblox.com/universes/v1/{universo}/places/{lugar}/versions?versionType=Published`.
 A chave fica no ambiente e nunca vai para arquivo nem para o chat.
 ## Próximo passo
-1. Caverna na serra, chefões, mais Trecos (53 de 250), rankings.
+1. Seguir `jogo/docs/PENDENCIAS.md`: telas (55, X17), defeitos P22, mais Trecos (53 de 250), mais chefes.
 2. Etapa 3: alguém de fora joga no celular. Só com autorização: Robux e abrir ao público.

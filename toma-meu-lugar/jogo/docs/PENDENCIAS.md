@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 8 · 🟨 meio: 18 · 🟦 falta conferir: 108 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 8 · 🟨 meio: 17 · 🟦 falta conferir: 109 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -109,9 +109,9 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🙋 **X09** Luva de Ouro, Tênis Turbo, Encomenda Lendária, cadeado. Deve ficar: Testar confronto pago/grátis; política e modelo comercial documentados _Avaliar vantagem paga no PvP, alternativas cosméticas/conveniência; aprovação de Kanex_
 - 🟦 **X10** 0% ???; X hipótese original corrigida. Deve ficar: Tabela coerente com servidor, sem chance ambígua _v188: abaixo de 1% vira "1 em 250"; por cento com uma casa e soma 100_
 - 🟦 **X11** relógio ~116×, eventos curtos. Deve ficar: Jogador consegue planejar evento sem urgência falsa _v199: dia de 16 min e tempo de 200 s; aviso 40 s antes de cada evento, com o que preparar; arco-íris não some mais no meio (antes 50 em 30 h duravam menos de 1 min); chuva seguida não é anunciada duas vezes; teste ceu_dura_
-- 🟨 **X12** braços abertos, deslize e pet teleportando. Deve ficar: Corrida, carga, salto, encosta e soco sem glide indevido _Estados de animação e follow com velocidade/offset_
+- 🟦 **X12** braços abertos, deslize e pet teleportando. Deve ficar: Corrida, carga, salto, encosta e soco sem glide indevido _bichinho: 53 medidos correndo, parando, pulando e na gruta, nenhum teleporte; braços e deslize precisam do olho no celular_
 - 🟦 **X13** prompt pneu duplicado e menus vulneráveis. Deve ficar: Um prompt; teste PvP com menu aberto sem imunidade explorável _v190: um botão só (Chamado); regra: janela aberta não protege, ela fecha e diz quem bateu; teste regras_tela_
-- 🟦 **X14** zonas vazias e hub cheio, C48. Deve ficar: Rotas reconhecíveis sem placa; hub legível cheio _sete marcos (orelhao, pinguim, osso, chaleira, disco, jacare, sebo) no mundo e no mapa; vazio caiu de 62% para 48%; falta gente de verdade brincando_
+- 🟦 **X14** zonas vazias e hub cheio, C48. Deve ficar: Rotas reconhecíveis sem placa; hub legível cheio _v222 no ar no lugar privado: oito lugares estranhos com brincadeira própria e selo no mapa_
 - 🟦 **X15** nomes personalizados, remotes, privacidade. Deve ficar: Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados _v192: malicia.luau manda 7015 pedidos tortos nos 23 canais: 0 erro, 0 moeda, 0 bicho; troca e passe VIP não perdem mais bicho; nomes filtrados pelo Roblox_
 - 🟦 **X16** renda idle pode eclipsar soco. Deve ficar: Loop ativo significativo sem punir descanso _v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda_
 - 🟨 **X17** localização e acessibilidade. Deve ficar: Testes com texto longo, daltonismo e modo reduzido _movimento reduzido feito (tremor, clarão); falta texto longo e daltonismo_

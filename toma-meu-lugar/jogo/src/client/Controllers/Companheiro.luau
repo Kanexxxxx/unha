@@ -43,6 +43,7 @@ type Mate = {
 	turn: number, -- ângulo da volta (quem voa)
 	ghost: number, -- 0 = inteiro, 1 = vulto
 	raio: number, -- meia largura do bicho
+	parede: number, -- até quando anda colado nas costas da pessoa (corredor estreito)
 	shown: number,
 }
 
@@ -144,7 +145,7 @@ function Companheiro.make(id: string, at: Vector3, player: Player?): Mate?
 	return {
 		player = player, id = id, being = b, pos = at, vel = Vector3.zero, yaw = 0, air = air, floor = at.Y, floorAt = 0, water = false,
 		hop = 0, up = 0, wasAir = false, still = 0, spot = nil, spotAt = 0, sniffAt = os.clock() + rng:NextNumber(3, 7), egg = nil, eggUntil = 0,
-		side = if rng:NextNumber() < 0.5 then -1 else 1, turn = rng:NextNumber(0, 6.28), ghost = 0, shown = 0, raio = math.clamp(math.max(tam.X, tam.Z) / 2, 0.8, 4),
+		side = if rng:NextNumber() < 0.5 then -1 else 1, turn = rng:NextNumber(0, 6.28), ghost = 0, shown = 0, parede = 0, raio = math.clamp(math.max(tam.X, tam.Z) / 2, 0.8, 4),
 	}
 end
 
@@ -208,7 +209,10 @@ land.IgnoreWater = false
 -- chão de verdade: o terreno, ou uma peça baixa onde a pessoa também conseguiria subir. Sem isso o
 -- bicho escalava parede, árvore e a Chocadeira só por encostar nelas.
 local function floorAt(p: Vector3, feet: number): (number?, boolean)
-	local g = Workspace:Raycast(Vector3.new(p.X, feet + 22, p.Z), Vector3.new(0, -50, 0), land)
+	-- debaixo de teto (gruta, ponte de pedra) procura a partir do teto: de cima ele iria parar no alto da serra
+	local teto = Workspace:Raycast(Vector3.new(p.X, feet + 3, p.Z), Vector3.new(0, 19, 0), land)
+	local de = if teto then teto.Position.Y - 0.4 else feet + 22
+	local g = Workspace:Raycast(Vector3.new(p.X, de, p.Z), Vector3.new(0, feet - 28 - de, 0), land)
 	local gy = if g then g.Position.Y else -math.huge
 	local hit = Workspace:Raycast(Vector3.new(p.X, feet + 3.2, p.Z), Vector3.new(0, -22, 0), ray)
 	if hit and hit.Position.Y > gy + 0.05 then
@@ -286,6 +290,11 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 			goal = me + root.RightVector * m.side * 2.9 + root.LookVector * -2.2
 		end
 	end
+	-- corredor de gruta: ao lado da pessoa é rocha. Vem atrás, pelo caminho que ela já abriu
+	if t < m.parede and not egg then
+		goal = me + root.LookVector * -2.6
+		m.spot = nil
+	end
 
 	-- anda até lá: acelera, freia ao chegar, corre mais que a pessoa quando ficou para trás
 	local d = (goal - m.pos) * Vector3.new(1, 0, 1)
@@ -300,6 +309,16 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 	if t > m.floorAt then
 		m.floorAt = t + 0.06
 		local y, wet = floorAt(flatPos, feet.Y)
+		if y and y > feet.Y + 8 then
+			-- isso não é chão, é parede: encosta de um lado, segue por trás
+			m.parede = t + 1.2
+			y = feet.Y
+			local volta = (me - m.pos) * Vector3.new(1, 0, 1)
+			if volta.Magnitude > 1 then
+				m.vel = volta.Unit * math.max(9, speed * 1.2)
+				flatPos = m.pos + m.vel * dt
+			end
+		end
 		m.water = wet
 		m.floor = y or feet.Y
 	end
