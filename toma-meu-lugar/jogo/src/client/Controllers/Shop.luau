@@ -12,6 +12,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Pintura = require(script.Parent.Parent.Lib.Pintura)
 local Ui = require(script.Parent.Parent.Lib.Ui)
+local Vitrine = require(script.Parent.Parent.Lib.Vitrine)
 local Ficha = require(script.Parent.Ficha)
 local Hud = require(script.Parent.Hud)
 local State = require(script.Parent.State)
@@ -214,7 +215,10 @@ local function drawAuras(view: Types.ProfileView)
 	for i, a in Enfeites.Auras do
 		local picture = function(p: Frame)
 			p.BackgroundColor3 = a.cor:Lerp(C.Ink, 0.7)
-			Pintura.vestir(p, a.aura, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1.02, 1.02), 8, 9)
+			-- o seu bicho (ou o Caramelo, que é de todo mundo) já vestido com ela, vivo
+			if not Vitrine.viva(p, if view.mate ~= "" then view.mate else "caramelo", { aura = a.aura, cor = a.cor, rank = 4, folga = 1.24, props = { ZIndex = 8 } }) then
+				Pintura.vestir(p, a.aura, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1.02, 1.02), 8, 9)
+			end
 		end
 		if view.owned["au_" .. a.id] then
 			offerCard({ name = a.name, blurb = a.line, color = a.cor, text = "USAR EM MIM", button = C.Turquoise, on = true, picture = picture, click = function()

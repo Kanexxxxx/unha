@@ -249,24 +249,13 @@ local function onState(b: Being)
 	end
 end
 
-local function watch(inst: Instance)
-	if not inst:IsA("Model") or beings[inst] then
-		return
-	end
-	local core = inst.PrimaryPart
-	if not core then
-		local found = inst:WaitForChild("Core", 8)
-		core = inst.PrimaryPart or (if found and found:IsA("BasePart") then found else nil)
-		if not core then
-			return
-		end
-	end
+local function nascer(inst: Model, core: BasePart): Being
 	local id = tostring(inst:GetAttribute("Id") or "")
 	local born = inst:GetAttribute("Born")
 	local ago = if typeof(born) == "number" then Workspace:GetServerTimeNow() - born else 99
 	local b: Being = {
 		model = inst,
-		core = core :: BasePart,
+		core = core,
 		kind = tostring(inst:GetAttribute("Kind") or "egg"),
 		id = id,
 		state = tostring(inst:GetAttribute("State") or "ground"),
@@ -284,8 +273,8 @@ local function watch(inst: Instance)
 		nextAt = os.clock() + rng:NextNumber(0.5, 3),
 		mood = "",
 		moodAt = 0,
-		rest = (core :: BasePart).CFrame,
-		held = (core :: BasePart).CFrame,
+		rest = core.CFrame,
+		held = core.CFrame,
 		flyFrom = nil,
 		flyAt = 0,
 		flyDur = 0,
@@ -305,6 +294,22 @@ local function watch(inst: Instance)
 		lean = 0,
 	}
 	collect(b)
+	return b
+end
+
+local function watch(inst: Instance)
+	if not inst:IsA("Model") or beings[inst] then
+		return
+	end
+	local core = inst.PrimaryPart
+	if not core then
+		local found = inst:WaitForChild("Core", 8)
+		core = inst.PrimaryPart or (if found and found:IsA("BasePart") then found else nil)
+		if not core then
+			return
+		end
+	end
+	local b = nascer(inst, core :: BasePart)
 	beings[inst] = b
 	if b.state == "ground" and b.kind == "egg" and b.bornAt < 0 then
 		kick(b, -9) -- acabou de cair do céu
@@ -971,7 +976,7 @@ local function apply(b: Being, p: Pose, t: number, dt: number)
 	stepLids(b, t, dt, off, sx, sy)
 	-- depois do corpo no lugar: a aura brota da pele e precisa da posição deste quadro
 	local cb = Vida.onPose
-	if cb then
+	if cb and b.state ~= "vitrine" then
 		cb(b, b.core.CFrame * CFrame.new(p.x, math.min(0, p.y), p.z), b.walking, t)
 	end
 end
@@ -1165,6 +1170,80 @@ function Vida.idleOf(b: Being): string
 	end
 	local more = b.style.more or MORE[b.id]
 	return if more and rng:NextNumber() < 0.6 then more[rng:NextInteger(1, #more)] else b.style.idle
+end
+
+------------------------------------------------------------------ dentro da tela (Lib/Vitrine)
+-- meio corpo para o lado e para a frente, e a altura, da malha principal
+function Vida.medida(m: Model): (number, number, number)
+	local c = m:FindFirstChild("Corpo") or m:FindFirstChild("Fire")
+	if c and c:IsA("BasePart") then
+		return c.Size.X / 2, c.Size.Z / 2, c.Size.Y
+	end
+	local _, tam = m:GetBoundingBox()
+	return tam.X / 2, tam.Z / 2, tam.Y
+end
+
+function Vida.vitrine(m: Model, id: string): Being?
+	local core = m.PrimaryPart or m:FindFirstChild("Core")
+	if not core or not core:IsA("BasePart") then
+		return nil
+	end
+	m:SetAttribute("Id", id)
+	local b = nascer(m, core)
+	b.kind, b.state, b.bornAt = "treco", "vitrine", -99
+	growLids(b)
+	return b
+end
+
+-- um instante parado no lugar, mas vivo. Na tela não existe física: cada peça é posta à mão
+function Vida.posa(b: Being, t: number, dt: number, manias: boolean)
+	local h = math.min(dt, 1 / 30)
+	b.sqV += (-b.sq * 420 - b.sqV * 15) * h
+	b.sq = math.clamp(b.sq + b.sqV * h, -0.5, 0.6)
+	local p: Pose = { x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0, s = 0, scale = 1 }
+	gaitPose(b, t, 0, p)
+	p.s += math.sin(t * 2.6 + b.phase) * 0.028
+	p.roll += math.sin(t * 1.3 + b.phase) * 1.6
+	p.pitch += math.sin(t * 0.9 + b.phase * 2) * 1.4
+	if manias then
+		if b.mood == "" and t > b.nextAt then
+			local more = b.style.more or MORE[b.id]
+			b.mood = if more and rng:NextNumber() < 0.6 then more[rng:NextInteger(1, #more)] else b.style.idle
+			b.moodAt = t
+			b.nextAt = t + MOOD_TIME + rng:NextNumber(1, 2.4)
+		end
+		if b.mood ~= "" then
+			local u = (t - b.moodAt) / MOOD_TIME
+			if u < 0 or u >= 1 then
+				b.mood = ""
+				b.nextAt = math.min(b.nextAt, t + 2.4)
+			else
+				idlePose(b, u, t, p)
+			end
+		end
+	end
+	-- não deixa pular para fora do quadro
+	p.x, p.z = p.x * 0.4, p.z * 0.4
+	p.y = math.clamp(p.y * 0.45, -0.3, 1.1)
+	if t > b.blinkAt + 8 or t < b.blinkAt - 8 then
+		b.blinkAt = t + 0.6
+	end
+	apply(b, p, t, dt)
+	local base = b.core.CFrame
+	for _, e in b.pieces do
+		e.part.CFrame = base * e.weld.C0 * e.weld.C1:Inverse()
+	end
+	for _, l in b.lids or {} do
+		l.part.CFrame = base * l.weld.C0
+		l.lash.CFrame = base * l.lashWeld.C0
+	end
+end
+
+function Vida.solta(b: Being)
+	for _, c in b.conns do
+		c:Disconnect()
+	end
+	table.clear(b.pieces)
 end
 
 Vida._step = step

@@ -16,7 +16,7 @@ type Peca = { mp: MeshPart, size: Vector3, center: Vector3, rot: CFrame, poro: n
 export type Jogo = { parent: Instance, aura: string, poros: { Poro }, esc: number, pecas: { Peca }, soltas: { Peca }, arcos: { Peca }, quadro: number, tras: number }
 
 -- quantos brotos cada raridade tem, e de que tamanho (1 = comum … 5 = mítico)
-local QUANTOS = { 0, 9, 15, 20, 25 }
+local QUANTOS = { 0, 9, 13, 16, 19 } -- o resto do volume é do véu (Lib/Veu)
 local TAMANHO = { 0.4, 0.44, 0.56, 0.68, 0.78 }
 local AJUSTE: { [string]: number } = { raio = 1.15, ipe = 1.15, gelo = 0.8, sabao = 0.72, agua = 0.9, sombra = 0.9 }
 
@@ -39,6 +39,17 @@ type Jeito = (t: number, f: number, i: number) -> (number, number, number, numbe
 local function chama(t: number, f: number, i: number): (number, number, number, number, number, number)
 	local h = 0.82 + 0.24 * sin(t * 6.1 + f * 9) + 0.15 * sin(t * 10.7 + f * 23)
 	return 1.08 - h * 0.12 + 0.07 * sin(t * 7.3 + f * 5), h, 0.2 * sin(t * 3.7 + f * 11), 0.24 * sin(t * 4.3 + f * 17), f * TAU + 0.7 * sin(t * 1.9 + f * 7), 0
+end
+-- nada fica preso na pele: nasce, estica, se solta, sobe e se desfaz; `ritmo` = quantas vezes por segundo
+local function solta(ritmo: number, fn: Jeito): Jeito
+	return function(t, f, i)
+		local u = (t * ritmo + f) % 1
+		local g = suave(u / 0.24)
+		local d = math.clamp((u - 0.5) / 0.5, 0, 1)
+		local sx, sy, tx, tz, ry, sai = fn(t, f, i)
+		local resta = (1 - d) ^ 1.15
+		return sx * (0.35 + 0.65 * g) * resta, sy * g * (1 + 0.45 * d) * (1 - 0.55 * d * d) * min(1, resta * 6), tx * (1 + d), tz * (1 + d), ry + d * 1.2, sai + d * d * 0.35 + d * 0.75
+	end
 end
 local JEITO: { [string]: Jeito } = {
 	fogo = chama,
@@ -96,12 +107,12 @@ local JEITO: { [string]: Jeito } = {
 		local u = (t * 0.24 + f) % 1
 		local g = suave(u / 0.3)
 		local h = (floor(g * 5) + suave((g * 5) % 1 * 1.6)) / 5 * (1 - suave((u - 0.88) / 0.12))
-		return min(1, h * 1.15), h, 0.12 * sin(t * 1.6 + f * 11), 0.18 * sin(t * 2 + f * 17), f * TAU + (1 - g) * 2.4, 0
+		return min(1, h * 1.15), h, 0.12 * sin(t * 2.6 + f * 11), 0.34 * sin(t * 3.1 + f * 17), f * TAU + (1 - g) * 2.4 + 0.4 * sin(t * 1.7 + f * 5), 0.7 * suave((u - 0.72) / 0.28)
 	end,
 	ipe = function(t, f)
 		local u = (t * 0.21 + f) % 1
 		local h = mola(u / 0.22) * (1 - suave((u - 0.9) / 0.1))
-		return max(0.05, h), max(0.05, suave(u / 0.16) * (1 - suave((u - 0.9) / 0.1))), 0.1 * sin(t * 1.5 + f * 11), 0.15 * sin(t * 1.9 + f * 17), f * TAU, 0
+		return max(0.05, h), max(0.05, suave(u / 0.16) * (1 - suave((u - 0.9) / 0.1))), 0.22 * sin(t * 2.5 + f * 11), 0.3 * sin(t * 2.9 + f * 17), f * TAU + t * 0.9, 0.8 * suave((u - 0.7) / 0.3)
 	end,
 	raio = function(t, f, i)
 		local k = floor(t * 8 + f * 5)
@@ -114,13 +125,14 @@ local JEITO: { [string]: Jeito } = {
 		local h = 0.62 + 0.5 * abs(sin(t * 1.5 + f * 9))
 		return 0.9, h, 0, 0, f * TAU + t * 1.1, 0
 	end,
-	-- gelo: cresce estalando em três degraus, fica, treme e racha
+	-- gelo: cresce estalando em três degraus, treme, solta e sobe rodando
 	gelo = function(t, f)
-		local u = (t * 0.27 + f) % 1
+		local u = (t * 0.38 + f) % 1
 		local h = if u < 0.12 then 0.4 * suave(u / 0.03) elseif u < 0.24 then 0.4 + 0.33 * suave((u - 0.12) / 0.03) else 0.73 + 0.3 * suave((u - 0.24) / 0.03)
-		local some = suave((u - 0.95) / 0.05)
-		local treme = if u > 0.86 then sin(t * 70) * 0.07 else 0
-		return h * (1 - some), h * (1 - some), treme, treme * 0.7, f * TAU, 0
+		local voa = suave((u - 0.55) / 0.45)
+		local resta = 1 - suave((u - 0.7) / 0.3)
+		local treme = if u > 0.45 and u < 0.56 then sin(t * 70) * 0.09 else 0
+		return h * resta, h * resta, treme + voa * 0.9, treme * 0.7, f * TAU + voa * 4, voa * 1.1
 	end,
 	-- sabão: a bolha incha presa na pele, solta, sobe e estoura
 	sabao = function(t, f)
@@ -139,6 +151,10 @@ local JEITO: { [string]: Jeito } = {
 		return max(0.05, h), max(0.05, h * (0.94 + 0.08 * abs(sin(t * TAU)))), 0, 0.2 * passo, f * TAU + 0.5 * passo, 0
 	end,
 }
+local RITMO: { [string]: number } = { fogo = 1.1, fatuo = 0.55, maldito = 0.8, peconha = 0.7, sangue = 0.85, noite = 0.5, luz = 0.6 }
+for nome, ritmo in RITMO do
+	JEITO[nome] = solta(ritmo, JEITO[nome])
+end
 -- o que se solta: tamanho, lado x, sobe (alturas do broto), lado z, giros
 type Solto = (t: number, f: number, i: number) -> (number, number, number, number, number, number, number)
 local function fagulha(t: number, f: number, _i: number): (number, number, number, number, number, number, number)

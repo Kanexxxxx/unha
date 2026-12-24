@@ -17,10 +17,10 @@ local Formas = require(ReplicatedStorage.Shared.Formas)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
-local Broto = require(script.Parent.Parent.Lib.Broto)
 local Shake = require(script.Parent.Parent.Lib.Shake)
 local Documento = require(script.Parent.Parent.Lib.Documento)
 local Ui = require(script.Parent.Parent.Lib.Ui)
+local Vitrine = require(script.Parent.Parent.Lib.Vitrine)
 local Audio = require(script.Parent.Audio)
 local Music = require(script.Parent.Music)
 
@@ -117,15 +117,14 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 	for i = 1, RISE[rank] do
 		rise[i] = shape(sheet, tex, if i % 3 == 0 then c2 else c1, if i % 4 == 0 then 9 else 4)
 	end
-	local molde = moldeOf(id)
-	local vp = Ui.viewport(sheet, molde, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(CORPO, CORPO), Position = UDim2.fromOffset(CX, CY), ZIndex = 6 }, true, FOLGA)
-	-- a aura brota da pele dele, dentro da mesma vitrine
-	local broto: Broto.Jogo? = nil
-	local corpo = vp:FindFirstChildOfClass("Model")
-	if corpo and traje and rank >= 2 then
-		local poros, esc = Broto.doBicho(corpo, id)
-		broto = Broto.novo(vp, traje.aura, rank, poros, esc)
+	-- o bicho vivo, com a aura saindo da pele e o véu em volta, dentro da mesma vitrine
+	local vivo = Vitrine.nova(sheet, id, { rank = rank, folga = FOLGA, gira = 0.4, props = { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(CORPO, CORPO), Position = UDim2.fromOffset(CX, CY), ZIndex = 6 } })
+	if not vivo then
+		root:Destroy()
+		return nil
 	end
+	local vp = vivo.vp
+	local broto = rank >= 2 and traje ~= nil
 	local flash: Frame = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = c1:Lerp(Color3.new(1, 1, 1), 0.7), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 30, Parent = root })
 	local now = Ceu.now()
 	local h = Ceu.hour(now)
@@ -196,10 +195,8 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 				l.ImageTransparency = if b < 0.12 then 1 elseif broto then math.max(out, clamp01((b - 0.7) / 0.7)) else out
 			end
 		end
-		if broto then
-			-- rompe a pele logo depois do estouro e cresce até o tamanho da raridade
-			Broto.mover(broto, t, Vector3.zero, if b < 0.05 then 0 else outBack((b - 0.05) / 0.7), 1)
-		end
+		-- a aura rompe a pele logo depois do estouro, passa do ponto e assenta no tamanho da raridade
+		Vitrine.passo(vivo, t, if b < 0.05 then 0 else outBack((b - 0.05) / 0.7))
 		if renda then
 			local g = outBack((b - 0.1) / 0.6)
 			put(renda, CX, CY + 106, 330 * g, 96 * g)

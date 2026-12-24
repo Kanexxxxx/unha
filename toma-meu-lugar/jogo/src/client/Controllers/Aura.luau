@@ -2,8 +2,9 @@
 -- O que a raridade faz aparecer em volta de cada Treco (a lista está em shared/Poderes):
 --   raro      rastro ao andar
 --   épico     rastro + aura que BROTA DA PELE dele (client/Lib/Broto): labareda, cristal, cipó, onda…
---   lendário  mais brotos, maiores, com luz própria
---   mítico    tudo isso + a toalhinha de crochê acesa girando no chão
+--             + o VÉU que envolve o corpo inteiro, do chão à cabeça (client/Lib/Veu)
+--   lendário  mais brotos e véu mais forte, com luz própria, coroa que estoura e pedrisco que levanta do chão
+--   mítico    tudo isso no máximo + a toalhinha de crochê acesa girando no chão
 --   da loja   a aura comprada vale como a de um mítico, no bicho ou na pessoa
 -- As formas (coração, nota, pena, floco…) são desenhos nossos, um por personagem.
 
@@ -18,6 +19,7 @@ local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Broto = require(script.Parent.Parent.Lib.Broto)
+local Veu = require(script.Parent.Parent.Lib.Veu)
 local Vida = require(script.Parent.Vida)
 
 local Aura = {}
@@ -27,6 +29,7 @@ type Set = {
 	host: Part,
 	trail: ParticleEmitter,
 	broto: Broto.Jogo?, -- a aura que sai do corpo
+	veu: Veu.Jogo?, -- a que envolve o corpo inteiro
 	nivel: number, -- 1 = inteira; 0.5 = metade das peças; 0 = longe demais, descansa
 	forca: number, -- cresce de 0 a 1 quando aparece
 	antes: Vector3, -- onde estava no quadro passado, para a aura ficar para trás quando ele corre
@@ -74,7 +77,7 @@ local function lookOf(b: Vida.Being): (Look?, string)
 	return { aura = traje.aura, tex = Formas.get(traje.forma), cor = traje.cor, cor2 = traje.cor2, rank = rank, k = k }, extra
 end
 
-local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: number, tras: number): Set
+local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: number, tras: number, meio: Vector3): Set
 	local rank, tex, k = traje.rank, traje.tex, traje.k
 	local host = Instance.new("Part")
 	host.Name = "Aura"
@@ -96,6 +99,7 @@ local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: numbe
 	local set: Set = {
 		host = host, trail = trail, disc = nil, rank = rank, k = k, key = key, seen = 0,
 		broto = if rank >= 3 then Broto.novo(folder, traje.aura, rank, poros, esc, tras) else nil,
+		veu = if rank >= 3 then Veu.novo(folder, traje.aura, rank, meio.X, meio.Z, meio.Y, traje.cor) else nil,
 		nivel = 0, forca = 0, antes = Vector3.zero, vel = Vector3.zero, quando = 0,
 	}
 	if rank >= 4 then
@@ -147,6 +151,9 @@ local function wipe(s: Set)
 	if s.broto then
 		Broto.fim(s.broto)
 	end
+	if s.veu then
+		Veu.fim(s.veu)
+	end
 	if s.disc then
 		s.disc:Destroy()
 	end
@@ -174,6 +181,9 @@ local function place(set: Set, feet: CFrame, moving: boolean, t: number)
 	if set.broto then
 		Broto.mover(set.broto, t, set.vel, set.forca, set.nivel)
 	end
+	if set.veu then
+		Veu.mover(set.veu, t, feet, set.vel, set.forca, set.nivel)
+	end
 	if set.disc then
 		set.disc.CFrame = CFrame.new(feet.Position + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, t * 0.6, 0)
 	end
@@ -193,7 +203,8 @@ local function pose(b: Vida.Being, feet: CFrame, moving: boolean, t: number)
 			return
 		end
 		local poros, esc = Broto.doBicho(b.model, b.id)
-		s = build(look, key, poros, esc, 1)
+		local rx, rz, h = Vida.medida(b.model)
+		s = build(look, key, poros, esc, 1, Vector3.new(rx, h, rz))
 		sets[b.model] = s
 	end
 	place(s :: Set, feet, moving or b.state == "carried", t)
@@ -217,12 +228,13 @@ local function dressPeople(t: number)
 		if e and root and hum and not far then
 			if not s then
 				local poros, esc = Broto.daPessoa(char :: Model)
-				s = build({ aura = e.aura, tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 4, k = 0.62 }, e.id, poros, esc, -1)
+				s = build({ aura = e.aura, tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 4, k = 0.62 }, e.id, poros, esc, -1, Vector3.new(root.Size.X * 0.85, hum.HipHeight + root.Size.Y * 1.5, root.Size.Z * 1.1))
 				s.char = char
 				people[p] = s
 			end
 			local v = root.AssemblyLinearVelocity
-			place(s :: Set, CFrame.new(root.Position - Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0)), v.X * v.X + v.Z * v.Z > 9, t)
+			local olha = root.CFrame.LookVector
+			place(s :: Set, CFrame.new(root.Position - Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0)) * CFrame.Angles(0, math.atan2(-olha.X, -olha.Z), 0), v.X * v.X + v.Z * v.Z > 9, t)
 		end
 	end
 end
@@ -266,6 +278,9 @@ function Aura.start()
 				if s.broto then
 					Broto.mover(s.broto, now, Vector3.zero, 0, 0)
 					s.forca = 0
+				end
+				if s.veu then
+					Veu.mover(s.veu, now, s.host.CFrame, Vector3.zero, 0, 0)
 				end
 			end
 		end

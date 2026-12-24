@@ -12,9 +12,9 @@ local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
-local Broto = require(script.Parent.Parent.Lib.Broto)
 local Pintura = require(script.Parent.Parent.Lib.Pintura)
 local Ui = require(script.Parent.Parent.Lib.Ui)
+local Vitrine = require(script.Parent.Parent.Lib.Vitrine)
 local Hud = require(script.Parent.Hud)
 local State = require(script.Parent.State)
 local Vestir = require(script.Parent.Vestir)
@@ -43,7 +43,7 @@ local last: "acess" | "aura" = "acess"
 type Chip = { root: Frame, plate: Frame, price: TextLabel, item: string }
 local acessChips: { Chip } = {}
 local auraChips: { Chip } = {}
-local broto: Broto.Jogo? = nil
+local vivo: Vitrine.Jogo? = nil
 local viva = false
 
 local function petNow(): (string, string, string)
@@ -65,14 +65,9 @@ end
 
 ------------------------------------------------------------------ vitrine
 local function showModel()
-	if broto then
-		Broto.fim(broto)
-		broto = nil
-	end
-	for _, ch in stage:GetChildren() do
-		if ch:IsA("ViewportFrame") then
-			ch:Destroy()
-		end
+	if vivo then
+		Vitrine.fim(vivo)
+		vivo = nil
 	end
 	if id == "" then
 		-- a vitrine da sua aura mostra você
@@ -85,23 +80,19 @@ local function showModel()
 					d:Destroy()
 				end
 			end
-			Ui.viewport(stage, me, { ZIndex = 9 }, true, 1.35)
+			vivo = Vitrine.nova(stage, "", { pessoa = me, aura = "", props = { ZIndex = 9 }, folga = 1.5 })
 			me:Destroy()
 		end
 		return
 	end
-	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
-	local src = moldes and moldes:FindFirstChild(id)
-	if not src or not src:IsA("Model") then
-		return
-	end
-	local m = src:Clone()
-	m:SetAttribute("Id", id)
-	if tryAcess ~= "" then
-		Vestir.put(m, tryAcess)
-	end
-	Ui.viewport(stage, m, { ZIndex = 9 }, true, 1.16)
-	m:Destroy()
+	vivo = Vitrine.nova(stage, id, {
+		props = { ZIndex = 9 }, folga = 1.34, aura = "",
+		preparo = function(m)
+			if tryAcess ~= "" then
+				Vestir.put(m, tryAcess)
+			end
+		end,
+	})
 end
 
 local function paintAura()
@@ -110,21 +101,11 @@ local function paintAura()
 	-- sem aura comprada, mostra a que o bicho já tem de nascença
 	local own = Poderes.get(id)
 	local qual = if a then a.aura elseif own then own.aura else ""
-	if broto then
-		Broto.fim(broto)
-		broto = nil
-	end
-	local vp = stage:FindFirstChildOfClass("ViewportFrame")
-	local m = vp and vp:FindFirstChildOfClass("Model")
-	if vp and m and qual ~= "" then
-		local poros, esc
-		if id == "" then
-			poros, esc = Broto.daPessoa(m)
-		else
-			poros, esc = Broto.doBicho(m, id)
-		end
-		local rank = if a then 5 elseif def then math.max(3, Config.RarityOrder[def.rarity] or 3) else 4
-		broto = Broto.novo(vp, qual, rank, poros, esc, if id == "" then -1 else 1)
+	local j = vivo
+	local m = j and j.vp:FindFirstChildOfClass("Model")
+	if j and m then
+		local rank = if a then 5 elseif def then math.max(2, Config.RarityOrder[def.rarity] or 2) else 4
+		Vitrine.vestir(j, id, m, qual, rank, if a then a.cor elseif own then own.cor else nil)
 	end
 	local base = if def then (Config.RarityColor :: any)[def.rarity] :: Color3 else C.Sky
 	stage.BackgroundColor3 = if a then a.cor:Lerp(C.Ink, 0.62) else base:Lerp(C.White, 0.62)
@@ -309,8 +290,9 @@ function Ficha.open(which: string)
 		viva = true
 		task.spawn(function()
 			while Ui.isOpen(panel) do
-				if broto then
-					Broto.mover(broto :: Broto.Jogo, os.clock(), Vector3.zero, 1, 1)
+				local j = vivo
+				if j then
+					Vitrine.passo(j, os.clock(), 1)
 				end
 				Ui.renderStep():Wait()
 			end

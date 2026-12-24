@@ -242,6 +242,16 @@ M.list["ilha_vitoriaregia"] = { model = 113977662018016, image = 0, size = Vecto
 M.list["jacare"] = { model = 112129496928744, image = 0, size = Vector3.new(5.261, 3.920, 7.145), center = Vector3.new(0.002, 1.943, -0.676) }
 M.list["jacare__Tail"] = { model = 107144407978709, image = 0, size = Vector3.new(2.115, 2.497, 3.908), center = Vector3.new(0.009, 1.719, 3.406) }
 M.list["joaninha"] = { model = 109607721807186, image = 0, size = Vector3.new(4.157, 3.938, 4.349), center = Vector3.new(0.001, 1.960, -0.024) }
+M.list["ki_anel"] = { model = 116725620358664, image = 0, size = Vector3.new(2.923, 0.540, 2.940), center = Vector3.new(-0.002, 0.270, 0.000) }
+M.list["ki_chama1"] = { model = 73091723630861, image = 0, size = Vector3.new(0.646, 1.000, 0.400), center = Vector3.new(-0.011, 0.500, -0.101) }
+M.list["ki_chama2"] = { model = 106423479542835, image = 0, size = Vector3.new(0.607, 1.000, 0.429), center = Vector3.new(0.001, 0.500, -0.086) }
+M.list["ki_cristal"] = { model = 116024400940280, image = 0, size = Vector3.new(0.677, 1.000, 0.225), center = Vector3.new(0.017, 0.500, 0.000) }
+M.list["ki_fita"] = { model = 102135438338820, image = 0, size = Vector3.new(1.884, 1.004, 0.881), center = Vector3.new(0.073, 0.500, 0.440) }
+M.list["ki_fumo"] = { model = 81288451475983, image = 0, size = Vector3.new(0.490, 1.000, 0.179), center = Vector3.new(0.063, 0.500, 0.077) }
+M.list["ki_onda"] = { model = 71940536430816, image = 0, size = Vector3.new(0.697, 1.105, 0.353), center = Vector3.new(0.016, 0.552, 0.164) }
+M.list["ki_pedra"] = { model = 97716110297623, image = 0, size = Vector3.new(1.741, 1.000, 1.158), center = Vector3.new(-0.087, 0.500, -0.262) }
+M.list["ki_raio"] = { model = 115980090119039, image = 0, size = Vector3.new(0.548, 1.057, 0.036), center = Vector3.new(0.030, 0.474, 0.000) }
+M.list["ki_ramo"] = { model = 79364540745465, image = 0, size = Vector3.new(0.508, 1.000, 0.339), center = Vector3.new(0.045, 0.500, -0.031) }
 M.list["lobisomem"] = { model = 121323103064051, image = 0, size = Vector3.new(5.322, 6.246, 5.224), center = Vector3.new(-0.018, 3.117, -0.538) }
 M.list["lobisomem__Tail"] = { model = 138900535785380, image = 0, size = Vector3.new(1.649, 2.183, 2.517), center = Vector3.new(0.244, 2.204, 2.258) }
 M.list["loboguara"] = { model = 114433752231752, image = 0, size = Vector3.new(2.912, 7.307, 5.214), center = Vector3.new(0.002, 3.655, -0.258) }
@@ -263,7 +273,7 @@ M.list["mula"] = { model = 96394281422502, image = 0, size = Vector3.new(2.698, 
 M.list["npc_assobio"] = { model = 89314793813335, image = 0, size = Vector3.new(1.950, 3.820, 1.797), center = Vector3.new(0.076, 1.890, 0.048) }
 M.list["npc_assobio__ArmL"] = { model = 128852980748388, image = 0, size = Vector3.new(1.320, 1.095, 1.541), center = Vector3.new(-0.642, 3.095, -0.478) }
 M.list["npc_assobio__ArmR"] = { model = 121585481547457, image = 0, size = Vector3.new(1.179, 5.095, 1.694), center = Vector3.new(1.026, 2.488, -0.557) }
-M.list["npc_assobio__Head"] = { model = 139985342371156, image = 0, size = Vector3.new(3.136, 3.496, 3.597), center = Vector3.new(-0.052, 4.110, -0.002) }
+M.list["npc_assobio__Head"] = { model = 87130555005388, image = 0, size = Vector3.new(3.136, 3.496, 3.597), center = Vector3.new(-0.052, 4.110, -0.002) }
 M.list["npc_assobio__Pet"] = { model = 74919916582820, image = 0, size = Vector3.new(0.600, 0.758, 0.960), center = Vector3.new(0.300, 3.677, -0.972) }
 M.list["npc_astro"] = { model = 122355659655530, image = 0, size = Vector3.new(1.999, 3.699, 1.998), center = Vector3.new(0.001, 1.829, 0.000) }
 M.list["npc_astro__ArmL"] = { model = 95480860484277, image = 0, size = Vector3.new(0.809, 1.205, 1.331), center = Vector3.new(-0.790, 2.806, -0.433) }
@@ -301,7 +311,7 @@ M.list["npc_lume__Pet"] = { model = 137984445021711, image = 0, size = Vector3.n
 M.list["npc_nevinha"] = { model = 129038306060408, image = 0, size = Vector3.new(2.077, 3.128, 2.084), center = Vector3.new(0.002, 1.545, -0.108) }
 M.list["npc_nevinha__ArmL"] = { model = 91647842213172, image = 0, size = Vector3.new(1.065, 1.311, 1.862), center = Vector3.new(-0.942, 2.232, -0.600) }
 M.list["npc_nevinha__ArmR"] = { model = 117454872981711, image = 0, size = Vector3.new(1.066, 1.311, 1.866), center = Vector3.new(0.942, 2.232, -0.602) }
-M.list["npc_nevinha__Extra"] = { model = 137715365722161, image = 0, size = Vector3.new(4.129, 5.166, 2.591), center = Vector3.new(0.844, 2.577, -2.099) }
+M.list["npc_nevinha__Extra"] = { model = 113437638664760, image = 0, size = Vector3.new(4.129, 5.166, 2.591), center = Vector3.new(0.844, 2.577, -2.099) }
 M.list["npc_nevinha__Head"] = { model = 102395743131181, image = 0, size = Vector3.new(2.665, 3.453, 2.633), center = Vector3.new(0.000, 3.767, 0.000) }
 M.list["npc_nevinha__Pet"] = { model = 118935623591773, image = 0, size = Vector3.new(0.919, 1.229, 0.784), center = Vector3.new(-0.619, 2.704, -2.517) }
 M.list["npc_severino"] = { model = 100625235415224, image = 0, size = Vector3.new(1.720, 3.296, 1.356), center = Vector3.new(0.000, 1.629, -0.038) }

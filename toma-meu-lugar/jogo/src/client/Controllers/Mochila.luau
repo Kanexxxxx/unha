@@ -14,6 +14,7 @@ local Retratos = require(ReplicatedStorage.Shared.Retratos)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Ui = require(script.Parent.Parent.Lib.Ui)
+local Vitrine = require(script.Parent.Parent.Lib.Vitrine)
 local Ficha = require(script.Parent.Ficha)
 local Hud = require(script.Parent.Hud)
 local Shop = require(script.Parent.Shop)
@@ -155,7 +156,11 @@ local function drawSide(view: Types.ProfileView, free: boolean)
 	local pet = view.pets[c.id]
 	local show: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 104), BackgroundColor3 = color:Lerp(C.White, 0.6), ZIndex = 9, Parent = side })
 	Ui.corner(show, 8)
-	Ui.viewport(show, molde(c.kind, c.id), { ZIndex = 10 }, true)
+	if c.kind == "treco" then
+		Vitrine.viva(show, c.id, { props = { ZIndex = 10 }, folga = 1.3 })
+	else
+		Ui.viewport(show, molde(c.kind, c.id), { ZIndex = 10 }, true)
+	end
 	local own = if c.kind == "treco" and pet and pet.nome ~= "" then pet.nome else nil
 	local n = Ui.label(side, { Position = UDim2.fromOffset(8, 114), Size = UDim2.new(1, -16, 0, 22), Text = own or base, Font = Ui.Display, TextSize = 17, ZIndex = 9 })
 	Ui.fit(n, 17, 10)
