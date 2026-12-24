@@ -1,7 +1,8 @@
 --!strict
 -- Quermesse: carroça do ovo (moeda), tacho da sorte e moringas (ficha ganha jogando).
--- O celular só pede. Distância, preço, vaga no ninho e sorteio são decididos aqui, e o prêmio entra
--- no perfil na mesma hora: se a pessoa sair no meio do giro, não perde nada.
+-- O celular só pede. Distância, preço, vaga no ninho e sorteio são decididos aqui. O prêmio sorteado fica anotado no
+-- perfil (`pendente`) e só é entregue quando a roda para: nada na tela conta o final antes, e quem sair no meio do
+-- giro recebe quando voltar.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,7 @@ local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ovos = require(ReplicatedStorage.Shared.Ovos)
 local Regra = require(ReplicatedStorage.Shared.Quermesse)
+local Types = require(ReplicatedStorage.Shared.Types)
 local Arraial = require(script.Parent.Parent.World.Arraial)
 local TrecoModels = require(script.Parent.Parent.World.TrecoModels)
 local Util = require(script.Parent.Parent.Lib.Util)
@@ -47,7 +49,7 @@ end
 local FULL = "Ninho cheio! Venda um Treco e volte: o ovo precisa de vaga."
 
 -- Tudo ou nada, sem pausa no meio: confere, cobra e entrega na mesma tacada.
-function Quermesse.give(player: Player, prize: Regra.Prize): boolean
+function Quermesse.give(player: Player, prize: Types.PremioSave): string?
 	if prize.kind == "coins" then
 		Economy.addCoins(player, prize.n)
 	elseif prize.kind == "force" then
@@ -55,9 +57,47 @@ function Quermesse.give(player: Player, prize: Regra.Prize): boolean
 	elseif prize.kind == "ficha" then
 		Economy.addFicha(player, prize.n)
 	elseif prize.kind == "egg" and prize.egg then
-		return Nests.give(player, prize.egg)
+		return Nests.give(player, prize.egg, true)
 	end
-	return true
+	return "ja"
+end
+
+-- a roda parou (ou a pessoa voltou): entrega o que está anotado. Sem vaga para um ovo, ele continua anotado
+function Quermesse.entrega(player: Player)
+	local p = PlayerData.get(player)
+	if not p or #p.pendente == 0 or (busy[player] or 0) > os.clock() then
+		return
+	end
+	local ficou: { Types.PremioSave } = {}
+	local lista = p.pendente
+	p.pendente = {}
+	for _, prize in lista do
+		local onde = Quermesse.give(player, prize)
+		if onde then
+			answer(player, "entrega", { ok = true, kind = prize.kind, n = prize.n, egg = prize.egg, onde = onde })
+		else
+			table.insert(ficou, prize)
+		end
+	end
+	for _, prize in ficou do
+		table.insert(p.pendente, prize)
+	end
+	PlayerData.markChanged(player)
+end
+
+local function anota(player: Player, prize: Regra.Prize, segundos: number)
+	local p = PlayerData.get(player)
+	if not p then
+		return
+	end
+	busy[player] = os.clock() + segundos
+	table.insert(p.pendente, { kind = prize.kind, n = prize.n, egg = prize.egg })
+	PlayerData.markChanged(player)
+	task.delay(segundos + 0.05, function()
+		if player.Parent then
+			Quermesse.entrega(player)
+		end
+	end)
 end
 
 local function buyEgg(player: Player, slot: unknown, i: Arraial.Info)
@@ -79,13 +119,14 @@ local function buyEgg(player: Player, slot: unknown, i: Arraial.Info)
 	if not Nests.hasRoom(player) then
 		return refuse(player, "ovo", FULL)
 	end
-	if not Nests.give(player, id) then
+	local onde = Nests.give(player, id, true)
+	if not onde then
 		return
 	end
 	p.coins -= price
 	PlayerData.bump(player, "ovosComprados")
 	PlayerData.markChanged(player)
-	answer(player, "ovo", { ok = true, slot = slot, egg = id })
+	answer(player, "ovo", { ok = true, slot = slot, egg = id, onde = onde })
 end
 
 -- Cobra a ficha e entrega. Devolve falso (e explica) se algo impedir.
@@ -107,7 +148,7 @@ local function play(player: Player, kind: string, cost: number, at: Vector3): bo
 		return false
 	end
 	-- a vaga é conferida antes de cobrar, porque o prêmio pode ser um ovo
-	if not Nests.hasRoom(player) then
+	if #p.pendente >= 5 or not Nests.hasRoom(player) then
 		refuse(player, kind, FULL)
 		return false
 	end
@@ -119,13 +160,9 @@ local function spin(player: Player, i: Arraial.Info)
 	if not play(player, "roda", Regra.SPIN_COST, i.wheel) then
 		return
 	end
-	busy[player] = os.clock() + Regra.SPIN_TIME
 	local slice = rng:NextInteger(1, #Regra.Wheel)
-	-- a tela só mostra o prêmio quando a roda para; o perfil já está certo desde agora
-	PlayerData.hold(player, Regra.SPIN_TIME - 0.2)
-	Quermesse.give(player, Regra.Wheel[slice])
 	PlayerData.bump(player, "giros")
-	PlayerData.markChanged(player)
+	anota(player, Regra.Wheel[slice], Regra.SPIN_TIME)
 	answer(player, "roda", { ok = true, slice = slice })
 	Net.event("Fx"):FireAllClients("roda", { slice = slice, userId = player.UserId })
 end
@@ -136,12 +173,9 @@ local function smash(player: Player, id: string, i: Arraial.Info)
 	if not pot or not at or not play(player, "moringa", pot.cost, at) then
 		return
 	end
-	busy[player] = os.clock() + Regra.SMASH_TIME
 	local prize = Regra.draw(pot.odds, rng:NextNumber())
-	PlayerData.hold(player, Regra.SMASH_TIME - 0.6)
-	Quermesse.give(player, prize)
 	PlayerData.bump(player, "moringas")
-	PlayerData.markChanged(player)
+	anota(player, prize, Regra.SMASH_TIME)
 	answer(player, "moringa", { ok = true, id = id, kind = prize.kind, n = prize.n, egg = prize.egg })
 	Net.event("Fx"):FireAllClients("moringa", { id = id, userId = player.UserId })
 end
@@ -211,6 +245,9 @@ function Quermesse.start()
 	while true do
 		task.wait(2)
 		Quermesse.refresh(Regra.epoch(workspace:GetServerTimeNow()))
+		for _, player in Players:GetPlayers() do -- quem saiu no meio de um giro e voltou, ou estava sem vaga
+			Quermesse.entrega(player)
+		end
 	end
 end
 

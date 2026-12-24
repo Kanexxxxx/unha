@@ -1,15 +1,19 @@
 --!strict
--- Primeiros passos, escritos num bilhetinho da Dona Chica preso na tela (sem janela que trava o jogo).
--- Cada passo some sozinho quando a pessoa faz a coisa:
+-- Primeiros passos, num bilhetinho da Dona Chica preso embaixo da tela (sem janela que trava o jogo).
+-- O bilhete não conta cliques: ele OLHA para o jogo. Tem ovo na mão? Tem ovo no seu ninho? Já nasceu alguém?
+-- Assim o passo anda venha o ovo a pé, de pombo, da roleta ou da Carroça, e nunca manda levar um ovo que não existe.
 --   1. pegar um ovo  2. levar ao ninho  3. ver chocar  4. socar o saco de pancada
 -- No fim, avisa o servidor (que dá 100 moedas de boas-vindas).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Balao = require(script.Parent.Parent.Lib.Balao)
+local Palco = require(script.Parent.Parent.Lib.Palco)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Filme = require(script.Parent.Filme)
 local State = require(script.Parent.State)
@@ -19,46 +23,76 @@ local localPlayer = Players.LocalPlayer
 
 local Tutorial = {}
 
-local STEPS = {
-	{ key = "pick", text = "Ovo voando! Corra até onde ele cair e aperte PEGAR.", small = "A Chocadeira (a geladeira no meio) atira ovos sem parar." },
-	{ key = "place", text = "Agora leve o ovo para o SEU ninho. Siga a seta amarela!", small = "Carregando, você fica mais lento. Cuidado com soco." },
-	{ key = "hatch", text = "Espere o ovo chocar…", small = "Cada Treco que nasce rende moedas no cofrinho." },
-	{ key = "hit", text = "Soque o saco de pancada vermelho do seu ninho!", small = "A Força cresce sozinha. Quanto mais forte, mais longe voa quem você socar." },
+export type Situacao = {
+	mao: boolean, -- ovo na mão ou na sacola
+	ninho: number, -- ovos chocando no meu ninho
+	falta: number, -- segundos para o próximo nascer
+	nasceu: boolean, -- já nasceu alguém comigo
+	socou: boolean, -- já socou o saco
 }
+
+local STEPS = {
+	{ key = "pick", text = "Corra até um ovo e aperte PEGAR", small = "A geladeira no meio atira ovos sem parar" },
+	{ key = "place", text = "Leve o ovo para o SEU ninho", small = "Siga a seta amarela" },
+	{ key = "hatch", text = "Seu ovo está chocando", small = "" },
+	{ key = "hit", text = "Soque o saco de pancada do seu ninho", small = "Mais Força, mais longe voa quem você socar" },
+}
+Tutorial.STEPS = STEPS
+
+-- em que passo a pessoa está DE VERDADE. 5 = acabou
+function Tutorial.passo(s: Situacao): number
+	if s.nasceu then
+		return if s.socou then 5 else 4
+	elseif s.ninho > 0 then
+		return 3
+	elseif s.mao then
+		return 2
+	end
+	return 1
+end
 
 local screen: Ui.Screen
 local holder: Frame
-local note: Frame
+local numero: TextLabel
 local title: TextLabel
 local small: TextLabel
-local dots: { Frame } = {}
 local step = 0
 local active = false
+local pronto = false -- o filminho já acabou
+local nasceu, socou = false, false
 
-local function show()
-	local s = STEPS[step]
-	if not s then
+local function show(novo: number, s: Situacao)
+	local p = STEPS[novo]
+	if not p then
 		return
 	end
-	title.Text = s.text
-	small.Text = s.small
-	for i, d in dots do
-		d.BackgroundColor3 = if i < step then C.Grass elseif i == step then C.Egg else C.Cream
+	if novo == 3 then
+		small.Text = if s.falta > 0 then `Nasce em {Ui.clock(math.ceil(s.falta))}. Enquanto isso, ache outro` else "Está rachando…"
+	else
+		small.Text = p.small
 	end
+	if novo == step and holder.Visible then
+		return
+	end
+	if step > 0 and novo > step then
+		Ui.sfx("sobe")
+	end
+	step = novo
+	title.Text = p.text
+	numero.Text = tostring(novo)
 	holder.Visible = true
 	local sc = Ui.scaleOf(holder)
-	sc.Scale = 0.5
+	sc.Scale = 0.7
 	Ui.tween(sc, Ui.BOUNCY, { Scale = 1 })
 end
 
 local function finish()
 	active = false
 	Net.event("TutorialDone"):FireServer()
-	title.Text = "Pronto! O quintal é seu. Cuidado com os gambás…"
-	small.Text = "+100 moedas de boas-vindas"
-	for _, d in dots do
-		d.BackgroundColor3 = C.Grass
-	end
+	numero.Text = "★"
+	title.Text = "O quintal é seu!"
+	small.Text = "+100 moedas de boas-vindas. Cuidado com os gambás"
+	holder.Visible = true
 	Ui.pop(holder, 1.15)
 	task.delay(4, function()
 		local t = Ui.tween(Ui.scaleOf(holder), TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
@@ -67,77 +101,106 @@ local function finish()
 	end)
 end
 
-local function advance(key: string)
-	if not active then
+function Tutorial.olha(): Situacao
+	local n, falta = 0, math.huge
+	local meu = State.nestIndex()
+	local itens = State.items()
+	if itens and meu > 0 then
+		for _, m in itens:GetChildren() do
+			if m:GetAttribute("Kind") == "egg" and m:GetAttribute("State") == "slot" and m:GetAttribute("Nest") == meu then
+				n += 1
+				local at = m:GetAttribute("HatchAt")
+				if typeof(at) == "number" then
+					falta = math.min(falta, at - Ui.serverNow())
+				end
+			end
+		end
+	end
+	local sacola = if localPlayer then localPlayer:GetAttribute("Sacola") else nil
+	return { mao = State.carrying() == "egg" or (typeof(sacola) == "number" and sacola > 0), ninho = n, falta = if falta < math.huge then falta else 0, nasceu = nasceu, socou = socou }
+end
+
+function Tutorial.atualiza(s: Situacao, escondido: boolean)
+	if not active or not pronto then
 		return
 	end
-	local s = STEPS[step]
-	if not s or s.key ~= key then
+	if escondido then
+		holder.Visible = false
 		return
 	end
-	Ui.sfx("sobe")
-	step += 1
-	if step > #STEPS then
+	local novo = Tutorial.passo(s)
+	if novo > #STEPS then
 		finish()
 	else
-		show()
+		show(novo, s)
 	end
 end
 
 function Tutorial.init()
 	screen = Ui.screen("Bilhete", 12)
-	holder = Ui.new("Frame", { Name = "Bilhete", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, -30, 1, -8), Size = UDim2.fromOffset(300, 46), BackgroundTransparency = 1, Visible = false, Parent = screen.root })
-	note = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Paper, radius = 8, shadow = 3 })
-	Ui.notebook(note, 20)
-	local from = Ui.label(note, { Position = UDim2.fromOffset(12, 2), Size = UDim2.new(1, -90, 0, 12), Text = "bilhete da Dona Chica", Font = Ui.Hand, TextSize = 10, TextColor3 = C.TomatoDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
-	from.TextTransparency = 0.2
-	title = Ui.label(note, { Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 0, 18), Text = "", Font = Ui.BodyBold, TextSize = 15, TextColor3 = C.Ink, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
-	Ui.fit(title, 15, 9)
-	small = Ui.label(note, { Position = UDim2.fromOffset(12, 29), Size = UDim2.new(1, -24, 0, 14), Text = "", Font = Ui.Body, TextSize = 11, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
-	Ui.fit(small, 11, 8)
-	local dotRow: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 4), Size = UDim2.fromOffset(70, 12), BackgroundTransparency = 1, ZIndex = 4, Parent = note })
-	Ui.list(dotRow, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right)
-	for i = 1, #STEPS do
-		local d: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(8, 8), BackgroundColor3 = C.Cream, LayoutOrder = i, ZIndex = 5, Parent = dotRow })
-		Ui.round(d)
-		Ui.stroke(d, C.Ink, 1.5)
-		dots[i] = d
-	end
+	holder = Ui.new("Frame", { Name = "Bilhete", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, -40, 1, -8), Size = UDim2.fromOffset(350, 54), BackgroundTransparency = 1, Visible = false, Parent = screen.root })
+	local note = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Paper, radius = 9, shadow = 3 })
+	-- o número do passo num carimbo redondo, separado do texto
+	local selo: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 9, 0.5, 0), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = C.TomatoDeep, ZIndex = 4, Parent = note })
+	Ui.round(selo)
+	numero = Ui.label(selo, { Size = UDim2.fromScale(1, 1), Text = "1", Font = Ui.Display, TextSize = 23, TextColor3 = Color3.new(1, 1, 1), ZIndex = 5 })
+	title = Ui.label(note, { Position = UDim2.fromOffset(54, 5), Size = UDim2.new(1, -64, 0, 24), Text = "", Font = Ui.Display, TextSize = 19, TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(title, 19, 14)
+	small = Ui.label(note, { Position = UDim2.fromOffset(54, 29), Size = UDim2.new(1, -64, 0, 19), Text = "", Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+	Ui.fit(small, 14, 11)
 
-	State.CarryChanged:connect(function(kind)
-		if kind then
-			advance("pick")
-		end
-	end)
-	local fxEvent = if game:GetService("RunService"):IsClient() then Net.event("Fx").OnClientEvent else nil
-	if fxEvent then fxEvent:Connect(function(kind: unknown, data: unknown)
-		if typeof(data) ~= "table" then
+	if not RunService:IsClient() then
+		return
+	end
+	Net.event("Fx").OnClientEvent:Connect(function(kind: unknown, data: unknown)
+		if typeof(data) ~= "table" or not localPlayer then
 			return
 		end
 		local d = data :: { [string]: any }
-		if (kind == "place" or kind == "bagged") and localPlayer ~= nil and d.userId == localPlayer.UserId then
-			advance("place")
-		elseif kind == "hatch" and localPlayer ~= nil and d.userId == localPlayer.UserId then
-			advance("hatch")
-		elseif kind == "punch" and localPlayer ~= nil and d.userId == localPlayer.UserId and d.kind == "bag" then
-			advance("hit")
+		if d.userId ~= localPlayer.UserId then
+			return
 		end
-	end) end
+		if kind == "hatch" then
+			nasceu = true
+		elseif kind == "punch" and d.kind == "bag" then
+			socou = true
+		end
+	end)
 	State.ProfileChanged:connect(function(view: Types.ProfileView, old: Types.ProfileView?)
+		if next(view.album) ~= nil then
+			nasceu = true
+		end
 		if old == nil and not view.tutorialDone and not active then
 			active = true
-			step = 1
 			-- primeiro o filminho; o bilhete só aparece quando o mundo aparece
 			task.delay(0.5, function()
 				local ok = pcall(Filme.toca, function()
-					task.delay(0.6, show)
+					task.delay(0.6, function()
+						pronto = true
+					end)
 				end)
 				if not ok then
-					show()
+					pronto = true
 				end
 			end)
 		end
 	end)
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			if active and pronto then
+				Tutorial.atualiza(Tutorial.olha(), Balao.aberto() or Palco.ocupado())
+			end
+		end
+	end)
+end
+
+-- fotos e testes
+function Tutorial._liga()
+	active, pronto, step = true, true, 0
+end
+function Tutorial._bilhete(): (Frame, string, string)
+	return holder, title.Text, small.Text
 end
 
 return Tutorial

@@ -356,6 +356,7 @@ local function recordsBoard(parent: Instance, base: Vector3, facing: Vector3)
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 	prompt.Parent = board
 	return board
 end

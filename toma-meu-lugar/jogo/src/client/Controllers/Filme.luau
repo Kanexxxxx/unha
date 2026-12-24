@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Shake = require(script.Parent.Parent.Lib.Shake)
+local Palco = require(script.Parent.Parent.Lib.Palco)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Audio = require(script.Parent.Audio)
 local Hud = require(script.Parent.Hud)
@@ -363,6 +364,7 @@ function Filme.toca(depois: (() -> ())?)
 	end
 	tocando = true
 	screen.setEnabled(true)
+	Palco.entra("filme", { "Filme" })
 	local host: Frame = Ui.new("Frame", { Name = "Filme", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Active = true, Parent = screen.gui })
 	-- engole o toque: ninguém anda nem soca atrás do filme
 	local tampa: TextButton = Ui.new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Modal = true, ZIndex = 1, Parent = host })
@@ -383,6 +385,7 @@ function Filme.toca(depois: (() -> ())?)
 		host:Destroy()
 		screen.setEnabled(false)
 		tocando = false
+		Palco.sai("filme")
 		if depois then
 			depois()
 		end

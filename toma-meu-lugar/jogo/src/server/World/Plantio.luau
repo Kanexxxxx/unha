@@ -633,6 +633,7 @@ local function door(id: string, cf: CFrame)
 	prompt.HoldDuration = 0.25
 	prompt.MaxActivationDistance = 13
 	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 	prompt.Parent = gap
 	table.insert(Plantio.portas, { id = id, frame = cf, model = m })
 	take(cf.X, cf.Z, 9)

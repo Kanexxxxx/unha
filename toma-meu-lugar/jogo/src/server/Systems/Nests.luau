@@ -1064,11 +1064,12 @@ function Nests.hasRoom(player: Player): boolean
 	return i ~= nil and (freeSlot(i) ~= nil or bagRoom(player))
 end
 
-function Nests.give(player: Player, eggId: string): boolean
+-- devolve onde o ovo ficou ("ninho" ou "mochila"). `quieto`: quem chamou é que conta para a pessoa
+function Nests.give(player: Player, eggId: string, quieto: boolean?): string?
 	if not nestOf[player] or not Ovos.get(eggId) then
-		return false
+		return nil
 	end
-	return Nests.stow(player, { kind = "egg", id = eggId, left = Nests.hatchSeconds(eggId) }) ~= nil
+	return Nests.stow(player, { kind = "egg", id = eggId, left = Nests.hatchSeconds(eggId) }, quieto)
 end
 
 local function egRain(player: Player): boolean

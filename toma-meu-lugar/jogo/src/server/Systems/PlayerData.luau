@@ -52,6 +52,7 @@ local DEFAULT: Profile = {
 	sack = 0,
 	pets = {},
 	aura = "",
+	pendente = {},
 	correio = Config.Courier.Start,
 	seen = 0,
 	achados = {},

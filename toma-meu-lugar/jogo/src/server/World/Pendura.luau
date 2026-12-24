@@ -85,6 +85,7 @@ local function swing(parent: Instance, base: CFrame, k: number)
 	pr.HoldDuration = 0
 	pr.MaxActivationDistance = 8
 	pr.RequiresLineOfSight = false
+	pr.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 	pr.Parent = seat
 	pr.Triggered:Connect(function(player)
 		local char = player.Character

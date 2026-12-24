@@ -28,6 +28,7 @@ local ORDER = {
 	"Audio",
 	"Music",
 	"Hud",
+	"Chamado",
 	"Animate",
 	"Vida",
 	"Aura",

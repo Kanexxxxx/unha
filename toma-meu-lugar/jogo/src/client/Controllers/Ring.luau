@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Recados = require(script.Parent.Parent.Lib.Recados)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Shake = require(script.Parent.Parent.Lib.Shake)
 local Audio = require(script.Parent.Audio)
@@ -48,15 +49,15 @@ local function buildPlate(root: Frame)
 		Name = "ReiDaBacia",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.fromOffset(212, 42),
+		Size = UDim2.fromOffset(250, 52),
 		BackgroundTransparency = 1,
 		Visible = false, -- só depois que o servidor disser a hora da rodada
 		Parent = root,
 	})
 	plate = Ui.sticker(plateHolder, { size = UDim2.new(1, 0, 1, 0), color = C.SkyDeep, radius = 8, shadow = 3 })
 	title = Ui.label(plate, {
-		Position = UDim2.fromOffset(12, 3),
-		Size = UDim2.new(1, -24, 0, 21),
+		Position = UDim2.fromOffset(12, 4),
+		Size = UDim2.new(1, -24, 0, 24),
 		Text = "REI DA BACIA",
 		Font = Ui.Display,
 		TextSize = 20,
@@ -65,8 +66,8 @@ local function buildPlate(root: Frame)
 		ZIndex = 4,
 	})
 	sub = Ui.label(plate, {
-		Position = UDim2.fromOffset(12, 23),
-		Size = UDim2.new(1, -24, 0, 15),
+		Position = UDim2.fromOffset(12, 29),
+		Size = UDim2.new(1, -24, 0, 18),
 		Text = "",
 		Font = Ui.Body,
 		TextSize = 12,
@@ -75,8 +76,10 @@ local function buildPlate(root: Frame)
 		ZIndex = 4,
 	})
 	plateScale = Ui.scaleOf(plateHolder)
-	Ui.fit(title, 18, 11)
-	Ui.fit(sub, 12, 9)
+	Ui.fit(title, 20, 13)
+	Ui.fit(sub, 14, 11)
+	Ui.textStroke(title, C.Ink, 2)
+	Ui.textStroke(sub, C.Ink, 1.6)
 	joinButton = Ui.button(plateHolder, {
 		text = "ENTRAR",
 		color = C.Egg,
@@ -91,11 +94,10 @@ local function buildPlate(root: Frame)
 	joinButton.root.Visible = false
 end
 
-local function setLook(color: Color3, light: boolean)
-	plate.BackgroundColor3 = color
-	local txt = if light then C.Cream else C.Ink
-	title.TextColor3 = txt
-	sub.TextColor3 = txt
+local function setLook(color: Color3)
+	plate.BackgroundColor3 = Recados.fundo(color)
+	title.TextColor3 = Color3.new(1, 1, 1)
+	sub.TextColor3 = Color3.new(1, 1, 1)
 end
 
 ------------------------------------------------------------------ placa em cima da cama elástica
@@ -132,33 +134,11 @@ end
 
 ------------------------------------------------------------------ faixa do rei
 local function kingBanner(name: string, knocks: number, coins: number, mine: boolean)
-	local layer = Hud.layer()
-	local holder: Frame = Ui.new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0, 84),
-		Size = UDim2.fromOffset(300, 74),
-		BackgroundTransparency = 1,
-		ZIndex = 60,
-		Parent = layer,
-	})
-	local p = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = C.Gold, radius = 9, shadow = 6, zindex = 60 })
-	Ui.label(p, { Position = UDim2.fromOffset(0, 5), Size = UDim2.new(1, 0, 0, 15), Text = "REI DA BACIA", Font = Ui.Display, TextSize = 14, TextColor3 = C.Ink, ZIndex = 62 })
-	local n = Ui.label(p, { Position = UDim2.fromOffset(12, 20), Size = UDim2.new(1, -24, 0, 30), Text = Ui.upper(name), Font = Ui.Display, TextSize = 28, TextColor3 = C.Ink, ZIndex = 62 })
-	Ui.fit(n, 28, 14)
-	local line = if knocks > 0 then `{knocks} derrubado(s)` else "ficou de pé até o fim"
+	local line = if knocks == 1 then "derrubou 1" elseif knocks > 1 then `derrubou {knocks}` else "ficou de pé até o fim"
 	if mine and coins > 0 then
-		line ..= ` · +{coins} moedas`
+		line ..= `: +{coins} moedas`
 	end
-	Ui.label(p, { Position = UDim2.fromOffset(0, 51), Size = UDim2.new(1, 0, 0, 17), Text = line, Font = Ui.Body, TextSize = 13, TextColor3 = C.Ink, ZIndex = 62 })
-	local s = Ui.scaleOf(holder)
-	s.Scale = 0.2
-	Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
-	task.delay(4, function()
-		if holder.Parent then
-			Ui.tween(s, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 }).Completed:Wait()
-			holder:Destroy()
-		end
-	end)
+	Fx.banner(`{Ui.upper(name)} É O REI!`, `Rei da Bacia, {line}`, C.Gold, 4)
 end
 
 ------------------------------------------------------------------ efeitos que vêm do servidor
@@ -166,7 +146,7 @@ local function registerFx()
 	local h = Fx._handlers :: { [string]: (d: { [string]: any }) -> () }
 	h.ringCall = function(_d)
 		Audio.play("gongo", { volume = 0.9, vary = 0 })
-		Hud.toast("REI DA BACIA! Pule na cama elástica do pátio", C.Tomato)
+		-- quem conta a notícia é a placa do alto, com o botão ENTRAR: um aviso só
 	end
 	h.ringJump = function(d)
 		local to = d.to
@@ -232,7 +212,7 @@ local function update()
 	local count = attr("RingCount")
 	local king = attr("RingKing")
 	if phase == "call" then
-		setLook(C.Tomato, true)
+		setLook(C.Tomato)
 		title.Text = `ENTRE NA BACIA! {math.max(0, math.ceil(left))}s`
 		local pad = attr("RingPad")
 		local near = false
@@ -246,7 +226,7 @@ local function update()
 		local pulse = 1 + math.abs(math.sin(os.clock() * 6)) * 0.06
 		plateScale.Scale = pulse
 	elseif phase == "fight" then
-		setLook(C.Egg, false)
+		setLook(C.Egg)
 		title.Text = `NA BACIA: {if typeof(count) == "number" then count else 0} · {Ui.clock(left)}`
 		sub.Text = "Derrube todo mundo: o fundo é sabão!"
 		joinButton.root.Visible = false
@@ -254,12 +234,13 @@ local function update()
 	else
 		-- fora da hora, a placa só aparece no último minuto: o resto do tempo a tela é do jogo
 		plateHolder.Visible = left < 60
-		setLook(C.SkyDeep, true)
+		setLook(C.SkyDeep)
 		title.Text = `REI DA BACIA em {Ui.clock(left)}`
-		sub.Text = if typeof(king) == "string" and king ~= "" then `Rei atual: {king}` else "Pule na cama elástica quando tocar o gongo"
+		sub.Text = if typeof(king) == "string" and king ~= "" then `Rei atual: {king}` else "Corra para a cama elástica no gongo"
 		joinButton.root.Visible = false
 		plateScale.Scale = 1
 	end
+	Recados.reserva("bacia", if plateHolder.Visible then 66 else nil)
 	local sign = padSign
 	local anchor = padAnchor
 	if sign and anchor then

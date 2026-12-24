@@ -20,6 +20,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Ovos = require(ReplicatedStorage.Shared.Ovos)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Ui = require(script.Parent.Parent.Lib.Ui)
+local Hud = require(script.Parent.Hud)
 local State = require(script.Parent.State)
 
 local C = Config.Colors
@@ -312,9 +313,13 @@ local function lockCard(nest: Model): Card?
 					t.Text = `recarga {math.ceil(ra - now)}s`
 				else
 					paper.BackgroundColor3 = C.Tomato
-					t.Text = "PISE: TRANCA"
+					t.Text = "PISE AQUI: TRANCA"
 				end
 			else
+				bb.Enabled = false
+			end
+			-- atrás dos botões ninguém lê; e de perto quem fala é o botão TRANCAR
+			if bb.Enabled and Hud.tapado(button.Position + Vector3.new(0, 2.6, 0)) then
 				bb.Enabled = false
 			end
 		end,

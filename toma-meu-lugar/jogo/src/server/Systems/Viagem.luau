@@ -222,6 +222,7 @@ function Viagem.init()
 			prompt.HoldDuration = 0.4
 			prompt.MaxActivationDistance = 12
 			prompt.RequiresLineOfSight = false
+			prompt.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 			prompt.Parent = pad.plate
 			prompt.Triggered:Connect(function(player)
 				if Viagem.unlock(player, pad.ilha) then

@@ -54,7 +54,7 @@ local total=count(A)+#P[A].bag M.tidy(A) M.tidy(A) t("arrumar não cria nem some
 local big={} for i=1,40 do big[i]={kind="treco",id="chinelo",left=0} end local save=P[A].bag P[A].bag=big
 t("mochila cheia não guarda",M.op(A,"guardar",1)==false and #P[A].bag==40) t("cheio de tudo: hasRoom avisa",Ne.hasRoom(A)==false)
 P[A].bag=save t("com lugar na mochila cabe",Ne.hasRoom(A)==true)
-local b0=#P[A].bag t("ovo comprado com ninho cheio vai para a mochila",Ne.give(A,"comum")==true and #P[A].bag==b0+1)
+local b0=#P[A].bag t("ovo comprado com ninho cheio vai para a mochila",Ne.give(A,"comum")=="mochila" and #P[A].bag==b0+1)
 -- enfeites
 P[A].coins=5000 P[A].album.saci=1
 Ec._buy(A,"acess","palha") t("compra chapéu",P[A].owned.ac_palha==true and P[A].coins==3500,P[A].coins)

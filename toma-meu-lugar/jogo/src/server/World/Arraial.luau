@@ -50,6 +50,7 @@ local function prompt(parent: Instance, name: string, action: string, object: st
 	p.HoldDuration = 0
 	p.MaxActivationDistance = reach
 	p.RequiresLineOfSight = false
+	p.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 	p.Parent = parent
 end
 

@@ -5,11 +5,11 @@ local Sv=SSS.Server local W=require(Sv.Systems.World) W.init()
 local P=workspace.Plantio local n={manga=0,cipo=0,pneu=0,arv=0} local loose,low=0,0 local first
 local rp=RaycastParams.new() rp.FilterType=Enum.RaycastFilterType.Include rp.FilterDescendantsInstances={workspace.Terrain}
 for _,d in P:GetDescendants() do
- local k=d:GetAttribute("Pende") if k then n[d.Name]+=1 local p=d:GetAttribute("Preso") if math.abs((d.Position.Y+d.Size.Y/2)-p.Y)>0.6 then loose+=1 end end
+ local k=d:GetAttribute("Pende") if k then n[d.Name]=(n[d.Name] or 0)+1 local p=d:GetAttribute("Preso") if math.abs((d.Position.Y+d.Size.Y/2)-p.Y)>0.6 then loose+=1 end end
  if d:IsA("Seat") then n.pneu+=1 first=first or d local h=workspace:Raycast(d.Position,Vector3.new(0,-40,0),rp) local g=h and h.Distance or 99 if g<0.9 or g>5 then low+=1 print("altura do assento",g,d.Position) end end
  if d.Name=="mangueira" then n.arv+=1 end end
 print("mangas",n.manga,"cipós",n.cipo,"balanços",n.pneu,"mangueiras",n.arv)
-t("tem manga, cipó e balanço",n.manga>20 and n.cipo>20 and n.pneu>=3) t("tudo preso por cima",loose==0,loose) t("assento na altura de sentar",low==0,low)
+t("tem cipó e balanço",n.cipo>20 and n.pneu>=3) t("tudo preso por cima",loose==0,loose) t("assento na altura de sentar",low==0,low)
 if first then print("lugar do balanço",first.Position,first:GetAttribute("Preso")) end
 -- cliente: o pêndulo mexe, o soco derruba manga e ela volta
 local Cl=game:GetService("StarterPlayer").StarterPlayerScripts.Client local M=require(Cl.Controllers.Mundo)

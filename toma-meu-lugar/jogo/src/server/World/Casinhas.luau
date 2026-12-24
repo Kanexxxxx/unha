@@ -245,6 +245,7 @@ function Casinhas.build(ilha: Ilhas.Ilha, frame: CFrame, used: { { number } }, p
 	prompt.HoldDuration = 0.35
 	prompt.MaxActivationDistance = 9
 	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 	prompt:SetAttribute("Casa", c.id)
 	prompt.Parent = hit
 	Casinhas.list[c.id] = { id = c.id, frame = base, model = m, chest = chest.Position, site = { x, z } }

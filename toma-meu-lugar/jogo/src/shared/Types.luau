@@ -13,6 +13,8 @@ export type MissionSave = { id: string, progress: number, goal: number, reward: 
 -- Progresso salvo de cada jogador. Só tipos que viram JSON.
 -- fama feita em cada lugar nesta semana; `velha` é a semana que acabou e ainda não teve o prêmio conferido
 export type Semana = { n: number, pontos: { [string]: number }, velhaN: number, velha: { [string]: number } }
+export type PremioSave = { kind: string, n: number, egg: string? }
+
 export type Profile = {
 	version: number,
 	coins: number,
@@ -46,6 +48,7 @@ export type Profile = {
 	cesta: { [string]: number }, -- achados comprados: servem para usar, não para trocar
 	escolha: string, -- achado escolhido na última compra de punhado
 	moradores: { [string]: number }, -- favores feitos a cada morador
+	pendente: { PremioSave }, -- prêmio sorteado que a roleta ainda está mostrando
 	correio: number, -- pombos-correio: mandam o que você carrega direto para casa
 	seen: number, -- última vez no jogo (os.time): os ovos continuam chocando enquanto você dorme
 }

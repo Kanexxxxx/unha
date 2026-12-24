@@ -20,6 +20,7 @@ local Formula = require(ReplicatedStorage.Shared.Formula)
 local Missions = require(ReplicatedStorage.Shared.Missions)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Recados = require(script.Parent.Parent.Lib.Recados)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local State = require(script.Parent.State)
 
@@ -453,7 +454,7 @@ local function buildActions(root: Frame)
 		Name = "Acoes",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -14, 1, -112),
-		Size = UDim2.fromOffset(220, 150),
+		Size = UDim2.fromOffset(250, 160),
 		BackgroundTransparency = 1,
 		Parent = root,
 	})
@@ -506,8 +507,8 @@ local function buildActions(root: Frame)
 	actionButton.label.Position = UDim2.new(0, 6, 0.18, 0)
 	actionButton.label.Size = UDim2.new(1, -12, 0.64, 0)
 
-	-- pombo-correio: só aparece com as mãos ocupadas, em cima do SOLTAR
-	pigeonHolder = Ui.new("Frame", { Name = "Pombo", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -106, 1, -84), Size = UDim2.fromOffset(58, 54), BackgroundTransparency = 1, Visible = false, Parent = corner })
+	-- pombo-correio: só aparece com as mãos ocupadas, ao lado do SOLTAR
+	pigeonHolder = Ui.new("Frame", { Name = "Pombo", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -182, 1, -6), Size = UDim2.fromOffset(58, 54), BackgroundTransparency = 1, Visible = false, Parent = corner })
 	local pg = Ui.button(pigeonHolder, { text = "", color = C.Sky, size = UDim2.fromOffset(56, 52), radius = 26, depth = 4, sound = "None", onClick = function()
 		if Hud.onPigeon then
 			Hud.onPigeon()
@@ -577,64 +578,9 @@ function Hud.punchFeedback()
 	Ui.pop(punchButton.root, 0.9)
 end
 
------------------------------------------------------------------- recadinhos
-local toastColumn: Frame
-local toastCount = 0
-
--- a faixa do alto (Fx.banner) empurra os recadinhos para baixo enquanto está aberta
-function Hud.bannerRoom(on: boolean)
-	Ui.tween(toastColumn, Ui.SMOOTH, { Position = UDim2.new(0.5, 0, 0, if on then 106 else 56) })
-end
-
+------------------------------------------------------------------ recadinhos: Lib/Recados cuida da fila
 function Hud.toast(text: string, color: Color3?)
-	toastCount += 1
-	local id = toastCount
-	local col = color or C.Egg
-	local lightText = col == C.Tomato or col == C.Lilac or col == C.SkyDeep or col == C.TurquoiseDeep
-	local width = math.clamp(44 + (utf8.len(text) or #text) * 6.6, 120, 400)
-	local holder: Frame = Ui.new("Frame", { Name = "Recado" .. id, BackgroundTransparency = 1, Size = UDim2.fromOffset(width, 26), LayoutOrder = -id, Parent = toastColumn })
-	local paper = Ui.sticker(holder, {
-		size = UDim2.fromScale(1, 1),
-		color = col,
-		radius = 8,
-		shadow = 3,
-	})
-	local l = Ui.label(paper, {
-		Position = UDim2.fromOffset(14, 0),
-		Size = UDim2.new(1, -28, 1, 0),
-		Text = text,
-		Font = Ui.Display,
-		TextSize = 14,
-		TextColor3 = if lightText then C.White else C.Ink,
-		ZIndex = 4,
-	})
-	Ui.fit(l, 14, 9)
-	if lightText then
-		Ui.textStroke(l, C.Ink, 2)
-	end
-	local s = Ui.scaleOf(holder)
-	s.Scale = 0.4
-	Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
-	-- no máximo 2 na tela
-	local all: { Frame } = {}
-	for _, ch in toastColumn:GetChildren() do
-		if ch:IsA("Frame") then
-			table.insert(all, ch)
-		end
-	end
-	table.sort(all, function(a: Frame, b: Frame)
-		return a.LayoutOrder < b.LayoutOrder
-	end)
-	for i = 3, #all do
-		all[i]:Destroy()
-	end
-	task.delay(3.2, function()
-		if holder.Parent then
-			local t = Ui.tween(s, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 })
-			t.Completed:Wait()
-			holder:Destroy()
-		end
-	end)
+	Recados.recado(text, color)
 end
 
 ------------------------------------------------------------------ seta para o ninho
@@ -673,6 +619,63 @@ local function nestCenter(): Vector3?
 	return if deck and deck:IsA("BasePart") then deck.Position else nil
 end
 
+-- Onde a seta cabe inteira: anda do meio da tela na direção do ninho e para antes da borda ou de qualquer botão.
+-- `livre` = { x, y, largura, altura } das coisas que já estão na tela. Tudo na medida da tela, já sem o recorte.
+export type Caixa = { number }
+Hud.SETA = Vector2.new(92, 74)
+function Hud.setaNaBorda(w: number, h: number, dir: Vector2, ocupado: { Caixa }): Vector2
+	local mx, my = Hud.SETA.X / 2 + 6, Hud.SETA.Y / 2 + 6
+	local function bate(x: number, y: number): boolean
+		if x < mx or y < my or x > w - mx or y > h - my then
+			return true
+		end
+		for _, r in ocupado do
+			if x + mx > r[1] and x - mx < r[1] + r[3] and y + my > r[2] and y - my < r[2] + r[4] then
+				return true
+			end
+		end
+		return false
+	end
+	local ok = Vector2.new(w / 2, h / 2) + dir * 50
+	for k = 60, math.max(w, h), 6 do
+		local x, y = w / 2 + dir.X * k, h / 2 + dir.Y * k
+		if bate(x, y) then
+			break
+		end
+		ok = Vector2.new(x, y)
+	end
+	return ok
+end
+
+-- o que está ocupando a tela agora: placar, tarefas, menu, mapinha, botões, bilhete e o botão de pular do Roblox
+local function ocupados(w: number, h: number): { Caixa }
+	return {
+		{ 0, 0, 340, 84 }, -- placar e tarefas
+		{ w - 330, 0, 330, 58 }, -- menu
+		{ w - 122, 0, 122, 158 }, -- mapinha e nome do lugar
+		{ w - 208, h - 206, 208, 206 }, -- botões de ação e o de pular
+		{ w / 2 - 220, h - 66, 390, 66 }, -- bilhete e falas
+	}
+end
+
+-- um ponto do mundo está caindo atrás de algum botão, do mapinha ou do placar?
+function Hud.tapado(em: Vector3): boolean
+	local cam = Workspace.CurrentCamera
+	if not cam then
+		return false
+	end
+	local sp = cam:WorldToViewportPoint(em)
+	local s = screen.scale()
+	local o, tam = screen.root.AbsolutePosition + game:GetService("GuiService"):GetGuiInset(), screen.root.AbsoluteSize
+	local x, y = (sp.X - o.X) / s, (sp.Y - o.Y) / s
+	for _, r in ocupados(tam.X / s, tam.Y / s) do
+		if x > r[1] - 46 and x < r[1] + r[3] + 46 and y > r[2] - 14 and y < r[2] + r[4] + 14 then
+			return true
+		end
+	end
+	return false
+end
+
 local function updateCompass()
 	local carrying = State.carrying()
 	local target = if carrying then nestCenter() else nil
@@ -688,33 +691,26 @@ local function updateCompass()
 		return
 	end
 	compass.Visible = true
-	compassText.Text = `SEU NINHO · {math.floor(dist)}m`
-	local vp = cam.ViewportSize
-	local sp, onScreen = cam:WorldToViewportPoint(target + Vector3.new(0, 10, 0))
+	compassText.Text = `SEU NINHO · {math.floor(dist * 0.28)} m`
+	local sp = cam:WorldToViewportPoint(target + Vector3.new(0, 10, 0))
 	local s = screen.scale()
-	local inset = screen.gui.AbsolutePosition
-	local w, h = vp.X / s, vp.Y / s
-	local t = os.clock()
-	if onScreen and sp.X > 40 and sp.X < vp.X - 40 and sp.Y > 60 and sp.Y < vp.Y - 60 then
-		-- em cima do ninho, quicando, apontando para baixo
-		compass.Position = UDim2.fromOffset((sp.X - inset.X) / s, (sp.Y - inset.Y) / s - 30 + math.sin(t * 6) * 6)
+	-- a tela do placar começa depois do recorte da câmera e da barra do Roblox: tudo é contado a partir dela
+	local inset, tam = screen.root.AbsolutePosition + game:GetService("GuiService"):GetGuiInset(), screen.root.AbsoluteSize
+	local w, h = tam.X / s, tam.Y / s
+	local x, y = (sp.X - inset.X) / s, (sp.Y - inset.Y) / s
+	local dir = Vector2.new(x - w / 2, y - h / 2)
+	if sp.Z < 0 then
+		dir = -dir
+	end
+	dir = if dir.Magnitude < 1 then Vector2.new(0, -1) else dir.Unit
+	local borda = Hud.setaNaBorda(w, h, dir, ocupados(w, h))
+	if sp.Z > 0 and (Vector2.new(x, y - 30) - Vector2.new(w / 2, h / 2)).Magnitude < (borda - Vector2.new(w / 2, h / 2)).Magnitude then
+		-- o ninho está à vista: em cima dele, quicando, apontando para baixo
+		compass.Position = UDim2.fromOffset(x, y - 30 + math.sin(os.clock() * 6) * 6)
 		compassArrow.Rotation = 180
 	else
-		-- na borda da tela, apontando para onde ele está
-		local center = Vector2.new(w / 2, h / 2)
-		local dir = Vector2.new(sp.X / s - center.X, sp.Y / s - center.Y)
-		if sp.Z < 0 then
-			dir = -dir
-		end
-		if dir.Magnitude < 1 then
-			dir = Vector2.new(0, -1)
-		end
-		dir = dir.Unit
-		local rx, ry = w / 2 - 90, h / 2 - 80
-		local k = math.min(rx / math.max(math.abs(dir.X), 0.001), ry / math.max(math.abs(dir.Y), 0.001))
-		local pos = center + dir * k
-		compass.Position = UDim2.fromOffset(pos.X, pos.Y)
-		compassArrow.Rotation = math.deg(math.atan2(dir.X, -dir.Y)) + 180
+		compass.Position = UDim2.fromOffset(borda.X, borda.Y)
+		compassArrow.Rotation = math.deg(math.atan2(dir.X, -dir.Y))
 	end
 end
 
@@ -769,15 +765,8 @@ function Hud.init()
 	buildMissions(root)
 	buildMenu(root)
 	buildActions(root)
-	toastColumn = Ui.new("Frame", {
-		Name = "Recados",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 56),
-		Size = UDim2.fromOffset(460, 70),
-		BackgroundTransparency = 1,
-		Parent = root,
-	})
-	Ui.list(toastColumn, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Center)
+	local alto: Frame = Ui.new("Frame", { Name = "Recados", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 45, Parent = root })
+	Recados.monta(alto)
 	buildCompass(root)
 	layer = Ui.new("Frame", { Name = "Camada", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = root })
 

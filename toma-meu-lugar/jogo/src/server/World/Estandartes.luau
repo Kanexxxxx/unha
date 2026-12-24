@@ -100,6 +100,7 @@ local function planta(id: string, cf: CFrame, parent: Instance)
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 9
 	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 	prompt.Parent = alvo
 	Estandartes.poe(id, nil)
 end

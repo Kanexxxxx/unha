@@ -307,8 +307,14 @@ local function celebrate(prize: Regra.Prize)
 	end
 end
 
+-- o servidor diz onde o ovo ficou de verdade
+local ONDE: { [string]: string } = { ninho = "Está chocando no seu ninho.", mochila = "Ninho cheio: está na sua mochila." }
+local ondeFicou = ""
 local function where(prize: Regra.Prize): string
-	return if prize.kind == "egg" then "Foi para o ninho. Se não coube, está na mochila." else "Já é seu."
+	if prize.kind ~= "egg" then
+		return "Já é seu."
+	end
+	return ONDE[ondeFicou] or "Procurando um lugar no ninho…"
 end
 
 ------------------------------------------------------------------ tela 1: carroça
@@ -404,6 +410,8 @@ local wheelFichas: TextLabel
 local spinButton: Ui.Button
 local prizeBox: Frame
 local waiting = false
+local ondeText: TextLabel? = nil
+local porContar: Regra.Prize? = nil -- prêmio já mostrado, esperando o servidor dizer onde o ovo ficou
 
 local function syncFichas()
 	local v = State.profile
@@ -419,7 +427,7 @@ local function showPrize(prize: Regra.Prize)
 	prizeIcon(ic, prize, 12)
 	local t = Ui.label(paper, { Position = UDim2.fromOffset(80, 8), Size = UDim2.new(1, -88, 0, 36), Text = Ui.upper(prize.text), Font = Ui.Display, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 12 })
 	Ui.fit(t, 24, 13)
-	Ui.label(paper, { Position = UDim2.fromOffset(80, 42), Size = UDim2.new(1, -88, 0, 30), Text = where(prize), Font = Ui.BodyBold, TextSize = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 12 })
+	ondeText = Ui.label(paper, { Position = UDim2.fromOffset(80, 42), Size = UDim2.new(1, -88, 0, 30), Text = where(prize), Font = Ui.BodyBold, TextSize = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 12 })
 	prizeBox.Visible = true
 	Ui.pop(prizeBox, 1.15)
 end
@@ -436,6 +444,8 @@ local function spinPressed()
 		return
 	end
 	waiting = true
+	ondeFicou = ""
+	porContar = nil
 	prizeBox.Visible = false
 	spinButton.setEnabled(false)
 	Net.event("Fair"):FireServer("roda")
@@ -504,6 +514,8 @@ function Quermesse.openPot(id: string)
 	local can = v.fichas >= def.cost
 	Ui.button(potBody, { text = `QUEBRAR: {def.cost} fichas`, color = if can then C.Tomato else C.InkSoft, size = UDim2.new(1, -290, 0, 44), position = UDim2.new(0, 288, 1, -48), textSize = 20, zindex = 9, sound = "None", onClick = function()
 		if can then
+			ondeFicou = ""
+			porContar = nil
 			Net.event("Fair"):FireServer("moringa", id)
 			Ui.closeModal(true)
 		else
@@ -546,6 +558,17 @@ local function buildPanels()
 	potBody = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = potPanel.body })
 end
 
+-- um aviso só, e só quando já se sabe o lugar certo
+local function conta(prize: Regra.Prize)
+	if prize.kind == "egg" and ondeFicou == "" then
+		porContar = prize
+		return
+	end
+	if not Ui.isOpen(wheelPanel) then
+		Fx.banner(Ui.upper(prize.text), where(prize), C.Egg, 2.8)
+	end
+end
+
 function Quermesse.init()
 	buildPanels()
 	revealWheel = function(slice: number)
@@ -555,9 +578,7 @@ function Quermesse.init()
 		local prize = Regra.Wheel[slice]
 		celebrate(prize)
 		showPrize(prize)
-		if not Ui.isOpen(wheelPanel) then
-			Fx.banner(Ui.upper(prize.text), where(prize), C.Egg, 2.6)
-		end
+		conta(prize)
 	end
 	State.ProfileChanged:connect(function()
 		syncFichas()
@@ -585,7 +606,23 @@ function Quermesse.init()
 			local o = Ovos.get(tostring(d.egg))
 			Audio.play("gasta", { volume = 0.9 })
 			Audio.play("ninho", { volume = 0.7 })
-			Hud.toast(`{if o then o.name else "Ovo"} comprado! Ninho ou, se não coube, mochila.`, C.Grass)
+			Fx.banner(`{Ui.upper(if o then o.name else "Ovo")} É SEU!`, ONDE[tostring(d.onde)], C.Grass, 2.8)
+			if d.onde == "mochila" then
+				Hud.badge("bag", true)
+			end
+		elseif kind == "entrega" then
+			ondeFicou = tostring(d.onde)
+			if ondeFicou == "mochila" then
+				Hud.badge("bag", true)
+			end
+			local pc = porContar
+			if ondeText and ondeText.Parent and pc then
+				ondeText.Text = where(pc)
+			end
+			if pc and pc.kind == "egg" then
+				porContar = nil
+				conta(pc)
+			end
 		elseif kind == "moringa" then
 			local def = Regra.pot(tostring(d.id))
 			local prize: Regra.Prize? = nil
@@ -600,7 +637,7 @@ function Quermesse.init()
 				local got = prize
 				task.delay(SHAKE + 0.45, function()
 					celebrate(got)
-					Fx.banner(Ui.upper(got.text), where(got), C.Egg, 2.8)
+					conta(got)
 				end)
 			end
 		end

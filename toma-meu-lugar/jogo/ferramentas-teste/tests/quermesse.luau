@@ -27,10 +27,10 @@ for _,n in {"Carroca","Cavalete","Fogueira","Moringa_moringa3"} do local x=m[n] 
 -- pedidos: jogador de mentira
 local PD=require(Sv.Systems.PlayerData) local Ne=require(Sv.Systems.Nests) local Ec=require(Sv.Systems.Economy)
 local ch=Instance.new("Model") local root=Instance.new("Part") root.Name="HumanoidRootPart" root.Anchored=true root.Parent=ch ch.Parent=workspace
-local prof={coins=0,force=1,pique=0,rebirths=0,fichas=0,stats={},album={},missions={},nest={}} local room=true local given={}
+local prof={coins=0,force=1,pique=0,rebirths=0,fichas=0,stats={},album={},missions={},nest={},pendente={}} local room=true local given={}
 local fake={Character=ch,UserId=1,DisplayName="Ana_Lua",Parent=game} local atr={} function fake.GetAttribute(_,k) return atr[k] end function fake.SetAttribute(_,k,v) atr[k]=v end
 local o1,o2,o3,o4,o5=PD.get,PD.passes,PD.markChanged,PD.bump,PD.hold PD.get=function() return prof end PD.passes=function() return {} end PD.markChanged=function() end PD.bump=function() end PD.hold=function() end
-Ne.hasRoom=function() return room end Ne.give=function(_,id) if not room then return false end table.insert(given,id) return true end
+Ne.hasRoom=function() return room end Ne.give=function(_,id) if not room then return false end table.insert(given,id) return "ninho" end
 local ans={} local U=require(Sv.Lib.Util) U.allow=function() return true end
 local N=require(RS.Shared.Net) local ev=N.event N.event=function(n) return {FireClient=function(_,_,k,d) if n=="FairBack" then table.insert(ans,{k,d}) end end,FireAllClients=function() end} end
 local function last() return ans[#ans] and ans[#ans][2] or {} end
@@ -43,11 +43,13 @@ for _,x in {0,4,1.5,0/0,"1",-1} do prof.coins=1e9 Q.request(fake,"ovo",x) end t(
 prof.coins=0 root.CFrame=CFrame.new(info.wheel) Q.request(fake,"roda") t("sem ficha não gira",last().ok==false and prof.fichas==0)
 prof.fichas=3 room=false Q.request(fake,"roda") t("ninho cheio não gasta ficha",prof.fichas==3)
 room=true local n0=#ans Q.request(fake,"roda") local sl=last().slice t("gira e cobra 2 fichas",last().ok==true and sl>=1 and sl<=10,sl) local f1=prof.fichas
+ t("nada entregue enquanto a roda gira (C45)",f1==1 and #prof.pendente==1,f1.." "..#prof.pendente) Q.entrega(fake) t("pedir a entrega no meio do giro nao adianta",#prof.pendente==1)
+ Q._busy[fake]=nil local a0=#ans Q.entrega(fake) f1=prof.fichas t("roda parou: entregue uma vez, com o lugar",#prof.pendente==0 and ans[a0+1][1]=="entrega" and ans[a0+1][2].onde~=nil) Q.entrega(fake) t("nao entrega duas vezes",prof.fichas==f1 and #ans==a0+1) Q._busy[fake]=os.clock()+9
 local w=R.Wheel[sl] t("ficha certa depois do prêmio",f1==1+(w.kind=="ficha" and w.n or 0),f1)
 local n1=#ans Q.request(fake,"roda") t("não gira duas ao mesmo tempo",#ans==n1 and prof.fichas==f1)
-Q._busy[fake]=nil prof.fichas=R.pot("moringa3").cost root.CFrame=CFrame.new(info.pots.moringa3) Q.request(fake,"moringa","moringa3") t("quebra a Banguela",last().ok==true and prof.fichas==0,prof.fichas)
+Q._busy[fake]=nil prof.fichas=R.pot("moringa3").cost root.CFrame=CFrame.new(info.pots.moringa3) Q.request(fake,"moringa","moringa3") t("quebra a Banguela",last().ok==true and prof.fichas==0,prof.fichas) prof.pendente={{kind="egg",n=1,egg=st[1]}} Q._busy[fake]=nil room=false Q.entrega(fake) t("sem vaga o ovo fica guardado",#prof.pendente==1) room=true Q.entrega(fake) t("abriu vaga: chega",#prof.pendente==0)
 Q._busy[fake]=nil prof.fichas=99 Q.request(fake,"moringa","moringa9") Q.request(fake,"moringa",{}) t("moringa inventada é ignorada",prof.fichas==99)
-local c={} for i=1,4000 do Q._busy[fake]=nil prof.fichas=9 Q.request(fake,"roda") if i==1 then root.CFrame=CFrame.new(info.wheel) else local s=last().slice c[s]=(c[s] or 0)+1 end end
+local c={} for i=1,4000 do Q._busy[fake]=nil prof.pendente={} prof.fichas=9 Q.request(fake,"roda") if i==1 then root.CFrame=CFrame.new(info.wheel) else local s=last().slice c[s]=(c[s] or 0)+1 end end
 local mi,ma=1e9,0 for i=1,10 do mi=math.min(mi,c[i] or 0) ma=math.max(ma,c[i] or 0) end t("fatias saem por igual",mi>320 and ma<480,mi.." a "..ma)
 N.event=ev PD.get=o1
 -- tela: o desenho para na fatia sorteada

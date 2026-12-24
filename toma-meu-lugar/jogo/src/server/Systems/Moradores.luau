@@ -75,6 +75,7 @@ function Moradores.monta(def: Gente.Morador, frame: CFrame, parent: Instance): M
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 11
 	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 	prompt:SetAttribute("Morador", def.id)
 	prompt.Parent = caixa
 	m.Parent = parent

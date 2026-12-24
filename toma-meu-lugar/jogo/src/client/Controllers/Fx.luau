@@ -27,6 +27,7 @@ local Ovos = require(ReplicatedStorage.Shared.Ovos)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Shake = require(script.Parent.Parent.Lib.Shake)
+local Recados = require(script.Parent.Parent.Lib.Recados)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Animate = require(script.Parent.Animate)
 local Audio = require(script.Parent.Audio)
@@ -413,55 +414,15 @@ function Fx.boom(at: Vector3, color: Color3)
 	end
 end
 
------------------------------------------------------------------- faixa do alto
--- Uma tira fina presa no alto da tela, uma de cada vez: quem chega depois espera a vez.
-type Faixa = { text: string, sub: string?, color: Color3, secs: number }
-local faixas: { Faixa } = {}
-local faixaOn: string? = nil
-local function nextBanner()
-	local f = table.remove(faixas, 1)
-	if not f then
-		faixaOn = nil
-		Hud.bannerRoom(false)
-		return
-	end
-	Hud.bannerRoom(true)
-	faixaOn = f.text
-	local up = UDim2.new(0.5, 0, 0, -70)
-	local down = UDim2.new(0.5, 0, 0, 54)
-	local holder: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = up, Size = UDim2.fromOffset(300, if f.sub then 46 else 32), BackgroundTransparency = 1, ZIndex = 65, Parent = overlay.root })
-	local paper = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = f.color, rotation = -1, radius = 9, shadow = 4, zindex = 65 })
-	local t = Ui.label(paper, { Position = UDim2.fromOffset(10, 2), Size = UDim2.new(1, -20, 0, 26), Text = f.text, Font = Ui.Comic, TextSize = 23, TextColor3 = C.White, ZIndex = 68 })
-	Ui.fit(t, 23, 13)
-	Ui.textStroke(t, C.Ink, 2)
-	if f.sub then
-		local s = Ui.label(paper, { Position = UDim2.fromOffset(10, 27), Size = UDim2.new(1, -20, 0, 15), Text = f.sub, Font = Ui.Display, TextSize = 13, TextColor3 = if Ui.luminance(f.color) > 0.5 then C.Ink else C.Cream, ZIndex = 68 })
-		Ui.fit(s, 13, 9)
-	end
-	Ui.tween(holder, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = down })
-	task.delay(if #faixas > 0 then math.min(f.secs, 1.6) else f.secs, function()
-		local tw = Ui.tween(holder, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = up })
-		tw.Completed:Wait()
-		holder:Destroy()
-		nextBanner()
-	end)
-end
+------------------------------------------------------------------ faixa do alto: a fila mora em Lib/Recados
+local PESO: { [string]: number } = {
+	["RENASCEU!"] = 5,
+	["LADRÃO NO SEU NINHO!"] = 3,
+	["VOCÊ É A CAÇA!"] = 3,
+	["TOMARAM SEU OVO!"] = 3,
+}
 function Fx.banner(text: string, sub: string?, color: Color3, seconds: number?)
-	if faixaOn == text then
-		return
-	end
-	for _, f in faixas do
-		if f.text == text then
-			return
-		end
-	end
-	table.insert(faixas, { text = text, sub = sub, color = color, secs = seconds or 2.2 })
-	if #faixas > 3 then
-		table.remove(faixas, 1)
-	end
-	if not faixaOn then
-		nextBanner()
-	end
+	Recados.faixa(text, sub, color, seconds, PESO[text])
 end
 
 ------------------------------------------------------------------ borda vermelha (alarme)
