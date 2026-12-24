@@ -178,7 +178,7 @@ local function desenhaSaco()
 	saco.falta.TextColor3 = if n == 0 then C.Tomato else MARROM
 	saco.falta.Text = if n == 0 then `Bata {u.onde}.` else `Para achar mais, bata {u.onde}.`
 	saco.por.setText(if atalho == u.id then "NO ATALHO" else "PÔR NO ATALHO")
-	saco.por.setColor(if atalho == u.id then C.Grass elseif n > 0 then C.Sky else C.InkSoft)
+	saco.por.setColor(if atalho == u.id then C.Ink else C.Sky)
 	saco.mais.setText(`+{Lista.PUNHADO} · {Lista.Punhado.robux} ROBUX`)
 	saco.mais.setColor(C.Egg)
 end
@@ -234,7 +234,7 @@ local function relogio()
 			local u = Lista.get(escolhido) :: Lista.Uso
 			local f, n = falta(u.id), quantos(u.id)
 			saco.usar.setText(if n > 0 and f > 0 then `ESPERA {math.ceil(f)} s` else u.verbo)
-			saco.usar.setColor(if n > 0 and f <= 0 then C.Tomato else C.InkSoft)
+			saco.usar.setColor(if n > 0 and f <= 0 then C.Grass else C.Nao)
 		end
 	end
 	local t = os.clock()
@@ -336,7 +336,7 @@ local function montaJanela()
 	local leva: Frame = Ui.new("Frame", { Name = "Leva", Position = UDim2.fromOffset(8, 86), Size = UDim2.new(1, -16, 0, 74), BackgroundTransparency = 1, Visible = false, ZIndex = 8, Parent = s })
 	Ui.new("UIGridLayout", { CellSize = UDim2.fromOffset(40, 54), CellPadding = UDim2.fromOffset(4, 2), SortOrder = Enum.SortOrder.LayoutOrder, Parent = leva })
 	local larg = 278 * K - 12
-	local usar = Ui.button(s, { text = "USAR", color = C.Tomato, size = UDim2.fromOffset(larg, 44), position = UDim2.fromOffset(6, 154), radius = 9, depth = 5, textSize = 20, sound = "None", zindex = 9, onClick = function()
+	local usar = Ui.button(s, { text = "USAR", color = C.Grass, size = UDim2.fromOffset(larg, 44), position = UDim2.fromOffset(6, 154), radius = 9, depth = 5, textSize = 20, sound = "None", zindex = 9, onClick = function()
 		if quantos(escolhido) > 0 and falta(escolhido) <= 0 then
 			local id = escolhido
 			Ui.closeModal(true) -- some da frente: o bonito acontece no mundo
@@ -351,7 +351,7 @@ local function montaJanela()
 			desenha()
 		end
 	end })
-	local mais = Ui.button(s, { text = "", color = C.InkSoft, size = UDim2.fromOffset(larg, 32), position = UDim2.fromOffset(6, 251), radius = 8, depth = 4, textSize = 14, zindex = 9, onClick = function()
+	local mais = Ui.button(s, { text = "", color = C.Egg, size = UDim2.fromOffset(larg, 32), position = UDim2.fromOffset(6, 251), radius = 8, depth = 4, textSize = 14, zindex = 9, onClick = function()
 		if vendo then
 			Net.event("Usar"):FireServer("compra", vendo.key)
 		else

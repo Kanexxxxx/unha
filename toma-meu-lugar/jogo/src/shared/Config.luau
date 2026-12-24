@@ -142,6 +142,8 @@ Config.Colors = {
 	Pink = Color3.fromRGB(199, 91, 122),
 	Gold = Color3.fromRGB(227, 162, 26),
 	White = Color3.fromRGB(255, 255, 255),
+	-- botão: VERDE pode, CINZA ainda não dá (e o texto sempre diz o que falta). Nenhuma tela inventa outro sinal
+	Nao = Color3.fromRGB(132, 134, 138),
 	-- raridades
 	Comum = Color3.fromRGB(207, 200, 184),
 	Raro = Color3.fromRGB(63, 127, 209),

@@ -72,7 +72,7 @@ local function desenha()
 	local pode = falta <= 0
 	Ui.button(corpo, {
 		text = if pode then "PAGAR E VOAR" else `Faltam {Formula.pontos(falta)} moedas`,
-		color = if pode then C.Grass else C.InkSoft,
+		color = if pode then C.Grass else C.Nao,
 		size = UDim2.new(1, -210, 0, 52),
 		position = UDim2.new(0, 206, 1, -56),
 		textSize = if pode then 24 else 20,

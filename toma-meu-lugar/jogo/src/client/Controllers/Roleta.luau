@@ -101,7 +101,7 @@ local function atualiza()
 	local texto, falta, pode = modo(m)
 	fichasText.Text = tostring(v.fichas)
 	vis.botao.setText(texto)
-	vis.botao.setColor(if pode then (if falta <= 0 then C.Grass else C.Tomato) else C.InkSoft)
+	vis.botao.setColor(if pode then C.Grass else C.Nao)
 	if os.clock() > avisoAte then
 		vis.conta.TextColor3 = vis.cor
 		vis.conta.Text = if v.rebirths < m.roda.renasc then "O Boi só gira para quem já renasceu." elseif falta > 0 then `De graça outra vez em {Roleta.hora(falta)}` else "Este é por conta da casa."

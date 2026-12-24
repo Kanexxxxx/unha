@@ -24,7 +24,7 @@ local Vestir = require(script.Parent.Vestir)
 
 local C = Config.Colors
 local Ficha = {}
-local NAO = Color3.fromRGB(132, 134, 138) -- cinza: ainda não dá
+local NAO = C.Nao
 
 local RARITY_NAME: { [string]: string } = { comum = "Comum", raro = "Raro", epico = "Épico", lendario = "Lendário", mitico = "Mítico" }
 
@@ -182,7 +182,7 @@ local function paint()
 	if def then
 		local with = v.mate == id
 		mateButton.setText(if with then "FICAR EM CASA" else "ANDAR COMIGO")
-		mateButton.setColor(if with then C.InkSoft else C.Lilac)
+		mateButton.setColor(if with then C.Sky else C.Lilac)
 		info.Text = `{RARITY_NAME[def.rarity]}  ·  +{Formula.short(def.income)}/s  ·  chocou ×{v.album[id] or 0}`
 	else
 		info.Text = "todo mundo no quintal vê"
@@ -398,6 +398,9 @@ function Ficha.init()
 	Ui.corner(nameRow, 8)
 	Ui.stroke(nameRow, C.Ink, 2, 0)
 	nameBox = Ui.new("TextBox", { Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -20, 1, 0), BackgroundTransparency = 1, FontFace = Ui.BodyBold, TextSize = 18, TextColor3 = C.Ink, PlaceholderColor3 = Color3.fromRGB(150, 146, 136), Text = "", ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 16, Parent = nameRow })
+	-- nome comprido encolhe em vez de sair pela beirada da caixinha
+	nameBox.TextScaled = true
+	Ui.new("UITextSizeConstraint", { MaxTextSize = 18, MinTextSize = Ui.LETRA - 1, Parent = nameBox })
 	nameBox.FocusLost:Connect(sendName)
 	mateButton = Ui.button(b, { text = "ANDAR COMIGO", color = C.Lilac, size = UDim2.fromOffset(190, 46), position = UDim2.new(0, 220, 1, -58), textSize = 18, zindex = 15, onClick = function()
 		local v = State.profile

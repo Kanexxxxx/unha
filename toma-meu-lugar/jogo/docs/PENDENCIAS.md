@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 8 · 🟨 meio: 17 · 🟦 falta conferir: 109 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 7 · 🟨 meio: 16 · 🟦 falta conferir: 111 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -59,7 +59,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **53** Tacho da Sorte sem graça. Deve ficar: A câmera vai até a roda do mundo, com clique, suspense e festa. _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟦 **54** Não diz pra onde foi o ovo. Deve ficar: Um aviso, com o lugar certo.
 - 🟦 **56** Carroça do Ovo confusa. Deve ficar: "Menos de 1%", letra igual, tudo carregado junto. _v188: carroça pintada com caixote de palha e carinha de cada bicho; moringa viva no toco; chance em 100 grãos_
-- 🟨 **55** Cor do botão muda de sentido. Deve ficar: Verde pode, cinza não pode, em todo lugar. _v169: loja e ficha já seguem verde pode, cinza não pode; falta conferir as outras telas_
+- 🟦 **55** Cor do botão muda de sentido. Deve ficar: Verde pode, cinza não pode, em todo lugar. _v224: uma cor só para 'ainda não dá' (Config.Colors.Nao) em todas as telas; verde = pode_
 - 🟦 **57** Enfeite some no bicho. Deve ficar: Aura mais baixa na prova, troca sem sumir. _v186_
 - 🟦 **59** Placa de liberar região. Deve ficar: O botão aparece já em frente à placa, em lugar livre, e diz o que a compra dá.
 - 🟦 **60** Pombo sem ovo. Deve ficar: Aparece só com ovo na mão.
@@ -114,7 +114,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **X14** zonas vazias e hub cheio, C48. Deve ficar: Rotas reconhecíveis sem placa; hub legível cheio _v222 no ar no lugar privado: oito lugares estranhos com brincadeira própria e selo no mapa_
 - 🟦 **X15** nomes personalizados, remotes, privacidade. Deve ficar: Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados _v192: malicia.luau manda 7015 pedidos tortos nos 23 canais: 0 erro, 0 moeda, 0 bicho; troca e passe VIP não perdem mais bicho; nomes filtrados pelo Roblox_
 - 🟦 **X16** renda idle pode eclipsar soco. Deve ficar: Loop ativo significativo sem punir descanso _v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda_
-- 🟨 **X17** localização e acessibilidade. Deve ficar: Testes com texto longo, daltonismo e modo reduzido _movimento reduzido feito (tremor, clarão); falta texto longo e daltonismo_
+- 🟦 **X17** localização e acessibilidade. Deve ficar: Testes com texto longo, daltonismo e modo reduzido _v224: telas_cheia testa número de 12 casas, nome comprido e celular 667x375 (840 checagens); estado sempre escrito, nunca só cor_
 - 🟨 **G01** escala compacta. Deve ficar: Comparar rotas e taxa de ovos antes/depois _Medir studs, velocidade, travessia e densidade de encontros; expandir com conteúdo_
 - 🟦 **G02** aura de raridade de ovos. Deve ficar: Testar perto/longe, noite/dia, sem radar _v190: palha, estrelas, renda, sol e pétalas no chão, ritmo e selo próprios; some a 62 studs para todas; o losango antigo entregava o lendário a 110; teste marca_ovo_
 - 🙋 **G03** radar Robux. Deve ficar: Grátis continua encontrando ovos; compra só após aprovação _Entitlement servidor, sinal de proximidade/direção, sem coordenada global_
@@ -148,7 +148,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **P16** Lembrar a pessoa de dizer o que não gostou nos cards _lembrado uma vez_
 - ⬜ **P17** Guardar cópia no Drive da versão nova
 - ⬜ **P18** Rodar todos os testes e conferir permissões antes de cada publicação
-- ⬜ **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas
+- 🟨 **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas _enviadas v222_lugares e v222_chefe; faltam roletas, ninhos, casas, árvores, luva_
 - ✅ **P20** Contar do meu erro das ~110 figuras repetidas na conta _contado a pessoa_
 - ⬜ **P21** Avisar que o documento 02 do Xinka não veio no ZIP
 - ⬜ **P22** Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto

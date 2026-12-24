@@ -256,7 +256,7 @@ local function carinha(parent: Instance, id: string, tem: boolean, chance: strin
 	Ui.stroke(d, Color3.fromRGB(106, 66, 30), 1.6, if tem then 0 else 0.45)
 	local r: ImageLabel = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.94, 0.94), BackgroundTransparency = 1, ImageColor3 = if tem then C.White else Color3.fromRGB(62, 34, 12), ImageTransparency = if tem then 0 else 0.25, ScaleType = Enum.ScaleType.Fit, ZIndex = 10, Parent = d })
 	Retratos.poe(r, id)
-	local t = Ui.label(f, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, lado + 1), Size = UDim2.fromOffset(larg, tam + 2), Text = chance, Font = Ui.Display, TextSize = tam, TextColor3 = Color3.fromRGB(74, 40, 14), ZIndex = 10 })
+	local t = Ui.label(f, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, lado + 1), Size = UDim2.fromOffset(larg, tam + 5), Text = chance, Font = Ui.Display, TextSize = tam, TextColor3 = Color3.fromRGB(74, 40, 14), ZIndex = 10 })
 	Ui.fit(t, tam, 11)
 end
 
@@ -325,7 +325,7 @@ local function renderEggs()
 		end
 		local price = Regra.price(id, mult)
 		local can = v.coins >= price
-		Ui.button(raiz, { text = `$ {Formula.short(price)}`, color = if can then C.Grass else C.InkSoft, size = UDim2.fromOffset(182, 40), position = UDim2.fromOffset(14, 331 * KC), textSize = 20, zindex = 11, sound = "None", onClick = function()
+		Ui.button(raiz, { text = `$ {Formula.short(price)}`, color = if can then C.Grass else C.Nao, size = UDim2.fromOffset(182, 40), position = UDim2.fromOffset(14, 331 * KC), textSize = 20, zindex = 11, sound = "None", onClick = function()
 			if can then
 				Net.event("Fair"):FireServer("ovo", i)
 			else
@@ -463,7 +463,7 @@ function Quermesse.openPot(id: string)
 	local n = fichaPill(potBody, { Position = UDim2.fromOffset(X, 303), Size = UDim2.fromOffset(88, 40) })
 	n.Text = tostring(v.fichas)
 	local can = v.fichas >= def.cost
-	Ui.button(potBody, { text = if can then `QUEBRAR: {def.cost} fichas` else `FALTAM {def.cost - v.fichas} FICHAS`, color = if can then C.Grass else C.InkSoft, size = UDim2.fromOffset(L - 100, 46), position = UDim2.fromOffset(X + 100, 299), textSize = 20, zindex = 11, sound = "None", onClick = function()
+	Ui.button(potBody, { text = if can then `QUEBRAR: {def.cost} fichas` else `FALTAM {def.cost - v.fichas} FICHAS`, color = if can then C.Grass else C.Nao, size = UDim2.fromOffset(L - 100, 46), position = UDim2.fromOffset(X + 100, 299), textSize = 20, zindex = 11, sound = "None", onClick = function()
 		if can then
 			ondeFicou = ""
 			porContar = nil

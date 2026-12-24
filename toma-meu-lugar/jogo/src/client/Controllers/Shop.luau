@@ -33,7 +33,7 @@ local Shop = {}
 -- um tamanho de letra para cada papel, igual em toda a venda
 local T_NOME, T_NUM, T_FRASE, T_ETIQ, T_BOTAO = 24, 18, 16, 16, 19
 local GIZ, GIZ_AMARELO, GIZ_ROSA = rgb(240, 244, 236), rgb(255, 219, 110), rgb(255, 168, 156)
-local NAO = rgb(132, 134, 138) -- cinza: ainda não dá
+local NAO = C.Nao
 
 -- o que está na prateleira
 type Estado = "usando" | "tem" | "compra" | "ver" | "robux"
@@ -474,7 +474,7 @@ desenhaLousa = function()
 		Ui.button(lousa, { text = "REFORMAR", color = C.Grass, size = UDim2.new(0.56, -14, 0, 48), position = UDim2.new(0, 10, 1, -58), textSize = T_BOTAO, zindex = 13, sound = "clique", onClick = function()
 			compra(item) -- a cena da obra (Reforma) fecha a venda quando o servidor confirma
 		end })
-		Ui.button(lousa, { text = "AINDA NÃO", color = C.InkSoft, size = UDim2.new(0.44, -14, 0, 48), position = UDim2.new(0.56, 4, 1, -58), textSize = T_BOTAO, zindex = 13, onClick = function()
+		Ui.button(lousa, { text = "AINDA NÃO", color = C.Ink, size = UDim2.new(0.44, -14, 0, 48), position = UDim2.new(0.56, 4, 1, -58), textSize = T_BOTAO, zindex = 13, onClick = function()
 			confirmando = false
 			desenhaLousa()
 			atualiza()
@@ -491,7 +491,7 @@ desenhaLousa = function()
 	if item.lotes then
 		-- quantos levar
 		for k, n in item.lotes :: { number } do
-			local b = Ui.button(lousa, { text = `{n}`, color = if n == lote then C.Egg else C.InkSoft, size = UDim2.fromOffset(52, 48), position = UDim2.new(0, 10 + (k - 1) * 57, 1, -58), textSize = T_BOTAO, zindex = 13, onClick = function()
+			local b = Ui.button(lousa, { text = `{n}`, color = if n == lote then C.Egg else C.Ink, size = UDim2.fromOffset(52, 48), position = UDim2.new(0, 10 + (k - 1) * 57, 1, -58), textSize = T_BOTAO, zindex = 13, onClick = function()
 				lote = n
 				desenha()
 			end })

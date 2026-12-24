@@ -50,7 +50,7 @@ falta conferir|46|Fichas pulam|Muda uma vez só.|v162: duas rodas (Tacho da Sort
 falta conferir|53|Tacho da Sorte sem graça|A câmera vai até a roda do mundo, com clique, suspense e festa.|v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular
 falta conferir|54|Não diz pra onde foi o ovo|Um aviso, com o lugar certo.|
 falta conferir|56|Carroça do Ovo confusa|"Menos de 1%", letra igual, tudo carregado junto.|v188: carroça pintada com caixote de palha e carinha de cada bicho; moringa viva no toco; chance em 100 grãos
-meio|55|Cor do botão muda de sentido|Verde pode, cinza não pode, em todo lugar.|v169: loja e ficha já seguem verde pode, cinza não pode; falta conferir as outras telas
+falta conferir|55|Cor do botão muda de sentido|Verde pode, cinza não pode, em todo lugar.|v224: uma cor só para 'ainda não dá' (Config.Colors.Nao) em todas as telas; verde = pode
 falta conferir|57|Enfeite some no bicho|Aura mais baixa na prova, troca sem sumir.|v186
 falta conferir|59|Placa de liberar região|O botão aparece já em frente à placa, em lugar livre, e diz o que a compra dá.|
 falta conferir|60|Pombo sem ovo|Aparece só com ovo na mão.|
@@ -101,7 +101,7 @@ falta conferir|X13|prompt pneu duplicado e menus vulneráveis|Um prompt; teste P
 falta conferir|X14|zonas vazias e hub cheio, C48|Rotas reconhecíveis sem placa; hub legível cheio|v222 no ar no lugar privado: oito lugares estranhos com brincadeira própria e selo no mapa
 falta conferir|X15|nomes personalizados, remotes, privacidade|Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados|v192: malicia.luau manda 7015 pedidos tortos nos 23 canais: 0 erro, 0 moeda, 0 bicho; troca e passe VIP não perdem mais bicho; nomes filtrados pelo Roblox
 falta conferir|X16|renda idle pode eclipsar soco|Loop ativo significativo sem punir descanso|v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda
-meio|X17|localização e acessibilidade|Testes com texto longo, daltonismo e modo reduzido|movimento reduzido feito (tremor, clarão); falta texto longo e daltonismo
+falta conferir|X17|localização e acessibilidade|Testes com texto longo, daltonismo e modo reduzido|v224: telas_cheia testa número de 12 casas, nome comprido e celular 667x375 (840 checagens); estado sempre escrito, nunca só cor
 meio|G01|escala compacta|Comparar rotas e taxa de ovos antes/depois|Medir studs, velocidade, travessia e densidade de encontros; expandir com conteúdo
 falta conferir|G02|aura de raridade de ovos|Testar perto/longe, noite/dia, sem radar|v190: palha, estrelas, renda, sol e pétalas no chão, ritmo e selo próprios; some a 62 studs para todas; o losango antigo entregava o lendário a 110; teste marca_ovo
 decisão da pessoa|G03|radar Robux|Grátis continua encontrando ovos; compra só após aprovação|Entitlement servidor, sinal de proximidade/direção, sem coordenada global
@@ -133,7 +133,7 @@ meio|P15|Interagir com tudo do mapa e soltar recompensa||
 a fazer|P16|Lembrar a pessoa de dizer o que não gostou nos cards||lembrado uma vez
 a fazer|P17|Guardar cópia no Drive da versão nova||
 a fazer|P18|Rodar todos os testes e conferir permissões antes de cada publicação||
-a fazer|P19|Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas||
+meio|P19|Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas||enviadas v222_lugares e v222_chefe; faltam roletas, ninhos, casas, árvores, luva
 pronto|P20|Contar do meu erro das ~110 figuras repetidas na conta||contado a pessoa
 a fazer|P21|Avisar que o documento 02 do Xinka não veio no ZIP||
 a fazer|P22|Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto||
