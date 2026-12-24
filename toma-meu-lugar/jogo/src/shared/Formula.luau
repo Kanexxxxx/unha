@@ -105,4 +105,20 @@ function Formula.short(n: number): string
 	return tostring(math.floor(n))
 end
 
+-- número inteiro com ponto de milhar, como se escreve aqui: 109432 -> 109.432
+function Formula.pontos(n: number): string
+	local s = string.format("%d", math.floor(math.abs(n)))
+	local fora = string.reverse((string.gsub(string.reverse(s), "(%d%d%d)", "%1.")))
+	fora = string.gsub(fora, "^%.", "")
+	return if n <= -1 then "-" .. fora else fora
+end
+
+-- para o placar: o número exato até um milhão; daí em diante encurta com duas casas (o toque mostra o exato)
+function Formula.placar(n: number): string
+	if math.abs(n) < 1e6 then
+		return Formula.pontos(n)
+	end
+	return Formula.short(n)
+end
+
 return Formula

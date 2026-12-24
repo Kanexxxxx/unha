@@ -33,6 +33,12 @@ function Peca.corpo(parent: Instance, size: Vector3, cf: CFrame): BasePart
 	return Kit.part(parent, size, cf, Kit.P.White, Enum.Material.SmoothPlastic, { Transparency = 1, CanQuery = false, CanTouch = false, CastShadow = false, Name = "Corpo" })
 end
 
+-- poste invisível no meio de uma peça alta e fina que não segura ninguém (lampião, espantalho)
+function Peca.poste(parent: Instance, base: CFrame, raio: number, alto: number)
+	local p = Kit.cyl(parent, alto, raio * 2, base * CFrame.new(0, alto / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), Kit.P.White, Enum.Material.SmoothPlastic, { Transparency = 1, CastShadow = false, Name = "Poste" })
+	p.CanTouch = false
+end
+
 -- folha pintada deitada no chão
 function Peca.chao(parent: Instance, textura: string, cf: CFrame, lado: number): BasePart
 	local folha = Kit.part(parent, Vector3.new(lado, 0.05, lado), cf, Kit.P.White, Enum.Material.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Name = "ChaoPintado" })

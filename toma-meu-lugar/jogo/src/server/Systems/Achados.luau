@@ -291,6 +291,7 @@ function Achados.soco(player: Player, from: Vector3, look: Vector3): boolean
 	local dir = if flat.Magnitude > 0.1 then flat.Unit else look
 	local d: { [string]: any } = { model = m, at = alvo.at, userId = player.UserId, dir = dir, coins = 0 }
 	Economy.addForce(player, 1)
+	Economy.progress(player, "hit") -- caixa, cacto, bode, árvore: soco que acerta é soco que conta
 	if not c then
 		if t > alvo.ready then
 			alvo.ready = t + (if alvo.tree then 40 else 20)

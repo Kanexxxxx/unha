@@ -6,8 +6,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Formula = require(ReplicatedStorage.Shared.Formula)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Mexe = require(ReplicatedStorage.Shared.Mexe)
+local Peca = require(script.Parent.Peca)
 local Relevo = require(ReplicatedStorage.Shared.Relevo)
 local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
@@ -64,6 +66,10 @@ local function put(info: Info, key: string, x: number, z: number, k: number, o: 
 		mp:SetAttribute("Arvore", true)
 		local pole = Kit.cyl(info.model, tronco[2] * k, tronco[1] * 2 * k, base * CFrame.new(0, tronco[2] * k / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), C.Ink, M.SmoothPlastic, { Transparency = 1, CastShadow = false, Name = "Tronco" })
 		pole.CanTouch = false
+	end
+	if key == "postelampada" then
+		Peca.poste(info.model, base, 0.16 * k, 5 * k)
+		mp.CanCollide = false
 	end
 	if opt.bob then
 		mp:SetAttribute("Bob", opt.bob) -- o cliente balança (Mundo)
@@ -449,7 +455,7 @@ local function pad(parent: Instance, name: string, cf: CFrame, color: Color3, ba
 		signOn(m, cf * CFrame.new(-12.5, 11, 5) * CFrame.Angles(0, math.rad(-24), 0), 16, 9, color, {
 			{ text = ilha.name, size = 0.42 },
 			{ text = ilha.blurb, size = 0.2 },
-			{ text = if ilha.price == 0 then "PISE NO ALVO E VOE" else `LIBERAR: {ilha.price} MOEDAS`, size = 0.28 },
+			{ text = if ilha.price == 0 then "PISE NO ALVO E VOE" else `LUVA: {Formula.pontos(ilha.price)} MOEDAS`, size = 0.28 },
 		})
 	end
 	return m, plate

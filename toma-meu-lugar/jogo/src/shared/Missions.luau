@@ -12,7 +12,7 @@ Missions.Pool = {
 	{ id = "chocar3", stat = "hatch", text = "Choque %d ovos", goal = 3, reward = 150, force = 40 },
 	{ id = "chocar8", stat = "hatch", text = "Choque %d ovos", goal = 8, reward = 500, force = 120 },
 	{ id = "gamba5", stat = "gamba", text = "Derrube %d gambás ladrões", goal = 5, reward = 220, force = 80 },
-	{ id = "soco25", stat = "hit", text = "Acerte %d socos", goal = 25, reward = 180, force = 60 },
+	{ id = "soco25", stat = "hit", text = "Acerte %d socos em qualquer coisa", goal = 25, reward = 180, force = 60 },
 	{ id = "roubo1", stat = "steal", text = "Roube %d coisa de outro ninho", goal = 1, reward = 300, force = 100 },
 	{ id = "roubo3", stat = "steal", text = "Roube %d coisas de outros ninhos", goal = 3, reward = 900, force = 250 },
 	{ id = "cofre", stat = "collect", text = "Junte %d moedas no cofrinho", goal = 1000, reward = 250, force = 50 },

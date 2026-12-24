@@ -118,7 +118,7 @@ end
 
 local render: (force: boolean?) -> ()
 
-local relogios: { { l: TextLabel, slot: number } } = {} -- ovos chocando: o tempo corre na tela
+local relogios: { { l: TextLabel, slot: number, frase: string? } } = {} -- ovos chocando: o tempo corre na tela
 local POR_FILA = 6 -- quantos cabem em cada prateleira
 local FILA = 98 -- altura de uma prateleira
 
@@ -181,12 +181,18 @@ local function drawCell(parent: Instance, c: Cell, x: number)
 	Ui.round(sombra)
 	local corpo = boneco(f, c, UDim2.fromOffset(76, 76), UDim2.new(0.5, 0, 0, 78), 11)
 	local tag: ImageLabel = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 6, 0, 73), Size = UDim2.fromOffset(52, 23), Rotation = ((c.pos * 7) % 9) - 4, BackgroundTransparency = 1, Image = Arte.es_etiqueta, ImageColor3 = color:Lerp(C.White, 0.25), ZIndex = 14, Parent = f })
-	local txt = if c.n > 1 then "×" .. c.n elseif c.kind == "egg" then Ui.clock(math.ceil(c.left)) else (function()
+	local txt = if c.kind == "egg" then Ui.clock(math.ceil(c.left)) else (function()
 		local d = Trecos.get(c.id)
 		return if d then "+" .. Formula.short(d.income) else ""
 	end)()
 	local l = Ui.label(tag, { Position = UDim2.fromScale(0.2, 0.16), Size = UDim2.fromScale(0.72, 0.74), Text = txt, Font = Ui.Display, TextSize = 13, TextColor3 = C.Ink, ZIndex = 15 })
 	Ui.fit(l, 13, 8)
+	if c.n > 1 then -- repetidos: a conta vai num selo no canto, sem tampar quanto cada um rende
+		local selo: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 0, 2), Size = UDim2.fromOffset(32, 22), Rotation = 6, BackgroundColor3 = C.TomatoDeep, BorderSizePixel = 0, ZIndex = 16, Parent = f })
+		Ui.corner(selo, 7)
+		Ui.stroke(selo, C.Cream, 2)
+		Ui.label(selo, { Size = UDim2.fromScale(1, 1), Text = "×" .. c.n, Font = Ui.Display, TextSize = 15, TextColor3 = C.White, ZIndex = 17 })
+	end
 	toca(f, corpo, c)
 end
 
@@ -237,8 +243,11 @@ local function drawSide(view: Types.ProfileView, free: boolean)
 	local n = Ui.label(placa, { Position = UDim2.fromOffset(8, 2), Size = UDim2.new(1, -16, 0, 25), Text = own or base, Font = Ui.Display, TextSize = 20, TextColor3 = C.Ink, ZIndex = 17 })
 	Ui.fit(n, 20, 10)
 	local sub = if c.kind == "egg" then `nasce em {Ui.clock(math.ceil(c.left))} no ninho` elseif def then `{if own then base .. " · " else ""}+{Formula.short(def.income)}/s` else ""
-	local s = Ui.label(placa, { Position = UDim2.fromOffset(8, 26), Size = UDim2.new(1, -16, 0, 16), Text = sub, Font = Ui.BodyBold, TextSize = 12, TextColor3 = C.InkSoft, ZIndex = 17 })
-	Ui.fit(s, 12, 8)
+	local s = Ui.label(placa, { Position = UDim2.fromOffset(8, 26), Size = UDim2.new(1, -16, 0, 16), Text = sub, Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.InkSoft, ZIndex = 17 })
+	Ui.fit(s, 14, 10)
+	if c.kind == "egg" and c.from == "ninho" then
+		table.insert(relogios, { l = s, slot = c.pos, frase = "nasce em %s no ninho" })
+	end
 	local y = ESP + 46
 	local function act(text: string, col: Color3, fn: () -> ())
 		Ui.button(side, { text = text, color = col, size = UDim2.new(1, -20, 0, 42), position = UDim2.fromOffset(10, y), textSize = 17, depth = 4, zindex = 10, onClick = fn })
@@ -445,7 +454,9 @@ function Mochila.start()
 				for _, r in relogios do
 					local c = nest[r.slot]
 					if c then
-						r.l.Text = Ui.clock(math.ceil(c.left))
+						local quanto = Ui.clock(math.ceil(c.left))
+						local frase = r.frase
+						r.l.Text = if frase then string.format(frase, quanto) else quanto
 					end
 				end
 			end

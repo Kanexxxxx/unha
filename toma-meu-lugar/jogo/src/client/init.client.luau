@@ -46,6 +46,7 @@ local ORDER = {
 	"Fx",
 	"Ring",
 	"Voo",
+	"Luva",
 	"Mundo",
 	"Mexe",
 	"Usos",
@@ -62,6 +63,7 @@ local ORDER = {
 	"Clima",
 	"Passos",
 	"Sentir",
+	"Olho",
 }
 
 local loaded: { { name: string, mod: any } } = {}

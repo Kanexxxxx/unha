@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Continente = require(ReplicatedStorage.Shared.Continente)
+local Formula = require(ReplicatedStorage.Shared.Formula)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ovos = require(ReplicatedStorage.Shared.Ovos)
@@ -22,6 +23,7 @@ local Plantio = require(script.Parent.Parent.World.Plantio)
 local Economy = require(script.Parent.Economy)
 local Nests = require(script.Parent.Nests)
 local PlayerData = require(script.Parent.PlayerData)
+local Util = require(script.Parent.Parent.Lib.Util)
 
 local E = Config.Eggs
 local C = Config.Colors
@@ -97,9 +99,9 @@ local function padTick()
 						local p = PlayerData.get(player)
 						if p and p.coins >= pad.ilha.price then
 							-- gastar é decisão da pessoa: o botão LIBERAR confirma
-							Economy.notify(player, `Toque em LIBERAR para abrir {pad.ilha.name}.`, C.Egg)
+							Economy.notify(player, `Você já pode pagar esta luva: toque em CONHECER.`, C.Egg)
 						else
-							Economy.notify(player, `{pad.ilha.name} abre com {pad.ilha.price} moedas.`, C.Cream)
+							Economy.notify(player, `Esta luva custa {Formula.pontos(pad.ilha.price)} moedas. A pé, {pad.ilha.name} já é livre.`, C.Cream)
 						end
 					end
 					break
@@ -217,20 +219,31 @@ function Viagem.init()
 		if not pad.back and pad.ilha.price > 0 then
 			local prompt = Instance.new("ProximityPrompt")
 			prompt.Name = "Liberar"
-			prompt.ActionText = `Liberar por {pad.ilha.price}`
-			prompt.ObjectText = pad.ilha.name
-			prompt.HoldDuration = 0.4
-			prompt.MaxActivationDistance = 12
+			prompt.ActionText = "CONHECER"
+			prompt.ObjectText = `Luva: {Formula.pontos(pad.ilha.price)} moedas`
+			prompt.HoldDuration = 0
+			prompt.MaxActivationDistance = 24 -- pega também quem para na frente da placa
+			prompt:SetAttribute("Ilha", pad.ilha.id)
 			prompt.RequiresLineOfSight = false
 			prompt.Style = Enum.ProximityPromptStyle.Custom -- quem desenha é o Chamado
 			prompt.Parent = pad.plate
-			prompt.Triggered:Connect(function(player)
+		end
+	end
+	-- o cartaz mostra preço e saldo; quem paga é aqui, e só de perto
+	Net.event("Luva").OnServerEvent:Connect(function(player: Player, id: unknown)
+		if not Util.allow(player, "Luva", 1, 2) or typeof(id) ~= "string" or #id > 20 then
+			return
+		end
+		local root = rootOf(player)
+		for _, pad in Arquipelago.pads do
+			if not pad.back and pad.ilha.id == id and root and (root.Position - pad.plate.Position).Magnitude < 32 then
 				if Viagem.unlock(player, pad.ilha) then
 					Viagem.launch(player, pad.ilha, false)
 				end
-			end)
+				return
+			end
 		end
-	end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		flights[player] = nil
 		ready[player] = nil

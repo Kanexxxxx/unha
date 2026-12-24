@@ -42,13 +42,39 @@ local screen: Ui.Screen
 local layer: Frame -- camada de efeitos de interface por cima de tudo (moedas voando etc.)
 
 ------------------------------------------------------------------ números que contam
-type Counter = { label: TextLabel, value: number, shown: number, format: (n: number) -> string, holder: GuiObject }
+type Counter = { label: TextLabel, value: number, shown: number, format: (n: number) -> string, holder: GuiObject, soma: number, chip: TextLabel?, vez: number }
 local counters: { [string]: Counter } = {}
 
 local function counter(key: string, label: TextLabel, holder: GuiObject, format: ((n: number) -> string)?): Counter
-	local c: Counter = { label = label, value = 0, shown = 0, format = format or Formula.short, holder = holder }
+	local c: Counter = { label = label, value = 0, shown = 0, format = format or Formula.placar, holder = holder, soma = 0, chip = nil, vez = 0 }
 	counters[key] = c
 	return c
+end
+
+-- "+16" embaixo do número, somando o que chega junto. O saldo nunca é tampado
+local function ganhou(c: Counter, quanto: number)
+	c.soma += quanto
+	c.vez += 1
+	local minha = c.vez
+	local l = c.chip
+	if not l then
+		l = Ui.label(c.holder, { Name = "Ganho", AnchorPoint = Vector2.new(0, 0), Position = UDim2.new(0, 32, 1, -3), Size = UDim2.new(1, -30, 0, 19), Text = "", Font = Ui.Display, TextSize = 17, TextColor3 = C.Egg, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 9 })
+		Ui.textStroke(l :: TextLabel, C.Ink, 2.4)
+		c.chip = l
+	end
+	local chip = l :: TextLabel
+	if c.soma < 0.95 then
+		return -- pinguinho de Pique correndo não vira aviso
+	end
+	chip.Text = "+" .. Formula.placar(c.soma)
+	chip.Visible = true
+	Ui.pop(chip, 1.2)
+	task.delay(1.6, function()
+		if c.vez == minha then
+			c.soma = 0
+			chip.Visible = false
+		end
+	end)
 end
 
 local function setCounter(key: string, value: number, instant: boolean?)
@@ -56,7 +82,8 @@ local function setCounter(key: string, value: number, instant: boolean?)
 	if not c then
 		return
 	end
-	local up = value > c.value + 0.001
+	local antes = c.value
+	local up = value > antes + 0.001
 	c.value = value
 	if instant then
 		c.shown = value
@@ -64,6 +91,7 @@ local function setCounter(key: string, value: number, instant: boolean?)
 	end
 	if up and not instant then
 		Ui.pop(c.holder, 1.06)
+		ganhou(c, value - antes)
 	end
 end
 
@@ -86,9 +114,9 @@ local function pill(row: Frame, key: string, width: number, order: number, icon:
 	press.Activated:Connect(function()
 		Ui.sfx("clique")
 		if key == "coins" then
-			Hud.toast("Moedas: esvazie o cofrinho do seu ninho e venda Trecos repetidos.", C.Egg)
+			Hud.toast(`{Formula.pontos(counters.coins.value)} moedas. Vêm do cofrinho do ninho e dos Trecos vendidos.`, C.Egg)
 		elseif key == "force" then
-			Hud.toast(`Força {rateText}{multNote}. Quanto mais, mais longe voa quem você socar.`, C.Cream)
+			Hud.toast(`Força {Formula.pontos(counters.force.value)}, {rateText}{multNote}: empurra mais longe quem você socar.`, C.Cream)
 		else
 			Hud.toast(`Pique: você corre a {speedNote}. Sobe enquanto você corre.`, C.Cream)
 		end

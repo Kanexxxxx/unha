@@ -360,6 +360,7 @@ local function coinsToCounter(fromScreen: Vector2, count: number)
 				local p = a:Lerp(b, e)
 				c.Position = UDim2.fromOffset(p.X, p.Y)
 				c.Rotation = u * 360
+				c.Size = UDim2.fromOffset(22 - 12 * e, 22 - 12 * e) -- chega miúda, dentro do ícone
 				if u >= 1 then
 					conn:Disconnect()
 					c:Destroy()
@@ -837,7 +838,7 @@ local function onCoins(d: { [string]: any })
 		floatNumber(world + Vector3.new(0, 2, 0), "+" .. Formula.short(amount), C.Gold, 1.2, 5)
 		local sp = screenPoint(world)
 		if sp then
-			coinsToCounter(sp, math.clamp(math.floor(math.log10(amount + 1) * 4), 3, 14))
+			coinsToCounter(sp, math.clamp(math.floor(math.log10(amount + 1)) + 1, 2, 5))
 		end
 	end
 end

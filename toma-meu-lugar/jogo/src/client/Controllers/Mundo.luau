@@ -296,21 +296,9 @@ local function refreshNear(eye: Vector3)
 			table.insert(nearPend, p)
 		end
 	end
-	local camera = Workspace.CurrentCamera
-	local eyeCam = if camera then camera.CFrame.Position else eye
 	for _, b in bobs do
 		if (b.base.Position - eye).Magnitude < 210 then
 			table.insert(nearBobs, b)
-			-- câmera dentro da copa: a folhagem abre para não tampar a pessoa
-			if b.kind == "copa" or b.gain < 1 and b.part.Size.Y > 16 then
-				local o = b.base:PointToObjectSpace(eyeCam)
-				local s = b.part.Size
-				local dentro = math.abs(o.X) < s.X * 0.46 and math.abs(o.Z) < s.Z * 0.46 and o.Y > -s.Y * 0.2 and o.Y < s.Y * 0.5
-				local alvo = if dentro then 0.78 else 0
-				if b.part.LocalTransparencyModifier ~= alvo then
-					b.part.LocalTransparencyModifier = alvo
-				end
-			end
 		end
 	end
 	for _, f in flags do

@@ -42,6 +42,7 @@ type Mate = {
 	side: number,
 	turn: number, -- ângulo da volta (quem voa)
 	ghost: number, -- 0 = inteiro, 1 = vulto
+	raio: number, -- meia largura do bicho
 	shown: number,
 }
 
@@ -139,10 +140,11 @@ function Companheiro.make(id: string, at: Vector3, player: Player?): Mate?
 		st.height = 0.6
 		b.style = st
 	end
+	local tam = m:GetExtentsSize()
 	return {
 		player = player, id = id, being = b, pos = at, vel = Vector3.zero, yaw = 0, air = air, floor = at.Y, floorAt = 0, water = false,
 		hop = 0, up = 0, wasAir = false, still = 0, spot = nil, spotAt = 0, sniffAt = os.clock() + rng:NextNumber(3, 7), egg = nil, eggUntil = 0,
-		side = if rng:NextNumber() < 0.5 then -1 else 1, turn = rng:NextNumber(0, 6.28), ghost = 0, shown = 0,
+		side = if rng:NextNumber() < 0.5 then -1 else 1, turn = rng:NextNumber(0, 6.28), ghost = 0, shown = 0, raio = math.clamp(math.max(tam.X, tam.Z) / 2, 0.8, 4),
 	}
 end
 
@@ -383,8 +385,10 @@ local function fade(m: Mate, eye: Vector3, me: Vector3)
 	local c = m.pos + Vector3.new(0, 1.3, 0)
 	local along = math.clamp((c - eye):Dot(to) / math.max(1, len * len), 0, 1)
 	local off = (eye + to * along - c).Magnitude
-	local want = if along < 0.92 and (off < 1.9 or (c - eye).Magnitude < 5) then 0.78 else 0
-	m.ghost += (want - m.ghost) * 0.2
+	-- bicho grande tampa mais: o raio dele entra na conta
+	local perto = (c - eye).Magnitude - m.raio
+	local want = if perto < 3 then 0.94 elseif along < 0.95 and (off < m.raio + 1 or perto < 5) then 0.78 else 0
+	m.ghost += (want - m.ghost) * 0.3
 	if m.ghost < 0.01 then
 		m.ghost = 0
 	end

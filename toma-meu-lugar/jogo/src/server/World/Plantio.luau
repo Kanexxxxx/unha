@@ -758,6 +758,7 @@ local function landmarks()
 				local p = place("mata", solid("potevagalume", 0.8, { soft = true }), x, z, 2.1, rng:NextNumber(0, 6.28))
 				if p then
 					p:SetAttribute("Noite", true)
+					Peca.poste(folder("mata"), CFrame.new(x, ground(x, z).Y, z), 0.35, 8)
 				end
 				break
 			end
@@ -796,6 +797,7 @@ local function landmarks()
 	Plantio.scarecrow = e
 	if e then
 		e:SetAttribute("Espantalho", true)
+		Peca.poste(folder("milharal"), CFrame.new(e.Position.X, ground(e.Position.X, e.Position.Z).Y, e.Position.Z), 0.9, 12)
 	end
 end
 
