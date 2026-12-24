@@ -135,9 +135,9 @@
         "$className": "MaterialVariant",
         "$properties": {
           "BaseMaterial": "Ground",
-          "ColorMap": "rbxassetid://70794188689006",
-          "NormalMap": "rbxassetid://139597405311339",
-          "RoughnessMap": "rbxassetid://99176563353326",
+          "ColorMap": "rbxassetid://83343158397561",
+          "NormalMap": "rbxassetid://76065584668071",
+          "RoughnessMap": "rbxassetid://87604912424432",
           "StudsPerTile": 22,
           "MaterialPattern": "Organic"
         }
@@ -201,9 +201,9 @@
         "$className": "MaterialVariant",
         "$properties": {
           "BaseMaterial": "Glacier",
-          "ColorMap": "rbxassetid://132282221982062",
-          "NormalMap": "rbxassetid://94695870908691",
-          "RoughnessMap": "rbxassetid://101935165556943",
+          "ColorMap": "rbxassetid://80253505970988",
+          "NormalMap": "rbxassetid://115072922976234",
+          "RoughnessMap": "rbxassetid://76269331025007",
           "StudsPerTile": 22,
           "MaterialPattern": "Organic"
         }
@@ -223,9 +223,9 @@
         "$className": "MaterialVariant",
         "$properties": {
           "BaseMaterial": "Basalt",
-          "ColorMap": "rbxassetid://78883548973541",
-          "NormalMap": "rbxassetid://90683157306770",
-          "RoughnessMap": "rbxassetid://93044784657523",
+          "ColorMap": "rbxassetid://98832749931893",
+          "NormalMap": "rbxassetid://86102331490248",
+          "RoughnessMap": "rbxassetid://111639483576005",
           "StudsPerTile": 22,
           "MaterialPattern": "Organic"
         }
@@ -245,9 +245,9 @@
         "$className": "MaterialVariant",
         "$properties": {
           "BaseMaterial": "Sandstone",
-          "ColorMap": "rbxassetid://85682441201016",
-          "NormalMap": "rbxassetid://103858314358147",
-          "RoughnessMap": "rbxassetid://123859339616070",
+          "ColorMap": "rbxassetid://90342387180915",
+          "NormalMap": "rbxassetid://103195220362993",
+          "RoughnessMap": "rbxassetid://140027958209361",
           "StudsPerTile": 22,
           "MaterialPattern": "Organic"
         }
@@ -256,9 +256,9 @@
         "$className": "MaterialVariant",
         "$properties": {
           "BaseMaterial": "Salt",
-          "ColorMap": "rbxassetid://114329266999723",
-          "NormalMap": "rbxassetid://96797990535137",
-          "RoughnessMap": "rbxassetid://130068492947350",
+          "ColorMap": "rbxassetid://83821072610731",
+          "NormalMap": "rbxassetid://102908092678602",
+          "RoughnessMap": "rbxassetid://132343712034342",
           "StudsPerTile": 22,
           "MaterialPattern": "Organic"
         }

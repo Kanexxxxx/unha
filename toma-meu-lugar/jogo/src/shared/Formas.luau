@@ -23,6 +23,10 @@ local T: { [string]: string } = {
 	mordida = "rbxassetid://76237594395526", -- ferramentas-teste/fundos/mordida.py
 	-- clima (ferramentas-teste/esculpir/climaimg.py)
 	risco = "rbxassetid://126410167016918",
+	-- poça de chuva (ferramentas-teste/esculpir/pocaimg.py)
+	poca1 = "rbxassetid://97670514294557",
+	poca2 = "rbxassetid://136291981428946",
+	poca3 = "rbxassetid://139457905224574",
 	cortina = "rbxassetid://139451778833674",
 	geada1 = "rbxassetid://101717013513274",
 	geada2 = "rbxassetid://121646644654600",

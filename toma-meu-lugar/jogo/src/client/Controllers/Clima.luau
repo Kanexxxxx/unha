@@ -97,9 +97,9 @@ type Foto = { bri: number, exp: number, amb: number, tint: Color3, sat: number }
 local FOTO: { [string]: Foto } = {
 	quintal = { bri = 1, exp = 0, amb = 1, tint = rgb(255, 250, 240), sat = 0.18 },
 	freezer = { bri = 0.52, exp = -0.3, amb = 0.7, tint = rgb(232, 243, 255), sat = 0.1 },
-	panelao = { bri = 0.92, exp = 0, amb = 1, tint = rgb(255, 236, 218), sat = 0.24 },
-	sertao = { bri = 0.88, exp = -0.06, amb = 0.95, tint = rgb(255, 242, 222), sat = 0.2 },
-	mata = { bri = 0.9, exp = 0.06, amb = 1.05, tint = rgb(240, 255, 238), sat = 0.2 },
+	panelao = { bri = 0.94, exp = 0, amb = 1, tint = rgb(255, 244, 232), sat = 0.12 },
+	sertao = { bri = 0.88, exp = -0.06, amb = 0.95, tint = rgb(255, 247, 234), sat = 0.1 },
+	mata = { bri = 0.9, exp = 0.06, amb = 1.05, tint = rgb(252, 255, 246), sat = 0.12 },
 	serra = { bri = 0.95, exp = 0, amb = 1, tint = rgb(246, 242, 255), sat = 0.14 },
 }
 local foto: Foto = table.clone(FOTO.quintal)
@@ -274,7 +274,7 @@ local function splash(eye: Vector3, look: Vector3)
 end
 
 ------------------------------------------------------------------ chão que escurece quando molha
-local TERRA = { "Grass", "LeafyGrass", "Ground", "Mud", "Sand", "Sandstone", "Rock", "Slate", "Pavement", "Cobblestone", "Limestone", "Basalt" }
+local TERRA = { "Grass", "LeafyGrass", "Ground", "Mud", "Sand", "Sandstone", "Rock", "Slate", "Pavement", "Cobblestone", "Limestone", "Basalt", "Salt", "Asphalt" }
 local dry: { [Enum.Material]: Color3 } = {}
 local soak = 0
 local soakShown = 0
@@ -299,27 +299,35 @@ local function wetGround(rain: number, dt: number)
 		dry[mat] = base
 	end
 	local h, s, v = base:ToHSV()
-	Workspace.Terrain:SetMaterialColor(mat, Color3.fromHSV(h, math.min(1, s * (1 + 0.22 * want)), v * (1 - 0.34 * want)))
+	Workspace.Terrain:SetMaterialColor(mat, Color3.fromHSV(h, math.min(1, s * (1 + 0.12 * want)), v * (1 - 0.26 * want)))
 end
 Clima.wet = function(): number
 	return soak
 end
 
 ------------------------------------------------------------------ poças: nascem na chuva e secam depois
-type Poca = { part: Part, at: Vector3, size: number, wet: number }
+-- Era uma rodela lisa e escura, que parecia buraco. Agora é um desenho de beira torta com orla de terra molhada,
+-- que reflete a cor do céu daquela hora e recebe os pingos da chuva.
+type Poca = { part: Part, face: Decal, at: Vector3, size: number, wet: number }
 Clima.pocas = {} :: { Poca }
 local function buildPuddles()
 	for i = 1, 14 do
-		local p = hidden("Poca", Vector3.new(0.1, 1, 1))
-		p.Shape = Enum.PartType.Cylinder
-		p.Material = Enum.Material.Glass
-		p.Color = rgb(120, 156, 186)
-		p.Reflectance = 0.28
-		table.insert(Clima.pocas, { part = p, at = Vector3.new(0, -9999, 0), size = 0, wet = 0 })
-		local _ = i
+		local p = hidden("Poca", Vector3.new(1, 0.05, 1))
+		local d = Instance.new("Decal")
+		d.Face = Enum.NormalId.Top
+		d.Texture = Formas.get("poca" .. (i % 3 + 1))
+		d.Transparency = 1
+		d.Parent = p
+		table.insert(Clima.pocas, { part = p, face = d, at = Vector3.new(0, -9999, 0), size = 0, wet = 0 })
 	end
 end
+-- chão que segura água (neve, gelo e caldo quente não fazem poça)
+local SEM_POCA: { [Enum.Material]: boolean } = {
+	[Enum.Material.Water] = true, [Enum.Material.Snow] = true, [Enum.Material.Glacier] = true,
+	[Enum.Material.Ice] = true, [Enum.Material.CrackedLava] = true,
+}
 local pocaTurn = 0
+local pingo = 0
 local function puddles(eye: Vector3, rain: number, dt: number)
 	-- a cada passo cuida de uma poça só: se ficou longe, muda para um canto plano perto de você
 	pocaTurn = pocaTurn % #Clima.pocas + 1
@@ -329,30 +337,60 @@ local function puddles(eye: Vector3, rain: number, dt: number)
 			local a, d = rng:NextNumber(0, 6.283), rng:NextNumber(14, 82)
 			local x, z = eye.X + math.cos(a) * d, eye.Z + math.sin(a) * d
 			local hit = Workspace:Raycast(Vector3.new(x, eye.Y + 50, z), Vector3.new(0, -140, 0), under)
-			if hit and hit.Instance == Workspace.Terrain and hit.Material ~= Enum.Material.Water and hit.Normal.Y > 0.985 then
-				one.at = hit.Position
-				one.size = rng:NextNumber(4, 9)
-				one.wet = 0
-				one.part.CFrame = CFrame.lookAlong(hit.Position + hit.Normal * 0.02, hit.Normal) * CFrame.Angles(0, math.rad(90), 0)
-				break
+			if hit and hit.Instance == Workspace.Terrain and not SEM_POCA[hit.Material] and hit.Normal.Y > 0.985 then
+				local size = rng:NextNumber(5, 10)
+				-- a beirada também precisa estar no plano, senão a água fica no ar
+				local plano = true
+				for _, o in { Vector3.new(size * 0.4, 0, 0), Vector3.new(-size * 0.4, 0, 0), Vector3.new(0, 0, size * 0.4), Vector3.new(0, 0, -size * 0.4) } do
+					local h2 = Workspace:Raycast(hit.Position + o + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), under)
+					if not h2 or h2.Instance ~= Workspace.Terrain or math.abs(h2.Position.Y - hit.Position.Y) > 0.22 then
+						plano = false
+						break
+					end
+				end
+				if plano then
+					one.at = hit.Position
+					one.size = size
+					one.wet = 0
+					local g = rng:NextNumber(0, 6.283)
+					local frente = Vector3.new(math.cos(g), 0, math.sin(g))
+					one.part.CFrame = CFrame.fromMatrix(hit.Position + hit.Normal * 0.06, frente:Cross(hit.Normal).Unit, hit.Normal)
+					break
+				end
 			end
 		end
 	end
+	-- cor do céu daquela hora, um pouco mais clara: é o que faz a poça parecer água e não buraco
+	local ceu = mixed.air:Lerp(rgb(255, 255, 255), 0.35):Lerp(rgb(255, 255, 255), flash * 0.7)
 	for _, q in Clima.pocas do
 		if q.size > 0 then
 			local want = if rain > 0.2 then 1 else 0
 			local was = q.wet
 			q.wet = math.clamp(q.wet + (if want == 1 then dt / 22 else -dt / 45), 0, 1)
+			q.face.Color3 = ceu
 			if q.wet ~= was then
-				local s = q.size * (0.25 + 0.75 * math.sqrt(q.wet))
-				q.part.Size = Vector3.new(0.08, s, s)
-				q.part.Transparency = 1 - 0.62 * math.min(1, q.wet * 3)
+				local s = q.size * (0.3 + 0.7 * math.sqrt(q.wet))
+				q.part.Size = Vector3.new(s, 0.05, s)
+				q.face.Transparency = 1 - math.min(1, q.wet * 3)
 			end
 			if q.wet <= 0 and want == 0 then
 				q.size = 0
 				q.at = Vector3.new(0, -9999, 0)
-				q.part.Transparency = 1
+				q.face.Transparency = 1
 			end
+		end
+	end
+	-- pingos abrindo roda na água
+	pingo += dt * rain * 16
+	while pingo > 1 do
+		pingo -= 1
+		local q = Clima.pocas[rng:NextInteger(1, #Clima.pocas)]
+		if q.wet > 0.25 and (q.at - eye).Magnitude < 60 then
+			dropN = dropN % #drops + 1
+			local a, d = rng:NextNumber(0, 6.283), q.part.Size.X * 0.26 * math.sqrt(rng:NextNumber())
+			local s = drops[dropN]
+			s.at.WorldPosition = q.at + Vector3.new(math.cos(a) * d, 0.16, math.sin(a) * d)
+			s.ring:Emit(1)
 		end
 	end
 end

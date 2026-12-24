@@ -5,6 +5,7 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
+- PARADO: conta do Roblox moderada por engano em 24/12/2026 (P26). Não enviar, publicar nem testar lá até a pessoa avisar. Chão novo, miudezas e poças estão no código SEM teste.
 - Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 169 (falta confirmar no celular). Pendências, uma por uma: `jogo/docs/PENDENCIAS.md`. O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (controladores) e comum.
 - Mundo: continente único de 2.240 studs com 8 regiões em volta do quintal; céu com hora, chuva, temporal, raio, arco-íris
@@ -34,7 +35,6 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 `rojo build -o build/jogo.rbxlx` e POST em
 `apis.roblox.com/universes/v1/{universo}/places/{lugar}/versions?versionType=Published`.
 A chave fica no ambiente e nunca vai para arquivo nem para o chat.
-
 ## Próximo passo
 1. Caverna na serra, chefões, mais Trecos (53 de 250), rankings.
 2. Etapa 3: alguém de fora joga no celular. Só com autorização: Robux e abrir ao público.

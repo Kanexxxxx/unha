@@ -140,3 +140,6 @@ a fazer|P22|Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; fr
 a fazer|P23|Reler as mensagens antigas da pessoa e as três auditorias, item por item, antes de dizer "acabou"||
 a fazer|P24|Base das casas novas é um cilindro liso|Terreiro com pedra, terra e degrau, encaixado no chão|visto nas fotos do casario
 a fazer|P25|Luz na porta das casas novas estoura|Luz mais fraca e da cor da casa|
+meio|P26|Conta do Roblox moderada por engano (textura do montinho de neve)|Pessoa recorre no site. Nada é enviado, publicado ou testado no Roblox até ela avisar que liberou. Nunca reenviar a mesma textura nem usar outra conta para contornar.|24/12: peça tirada do código; envios travados
+a fazer|P27|Conferir a olho toda textura aberta antes de enviar|Nada redondo e claro com ponto escuro no meio, nem cor de pele com forma ambígua. Rever também as que já estão na conta.|criado depois da P26. Suspeitas desta leva: caramujo e cogumelos (cor de pele com forma redonda); repintar antes de usar
+a fazer|P28|Miudeza de chão e poças novas sem teste nem foto no mapa|Rodar miudeza.luau e todas as provas quando a conta voltar|código pronto, só os tipos foram conferidos

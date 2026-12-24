@@ -18,19 +18,30 @@ local noise, abs, max, min, floor, sqrt, clamp = math.noise, math.abs, math.max,
 local Terreno = {}
 Terreno.INNER = 168 -- daqui para dentro quem faz o chão é o quintal
 
+-- TINTA DO CHÃO. Cada textura nossa já vem na cor certa, e o Roblox MULTIPLICA a textura por esta tinta.
+-- Pintar de novo com a mesma cor dobrava tudo: barro virava sangue, gelo virava mancha azul, pedra virava preto
+-- (era o "sertão vermelho" e as "manchas" dos vídeos). Por isso aqui é quase tudo branco: só um acerto leve.
+-- A grama em pé (Grass) não tem textura nossa: essa sim leva a cor cheia.
+local WHITE = Color3.new(1, 1, 1)
 local COLORS: { [Enum.Material]: Color3 } = {
-	[M.Cobblestone] = Color3.fromRGB(168, 146, 122),
-	[M.Pavement] = Color3.fromRGB(186, 142, 100),
-	[M.Limestone] = Color3.fromRGB(206, 178, 116),
-	[M.Snow] = Color3.fromRGB(240, 248, 255),
-	[M.Ice] = Color3.fromRGB(140, 205, 240),
-	[M.Glacier] = Color3.fromRGB(110, 178, 224),
-	[M.Sandstone] = Color3.fromRGB(196, 84, 44),
-	[M.Salt] = Color3.fromRGB(240, 220, 178),
-	[M.Basalt] = Color3.fromRGB(124, 80, 70),
-	[M.CrackedLava] = Color3.fromRGB(226, 84, 30),
-	[M.Asphalt] = Color3.fromRGB(128, 92, 60),
-	[M.Slate] = Color3.fromRGB(116, 110, 124),
+	[M.Grass] = Color3.fromRGB(104, 138, 62),
+	[M.LeafyGrass] = WHITE,
+	[M.Ground] = Color3.fromRGB(228, 230, 255),
+	[M.Mud] = WHITE,
+	[M.Rock] = WHITE,
+	[M.Sand] = Color3.fromRGB(250, 246, 240),
+	[M.Cobblestone] = WHITE,
+	[M.Pavement] = Color3.fromRGB(248, 248, 250),
+	[M.Limestone] = WHITE,
+	[M.Snow] = WHITE,
+	[M.Ice] = WHITE,
+	[M.Glacier] = WHITE,
+	[M.Sandstone] = WHITE,
+	[M.Salt] = WHITE,
+	[M.Basalt] = WHITE,
+	[M.CrackedLava] = WHITE,
+	[M.Asphalt] = Color3.fromRGB(255, 250, 240),
+	[M.Slate] = WHITE,
 }
 
 type Heart = { id: string, x: number, z: number, R: number, ca: number, sa: number }
@@ -41,30 +52,39 @@ for _, i in Ilhas.List do
 	table.insert(hearts, { id = i.id, x = c.X, z = c.Z, R = i.radius, ca = math.cos(a), sa = math.sin(a) })
 end
 
--- o chão que se pisa
-local function skin(id: string, x: number, z: number, h: number, s: number, rd: number): Enum.Material
+-- mancha larga (uns 40 studs) com beirada quebrada. Mancha menor que duas células vira triângulo solto no celular.
+local function mancha(x: number, z: number): number
+	return noise(x / 44, z / 44, 7.5) + 0.32 * noise(x / 17, z / 17, 5.5)
+end
+
+-- o chão que se pisa. Entre dois chãos diferentes entra sempre um do meio, para a troca não saltar
+local function skin(id: string, x: number, z: number, h: number, s: number, rd: number, w: number): Enum.Material
 	local n = noise(x / 13, z / 13, 5.5)
-	local w = noise(x / 46, z / 46, 7.5)
-	if rd < 6.5 + n * 2.4 then
-		return if id == "feira" then M.Cobblestone else M.Pavement
+	if rd < 6.5 + n * 2 then
+		return if id == "feira" then M.Cobblestone elseif id == "freezer" then M.Slate else M.Pavement
 	end
 	if id == "feira" then
-		return if s > 1 then M.Rock elseif w > 0.12 then M.Grass elseif n > 0.3 then M.LeafyGrass else M.Limestone
+		return if s > 1 then M.Rock elseif w > 0.2 then M.Grass elseif w > 0.1 then M.LeafyGrass else M.Limestone
 	elseif id == "mata" then
-		return if s > 1.2 then M.Rock elseif w > 0.3 then M.Grass elseif n > 0.28 then M.LeafyGrass else M.Ground
+		return if s > 1.2 then M.Rock elseif w > 0.27 then M.Grass elseif w > 0.13 then M.LeafyGrass else M.Ground
 	elseif id == "igarape" then
 		if h < -0.2 then
 			return M.Mud
 		elseif h < 2.2 + n * 2 then
 			return M.Sand
 		end
-		return if s > 1.1 then M.Rock elseif n > -0.18 then M.Grass else M.LeafyGrass
+		return if s > 1.1 then M.Rock elseif h < 4 + n * 2 or w < -0.22 then M.LeafyGrass else M.Grass
 	elseif id == "serra" then
-		return if s > 0.85 then M.Slate elseif h > 118 + w * 30 then M.Salt elseif n > 0.22 then M.Rock else M.Grass
+		if s > 0.85 then
+			return M.Slate
+		elseif h > 118 + w * 30 then
+			return M.Salt
+		end
+		return if w > 0.22 then M.Rock elseif w > 0.12 then M.LeafyGrass else M.Grass
 	elseif id == "freezer" then
-		return if s > 0.95 then M.Glacier elseif n > 0.42 then M.Glacier else M.Snow
+		return if s > 0.95 or w > 0.36 then M.Glacier else M.Snow
 	elseif id == "panelao" then
-		if s < 0.8 and abs(noise(x / 34, z / 34, 17.7)) < 0.03 then
+		if s < 0.8 and abs(noise(x / 34, z / 34, 17.7)) < 0.042 then
 			return M.CrackedLava -- veia de caldo aparecendo na pedra
 		end
 		return M.Basalt
@@ -72,10 +92,41 @@ local function skin(id: string, x: number, z: number, h: number, s: number, rd: 
 		if s > 0.7 then
 			return if floor((h + n * 2) / 5) % 2 == 0 then M.Sandstone else M.Salt
 		end
-		return if n > 0.34 then M.Salt else M.Sandstone
+		return if w > 0.17 then M.Salt else M.Sandstone
 	end
 	-- milharal: terra arada, com faixas de capim entre as roças
-	return if s > 1 then M.Rock elseif w > 0.2 then M.Grass elseif n > 0.36 then M.LeafyGrass else M.Asphalt
+	return if s > 1 then M.Rock elseif w > 0.24 then M.Grass elseif w > 0.14 then M.LeafyGrass else M.Asphalt
+end
+
+-- FRONTEIRA. Os dois chãos se entrelaçam numa faixa de uns 60 studs, e os que brigam (neve com grama, neve com
+-- barro) ganham um chão do meio. T vai de 0 (miolo de a) a 1 (miolo de b) e é o mesmo dos dois lados da linha:
+-- antes cada lado fazia a sua conta e a emenda saía reta.
+local MEIO: { [string]: { m: Enum.Material, r: number } } = {
+	["feira|mata"] = { m = M.LeafyGrass, r = 0.03 },
+	["serra|freezer"] = { m = M.Rock, r = 0.05 },
+	["freezer|panelao"] = { m = M.Slate, r = 0.05 },
+	["milharal|feira"] = { m = M.LeafyGrass, r = 0.03 },
+	["sertao|milharal"] = { m = M.Ground, r = 0.025 },
+}
+local function fronteira(x: number, z: number, w: number): (string, Enum.Material?)
+	local i, j, t = Continente.sector(x, z)
+	local L = Continente.List
+	local a, b = i, j
+	if j ~= i % 8 + 1 then
+		a, b, t = j, i, 1 - t
+	end
+	local q = t + w * 0.19 - 0.5
+	local seam = MEIO[L[a].id .. "|" .. L[b].id]
+	local id = L[if q > 0 then b else a].id
+	if seam then
+		local e = abs(q) + noise(x / 9, z / 9, 31) * 0.02
+		if e < seam.r then
+			return id, seam.m
+		elseif e < seam.r + 0.05 and id == "serra" and L[b].id == "freezer" then
+			return id, M.LeafyGrass -- capim alto não nasce encostado na neve
+		end
+	end
+	return id, nil
 end
 
 -- o que aparece no corte do barranco
@@ -172,19 +223,23 @@ local function chunk(terrain: Terrain, x0: number, z0: number)
 				end
 			end
 			local s = steep / CELL
-			local i, j, w = Continente.sector(x, z)
 			local n = noise(x / 11, z / 11, 2.2)
-			-- fronteira esfarelada: os dois chãos se misturam por uns 20 studs
-			local id = Continente.List[if w > 0.44 + n * 0.09 then j else i].id
+			local w = mancha(x, z)
+			local id, seam = fronteira(x, z, w)
 			local heart: Heart? = nil
 			for _, k in hearts do
 				if (x - k.x) ^ 2 + (z - k.z) ^ 2 < (k.R + 6 + n * 8) ^ 2 then
 					heart = k
 					id = k.id
+					seam = nil
 					break
 				end
 			end
-			local top = skin(id, x, z, h, s, Continente.road(x, z))
+			local rd = Continente.road(x, z)
+			local top = skin(id, x, z, h, s, rd, w)
+			if seam and rd > 7.5 and s < 0.85 and (id ~= "igarape" or h > 2) then
+				top = seam
+			end
 			if heart then
 				top = heartSkin(heart, x, z, h, top)
 			end
@@ -194,8 +249,16 @@ local function chunk(terrain: Terrain, x0: number, z0: number)
 			if r > edge - 70 then
 				bottom = min(bottom, h - 20 - 40 * clamp((edge - r) / 50, 0, 1) - (n + 0.5) * 14)
 			end
-			if r < 196 then
+			-- saída do quintal: a grama vai rareando, e quem mora no frio ou no seco começa por pedra ou terra
+			local rr = r + w * 34 + n * 5
+			if r < 192 or (rr < 206 and rd > 7.5) then
 				top = M.Grass
+			elseif rr < 232 and rd > 7.5 and s < 0.85 then
+				if id == "freezer" then
+					top = if rr < 218 then M.LeafyGrass else M.Rock
+				elseif id == "sertao" or id == "panelao" then
+					top = if rr < 218 then M.LeafyGrass else M.Ground
+				end
 			end
 			local lvl = Continente.water(x, z, h)
 			local b0 = max(1, floor((bottom - y0) / CELL) + 1)

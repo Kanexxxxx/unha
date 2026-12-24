@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 66 · 🟨 meio: 19 · 🟦 falta conferir: 47 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 68 · 🟨 meio: 20 · 🟦 falta conferir: 47 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -155,3 +155,6 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **P23** Reler as mensagens antigas da pessoa e as três auditorias, item por item, antes de dizer "acabou"
 - ⬜ **P24** Base das casas novas é um cilindro liso. Deve ficar: Terreiro com pedra, terra e degrau, encaixado no chão _visto nas fotos do casario_
 - ⬜ **P25** Luz na porta das casas novas estoura. Deve ficar: Luz mais fraca e da cor da casa
+- 🟨 **P26** Conta do Roblox moderada por engano (textura do montinho de neve). Deve ficar: Pessoa recorre no site. Nada é enviado, publicado ou testado no Roblox até ela avisar que liberou. Nunca reenviar a mesma textura nem usar outra conta para contornar. _24/12: peça tirada do código; envios travados_
+- ⬜ **P27** Conferir a olho toda textura aberta antes de enviar. Deve ficar: Nada redondo e claro com ponto escuro no meio, nem cor de pele com forma ambígua. Rever também as que já estão na conta. _criado depois da P26. Suspeitas desta leva: caramujo e cogumelos (cor de pele com forma redonda); repintar antes de usar_
+- ⬜ **P28** Miudeza de chão e poças novas sem teste nem foto no mapa. Deve ficar: Rodar miudeza.luau e todas as provas quando a conta voltar _código pronto, só os tipos foram conferidos_

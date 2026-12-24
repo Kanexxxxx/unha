@@ -53,12 +53,7 @@ local function island(parent: Instance)
 	-- um laguinho), não um disco de peça lisa. O chão onde se joga continua plano em Y = 0.
 	local f = Kit.model(parent, "Ilha")
 	local terrain = Workspace.Terrain
-	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(104, 138, 62))
-	terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(86, 122, 52))
-	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(118, 90, 64))
-	terrain:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(96, 74, 54))
-	terrain:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(122, 116, 108))
-	terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(196, 176, 132))
+	-- as cores do chão ficam todas em World/Terreno (COLORS)
 	terrain.WaterColor = Color3.fromRGB(58, 104, 96)
 	terrain.WaterTransparency = 0.55
 	terrain.WaterWaveSize = 0.06
@@ -120,7 +115,15 @@ local function island(parent: Instance)
 		local r = rng:NextNumber(Yard.PatioRadius + 8, R - 14)
 		local pos = Vector3.new(math.cos(a) * r, -2, math.sin(a) * r)
 		local sz = rng:NextNumber(10, 22)
-		terrain:FillBlock(CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), Vector3.new(sz, 4, sz * rng:NextNumber(0.5, 1)), if i % 4 == 0 then Enum.Material.Ground else Enum.Material.LeafyGrass)
+		-- três rodelas encostadas: canteiro de borda torta, nunca um retângulo. Terra batida sempre com orla de grama baixa
+		local side = Vector3.new(-math.sin(a), 0, math.cos(a))
+		for e = -1, 1 do
+			local q = pos + side * e * sz * 0.42 + pos.Unit * rng:NextNumber(-3, 3)
+			terrain:FillCylinder(CFrame.new(q), 4, sz * (0.5 - math.abs(e) * 0.12), Enum.Material.LeafyGrass)
+		end
+		if i % 5 == 0 then
+			terrain:FillCylinder(CFrame.new(pos), 4, math.max(4.5, sz * 0.26), Enum.Material.Ground)
+		end
 	end
 
 	-- capim alto é bonito, mas não em cima de ninho, caminho e luva: ali a grama é aparada
