@@ -86,4 +86,32 @@ function Formas.icon(id: string): string
 	return P[id] or P.sol
 end
 Formas.icons = P
+-- gravuras do filminho de abertura (ferramentas-teste/esculpir/filme.py)
+Formas.filme = {
+	geladeira = "rbxassetid://132709086567744",
+	porta = "rbxassetid://139927776299770",
+	cara1 = "rbxassetid://113637910206292",
+	cara2 = "rbxassetid://76097694730440",
+	quintal = "rbxassetid://85021665885798",
+	ovo = "rbxassetid://129956418576626",
+	casca1 = "rbxassetid://119554311787736",
+	casca2 = "rbxassetid://139700973887320",
+	bicho1 = "rbxassetid://84985904756490",
+	bicho2 = "rbxassetid://139415356449189",
+	bicho3 = "rbxassetid://82816620666345",
+	bicho4 = "rbxassetid://111561266329578",
+	bicho5 = "rbxassetid://136094638741417",
+	corre1 = "rbxassetid://102849537590596",
+	corre2 = "rbxassetid://107424877075706",
+	gamba1 = "rbxassetid://139339482935044",
+	gamba2 = "rbxassetid://108468932829766",
+	gamba3 = "rbxassetid://123720359993197",
+	luva = "rbxassetid://122919170365369",
+	pof = "rbxassetid://100901582880192",
+	mundo = "rbxassetid://91617643329468",
+	ninho = "rbxassetid://124080513122222",
+	cauda = "rbxassetid://73172385348850",
+	estrela = "rbxassetid://87890424535479",
+	titulo = "rbxassetid://107997709811640",
+}
 return Formas

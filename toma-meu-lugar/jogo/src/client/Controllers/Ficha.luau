@@ -8,10 +8,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
-local Formas = require(ReplicatedStorage.Shared.Formas)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
+local Pintura = require(script.Parent.Parent.Lib.Pintura)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Hud = require(script.Parent.Hud)
 local State = require(script.Parent.State)
@@ -41,7 +42,8 @@ local last: "acess" | "aura" = "acess"
 type Chip = { root: Frame, plate: Frame, price: TextLabel, item: string }
 local acessChips: { Chip } = {}
 local auraChips: { Chip } = {}
-local sparks: { ImageLabel } = {}
+local pintura: { ImageLabel } = {}
+local pintada = ""
 
 local function petNow(): (string, string, string)
 	local v = State.profile
@@ -99,14 +101,17 @@ end
 
 local function paintAura()
 	local a = Enfeites.aura(tryAura)
-	for i, s in sparks do
-		s.Visible = a ~= nil
-		if a then
-			s.Image = Formas.get(a.forma)
-			s.ImageColor3 = if i % 2 == 0 then a.cor2 else a.cor
-		end
-	end
 	local def = Trecos.get(id)
+	-- sem aura comprada, mostra a que o bicho já tem de nascença
+	local own = Poderes.get(id)
+	local qual = if a then a.aura elseif own then own.aura else ""
+	if qual ~= pintada then
+		pintada = qual
+		for _, img in pintura do
+			img:Destroy()
+		end
+		pintura = Pintura.vestir(stage, qual, UDim2.fromScale(0.5, 0.46), UDim2.fromScale(1.12, 1.12), 8, 10)
+	end
 	local base = if def then (Config.RarityColor :: any)[def.rarity] :: Color3 else C.Sky
 	stage.BackgroundColor3 = if a then a.cor:Lerp(C.Ink, 0.62) else base:Lerp(C.White, 0.62)
 end
@@ -227,9 +232,7 @@ local function chip(grid: Frame, kind: "acess" | "aura", item: string, order: nu
 		local a = Enfeites.aura(item) :: Enfeites.Aura
 		local dark: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -8, 1, -8), BackgroundColor3 = a.cor:Lerp(C.Ink, 0.7), ZIndex = 9, Parent = plate })
 		Ui.corner(dark, 7)
-		for i, s in { { 0.3, 0.34, 0.5 }, { 0.68, 0.58, 0.62 }, { 0.7, 0.2, 0.3 } } do
-			Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(s[1], s[2]), Size = UDim2.fromScale(s[3], s[3]), BackgroundTransparency = 1, Image = Formas.get(a.forma), ImageColor3 = if i == 2 then a.cor2 else a.cor, ZIndex = 10, Parent = dark })
-		end
+		Pintura.vestir(dark, a.aura, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 1), 10, 11)
 	end
 	local tag = Ui.label(plate, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.new(1, -4, 0, 14), Text = "$" .. Formula.short(price), Font = Ui.Display, TextSize = 12, TextColor3 = C.Egg, Visible = false, ZIndex = 12 })
 	Ui.textStroke(tag, C.Ink, 2)
@@ -300,9 +303,6 @@ function Ficha.init()
 	-- chão da vitrine: tablado de madeira
 	local floor: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.9), Size = UDim2.fromScale(1.3, 0.34), BackgroundColor3 = Color3.fromRGB(168, 112, 66), ZIndex = 8, Parent = stage })
 	Ui.round(floor)
-	for i = 1, 10 do
-		sparks[i] = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Size = UDim2.fromOffset(26, 26), Visible = false, ZIndex = if i % 2 == 0 then 10 else 8, Parent = stage })
-	end
 	info = Ui.label(b, { Position = UDim2.fromOffset(-4, 202), Size = UDim2.fromOffset(212, 18), Text = "", Font = Ui.BodyBold, TextSize = 12, TextColor3 = C.InkSoft, ZIndex = 8 })
 	Ui.fit(info, 12, 8)
 	nameRow = Ui.new("Frame", { Name = "Nome", Position = UDim2.fromOffset(-4, 224), Size = UDim2.fromOffset(212, 34), BackgroundColor3 = C.White, ZIndex = 8, Parent = b })
@@ -327,20 +327,6 @@ function Ficha.init()
 	State.ProfileChanged:connect(function()
 		if Ui.isOpen(panel) then
 			paint()
-		end
-	end)
-	-- a aura gira na vitrine só enquanto a ficha está aberta
-	Ui.renderStep():Connect(function()
-		if not Ui.isOpen(panel) or tryAura == "" then
-			return
-		end
-		local t = os.clock()
-		for i, s in sparks do
-			local a = t * 1.5 + i / #sparks * math.pi * 2
-			local up = (t * 0.28 + i * 0.37) % 1
-			s.Position = UDim2.fromScale(0.5 + math.cos(a) * (0.42 - up * 0.12), 0.86 - up * 0.8)
-			s.ImageTransparency = 1 - math.sin(up * math.pi) * 0.95
-			s.Rotation = math.deg(a) * 0.4
 		end
 	end)
 end

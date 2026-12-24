@@ -1,9 +1,9 @@
 --!strict
 -- O que a raridade faz aparecer em volta de cada Treco (a lista está em shared/Poderes):
 --   raro      rastro ao andar
---   épico     rastro + aura
---   lendário  aura forte, luz própria e duas formas girando em volta
---   mítico    tudo isso + desenho aceso girando no chão
+--   épico     rastro + aura pintada quadro a quadro, que passa atrás e na frente do bicho
+--   lendário  a mesma aura, maior, com luz própria e faíscas
+--   mítico    tudo isso + a toalhinha de crochê acesa girando no chão
 --   da loja   a aura comprada vale como a de um mítico, no bicho ou na pessoa
 -- As formas (coração, nota, pena, floco…) são desenhos nossos, um por personagem.
 
@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Auras = require(ReplicatedStorage.Shared.Auras)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Formas = require(ReplicatedStorage.Shared.Formas)
@@ -20,13 +21,15 @@ local Vida = require(script.Parent.Vida)
 
 local Aura = {}
 
-type Look = { tex: string, cor: Color3, cor2: Color3, rank: number, k: number }
+type Look = { aura: string, tex: string, cor: Color3, cor2: Color3, rank: number, k: number }
 type Set = {
 	host: Part,
 	trail: ParticleEmitter,
 	aura: ParticleEmitter?,
-	orbit: { BillboardGui },
-	fitas: { Part }, -- fitas de luz que correm em volta (lendário, mítico e aura da loja)
+	folhas: { { gui: BillboardGui, img: ImageLabel } }, -- a pintura: [1] atrás, [2] na frente
+	def: Auras.Folhas?,
+	phase: number,
+	perto: boolean, -- só os mais próximos da câmera mostram a pintura
 	disc: Part?,
 	rank: number,
 	k: number, -- tamanho de quem veste
@@ -58,14 +61,14 @@ local function lookOf(b: Vida.Being): (Look?, string)
 	local k = b.model:GetScale()
 	local e = Enfeites.aura(extra)
 	if e then
-		return { tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 5, k = k }, extra
+		return { aura = e.aura, tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 5, k = k }, extra
 	end
 	local traje = Poderes.get(b.id)
 	local rank = Config.RarityOrder[tostring(b.model:GetAttribute("Rarity") or "comum")] or 1
 	if not traje or rank < 2 then
 		return nil, extra
 	end
-	return { tex = Formas.get(traje.forma), cor = traje.cor, cor2 = traje.cor2, rank = rank, k = k }, extra
+	return { aura = traje.aura, tex = Formas.get(traje.forma), cor = traje.cor, cor2 = traje.cor2, rank = rank, k = k }, extra
 end
 
 local function build(traje: Look, key: string): Set
@@ -87,13 +90,13 @@ local function build(traje: Look, key: string): Set
 	trail.SpreadAngle = Vector2.new(40, 40)
 	trail.Rate = 5 + rank * 2
 
-	local set: Set = { host = host, trail = trail, aura = nil, orbit = {}, fitas = {}, disc = nil, rank = rank, k = k, key = key, seen = 0 }
+	local set: Set = { host = host, trail = trail, aura = nil, folhas = {}, def = Auras.get(traje.aura), phase = math.random() * 4, perto = true, disc = nil, rank = rank, k = k, key = key, seen = 0 }
 	if rank >= 3 then
 		local a = emitter(host, tex, traje.cor, traje.cor2, (0.55 + rank * 0.1) * (0.4 + k * 0.7))
 		a.Lifetime = NumberRange.new(1.4, 2.4)
 		a.Speed = NumberRange.new(1.4, 2.6)
 		a.SpreadAngle = Vector2.new(14, 14)
-		a.Rate = if rank >= 5 then 9 elseif rank == 4 then 6 else 3
+		a.Rate = if rank >= 5 then 4 elseif rank == 4 then 2.5 else 1.2
 		a.Shape = Enum.ParticleEmitterShape.Cylinder
 		a.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
 		set.aura = a
@@ -105,50 +108,29 @@ local function build(traje: Look, key: string): Set
 		l.Brightness = 1.1
 		l.Shadows = false
 		l.Parent = host
-		-- fitas de luz: sobem em espiral e deixam rastro, uma de cada cor
-		for i = 1, if rank >= 5 then 3 else 2 do
-			local f = Instance.new("Part")
-			f.Name = "Fita"
-			f.Anchored = true
-			f.CanCollide = false
-			f.CanQuery = false
-			f.CanTouch = false
-			f.Transparency = 1
-			f.Size = Vector3.one * 0.1
-			local a0 = Instance.new("Attachment")
-			a0.Position = Vector3.new(0, 0.2 * k, 0)
-			a0.Parent = f
-			local a1 = Instance.new("Attachment")
-			a1.Position = Vector3.new(0, -0.2 * k, 0)
-			a1.Parent = f
-			local tr = Instance.new("Trail")
-			tr.Attachment0 = a0
-			tr.Attachment1 = a1
-			tr.Lifetime = 0.55
-			tr.LightEmission = 0.8
-			tr.FaceCamera = true
-			tr.MaxLength = 14
-			tr.Color = ColorSequence.new(if i % 2 == 0 then traje.cor2 else traje.cor, traje.cor)
-			tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.5, 0.5), NumberSequenceKeypoint.new(1, 1) })
-			tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
-			tr.Parent = f
-			f.Parent = folder
-			table.insert(set.fitas, f)
-		end
-		for i = 1, rank - 2 do
+	end
+	local def = set.def
+	if rank >= 3 and def then
+		local side = (6 + rank * 0.55) * k
+		for i, id in { def.t, def.f } do
 			local bb = Instance.new("BillboardGui")
-			bb.Size = UDim2.fromScale(0.95 * k, 0.95 * k)
+			bb.Name = if i == 1 then "Atras" else "Frente"
+			bb.Size = UDim2.fromScale(side, side)
 			bb.Adornee = host
-			bb.LightInfluence = 0
-			bb.MaxDistance = 90
+			bb.LightInfluence = 0.15
+			bb.MaxDistance = 130
+			bb.ClipsDescendants = false
+			-- a roda do chão fica nos pés; uma folha recua e a outra avança, e o corpo fica no meio
+			bb.StudsOffsetWorldSpace = Vector3.new(0, side * 0.41, 0)
+			bb.StudsOffset = Vector3.new(0, 0, if i == 1 then -1.5 * k else 1.7 * k)
 			local img = Instance.new("ImageLabel")
 			img.BackgroundTransparency = 1
 			img.Size = UDim2.fromScale(1, 1)
-			img.Image = tex
-			img.ImageColor3 = if i % 2 == 0 then traje.cor2 else traje.cor
+			img.Image = id
+			img.ImageRectSize = Vector2.new(Auras.LADO, Auras.LADO)
 			img.Parent = bb
 			bb.Parent = host
-			table.insert(set.orbit, bb)
+			set.folhas[i] = { gui = bb, img = img }
 		end
 	end
 	if rank >= 5 then
@@ -168,32 +150,18 @@ local function build(traje: Look, key: string): Set
 		sg.LightInfluence = 0
 		sg.Brightness = 1.6
 		sg.Parent = d
-		for i = 0, 7 do
-			local a = i / 8 * math.pi * 2
+		-- duas toalhinhas: a grande na cor do bicho e a pequena na outra cor, girando ao contrário
+		for i, r in { 1, 0.52 } do
 			local img = Instance.new("ImageLabel")
+			img.Name = if i == 1 then "Renda" else "Miolo"
 			img.BackgroundTransparency = 1
 			img.AnchorPoint = Vector2.new(0.5, 0.5)
-			img.Position = UDim2.fromScale(0.5 + math.cos(a) * 0.4, 0.5 + math.sin(a) * 0.4)
-			img.Size = UDim2.fromScale(0.16, 0.16)
-			img.Rotation = math.deg(a) + 90
-			img.Image = tex
-			img.ImageColor3 = if i % 2 == 0 then traje.cor else traje.cor2
+			img.Position = UDim2.fromScale(0.5, 0.5)
+			img.Size = UDim2.fromScale(r, r)
+			img.Image = Auras.RENDA
+			img.ImageColor3 = if i == 1 then traje.cor else traje.cor2
+			img.ZIndex = i
 			img.Parent = sg
-		end
-		for _, r in { 0.94, 0.6 } do
-			local ring = Instance.new("Frame")
-			ring.AnchorPoint = Vector2.new(0.5, 0.5)
-			ring.Position = UDim2.fromScale(0.5, 0.5)
-			ring.Size = UDim2.fromScale(r, r)
-			ring.BackgroundTransparency = 1
-			local c = Instance.new("UICorner")
-			c.CornerRadius = UDim.new(1, 0)
-			c.Parent = ring
-			local st = Instance.new("UIStroke")
-			st.Color = traje.cor
-			st.Thickness = 5
-			st.Parent = ring
-			ring.Parent = sg
 		end
 		d.Parent = folder
 		set.disc = d
@@ -203,9 +171,6 @@ end
 
 local function wipe(s: Set)
 	s.host:Destroy()
-	for _, f in s.fitas do
-		f:Destroy()
-	end
 	if s.disc then
 		s.disc:Destroy()
 	end
@@ -220,22 +185,25 @@ end
 
 -- põe tudo no lugar deste quadro. `feet` = chão embaixo de quem veste
 local function place(set: Set, feet: CFrame, moving: boolean, t: number)
-	local k = set.k
 	set.seen = t
 	set.host.CFrame = feet * CFrame.new(0, 0.3, 0)
 	set.trail.Enabled = moving
 	if set.aura then
 		set.aura.Enabled = true
 	end
-	for i, bb in set.orbit do
-		local a = t * 1.7 + i / #set.orbit * math.pi * 2
-		bb.StudsOffsetWorldSpace = Vector3.new(math.cos(a) * 2.7 * k, (2.6 + math.sin(t * 2 + i) * 0.7) * k, math.sin(a) * 2.7 * k)
-	end
-	for i, f in set.fitas do
-		local a = t * (4.2 + i * 0.35) + i / #set.fitas * math.pi * 2
-		local up = 0.5 - 0.5 * math.cos(t * 1.3 + i * 2.1)
-		local r = (2.5 - up * 0.9) * k
-		f.CFrame = CFrame.new(feet.Position + Vector3.new(math.cos(a) * r, (0.3 + up * 4.4) * k, math.sin(a) * r))
+	local def = set.def
+	if def then
+		for _, q in set.folhas do
+			if q.gui.Enabled ~= set.perto then
+				q.gui.Enabled = set.perto
+			end
+			if set.perto then
+				local at = Auras.quadro(def, t + set.phase)
+				if q.img.ImageRectOffset ~= at then
+					q.img.ImageRectOffset = at
+				end
+			end
+		end
 	end
 	if set.disc then
 		set.disc.CFrame = CFrame.new(feet.Position + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, t * 0.6, 0)
@@ -278,7 +246,7 @@ local function dressPeople(t: number)
 		end
 		if e and root and hum and not far then
 			if not s then
-				s = build({ tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 5, k = 0.62 }, e.id)
+				s = build({ aura = e.aura, tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 5, k = 0.62 }, e.id)
 				people[p] = s
 			end
 			local v = root.AssemblyLinearVelocity
@@ -325,6 +293,30 @@ function Aura.start()
 				s.trail.Enabled = false
 				if s.aura then
 					s.aura.Enabled = false
+				end
+			end
+		end
+		-- a pintura anima só em quem está perto: no celular, dez de uma vez já enchem a tela
+		local cam = Workspace.CurrentCamera
+		if cam then
+			local eye = cam.CFrame.Position
+			local fila: { { s: Set, d: number } } = {}
+			for _, grupo in { sets :: any, people :: any } do
+				for _, s: Set in grupo do
+					if s.def and #s.folhas > 0 then
+						table.insert(fila, { s = s, d = (s.host.Position - eye).Magnitude - (if s.rank >= 5 then 25 else 0) })
+					end
+				end
+			end
+			table.sort(fila, function(a: { s: Set, d: number }, b: { s: Set, d: number })
+				return a.d < b.d
+			end)
+			for i, f in fila do
+				f.s.perto = i <= 10 and f.d < 110 and now - f.s.seen < 0.6
+				if not f.s.perto then
+					for _, q in f.s.folhas do
+						q.gui.Enabled = false
+					end
 				end
 			end
 		end

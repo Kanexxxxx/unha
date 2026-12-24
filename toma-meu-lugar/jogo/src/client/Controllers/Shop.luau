@@ -7,10 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
-local Formas = require(ReplicatedStorage.Shared.Formas)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Pintura = require(script.Parent.Parent.Lib.Pintura)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Ficha = require(script.Parent.Ficha)
 local Hud = require(script.Parent.Hud)
@@ -214,9 +214,7 @@ local function drawAuras(view: Types.ProfileView)
 	for i, a in Enfeites.Auras do
 		local picture = function(p: Frame)
 			p.BackgroundColor3 = a.cor:Lerp(C.Ink, 0.7)
-			for k, s in { { 0.3, 0.34, 0.5 }, { 0.68, 0.58, 0.62 }, { 0.72, 0.18, 0.3 }, { 0.2, 0.78, 0.28 } } do
-				Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(s[1], s[2]), Size = UDim2.fromScale(s[3], s[3]), BackgroundTransparency = 1, Image = Formas.get(a.forma), ImageColor3 = if k % 2 == 0 then a.cor2 else a.cor, ZIndex = 8, Parent = p })
-			end
+			Pintura.vestir(p, a.aura, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1.02, 1.02), 8, 9)
 		end
 		if view.owned["au_" .. a.id] then
 			offerCard({ name = a.name, blurb = a.line, color = a.cor, text = "USAR EM MIM", button = C.Turquoise, on = true, picture = picture, click = function()

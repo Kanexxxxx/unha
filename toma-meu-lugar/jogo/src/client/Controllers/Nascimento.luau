@@ -1,15 +1,16 @@
 --!strict
 -- O momento em que um Treco nasce.
 --   comum repetido   só um bilhetinho no canto, para não tampar o jogo
---   novidade ou raro o bicho aparece com a aura DELE (feita do desenho dele) e cai a certidão de
+--   novidade ou raro o bicho aparece com a aura DELE (shared/Auras, pintada quadro a quadro) e cai a certidão de
 --                    nascimento, preenchida na hora, com o carimbo da raridade
---   lendário/mítico  antes disso a tela escurece, o desenho dele é sugado para dentro da silhueta,
---                    tudo treme e estoura
+--   lendário/mítico  a noite cai no quintal (palco pintado, sem transparência), as nuvens se abrem, o
+--                    desenho dele é sugado para dentro da silhueta, tudo treme e estoura
 -- A cena inteira é uma função do tempo (Cena.draw), então dá para fotografar qualquer instante.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Auras = require(ReplicatedStorage.Shared.Auras)
 local Ceu = require(ReplicatedStorage.Shared.Ceu)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formas = require(ReplicatedStorage.Shared.Formas)
@@ -26,12 +27,10 @@ local Nascimento = {}
 
 local CARIMBO: { [string]: string } = { comum = "COMUM", raro = "RARO", epico = "ÉPICO", lendario = "LENDÁRIO", mitico = "MÍTICO" }
 local TEMPO: { [string]: string } = { limpo = "de céu limpo", vento = "no meio da ventania", chuva = "debaixo de chuva", tempestade = "no meio do temporal" }
-local VEIL = { 1, 1, 0.5, 0.3, 0.18 }
-local RISE = { 6, 10, 16, 22, 28 } -- formas que sobem em volta do corpo
-local ORBIT = { 0, 0, 8, 12, 16 }
-local FOGO = { 0, 0, 2, 4, 5 } -- labaredas atrás do corpo
+local RISE = { 6, 9, 9, 24, 30 } -- desenhos dele que sobem (ou são engolidos na carga)
 local STAY = { 3, 3.4, 4, 5.4, 6.6 }
-local CX, CY = 170, 176 -- meio do bicho, na folha de 620 × 350
+local CX, CY = 170, 184 -- meio do bicho, na folha de 620 × 350
+local CORPO = 226 -- lado da vitrine do bicho
 
 export type Cena = { draw: (t: number) -> (), burst: number, total: number, root: Frame }
 
@@ -114,12 +113,12 @@ local function certidao(parent: Instance, id: string, rarity: string, first: boo
 	field(149, 30, if traje and traje.poder then "DOM" else "OBSERVAÇÃO DA PARTEIRA", if traje and traje.poder then traje.poder.text else def.blurb, 14, Ui.Hand)
 	Ui.label(f, { Position = UDim2.fromOffset(20, 193), Size = UDim2.fromOffset(110, 11), Text = "RENDE", Font = Ui.BodyBold, TextSize = 9, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 12 })
 	table.insert(lines, Ui.label(f, { Position = UDim2.fromOffset(20, 206), Size = UDim2.fromOffset(110, 24), Text = `+{Formula.short(def.income)}/s`, Font = Ui.Display, TextSize = 23, TextColor3 = C.GrassDeep, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 12 }))
-	Ui.label(f, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 89), Size = UDim2.fromOffset(110, 11), Text = string.format("registro nº %03d", n), Font = Ui.Body, TextSize = 9, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 12 })
+	Ui.label(f, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 86), Size = UDim2.fromOffset(110, 10), Text = string.format("registro nº %03d", n), Font = Ui.Body, TextSize = 9, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 12 })
 	local rc = (Config.RarityColor :: any)[rarity] or C.Tomato
 	local s, ss = stampOf(f, CARIMBO[rarity] or rarity, Ui.darker(rc, 0.72), 122, 186, 211, -9)
 	local p: Paper = { frame = f, scale = Ui.scaleOf(f), lines = lines, stamp = s, stampScale = ss }
 	if first then
-		local e, es = stampOf(f, "PRIMEIRO DA FAMÍLIA", C.TomatoDeep, 134, 48, 250, -5)
+		local e, es = stampOf(f, "PRIMEIRO DA FAMÍLIA", C.TomatoDeep, 156, 58, 250, -5)
 		e.BackgroundColor3 = Color3.fromRGB(255, 236, 200)
 		e.BackgroundTransparency = 0
 		p.extra, p.extraScale = e, es
@@ -144,29 +143,59 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 	local burst = if rank >= 4 then 1.25 else 0.1
 
 	local root: Frame = Ui.new("Frame", { Name = "Nascimento", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = parent })
-	local veil: Frame = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1, Parent = root })
-	Ui.gradient(veil, Ui.darker(c2, 0.16), Ui.darker(c1, 0.3), 90)
+	-- palco (lendário e mítico): céu nas cores do bicho, estrelas, a Lua atrás e o quintal recortado
+	local palco: CanvasGroup? = nil
+	local stars: { ImageLabel } = {}
+	local clouds: { ImageLabel } = {}
+	local disco: Frame? = nil
+	if rank >= 4 then
+		local pg: CanvasGroup = Ui.new("CanvasGroup", { Name = "Palco", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 200, 1, 200), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, GroupTransparency = 1, ZIndex = 1, Parent = root })
+		local noite = Color3.fromRGB(14, 12, 34)
+		Ui.gradient(pg, noite, c1:Lerp(noite, 0.35), 90)
+		for i = 1, 26 do
+			local st = shape(pg, Formas.get("brilho"), if i % 3 == 0 then c2 else Color3.fromRGB(255, 244, 214), 1)
+			local z = 6 + (i * 7) % 13
+			st.Position = UDim2.fromScale((i * 0.618) % 1, 0.1 + ((i * 0.381) % 1) * 0.5)
+			st.Size = UDim2.fromOffset(z, z)
+			stars[i] = st
+		end
+		-- disco cheio atrás do bicho, com duas voltas de cor (é a Lua do quintal, no tom dele)
+		local d: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, CX - 310, 0.47, 2), Size = UDim2.fromOffset(300, 300), BackgroundColor3 = c1:Lerp(noite, 0.45), BorderSizePixel = 0, ZIndex = 2, Parent = pg })
+		Ui.round(d)
+		local d2: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.86, 0.86), BackgroundColor3 = c1:Lerp(noite, 0.2), BorderSizePixel = 0, ZIndex = 2, Parent = d })
+		Ui.round(d2)
+		disco = d
+		for i = 1, 4 do
+			clouds[i] = shape(pg, Formas.portal.nuvem, c1:Lerp(noite, if i <= 2 then 0.62 else 0.4), 3)
+			clouds[i].ImageTransparency = 0
+		end
+		local chao: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0.5, -152), BackgroundColor3 = Color3.fromRGB(29, 23, 21), BorderSizePixel = 0, ZIndex = 4, Parent = pg })
+		local mato = shape(chao, Formas.filme.quintal, Color3.new(1, 1, 1), 4)
+		mato.AnchorPoint = Vector2.new(0.5, 1)
+		mato.ImageTransparency = 0
+		mato.Position = UDim2.new(0.5, 0, 0, 40)
+		mato.Size = UDim2.new(1, 0, 0, 420)
+		mato.ScaleType = Enum.ScaleType.Stretch
+		palco = pg
+	end
 	local sheet: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.47), Size = UDim2.fromOffset(620, 350), BackgroundTransparency = 1, ZIndex = 2, Parent = root })
-	local halo = shape(sheet, Formas.get("halo"), c1, 2)
-	local halo2 = shape(sheet, Formas.get("halo"), c2, 2)
-	local rings: { ImageLabel } = {}
-	for i = 1, math.max(1, rank - 1) do
-		rings[i] = shape(sheet, Formas.get("anel"), if i % 2 == 0 then c2 else c1, 3)
-	end
-	local fire: { ImageLabel } = {}
-	for i = 1, FOGO[rank] do
-		fire[i] = shape(sheet, Formas.get("chama"), if i % 2 == 0 then c2 else c1, 3)
-	end
+	local renda: ImageLabel? = if rank >= 5 then shape(sheet, Auras.RENDA, c1, 2) else nil
 	local rise: { ImageLabel } = {}
 	for i = 1, RISE[rank] do
-		rise[i] = shape(sheet, tex, if i % 3 == 0 then c2 else c1, if i % 4 == 0 then 8 else 4)
+		rise[i] = shape(sheet, tex, if i % 3 == 0 then c2 else c1, if i % 4 == 0 then 9 else 4)
 	end
-	local orbit: { ImageLabel } = {}
-	for i = 1, ORBIT[rank] do
-		orbit[i] = shape(sheet, tex, if i % 2 == 0 then c2 else c1, 4)
+	-- a aura pintada: uma folha atrás do corpo e outra na frente
+	local folhas: { ImageLabel } = {}
+	local def2 = if traje and rank >= 2 then Auras.get(traje.aura) else nil
+	if def2 then
+		for i, img in { def2.t, def2.f } do
+			local l = shape(sheet, img, Color3.new(1, 1, 1), if i == 1 then 5 else 7)
+			l.ImageRectSize = Vector2.new(Auras.LADO, Auras.LADO)
+			folhas[i] = l
+		end
 	end
 	local molde = moldeOf(id)
-	local vp = Ui.viewport(sheet, molde, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(CX, CY), ZIndex = 6 }, true)
+	local vp = Ui.viewport(sheet, molde, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(CORPO, CORPO), Position = UDim2.fromOffset(CX, CY), ZIndex = 6 }, true)
 	local flash: Frame = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = c1:Lerp(Color3.new(1, 1, 1), 0.7), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 30, Parent = root })
 	local paper = certidao(sheet, id, rarity, first, ink)
 	local total = burst + STAY[rank]
@@ -175,75 +204,75 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		local b = t - burst
 		local out = clamp01((t - (total - 0.35)) / 0.35)
 		local live = 1 - out
-		veil.BackgroundTransparency = 1 - (1 - VEIL[rank]) * clamp01(t / 0.35) * live
-		-- mítico troca de cor sem parar; os outros respiram
-		local mixing = if rank >= 5 then 0.5 + 0.5 * math.sin(t * 2.6) else 0
-		halo.ImageColor3 = c1:Lerp(c2, mixing)
+		local pg = palco
+		if pg then
+			pg.GroupTransparency = 1 - clamp01(t / 0.3) * live
+			for i, st in stars do
+				st.ImageTransparency = 0.15 + 0.6 * math.abs(math.sin(t * (1.4 + i % 4 * 0.5) + i))
+			end
+			-- as nuvens cobrem o céu na carga e se abrem no estouro
+			local abre = clamp01((b + 0.1) / 0.6)
+			abre = abre * abre * (3 - 2 * abre)
+			for i, n in clouds do
+				local side = if i % 2 == 0 then 1 else -1
+				local w = 520 + i * 40
+				n.Size = UDim2.fromOffset(w, w * 0.56)
+				n.Position = UDim2.new(0.5, side * (150 + i * 26 + abre * 330) + math.sin(t * 0.6 + i) * 10, 0.5, -150 + i * 52)
+			end
+			if disco then
+				local w = 330 * (0.4 + 0.6 * outBack(b / 0.5))
+				disco.Visible = b > 0
+				disco.Size = UDim2.fromOffset(w, w)
+			end
+		end
 		local charge = clamp01(t / math.max(0.05, burst))
 		local up = outBack(b / 0.4)
-		local pulse = 1 + 0.05 * math.sin(t * 3.4)
 		if b < 0 then
 			-- carregando: silhueta cresce e treme, o desenho dela é engolido
 			local j = charge * charge * 7
-			put(vp, CX + math.sin(t * 71) * j, CY + math.cos(t * 83) * j, 250 * (0.35 + 0.4 * charge), 250 * (0.35 + 0.4 * charge), math.sin(t * 60) * charge * 5)
-			vp.ImageColor3 = Color3.new(0.03, 0.02, 0.05)
+			local w = CORPO * (0.45 + 0.45 * charge)
+			put(vp, CX + math.sin(t * 71) * j, CY + math.cos(t * 83) * j, w, w, math.sin(t * 60) * charge * 5)
+			vp.ImageColor3 = c1:Lerp(Color3.new(0.02, 0.01, 0.05), 0.92)
 			vp.ImageTransparency = if rank >= 4 then 0 else 1
-			put(halo, CX, CY, 420 * (1 - charge * 0.62), 420 * (1 - charge * 0.62), t * 40)
-			halo.ImageTransparency = 1 - charge * 0.9
-			halo2.ImageTransparency = 1
 			for i, l in rise do
 				local u = (t * 1.5 + i * 0.618) % 1
 				local a = i * 1.9 + u * 2.6
 				local r = (1 - u) ^ 1.4 * 330 + 14
-				local s = 16 + 26 * (1 - u)
+				local s = 18 + 30 * (1 - u)
 				put(l, CX + math.cos(a) * r, CY + math.sin(a) * r * 0.8, s, s, math.deg(a))
-				l.ImageTransparency = 1 - math.min(1, u * 4) * charge
+				l.ImageTransparency = 1 - math.min(1, u * 6) * math.min(1, charge * 3)
 			end
 		else
-			local bob = math.sin(b * 2.4) * 5
-			put(vp, CX, CY - bob - (1 - clamp01(b / 0.3)) * -30, 250 * up, 250 * up, math.sin(b * 1.7) * 2)
+			local bob = math.abs(math.sin(b * 2.6)) * 7
+			put(vp, CX, CY - bob - (1 - clamp01(b / 0.3)) * -30, CORPO * up, CORPO * up, math.sin(b * 1.7) * 2)
 			vp.ImageColor3 = Color3.new(1, 1, 1):Lerp(Color3.new(0.03, 0.02, 0.05), 1 - clamp01((b - 0.08) / 0.22))
 			vp.ImageTransparency = out
-			local big = (240 + rank * 34) * pulse * (0.3 + 0.7 * up)
-			put(halo, CX, CY, big, big, t * 12)
-			halo.ImageTransparency = 1 - (0.4 + rank * 0.11) * live
-			put(halo2, CX, CY + 10, big * 0.62, big * 0.62, -t * 20)
-			halo2.ImageTransparency = 1 - (0.12 + rank * 0.09) * live
 			for i, l in rise do
-				-- chama feita do desenho do bicho: nasce nos pés, abre na barriga e fecha em cima
-				local u = (b * (0.42 + (i % 5) * 0.05) + i * 0.618) % 1
+				-- desenhos dele que se soltam e sobem pelas beiradas
+				local u = (b * (0.34 + (i % 5) * 0.05) + i * 0.618) % 1
 				local side = if i % 2 == 0 then 1 else -1
-				local wide = (58 + (i % 3) * 26 + rank * 5) * math.sin(math.min(1, u * 1.5 + 0.25) * math.pi * 0.72)
-				local s = (22 + rank * 4 + (i % 4) * 7) * math.sin(math.pi * math.min(1, u * 1.1 + 0.08))
-				put(l, CX + side * wide + math.sin(b * 4 + i) * 6, CY + 96 - u * (190 + rank * 14), s, s, math.sin(b * 3 + i) * 24)
-				l.ImageTransparency = 1 - math.sin(math.pi * u) * live * clamp01(b * 4)
+				local wide = 96 + (i % 4) * 17 + rank * 4
+				local s = (17 + rank * 2 + (i % 4) * 5) * math.min(1, u * 6, (1 - u) * 6)
+				put(l, CX + side * wide + math.sin(b * 3 + i) * 9, CY + 104 - u * (210 + rank * 14), s, s, math.sin(b * 3 + i) * 24)
+				l.ImageTransparency = if b < 0.12 then 1 else out
 			end
 		end
-		for i, l in fire do
-			-- labareda: larga embaixo, fina em cima, cada uma no seu compasso
-			local f = t * (5 + i * 0.9) + i * 1.9
-			local grow = if b < 0 then 0 else math.min(1.12, up)
-			local w = (250 + rank * 16 - i * 22) * (1 + 0.07 * math.sin(f)) * grow
-			local h = (290 + rank * 17 - i * 26) * (1 + 0.1 * math.sin(f * 1.3 + 1)) * grow
-			put(l, CX + math.sin(f * 0.6) * 9 + (i - #fire / 2 - 0.5) * 13, CY + 112 - h / 2, w, h, math.sin(f * 0.7) * 5)
-			l.ImageTransparency = 1 - (if i % 2 == 0 then 0.62 else 0.42) * live * grow
+		if def2 then
+			local quadro = Auras.quadro(def2, t)
+			-- nasce rente ao chão e sobe; lendário e mítico são maiores
+			local g = if b < 0 then 0 else outBack((b - 0.05) / 0.45)
+			local w = CORPO * (1.36 + rank * 0.045) * g
+			for _, l in folhas do
+				l.ImageRectOffset = quadro
+				put(l, CX, CY + CORPO * 0.5 + 24 - w * 0.5, w, w)
+				l.ImageTransparency = if b < 0.05 then 1 else out
+			end
 		end
-		for i, l in rings do
-			local u = if b < 0 then 0 else (b * 0.55 + i / #rings) % 1
-			local w = (150 + rank * 26) * (0.35 + u * 1.15)
-			put(l, CX, CY + 98, w, w * 0.3)
-			l.ImageTransparency = if b < 0 then 1 else 1 - (1 - u) * 0.75 * live
-		end
-		for i, l in orbit do
-			-- roda em volta de verdade: some atrás do bicho e volta pela frente
-			local second = rank >= 5 and i > #orbit / 2
-			local a = (if second then -b * 1.9 else b * 1.5) + i / #orbit * math.pi * (if rank >= 5 then 4 else 2)
-			local depth = math.sin(a)
-			local rx = (118 + rank * 7) * clamp01(b * 2.2)
-			local s = (22 + rank * 2) * (0.72 + 0.34 * depth)
-			put(l, CX + math.cos(a) * rx, CY + 26 + depth * 34 + math.cos(a) * (if second then 34 else -22), s, s, b * 90 + i * 30)
-			l.ZIndex = if depth > 0 then 8 else 4
-			l.ImageTransparency = if b < 0 then 1 else 1 - (0.62 + 0.36 * depth) * live
+		if renda then
+			local g = outBack((b - 0.1) / 0.6)
+			put(renda, CX, CY + 106, 330 * g, 96 * g)
+			renda.ImageColor3 = c1:Lerp(c2, 0.5 + 0.5 * math.sin(t * 2.6))
+			renda.ImageTransparency = if b < 0.1 then 1 else out
 		end
 		flash.BackgroundTransparency = if b < 0 or b > 0.4 then 1 else (if rank >= 4 then 0.05 else 0.75 - rank * 0.05) + b / 0.4
 		-- a certidão cai, é preenchida e leva as carimbadas
