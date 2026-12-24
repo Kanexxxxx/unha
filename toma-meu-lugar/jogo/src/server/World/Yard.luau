@@ -127,7 +127,7 @@ local function island(parent: Instance)
 	for k = 0, n - 1 do
 		local a = k * math.pi * 2 / n
 		local d = Vector3.new(math.cos(a), 0, math.sin(a))
-		terrain:FillCylinder(CFrame.new(d * Config.Nest.Radius + Vector3.new(0, -2, 0)), 4, 29, Enum.Material.LeafyGrass)
+		terrain:FillCylinder(CFrame.new(d * Config.Nest.Radius + Vector3.new(0, -2, 0)), 4, 31, Enum.Material.LeafyGrass)
 		terrain:FillBlock(CFrame.lookAt(d * 60 + Vector3.new(0, -2, 0), Vector3.new(0, -2, 0)), Vector3.new(14, 4, 72), Enum.Material.LeafyGrass)
 	end
 	for _, i in Ilhas.List do
@@ -176,7 +176,7 @@ local function island(parent: Instance)
 		local inNest = false
 		for k = 0, n - 1 do
 			local na = k * math.pi * 2 / n
-			if (pos - Vector3.new(math.cos(na), 0, math.sin(na)) * Config.Nest.Radius).Magnitude < 25 then
+			if (pos - Vector3.new(math.cos(na), 0, math.sin(na)) * Config.Nest.Radius).Magnitude < 32 then
 				inNest = true
 				break
 			end
@@ -213,6 +213,9 @@ local function stepping(parent: Instance, from: Vector3, to: Vector3)
 		local t = i / (n + 1)
 		local side = Vector3.new(-d.Unit.Z, 0, d.Unit.X) * math.sin(i * 1.7) * 1.1
 		local pos = from + d * t + side
+		if (to - pos).Magnitude < 6 then
+			continue -- na porta fica livre: ali entra o passeio de azulejo
+		end
 		-- pegada da galinha gigante: ela sempre anda da praça para o ninho, trocando o pé
 		local yaw = math.atan2(-d.X, -d.Z) + (if i % 2 == 0 then 0.25 else -0.25)
 		Peca.poe(parent, "pegada", CFrame.new(pos + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, yaw, 0), rng:NextNumber(1.55, 1.8), "Pegada")

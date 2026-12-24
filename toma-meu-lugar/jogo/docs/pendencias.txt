@@ -21,12 +21,12 @@ falta conferir|47|Três faixas no renascimento|Só a festa do renascimento. O re
 a fazer|15|Personagem dentro do cacto e da planta|Bater e parar, ou a planta dobrar.|
 a fazer|66|O ovo some da mão logo depois de pegar|O pombo aparece, pega o ovo e sai voando, com aviso que dá pra ler.|
 a fazer|4|Efeitos repetidos|Cada efeito com desenho e movimento próprios.|
-a fazer|68|Loja com desenhos repetidos|Cada item com formato próprio.|
+falta conferir|68|Loja com desenhos repetidos|Cada item com formato próprio.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 a fazer|5|Música com fala|Só música instrumental.|
 # Dos vídeos: médios
-a fazer|67|Quatro reformas do ninho em meio segundo|Cada reforma tem confirmação ou pausa, e uma cena curta do ninho mudando.|
-a fazer|69|As luvas parecem duas bolas|Luva de boxe de verdade, com polegar, punho e cadarço.|
-a fazer|70|Boneco de braços abertos em Minha Aura|Boneco iluminado, respirando e reagindo à aura.|
+falta conferir|67|Quatro reformas do ninho em meio segundo|Cada reforma tem confirmação ou pausa, e uma cena curta do ninho mudando.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
+falta conferir|69|As luvas parecem duas bolas|Luva de boxe de verdade, com polegar, punho e cadarço.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
+falta conferir|70|Boneco de braços abertos em Minha Aura|Boneco iluminado, respirando e reagindo à aura.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 meio|72|Círculos e coluna lisos demais|Efeito com desenho e movimento, próprio de cada momento.|coluna rosa trocada pelo ovo de luar; falta varrer os outros discos lisos (Fx.ring/flash)
 a fazer|71|Poça de chuva parece buraco|Água que reflete o céu, com borda irregular e pingo.|
 a fazer|23|Chão com triângulos e borrões|Passagens suaves, com detalhe de perto.|
@@ -40,7 +40,7 @@ a fazer|51|PISE: TRANCA atrás do SOCO|A placa muda de lado.|
 a fazer|17|Álbum abre sem as folhas|O livro já abre pronto.|
 a fazer|16|Janela vaza ao girar|Tudo se move junto, preso na moldura.|
 a fazer|18|Etiqueta escondida no álbum|A etiqueta fica na frente.|
-a fazer|19|Texto cortado nas luvas|Texto mais curto ou cartão maior.|
+falta conferir|19|Texto cortado nas luvas|Texto mais curto ou cartão maior.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 falta conferir|21|Aviso repetido|Um só. Se repetir, mostra ×2.|
 a fazer|81|Dois avisos da Bacia juntos, e "0s" parado|Um aviso só, que some no zero.|
 falta conferir|22|Fala recomeça|Uma conversa de cada vez, até o fim.|
@@ -50,7 +50,7 @@ falta conferir|46|Fichas pulam|Muda uma vez só.|v162: duas rodas (Tacho da Sort
 falta conferir|53|Tacho da Sorte sem graça|A câmera vai até a roda do mundo, com clique, suspense e festa.|v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular
 falta conferir|54|Não diz pra onde foi o ovo|Um aviso, com o lugar certo.|
 a fazer|56|Carroça do Ovo confusa|"Menos de 1%", letra igual, tudo carregado junto.|
-a fazer|55|Cor do botão muda de sentido|Verde pode, cinza não pode, em todo lugar.|
+meio|55|Cor do botão muda de sentido|Verde pode, cinza não pode, em todo lugar.|v169: loja e ficha já seguem verde pode, cinza não pode; falta conferir as outras telas
 a fazer|57|Enfeite some no bicho|Aura mais baixa na prova, troca sem sumir.|
 falta conferir|59|Placa de liberar região|O botão aparece já em frente à placa, em lugar livre, e diz o que a compra dá.|
 falta conferir|60|Pombo sem ovo|Aparece só com ovo na mão.|
@@ -61,13 +61,13 @@ a fazer|28|Moldura de gelo com corte reto|Tirar da tela. O frio aparece no corpo
 a fazer|29|Bolas de vapor|Vapor fino, que sobe e se desfaz.|
 a fazer|25|Lampião estoura a tela|Luz fraca perto da câmera.|
 a fazer|49|Lago chapado|Água com fundo, borda e onda.|
-a fazer|75|Aba Robux toda cinza|Esconder a aba até existir o que vender, ou abrir em outra.|
+falta conferir|75|Aba Robux toda cinza|Esconder a aba até existir o que vender, ou abrir em outra.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 decisão da pessoa|76|Lendário comprado sem sorte|Decisão sua, antes de qualquer venda.|
 # Dos vídeos: leves
 a fazer|31|Letra pequena demais|Tamanho mínimo de letra no celular.|
 a fazer|32|Retrato demora a carregar|Mostrar tudo junto.|
 a fazer|80|Estante monta em pedaços|Abrir já montada.|
-a fazer|40|Itens Robux sem figura|Figura própria.|
+falta conferir|40|Itens Robux sem figura|Figura própria.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 falta conferir|42|Folha gigante|Menor, e some perto da câmera.|
 a fazer|41|Chuva de risco grosso|Fio fino, de tamanhos variados.|
 a fazer|61|Bandeirinha vira faixa preta|Fica transparente de perto.|
@@ -75,15 +75,15 @@ a fazer|62|Coisa gigante atrás da estante|Bicho não passa na frente da câmera
 a fazer|63|Tela lavada depois do mapa|Neblina que não apague o que está perto.|
 a fazer|77|Mata toda verde-água|Cor só na luz do lugar, sem tingir os bichos.|
 a fazer|79|Pedras pretas na neve|Pedra com textura e neve em cima.|
-a fazer|33|Pote de aura sem vidro|Pote primeiro.|
-a fazer|34|Minha Aura ignora a compra|Abrir já com ela no corpo.|
-a fazer|35|Não diz quanto falta|"Faltam 1.200 moedas."|
-a fazer|36|Pombo comprado um por um|Botão de comprar 5 ou 10.|
-a fazer|37|Aba Casa vazia|Mostrar o ninho por dentro, antes e depois.|
-a fazer|38|Frase igual nos enfeites|Frase própria para cada um.|
-a fazer|39|Marca real em enfeite|"Palha de aço".|
+falta conferir|33|Pote de aura sem vidro|Pote primeiro.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
+falta conferir|34|Minha Aura ignora a compra|Abrir já com ela no corpo.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
+falta conferir|35|Não diz quanto falta|"Faltam 1.200 moedas."|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
+falta conferir|36|Pombo comprado um por um|Botão de comprar 5 ou 10.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
+falta conferir|37|Aba Casa vazia|Mostrar o ninho por dentro, antes e depois.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
+falta conferir|38|Frase igual nos enfeites|Frase própria para cada um.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
+falta conferir|39|Marca real em enfeite|"Palha de aço".|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 a fazer|82|Lista puxa e volta sem precisar|Só rola quando tem mais coisa embaixo.|
-a fazer|83|Letra de tamanhos diferentes lado a lado|O mesmo tamanho na mesma tela.|
+falta conferir|83|Letra de tamanhos diferentes lado a lado|O mesmo tamanho na mesma tela.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 # Do pacote das 3 auditorias (X e G)
 falta conferir|X01|19/25 após caixa, cacto e bode|Testar cada alvo, 25 hits válidos completam, inválidos não contam e feedback explica|Definir alvos elegíveis; servidor emite hit válido e missão atualiza; comunicar exceções
 a fazer|X02|nenhum PvP visto em ~9 min|Alcance, cooldown, mira, hitstop e knockback legíveis; sem dano indevido|Testar loop soco/roubo com dois clientes; não inferir ausência de PvP

@@ -3,22 +3,22 @@
 -- server/World/AcessorioModels; o das auras, em client/Controllers/Aura.
 -- `moeda` = preço em moedas; `robux` só aparece na loja (id 0 = "em breve").
 
-export type Acessorio = { id: string, name: string, moeda: number }
+export type Acessorio = { id: string, name: string, moeda: number, line: string }
 export type Aura = { id: string, name: string, moeda: number, aura: string, forma: string, cor: Color3, cor2: Color3, line: string }
 
 local rgb = Color3.fromRGB
 local Enfeites = {}
 
 Enfeites.Acessorios = {
-	{ id = "palha", name = "Chapéu de palha", moeda = 1500 },
-	{ id = "laco", name = "Laço de chita", moeda = 2200 },
-	{ id = "bone", name = "Boné de aba reta", moeda = 4000 },
-	{ id = "oculos", name = "Óculos de feira", moeda = 7500 },
-	{ id = "panela", name = "Panela na cabeça", moeda = 14000 },
-	{ id = "flor", name = "Flor de ipê", moeda = 26000 },
-	{ id = "antena", name = "Antena com Bombril", moeda = 60000 },
-	{ id = "cangaceiro", name = "Chapéu de cangaceiro", moeda = 150000 },
-	{ id = "coroa", name = "Coroa de tampinha", moeda = 600000 },
+	{ id = "palha", name = "Chapéu de palha", moeda = 1500, line = "De vô. Já espantou sol, chuva e marimbondo." },
+	{ id = "laco", name = "Laço de chita", moeda = 2200, line = "Chita de florão. Bicho nenhum fica sério com ele." },
+	{ id = "bone", name = "Boné de aba reta", moeda = 4000, line = "Aba reta, adesivo na aba e zero paciência." },
+	{ id = "oculos", name = "Óculos de feira", moeda = 7500, line = "Três por dez na feira. Proteção: nenhuma. Estilo: todo." },
+	{ id = "panela", name = "Panela na cabeça", moeda = 14000, line = "Boa para granizo e para soco de vizinho." },
+	{ id = "flor", name = "Flor de ipê", moeda = 26000, line = "Caiu do ipê e resolveu ficar." },
+	{ id = "antena", name = "Antena de palha de aço", moeda = 60000, line = "Pega três canais e uma rádio de Goiás." },
+	{ id = "cangaceiro", name = "Chapéu de cangaceiro", moeda = 150000, line = "Estrela, moeda e costura. Impõe respeito até em pato." },
+	{ id = "coroa", name = "Coroa de tampinha", moeda = 600000, line = "Doze tampinhas e um reino inteiro." },
 } :: { Acessorio }
 
 Enfeites.Auras = {

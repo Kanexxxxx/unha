@@ -74,7 +74,7 @@ Config.NestNames = { "Ninho de Palha", "Ninho de Chita", "Ninho de Azulejo", "Ni
 -- Sacola: quantos ovos a mais cabem na caminhada (o primeiro vai nas mãos)
 Config.Sack = { Prices = { 1800, 14000, 90000 }, Pass = 3 }
 Config.Bag = { Size = 40, PassSize = 80 }
-Config.Courier = { Price = 600, Start = 2, Max = 99, Cooldown = 12, Flight = 2.6 }
+Config.Courier = { Price = 600, Start = 2, Max = 99, Cooldown = 12, Flight = 2.6, Lotes = { ["1"] = 1, ["5"] = 5, ["10"] = 10 } :: { [string]: number } }
 
 -- Boneco: todo avatar entra no mundo com a mesma altura, seja qual for o corpo da pessoa
 Config.Avatar = { Height = 3.8, JumpHeight = 7, TrecoScale = 0.8 }

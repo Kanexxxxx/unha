@@ -7,7 +7,7 @@ local F=require(RS.Shared.Formula)
 for n,s in {[0]="0",[7]="7",[999]="999",[1000]="1.000",[109432]="109.432",[1234567]="1.234.567"} do t("pontos "..s,F.pontos(n)==s,F.pontos(n)) end
 t("negativo",F.pontos(-1500)=="-1.500",F.pontos(-1500))
 t("placar mostra o +16",F.placar(109432)~=F.placar(109448),F.placar(109448))
-t("placar curto em milhão",F.placar(2500000)=="2.5M",F.placar(2500000))
+t("placar curto em milhão",F.placar(2500000)=="2,5M",F.placar(2500000))
 for _,name in {"PlayerData","Economy","World","Nests","Viagem","Achados"} do local m=require(Sv.Systems[name]) if m.init then local g,e=pcall(m.init) t("init "..name,g,e) end end
 local Ilhas=require(RS.Shared.Ilhas) local PD=require(Sv.Systems.PlayerData) local V=require(Sv.Systems.Viagem) local Ec=require(Sv.Systems.Economy)
 local prof={coins=34999,force=1,pique=0,rebirths=0,fichas=0,stats={},album={},islands={},missions={},nest={},bag={},pendente={}}

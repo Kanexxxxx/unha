@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Vida = require(script.Parent.Parent.Controllers.Vida)
+local Boneco = require(script.Parent.Boneco)
 local Broto = require(script.Parent.Broto)
 local Ui = require(script.Parent.Ui)
 local Veu = require(script.Parent.Veu)
@@ -29,6 +30,7 @@ export type Jogo = {
 	vp: ViewportFrame,
 	cam: Camera,
 	being: Vida.Being?,
+	gente: Boneco.Jogo?, -- quando é uma pessoa
 	broto: Broto.Jogo?,
 	veu: Veu.Jogo?,
 	chao: CFrame,
@@ -87,7 +89,7 @@ function Vitrine.nova(parent: Instance, id: string, op: Opcoes?): Jogo?
 	local caixa, tam = m:GetBoundingBox()
 	local pe = caixa.Position - Vector3.new(0, tam.Y / 2, 0)
 	local j: Jogo = {
-		vp = vp, cam = vp.CurrentCamera :: Camera, being = nil, broto = nil, veu = nil,
+		vp = vp, cam = vp.CurrentCamera :: Camera, being = nil, gente = nil, broto = nil, veu = nil,
 		chao = CFrame.new(pe), centro = caixa.Position, dist = tam.Magnitude / 2 / math.tan(math.rad(15)) * 1.05 * (o.folga or 1.3),
 		gira = o.gira or 0.55, altura = tam.Y, manias = true, antes = 0,
 	}
@@ -95,6 +97,8 @@ function Vitrine.nova(parent: Instance, id: string, op: Opcoes?): Jogo?
 	local traje = Poderes.get(id)
 	if id ~= "" then
 		j.being = Vida.vitrine(m, id)
+	else
+		j.gente = Boneco.novo(m)
 	end
 	local rank = o.rank or (if def then Config.RarityOrder[def.rarity] or 1 else 4)
 	vestir(j, id, m, o.aura or (if traje then traje.aura else ""), rank, o.cor or (if traje then traje.cor else nil))
@@ -108,6 +112,9 @@ function Vitrine.passo(j: Jogo, t: number, forca: number)
 	j.antes = t
 	if j.being then
 		Vida.posa(j.being, t, dt, j.manias)
+	end
+	if j.gente then
+		Boneco.posa(j.gente, t)
 	end
 	if j.broto then
 		Broto.mover(j.broto, t, Vector3.zero, math.min(forca, 1.25), 1)

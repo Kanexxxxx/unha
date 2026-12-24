@@ -190,6 +190,7 @@ local function buyItem(player: Player, kind: unknown, id: unknown)
 		return
 	end
 	local price: number, name: string
+	local quantos = 1
 	if kind == "glove" then
 		local g = Catalog.glove(id)
 		if not g then
@@ -220,15 +221,22 @@ local function buyItem(player: Player, kind: unknown, id: unknown)
 			return
 		end
 	elseif kind == "sacola" then
-		price, name = Formula.sackCost(p.sack), "Sacola maior"
+		price, name = Formula.sackCost(p.sack), Catalog.sacola(p.sack + 1).name
 		if price == 0 then
 			return
 		end
 	elseif kind == "pombo" then
-		if p.correio >= Config.Courier.Max then
+		-- de um em um, de cinco em cinco ou de dez em dez; nada além disso é pedido válido
+		local lote = Config.Courier.Lotes[if id == "" then "1" else id]
+		if not lote then
 			return
 		end
-		price, name = Config.Courier.Price * (1 + p.rebirths), "Pombo-correio"
+		quantos = lote
+		if p.correio + quantos > Config.Courier.Max then
+			notify(player, `O pombal só aguenta {Config.Courier.Max} pombos.`, C.Tomato)
+			return
+		end
+		price, name = Config.Courier.Price * (1 + p.rebirths) * quantos, if quantos == 1 then "Pombo-correio" else `{quantos} pombos-correio`
 	else
 		return
 	end
@@ -247,7 +255,7 @@ local function buyItem(player: Player, kind: unknown, id: unknown)
 	elseif kind == "sacola" then
 		p.sack += 1
 	elseif kind == "pombo" then
-		p.correio += 1
+		p.correio += quantos
 	else
 		p.owned[key] = true
 		if kind == "glove" then
@@ -256,7 +264,7 @@ local function buyItem(player: Player, kind: unknown, id: unknown)
 			p.shoe = id
 		end
 	end
-	fx(player, "bought", { kind = kind, id = id, name = name })
+	fx(player, "bought", { kind = kind, id = id, name = name, nivel = if kind == "ninho" then p.nestLevel else nil })
 	PlayerData.markChanged(player)
 	if kind == "ninho" then
 		Economy.NestUp:Fire(player, p.nestLevel)

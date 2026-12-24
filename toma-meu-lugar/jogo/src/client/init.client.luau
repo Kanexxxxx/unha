@@ -49,6 +49,7 @@ local ORDER = {
 	"Voo",
 	"Luva",
 	"Mundo",
+	"Reforma",
 	"Mexe",
 	"Usos",
 	"Cesta",

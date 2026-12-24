@@ -74,6 +74,7 @@ local corpo = Peca.corpo
 function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 	local m = Kit.model(parent, "Ninho" .. index)
 	m:SetAttribute("NestIndex", index)
+	m:SetAttribute("Eixo", frame) -- centro do ninho, com a frente no portão (a cena da reforma usa)
 	local color = NestModel.Colors[(index - 1) % #NestModel.Colors + 1]
 	m:SetAttribute("NestColor", color)
 	local n = (index - 1) % #TEMAS + 1
@@ -207,10 +208,11 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 end
 
 ------------------------------------------------------------------ níveis
--- Cada nível acrescenta uma camada à anterior. Quem passa na frente vê até onde a pessoa chegou:
---   2 CHITA      mastros de fita com varal de bandeirinha
---   3 AZULEJO    três bancos de azulejo pintado (o gato dorme num deles)
---   4 MADEIRA    vasos de ipê anão com cara
+-- Cada nível acrescenta uma camada à anterior, numa pasta só dela (R2, R3…): quem comprou vê a pasta nova chegar
+-- numa cena (client/Controllers/Reforma). Quem passa na frente vê até onde a pessoa chegou:
+--   2 CHITA      mastros de fita altos com varal de bandeirinha em volta de tudo
+--   3 AZULEJO    passeio de azulejo pintado em volta do ninho e três bancos (o gato dorme num deles)
+--   4 MADEIRA    vasos grandes de ipê anão com cara, dentro e na entrada
 --   5 JUNINO     cordão de luz cruzando por cima e balões de gomo
 --   6 BARROCO    colunas tortas douradas com videira e pintinho-anjo
 --   7 PALÁCIO    o ovo de ouro coroado em cima do portão
@@ -224,87 +226,113 @@ end
 local CREAM = Color3.fromRGB(243, 238, 226)
 local function bunting(m: Instance, a: Vector3, b: Vector3, sag: number, n: number, seed: number, bulbs: boolean)
 	local last = a
+	local g = (b - a).Magnitude / n -- largura de cada bandeirinha acompanha o vão
 	for k = 1, n do
 		local t = k / n
 		local p = a:Lerp(b, t) - Vector3.new(0, math.sin(t * math.pi) * sag, 0)
-		Kit.tube(m, last, p, 0.07, Color3.fromRGB(230, 222, 200), Enum.Material.Fabric, nc({ CastShadow = false }))
+		Kit.tube(m, last, p, 0.09, Color3.fromRGB(230, 222, 200), Enum.Material.Fabric, nc({ CastShadow = false }))
 		local mid = (last + p) / 2
 		local c = CHITA[(k + seed) % #CHITA + 1]
 		if bulbs then
-			Kit.ellipsoid(m, Vector3.new(0.42, 0.55, 0.42), CFrame.new(mid - Vector3.new(0, 0.35, 0)), c:Lerp(Color3.new(1, 0.95, 0.8), 0.55), Enum.Material.Neon, nc({ CastShadow = false }))
+			Kit.ellipsoid(m, Vector3.new(0.7, 0.95, 0.7), CFrame.new(mid - Vector3.new(0, 0.5, 0)), c:Lerp(Color3.new(1, 0.95, 0.8), 0.45), Enum.Material.Neon, nc({ CastShadow = false }))
 		else
 			-- bandeirinha com o corte em V de festa: duas metades
 			local face = CFrame.lookAt(mid, p)
+			local w = g * 0.41
 			for _, s in { -1, 1 } do
-				Kit.wedge(m, Vector3.new(0.05, 0.42, 0.36), face * CFrame.new(0, -0.86, s * 0.18) * CFrame.Angles(0, if s > 0 then 0 else math.pi, 0) * CFrame.Angles(math.pi, 0, 0), c, Enum.Material.Fabric, nc({ CastShadow = false }))
-				Kit.part(m, Vector3.new(0.05, 0.62, 0.36), face * CFrame.new(0, -0.35, s * 0.18), if (k + seed) % 2 == 0 then c else c:Lerp(CREAM, 0.12), Enum.Material.Fabric, nc({ CastShadow = false }))
+				Kit.wedge(m, Vector3.new(0.06, 0.75, w), face * CFrame.new(0, -1.5, s * w / 2) * CFrame.Angles(0, if s > 0 then 0 else math.pi, 0) * CFrame.Angles(math.pi, 0, 0), c, Enum.Material.Fabric, nc({ CastShadow = false }))
+				Kit.part(m, Vector3.new(0.06, 1.1, w), face * CFrame.new(0, -0.58, s * w / 2), if (k + seed) % 2 == 0 then c else c:Lerp(CREAM, 0.12), Enum.Material.Fabric, nc({ CastShadow = false }))
 			end
 		end
 		last = p
 	end
 end
 
-function NestModel.level(info: Info, level: number)
-	if info.model:GetAttribute("Nivel") == level then
-		return
-	end
-	info.model:SetAttribute("Nivel", level)
-	local old = info.model:FindFirstChild("Enfeite")
-	if old then
-		old:Destroy()
-	end
-	if level < 2 then
-		return
-	end
-	local m = Instance.new("Model")
-	m.Name = "Enfeite"
-	local f = info.frame
-	local posts: { Vector3 } = {}
+local ALTO = 14.6 -- altura do varal nos mastros
+local function pontas(f: CFrame): { Vector3 }
+	local t: { Vector3 } = {}
 	for i = 0, 7 do
-		local at = rim(f, 32 + i * 42.3, FENCE_R - 0.7, FLOOR)
-		peca(m, "nvmastro", at * CFrame.Angles(0, i * 0.8, 0), 1.3, "Mastro")
-		table.insert(posts, (at * CFrame.new(0, 8.9, 0)).Position)
+		table.insert(t, (rim(f, 32 + i * 42.3, FENCE_R + 0.4, FLOOR) * CFrame.new(0, ALTO, 0)).Position)
 	end
-	for i = 1, #posts - 1 do
-		bunting(m, posts[i], posts[i + 1], 1.5, 8, i, false)
-	end
-	if level >= 3 then
+	return t
+end
+
+local CAMADA: { [number]: (Instance, CFrame) -> () } = {
+	[2] = function(m, f)
+		for i = 0, 7 do
+			peca(m, "nvmastro", rim(f, 32 + i * 42.3, FENCE_R + 0.4, FLOOR) * CFrame.Angles(0, i * 0.8, 0), 2.1, "Mastro")
+		end
+		local p = pontas(f)
+		for i = 1, #p - 1 do
+			bunting(m, p[i], p[i + 1], 2.4, 7, i, false)
+		end
+	end,
+	[3] = function(m, f)
+		Kit.cyl(m, 0.55, 59, f * CFrame.new(0, 0.275, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(205, 214, 224), Enum.Material.SmoothPlastic, { Name = "Passeio" })
+		Peca.chao(m, Arte.ch_azulejo, f * CFrame.new(0, 0.6, 0), 59)
 		for _, d in { 118, 180, 242 } do
-			local at = rim(f, d, 18.4, FLOOR)
-			peca(m, "nvbanco", at, 1.25, "Banco")
-			corpo(m, Vector3.new(6.6, 1.5, 1.9), at * CFrame.new(0, 0.75, 0))
+			local at = rim(f, d, 17.9, FLOOR)
+			peca(m, "nvbanco", at, 1.6, "Banco")
+			corpo(m, Vector3.new(8.4, 1.9, 2.4), at * CFrame.new(0, 0.95, 0))
 		end
-	end
-	if level >= 4 then
-		for _, d in { 58, 149, 211, 302 } do
-			peca(m, "nvvaso", rim(f, d, 18.2, FLOOR), 1.7, "Vaso")
+	end,
+	[4] = function(m, f)
+		for _, d in { 62, 149, 211, 298 } do
+			peca(m, "nvvaso", rim(f, d, 17.6, FLOOR), 2.5, "Vaso")
 		end
-	end
-	if level >= 5 then
+		for _, sx in { -1, 1 } do
+			local at = f * CFrame.new(sx * (GATE_HALF + 10), 0.55, -FENCE_R + 1.4)
+			peca(m, "nvvaso", at * CFrame.Angles(0, sx * 0.4, 0), 2.7, "Vaso")
+			corpo(m, Vector3.new(3, 4, 3), at * CFrame.new(0, 2, 0))
+		end
+	end,
+	[5] = function(m, f)
+		local p = pontas(f)
 		for i, pair in { { 1, 5 }, { 2, 7 }, { 4, 8 } } do
-			bunting(m, posts[pair[1]] + Vector3.new(0, 0.8, 0), posts[pair[2]] + Vector3.new(0, 0.8, 0), 2.2, 16, i, true)
+			bunting(m, p[pair[1]] + Vector3.new(0, 1, 0), p[pair[2]] + Vector3.new(0, 1, 0), 2.6, 16, i, true)
 		end
-		for i, d in { 70, 180, 290 } do
-			local b = peca(m, "nvbalao", rim(f, d, 15, FLOOR + 14 + i * 1.4) * CFrame.Angles(0, i, 0), 1.15, "Balao")
+		for i, d in { 62, 180, 298 } do
+			local b = peca(m, "nvbalao", rim(f, d, 16, FLOOR + 20 + i * 1.8) * CFrame.Angles(0, i, 0), 2.1, "Balao")
 			b:SetAttribute("Bob", "balao")
 		end
-	end
-	if level >= 6 then
+	end,
+	[6] = function(m, f)
 		for _, sx in { -1, 1 } do
-			local at = f * CFrame.new(sx * (GATE_HALF + 4.6), 0, -FENCE_R - 1.6)
-			peca(m, "nvcoluna", at, 2, "Coluna")
-			corpo(m, Vector3.new(2, 12, 2), at * CFrame.new(0, 6, 0))
+			local at = f * CFrame.new(sx * (GATE_HALF + 4.6), 0.55, -FENCE_R - 1.9)
+			peca(m, "nvcoluna", at, 2.15, "Coluna")
+			corpo(m, Vector3.new(2, 13, 2), at * CFrame.new(0, 6.5, 0))
 		end
-	end
-	if level >= 7 then
+	end,
+	[7] = function(m, f)
 		local coroa = peca(m, "nvcoroa", f * CFrame.new(0, 17.4, -FENCE_R - 0.2), 1.7, "Coroa")
 		local l = Instance.new("PointLight")
 		l.Color = Color3.fromRGB(255, 206, 110)
 		l.Range = 18
 		l.Brightness = 1
 		l.Parent = coroa
+	end,
+}
+
+function NestModel.level(info: Info, level: number)
+	local antes = info.model:GetAttribute("Nivel")
+	if antes == level then
+		return
 	end
-	m.Parent = info.model
+	info.model:SetAttribute("Nivel", level)
+	-- subir só acrescenta; trocar de dono (nível menor) desmonta o que sobrou
+	for n = 2, #Config.NestNames do
+		local pasta = info.model:FindFirstChild("R" .. n)
+		if n > level then
+			if pasta then
+				pasta:Destroy()
+			end
+		elseif not pasta then
+			local m = Instance.new("Model")
+			m.Name = "R" .. n
+			CAMADA[n](m, info.frame)
+			m.Parent = info.model
+		end
+	end
 end
 
 return NestModel

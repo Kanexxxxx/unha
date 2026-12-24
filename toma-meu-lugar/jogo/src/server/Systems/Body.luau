@@ -13,6 +13,7 @@ local Nests = require(script.Parent.Nests)
 local Achados = require(script.Parent.Achados)
 local PlayerData = require(script.Parent.PlayerData)
 local Kit = require(script.Parent.Parent.World.Kit)
+local TrecoModels = require(script.Parent.Parent.World.TrecoModels)
 local Ragdoll = require(script.Parent.Parent.Lib.Ragdoll)
 
 local G = Config.Growth
@@ -56,58 +57,58 @@ local function limb(char: Model, names: { string }): BasePart?
 	return nil
 end
 
--- Luva: bola acolchoada + punho de outra cor + costura. `k` acompanha o tamanho da mão da pessoa
-local function glove(folder: Instance, hand: BasePart, g: Catalog.Glove, side: number)
-	local k = math.clamp(hand.Size.X / 0.98, 0.42, 1.1)
-	local cf = hand.CFrame * CFrame.new(0, -0.12 * k, 0)
-	local fist = Kit.ellipsoid(folder, Vector3.new(1.14, 1.22, 1.24) * k, cf, g.color, Enum.Material.SmoothPlastic, nc())
-	weld(fist, hand)
-	-- punho: um rolinho macio, sem quina
-	local cuff = Kit.ellipsoid(folder, Vector3.new(1.12, 0.56, 1.12) * k, cf * CFrame.new(0, 0.52 * k, 0), g.trim, Enum.Material.Fabric, nc())
-	weld(cuff, hand)
-	local thumb = Kit.ellipsoid(folder, Vector3.new(0.42, 0.66, 0.42) * k, cf * CFrame.new(side * -0.5 * k, 0.1 * k, -0.28 * k) * CFrame.Angles(0, 0, side * 0.4), g.color, Enum.Material.SmoothPlastic, nc())
-	weld(thumb, hand)
-	if g.id == "trovao" or g.id == "feira" then
-		local glow = Kit.ellipsoid(folder, Vector3.new(1.32, 1.4, 1.42) * k, cf, g.trim, Enum.Material.ForceField, nc())
-		weld(glow, hand)
+-- Veste uma escultura (mesh/vestir.py) no membro. A parte do corpo que ela cobre some, para nada furar a peça.
+local function veste(folder: Instance, membro: BasePart, key: string, base: CFrame, k: number)
+	local mp, cf = TrecoModels.meshClone(key)
+	if not mp or not cf then
+		return
 	end
-	if g.id == "panodeprato" then
-		-- xadrez: duas faixas brancas
-		for _, y in { -0.25, 0.2 } do
-			local band = Kit.cyl(folder, 0.1 * k, 1.19 * k, cf * CFrame.new(0, y * k, 0) * CFrame.Angles(0, 0, math.rad(90)), g.trim, Enum.Material.Fabric, nc())
-			weld(band, hand)
+	mp.Size *= k
+	mp.CFrame = base * CFrame.new(cf.Position * k) * cf.Rotation
+	mp.Anchored = false
+	mp.CastShadow = false
+	mp.Parent = folder
+	weld(mp, membro)
+end
+
+local function some(membro: BasePart, on: boolean)
+	if on and membro.Transparency < 1 then
+		membro:SetAttribute("Era", membro.Transparency)
+		membro.Transparency = 1
+	elseif not on then
+		local era = membro:GetAttribute("Era")
+		if typeof(era) == "number" then
+			membro.Transparency = era
+			membro:SetAttribute("Era", nil)
 		end
 	end
 end
 
--- Tênis: cano e bico arredondados, com sola de ponta redonda (dois discos e um miolo)
-local UP = CFrame.Angles(0, 0, math.rad(90))
-local function shoe(folder: Instance, foot: BasePart, s: Catalog.Shoe)
-	local k = math.clamp(foot.Size.X / 1, 0.42, 1.1)
-	-- a sola encosta no chão: a base do pé é a referência, não o centro
-	local cf = foot.CFrame * CFrame.new(0, -foot.Size.Y / 2, -0.12 * k)
-	local function put(x: BasePart)
-		weld(x, foot)
-	end
-	put(Kit.ellipsoid(folder, Vector3.new(1.02, 0.98, 1.06) * k, cf * CFrame.new(0, 0.3 * k, 0.22 * k), s.color, Enum.Material.Fabric, nc()))
-	put(Kit.ellipsoid(folder, Vector3.new(1.06, 0.66, 1.1) * k, cf * CFrame.new(0, 0.24 * k, -0.36 * k), s.color, Enum.Material.SmoothPlastic, nc()))
-	put(Kit.ellipsoid(folder, Vector3.new(0.34, 0.2, 0.62) * k, cf * CFrame.new(0, 0.56 * k, -0.2 * k) * CFrame.Angles(math.rad(-24), 0, 0), s.trim, Enum.Material.Fabric, nc()))
-	for _, z in { -0.36, 0.26 } do
-		put(Kit.cyl(folder, 0.17 * k, 1.12 * k, cf * CFrame.new(0, 0.07 * k, z * k) * UP, s.trim, Enum.Material.Rubber, nc()))
-	end
-	put(Kit.part(folder, Vector3.new(1.12, 0.17, 0.62) * k, cf * CFrame.new(0, 0.07 * k, -0.05 * k), s.trim, Enum.Material.Rubber, nc()))
-	if s.id == "mola" then
-		put(Kit.cyl(folder, 0.3 * k, 0.5 * k, cf * CFrame.new(0, -0.14 * k, 0.24 * k) * UP, Color3.fromRGB(190, 190, 205), Enum.Material.DiamondPlate, nc()))
-	elseif s.id == "foguete" then
-		local nozzle = Kit.cyl(folder, 0.5 * k, 0.42 * k, cf * CFrame.new(0, 0.3 * k, 0.84 * k) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(80, 80, 96), Enum.Material.Metal, nc())
-		nozzle.Name = "Nozzle"
-		put(nozzle)
-	elseif s.id == "nuvem" then
-		for i = -1, 1 do
-			put(Kit.ball(folder, 0.62 * k, (cf * CFrame.new(i * 0.34 * k, 0.02 * k, i * 0.4 * k)).Position, Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, nc()))
-		end
+-- Luva: o punho da peça fica no pulso e os dedos apontam para baixo, com o dedão virado para a frente do corpo
+local LUVA = 0.8
+local function glove(folder: Instance, hand: BasePart, g: Catalog.Glove, side: number)
+	local k = math.clamp(hand.Size.X / 0.98, 0.42, 1.1) * LUVA
+	local inteiro = hand.Size.Y > hand.Size.X * 1.5 -- boneco antigo: o "membro" é o braço todo
+	local pulso = if inteiro then -hand.Size.Y / 2 + 1.35 * k else hand.Size.Y / 2 + 0.2 * k
+	local vira = if side > 0 then CFrame.Angles(0, 0, math.pi) else CFrame.Angles(math.pi, 0, 0)
+	veste(folder, hand, g.mesh, hand.CFrame * CFrame.new(0, pulso, 0) * CFrame.Angles(0, side * -0.5, 0) * vira, k)
+	if not inteiro then
+		some(hand, true)
 	end
 end
+
+-- Calçado: a sola da peça encosta na base do pé
+local PE = 1.14
+local function shoe(folder: Instance, foot: BasePart, s: Catalog.Shoe)
+	local k = math.clamp(foot.Size.X / 1, 0.42, 1.1) * PE
+	local cf = foot.CFrame * CFrame.new(0, -foot.Size.Y / 2, -0.12 * k)
+	veste(folder, foot, s.mesh, cf, k)
+	if foot.Size.Y < foot.Size.X * 1.5 then
+		some(foot, s.id ~= "dedo")
+	end
+end
+
+Body._veste = { luva = glove, pe = shoe } -- para as fotos de conferência
 
 -- Coroa do Rei da Bacia: tampinhas de garrafa amassadas presas num arame em volta da cabeça
 local CAPS = { Color3.fromRGB(196, 44, 40), Color3.fromRGB(226, 170, 40), Color3.fromRGB(40, 110, 70), Color3.fromRGB(230, 230, 226), Color3.fromRGB(40, 80, 150) }

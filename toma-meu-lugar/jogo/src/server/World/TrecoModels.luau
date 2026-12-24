@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local InsertService = game:GetService("InsertService")
 
+local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(script.Parent.Kit)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
@@ -962,8 +963,13 @@ function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 		end
 	end
 	-- peças da aura que brota da pele (client/Lib/Broto), do véu que envolve o corpo (client/Lib/Veu) e prêmios das rodas
+	-- e o que a vendinha põe na prateleira: luvas, calçados, sacolas, pombo
+	local loja: { [string]: boolean } = {}
+	for _, key in Catalog.Vitrine do
+		loja[key] = true
+	end
 	for key in MeshIds.list do
-		if string.sub(key, 1, 6) == "broto_" or string.sub(key, 1, 3) == "ki_" or string.sub(key, 1, 8) == "ilha_pre" then
+		if loja[key] or string.sub(key, 1, 6) == "broto_" or string.sub(key, 1, 3) == "ki_" or string.sub(key, 1, 8) == "ilha_pre" then
 			local mp, cf = TrecoModels.meshClone(key)
 			if mp and cf then
 				mp.CFrame = cf

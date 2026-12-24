@@ -14,6 +14,7 @@ local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
+local Boneco = require(script.Parent.Parent.Lib.Boneco)
 local Pintura = require(script.Parent.Parent.Lib.Pintura)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Vitrine = require(script.Parent.Parent.Lib.Vitrine)
@@ -23,6 +24,7 @@ local Vestir = require(script.Parent.Vestir)
 
 local C = Config.Colors
 local Ficha = {}
+local NAO = Color3.fromRGB(132, 134, 138) -- cinza: ainda não dá
 
 local RARITY_NAME: { [string]: string } = { comum = "Comum", raro = "Raro", epico = "Épico", lendario = "Lendário", mitico = "Mítico" }
 
@@ -160,8 +162,8 @@ local function paint()
 		mainButton.setEnabled(true)
 	else
 		local price = def2.moeda :: number
-		mainButton.setText(`COMPRAR $ {Formula.short(price)}`)
-		mainButton.setColor(if v.coins >= price then C.Grass else C.Tomato)
+		mainButton.setText(if v.coins >= price then `COMPRAR $ {Formula.pontos(price)}` else `FALTAM {Formula.pontos(price - v.coins)} MOEDAS`)
+		mainButton.setColor(if v.coins >= price then C.Grass else NAO)
 		mainButton.setEnabled(true)
 	end
 	if def then
@@ -183,6 +185,9 @@ local function pick(kind: "acess" | "aura", item: string)
 	else
 		tryAura = item
 		paintAura()
+		if vivo and vivo.gente then
+			Boneco.mostra(vivo.gente, os.clock())
+		end
 	end
 	Ui.sfx("clique")
 	paint()
@@ -202,7 +207,7 @@ local function pressMain()
 	local def: any = if last == "acess" then Enfeites.acessorio(item) else Enfeites.aura(item)
 	if v.coins < def.moeda then
 		Ui.sfx("nao")
-		Hud.toast(`Faltam {Formula.short(def.moeda - v.coins)} moedas para {def.name}.`, C.Tomato)
+		Hud.toast(`Faltam {Formula.pontos(def.moeda - v.coins)} moedas para {def.name}.`, C.Tomato)
 		return
 	end
 	-- compra e já veste: a ordem dos dois pedidos é garantida pelo canal do Roblox
@@ -282,7 +287,8 @@ local function build()
 	end
 end
 
-function Ficha.open(which: string)
+-- `prova`: enfeite (bicho) ou aura (você) que já entra vestido, para quem veio da venda
+function Ficha.open(which: string, prova: string?)
 	local def = Trecos.get(which)
 	if which ~= "" and not def then
 		return
@@ -294,6 +300,20 @@ function Ficha.open(which: string)
 	local nome, acess, aura = petNow()
 	tryAcess, tryAura = acess, aura
 	last = if id == "" then "aura" else "acess"
+	if prova then
+		if id == "" then
+			tryAura = prova
+		else
+			tryAcess = prova
+		end
+	elseif id == "" and tryAura == "" then
+		-- sem nenhuma vestida, mostra a primeira que já é sua, em vez de um boneco pelado
+		for _, a in Enfeites.Auras do
+			if owns("aura", a.id) then
+				tryAura = a.id
+			end
+		end
+	end
 	letreiro.Text = if def then Ui.upper(def.name) else "MINHA AURA"
 	placa.Size = UDim2.fromOffset(math.clamp((utf8.len(letreiro.Text) or 8) * 14.5 + 28, 130, 392), 44)
 	local cor = if def then (Config.RarityColor :: any)[def.rarity] :: Color3 else C.Egg

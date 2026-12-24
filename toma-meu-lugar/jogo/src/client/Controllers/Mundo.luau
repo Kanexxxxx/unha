@@ -560,6 +560,23 @@ function Mundo.start()
 				collect(d)
 			end
 		end
+		-- ninho reformado no meio da partida: o balão novo também precisa boiar
+		quintal.DescendantAdded:Connect(function(d)
+			if d:IsA("BasePart") and d:GetAttribute("Bob") then
+				task.defer(collect, d)
+			end
+		end)
+		quintal.DescendantRemoving:Connect(function(d)
+			local b = bobOf[d :: any]
+			if b then
+				bobOf[d :: any] = nil
+				seen[d] = nil
+				local i = table.find(bobs, b)
+				if i then
+					table.remove(bobs, i)
+				end
+			end
+		end)
 	end
 	RunService.PreRender:Connect(function(dt)
 		local cam = Workspace.CurrentCamera

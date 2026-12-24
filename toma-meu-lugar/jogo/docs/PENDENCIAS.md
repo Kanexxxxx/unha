@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 82 · 🟨 meio: 18 · 🟦 falta conferir: 32 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 66 · 🟨 meio: 19 · 🟦 falta conferir: 47 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -28,14 +28,14 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **15** Personagem dentro do cacto e da planta. Deve ficar: Bater e parar, ou a planta dobrar.
 - ⬜ **66** O ovo some da mão logo depois de pegar. Deve ficar: O pombo aparece, pega o ovo e sai voando, com aviso que dá pra ler.
 - ⬜ **4** Efeitos repetidos. Deve ficar: Cada efeito com desenho e movimento próprios.
-- ⬜ **68** Loja com desenhos repetidos. Deve ficar: Cada item com formato próprio.
+- 🟦 **68** Loja com desenhos repetidos. Deve ficar: Cada item com formato próprio. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - ⬜ **5** Música com fala. Deve ficar: Só música instrumental.
 
 ## Dos vídeos: médios
 
-- ⬜ **67** Quatro reformas do ninho em meio segundo. Deve ficar: Cada reforma tem confirmação ou pausa, e uma cena curta do ninho mudando.
-- ⬜ **69** As luvas parecem duas bolas. Deve ficar: Luva de boxe de verdade, com polegar, punho e cadarço.
-- ⬜ **70** Boneco de braços abertos em Minha Aura. Deve ficar: Boneco iluminado, respirando e reagindo à aura.
+- 🟦 **67** Quatro reformas do ninho em meio segundo. Deve ficar: Cada reforma tem confirmação ou pausa, e uma cena curta do ninho mudando. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
+- 🟦 **69** As luvas parecem duas bolas. Deve ficar: Luva de boxe de verdade, com polegar, punho e cadarço. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
+- 🟦 **70** Boneco de braços abertos em Minha Aura. Deve ficar: Boneco iluminado, respirando e reagindo à aura. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟨 **72** Círculos e coluna lisos demais. Deve ficar: Efeito com desenho e movimento, próprio de cada momento. _coluna rosa trocada pelo ovo de luar; falta varrer os outros discos lisos (Fx.ring/flash)_
 - ⬜ **71** Poça de chuva parece buraco. Deve ficar: Água que reflete o céu, com borda irregular e pingo.
 - ⬜ **23** Chão com triângulos e borrões. Deve ficar: Passagens suaves, com detalhe de perto.
@@ -49,7 +49,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **17** Álbum abre sem as folhas. Deve ficar: O livro já abre pronto.
 - ⬜ **16** Janela vaza ao girar. Deve ficar: Tudo se move junto, preso na moldura.
 - ⬜ **18** Etiqueta escondida no álbum. Deve ficar: A etiqueta fica na frente.
-- ⬜ **19** Texto cortado nas luvas. Deve ficar: Texto mais curto ou cartão maior.
+- 🟦 **19** Texto cortado nas luvas. Deve ficar: Texto mais curto ou cartão maior. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟦 **21** Aviso repetido. Deve ficar: Um só. Se repetir, mostra ×2.
 - ⬜ **81** Dois avisos da Bacia juntos, e "0s" parado. Deve ficar: Um aviso só, que some no zero.
 - 🟦 **22** Fala recomeça. Deve ficar: Uma conversa de cada vez, até o fim.
@@ -59,7 +59,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **53** Tacho da Sorte sem graça. Deve ficar: A câmera vai até a roda do mundo, com clique, suspense e festa. _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟦 **54** Não diz pra onde foi o ovo. Deve ficar: Um aviso, com o lugar certo.
 - ⬜ **56** Carroça do Ovo confusa. Deve ficar: "Menos de 1%", letra igual, tudo carregado junto.
-- ⬜ **55** Cor do botão muda de sentido. Deve ficar: Verde pode, cinza não pode, em todo lugar.
+- 🟨 **55** Cor do botão muda de sentido. Deve ficar: Verde pode, cinza não pode, em todo lugar. _v169: loja e ficha já seguem verde pode, cinza não pode; falta conferir as outras telas_
 - ⬜ **57** Enfeite some no bicho. Deve ficar: Aura mais baixa na prova, troca sem sumir.
 - 🟦 **59** Placa de liberar região. Deve ficar: O botão aparece já em frente à placa, em lugar livre, e diz o que a compra dá.
 - 🟦 **60** Pombo sem ovo. Deve ficar: Aparece só com ovo na mão.
@@ -70,7 +70,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **29** Bolas de vapor. Deve ficar: Vapor fino, que sobe e se desfaz.
 - ⬜ **25** Lampião estoura a tela. Deve ficar: Luz fraca perto da câmera.
 - ⬜ **49** Lago chapado. Deve ficar: Água com fundo, borda e onda.
-- ⬜ **75** Aba Robux toda cinza. Deve ficar: Esconder a aba até existir o que vender, ou abrir em outra.
+- 🟦 **75** Aba Robux toda cinza. Deve ficar: Esconder a aba até existir o que vender, ou abrir em outra. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🙋 **76** Lendário comprado sem sorte. Deve ficar: Decisão sua, antes de qualquer venda.
 
 ## Dos vídeos: leves
@@ -78,7 +78,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **31** Letra pequena demais. Deve ficar: Tamanho mínimo de letra no celular.
 - ⬜ **32** Retrato demora a carregar. Deve ficar: Mostrar tudo junto.
 - ⬜ **80** Estante monta em pedaços. Deve ficar: Abrir já montada.
-- ⬜ **40** Itens Robux sem figura. Deve ficar: Figura própria.
+- 🟦 **40** Itens Robux sem figura. Deve ficar: Figura própria. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟦 **42** Folha gigante. Deve ficar: Menor, e some perto da câmera.
 - ⬜ **41** Chuva de risco grosso. Deve ficar: Fio fino, de tamanhos variados.
 - ⬜ **61** Bandeirinha vira faixa preta. Deve ficar: Fica transparente de perto.
@@ -86,15 +86,15 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **63** Tela lavada depois do mapa. Deve ficar: Neblina que não apague o que está perto.
 - ⬜ **77** Mata toda verde-água. Deve ficar: Cor só na luz do lugar, sem tingir os bichos.
 - ⬜ **79** Pedras pretas na neve. Deve ficar: Pedra com textura e neve em cima.
-- ⬜ **33** Pote de aura sem vidro. Deve ficar: Pote primeiro.
-- ⬜ **34** Minha Aura ignora a compra. Deve ficar: Abrir já com ela no corpo.
-- ⬜ **35** Não diz quanto falta. Deve ficar: "Faltam 1.200 moedas."
-- ⬜ **36** Pombo comprado um por um. Deve ficar: Botão de comprar 5 ou 10.
-- ⬜ **37** Aba Casa vazia. Deve ficar: Mostrar o ninho por dentro, antes e depois.
-- ⬜ **38** Frase igual nos enfeites. Deve ficar: Frase própria para cada um.
-- ⬜ **39** Marca real em enfeite. Deve ficar: "Palha de aço".
+- 🟦 **33** Pote de aura sem vidro. Deve ficar: Pote primeiro. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
+- 🟦 **34** Minha Aura ignora a compra. Deve ficar: Abrir já com ela no corpo. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
+- 🟦 **35** Não diz quanto falta. Deve ficar: "Faltam 1.200 moedas." _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
+- 🟦 **36** Pombo comprado um por um. Deve ficar: Botão de comprar 5 ou 10. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
+- 🟦 **37** Aba Casa vazia. Deve ficar: Mostrar o ninho por dentro, antes e depois. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
+- 🟦 **38** Frase igual nos enfeites. Deve ficar: Frase própria para cada um. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
+- 🟦 **39** Marca real em enfeite. Deve ficar: "Palha de aço". _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - ⬜ **82** Lista puxa e volta sem precisar. Deve ficar: Só rola quando tem mais coisa embaixo.
-- ⬜ **83** Letra de tamanhos diferentes lado a lado. Deve ficar: O mesmo tamanho na mesma tela.
+- 🟦 **83** Letra de tamanhos diferentes lado a lado. Deve ficar: O mesmo tamanho na mesma tela. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 
 ## Do pacote das 3 auditorias (X e G)
 
