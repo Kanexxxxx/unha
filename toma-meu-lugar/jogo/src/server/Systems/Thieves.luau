@@ -218,6 +218,8 @@ local function build(): Model?
 	return m
 end
 
+Thieves._molde = build -- fotos e testes
+
 local function edgePoint(angle: number): Vector3
 	return Vector3.new(math.cos(angle) * EDGE_R, 0, math.sin(angle) * EDGE_R)
 end
@@ -476,6 +478,14 @@ function Thieves.spawnNow()
 end
 
 function Thieves.start()
+	-- um gambá de molde para a historinha de abertura (client/Lib/Historia), que é filmada na tela de cada um
+	task.spawn(function()
+		local m = build()
+		if m then
+			m.Name = "MoldeGamba"
+			m.Parent = game:GetService("ReplicatedStorage")
+		end
+	end)
 	task.spawn(function()
 		task.wait(12)
 		while true do

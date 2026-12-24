@@ -2,7 +2,7 @@
 falta conferir|1|Nascimento some rápido demais|Nenhum toque fecha a cena. Balão e botões somem antes. O documento fica o tempo de ler.|
 falta conferir|2|Nascimento sem suspense|Ovo treme, racha, escurece, silêncio, revelação e tempo de leitura. Só começa em momento seguro ou com aviso antes.|
 falta conferir|43|Picolé Friorento nasce sem cena|A mesma cena completa de qualquer nascimento.|
-meio|3|Abertura e historinha genéricas|Alguma coisa acontece já no primeiro segundo, com movimento, profundidade e letra grande. O título fica o tempo de ser visto.|
+falta conferir|3|Abertura e historinha genéricas|Alguma coisa acontece já no primeiro segundo, com movimento, profundidade e letra grande. O título fica o tempo de ser visto.|v158: abertura nova em 3D dentro do quintal, 30 s, com PULAR; conferida em foto, falta ver no celular
 falta conferir|64|Renascer apaga mais do que avisa|O cartão lista tudo o que zera, com os números da pessoa, e pede uma confirmação.|novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)
 falta conferir|65|Missão dos 25 socos parada em 19|Soco que acerta conta, em qualquer coisa.|
 falta conferir|44|Câmera presa no ninho|A câmera desvia, ou a peça da frente fica transparente.|
@@ -111,7 +111,7 @@ meio|G06|NPCs vivos|NPC não atravessa sólido, não bloqueia rota e diálogo ac
 decisão da pessoa|G07|direção artística|Aprovação de Kanex antes de replicar|Bíblia visual derivada de álbum/cordel/feira; amostra vertical
 falta conferir|G08|árvore cai|Aproximação repetida, multiplayer, sem queda involuntária|Separar árvore estática/interativa; testar Anchored, assemblies, ownership, scripts
 meio|G09|modelos/cards incoerentes|Cada criatura comparada com card e animações|Inventário unitário de modelos, rigs, materiais, thumbnails fiéis
-meio|G10|história e intro|Novato entende objetivo; skip não quebra estado|Assistir versão completa; roteiro, storyboard, gancho, skip
+falta conferir|G10|história e intro|Novato entende objetivo; skip não quebra estado|v158: abertura nova em 3D dentro do quintal, 30 s, com PULAR; conferida em foto, falta ver no celular
 a fazer|G11|áudio|Nenhuma música com voz; spam de ações sem fadiga|Ouvir faixa inteira, ID/licença, voz, loop, mix e SFX
 a fazer|G12|desempenho e segurança|Metas acordadas, testes de carga, rede ruim, reentrada e rollback|Baseline em dispositivos reais, streaming/LOD, memória, servidor autoritativo
 # Pedidos da pessoa

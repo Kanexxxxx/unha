@@ -35,8 +35,15 @@ function Ceu.now(): number
 	return Workspace:GetServerTimeNow()
 end
 
+-- a historinha de abertura escolhe a hora e o tempo dela, só na tela de quem está assistindo
+Ceu.cena = nil :: { hora: number, mix: Mistura }?
+
 -- hora do mundo, 0..24
 function Ceu.hour(t: number): number
+	local cena = Ceu.cena
+	if cena then
+		return cena.hora
+	end
 	local u = (t % Ceu.DAY) / Ceu.DAY
 	local day = Ceu.NIGHT_FROM - Ceu.NIGHT_TO
 	if u < LIGHT then
@@ -102,6 +109,10 @@ end
 
 -- quanto de cada coisa está no ar. A troca leva 14 s, então nada aparece de repente.
 function Ceu.mix(t: number): Mistura
+	local cena = Ceu.cena
+	if cena then
+		return cena.mix
+	end
 	local s = t // Ceu.SLOT
 	local a, b = FORCE[kindOf(s - 1)], FORCE[kindOf(s)]
 	local k = sm((t % Ceu.SLOT) / 14)

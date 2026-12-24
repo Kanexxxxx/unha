@@ -47,6 +47,11 @@ function Shake.init()
 			trauma = math.max(0, trauma - dt * 1.8)
 		end
 		if fovKick > 0.01 then
+			-- numa cena com câmera própria quem manda na lente é a cena
+			if cam.CameraType == Enum.CameraType.Scriptable then
+				fovKick = 0
+				return
+			end
 			cam.FieldOfView = baseFov + fovKick
 			fovKick = fovKick * math.exp(-dt * 6)
 		elseif cam.FieldOfView ~= baseFov and fovKick > 0 then

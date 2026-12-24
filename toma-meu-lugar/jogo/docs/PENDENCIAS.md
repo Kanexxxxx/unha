@@ -2,14 +2,14 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 83 · 🟨 meio: 23 · 🟦 falta conferir: 26 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 83 · 🟨 meio: 21 · 🟦 falta conferir: 28 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
 - 🟦 **1** Nascimento some rápido demais. Deve ficar: Nenhum toque fecha a cena. Balão e botões somem antes. O documento fica o tempo de ler.
 - 🟦 **2** Nascimento sem suspense. Deve ficar: Ovo treme, racha, escurece, silêncio, revelação e tempo de leitura. Só começa em momento seguro ou com aviso antes.
 - 🟦 **43** Picolé Friorento nasce sem cena. Deve ficar: A mesma cena completa de qualquer nascimento.
-- 🟨 **3** Abertura e historinha genéricas. Deve ficar: Alguma coisa acontece já no primeiro segundo, com movimento, profundidade e letra grande. O título fica o tempo de ser visto.
+- 🟦 **3** Abertura e historinha genéricas. Deve ficar: Alguma coisa acontece já no primeiro segundo, com movimento, profundidade e letra grande. O título fica o tempo de ser visto. _v158: abertura nova em 3D dentro do quintal, 30 s, com PULAR; conferida em foto, falta ver no celular_
 - 🟦 **64** Renascer apaga mais do que avisa. Deve ficar: O cartão lista tudo o que zera, com os números da pessoa, e pede uma confirmação. _novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)_
 - 🟦 **65** Missão dos 25 socos parada em 19. Deve ficar: Soco que acerta conta, em qualquer coisa.
 - 🟦 **44** Câmera presa no ninho. Deve ficar: A câmera desvia, ou a peça da frente fica transparente.
@@ -124,7 +124,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🙋 **G07** direção artística. Deve ficar: Aprovação de Kanex antes de replicar _Bíblia visual derivada de álbum/cordel/feira; amostra vertical_
 - 🟦 **G08** árvore cai. Deve ficar: Aproximação repetida, multiplayer, sem queda involuntária _Separar árvore estática/interativa; testar Anchored, assemblies, ownership, scripts_
 - 🟨 **G09** modelos/cards incoerentes. Deve ficar: Cada criatura comparada com card e animações _Inventário unitário de modelos, rigs, materiais, thumbnails fiéis_
-- 🟨 **G10** história e intro. Deve ficar: Novato entende objetivo; skip não quebra estado _Assistir versão completa; roteiro, storyboard, gancho, skip_
+- 🟦 **G10** história e intro. Deve ficar: Novato entende objetivo; skip não quebra estado _v158: abertura nova em 3D dentro do quintal, 30 s, com PULAR; conferida em foto, falta ver no celular_
 - ⬜ **G11** áudio. Deve ficar: Nenhuma música com voz; spam de ações sem fadiga _Ouvir faixa inteira, ID/licença, voz, loop, mix e SFX_
 - ⬜ **G12** desempenho e segurança. Deve ficar: Metas acordadas, testes de carga, rede ruim, reentrada e rollback _Baseline em dispositivos reais, streaming/LOD, memória, servidor autoritativo_
 

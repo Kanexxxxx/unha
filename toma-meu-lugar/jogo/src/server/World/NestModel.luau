@@ -54,6 +54,8 @@ end
 local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local MONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold)
 
+local SAIDA = { "VOLTE COM OVO", "TRANCOU O PORTÃO?", "OVO BOM MORA LONGE", "OLHA O GAMBÁ!", "LEVOU A LUVA?", "QUEM DORME PERDE OVO", "JÁ FEZ CARINHO HOJE?", "NÃO CORRA COM OVO. CORRA!" }
+
 type Tema = { chao: string, terra: Color3, letra: Color3, k: number } -- k = tamanho do cofre
 local TEMAS: { Tema } = {
 	{ chao = Arte.ch_circo, terra = Color3.fromRGB(217, 164, 88), letra = Color3.fromRGB(255, 240, 200), k = 1.95 },
@@ -114,7 +116,7 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 	sg.PixelsPerStud = 28
 	sg.LightInfluence = 0.6
 	sg.Parent = placa
-	local function letreiro(y: number, h: number, font: Font, text: string): TextLabel
+	local function letreiro(y: number, h: number, font: Font, text: string, onde: SurfaceGui?): TextLabel
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
 		t.Size = UDim2.fromScale(0.9, h)
@@ -123,11 +125,21 @@ function NestModel.build(parent: Instance, index: number, frame: CFrame): Info
 		t.FontFace = font
 		t.TextColor3 = tema.letra
 		t.Text = text
-		t.Parent = sg
+		t.Parent = onde or sg
 		return t
 	end
 	local nameLabel = letreiro(0.04, 0.62, OSWALD, "NINHO VAGO")
 	local subLabel = letreiro(0.68, 0.26, MONT, "entre e é seu")
+	-- por dentro, o recado de quem está saindo (antes o verso da placa era liso)
+	local verso = placa:Clone()
+	verso.Name = "Verso"
+	verso.CFrame = frame * CFrame.new(0, FLOOR - 0.1 + 4 * KP, gateZ + 0.62 * KP) * CFrame.Angles(0, math.pi, 0)
+	verso:ClearAllChildren()
+	local sg2 = sg:Clone()
+	sg2:ClearAllChildren()
+	sg2.Parent = verso
+	verso.Parent = m
+	letreiro(0.2, 0.6, OSWALD, SAIDA[(index - 1) % #SAIDA + 1], sg2)
 
 	-- corrente com cadeado bravo, escondida até trancar (e a parede que segura quem tenta entrar)
 	local barrier: { BasePart } = {}
