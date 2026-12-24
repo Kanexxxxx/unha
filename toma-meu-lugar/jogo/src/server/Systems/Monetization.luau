@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Usos = require(ReplicatedStorage.Shared.Usos)
 local PlayerData = require(script.Parent.PlayerData)
 local Util = require(script.Parent.Parent.Lib.Util)
 
@@ -27,6 +28,14 @@ local function productKey(productId: number): string?
 	for _, prod in Catalog.Products do
 		if prod.productId == productId then
 			return prod.key
+		end
+	end
+	if Usos.Punhado.productId == productId then
+		return Usos.Punhado.key
+	end
+	for _, c in Usos.Cestas do
+		if c.productId == productId then
+			return c.key
 		end
 	end
 	return nil

@@ -26,6 +26,7 @@ export type RemoteName =
 	| "Mochila" -- C→S: mexer na mochila (o quê, posição, id, vaga)
 	| "Bicho" -- C→S: enfeitar (id do Treco ou "" = você, campo, valor)
 	| "Pombo" -- C→S: mandar para casa o que está nas mãos
+	| "Usar" -- C→S: usar um achado da cesta (id) ou ("compra", produto, id)
 	| "Top" -- S→C: rankings (Brasil, mundo, região)
 	| "Bau" -- S→C: canastra do porão
 	| "FairBack" -- S→C: o que deu (tipo, dados)
@@ -57,6 +58,7 @@ local NAMES: { RemoteName } = {
 	"Mochila",
 	"Bicho",
 	"Pombo",
+	"Usar",
 	"Top",
 	"Bau",
 	"FairBack",

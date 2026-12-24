@@ -112,7 +112,9 @@ end
 ------------------------------------------------------------------ perigos
 local function knock(player: Player, char: Model, velocity: Vector3)
 	local dur = 1.5
-	Nests.dropCarried(char)
+	if not Nests.firme(char) then
+		Nests.dropCarried(char)
+	end
 	Ragdoll.apply(char, dur, velocity, false)
 	char:SetAttribute("GraceUntil", os.clock() + dur + 1.4)
 	Net.event("Ragdoll"):FireClient(player, velocity, dur)

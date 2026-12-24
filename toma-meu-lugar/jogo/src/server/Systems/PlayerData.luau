@@ -55,6 +55,8 @@ local DEFAULT: Profile = {
 	correio = Config.Courier.Start,
 	seen = 0,
 	achados = {},
+	cesta = {},
+	escolha = "",
 	moradores = {},
 }
 
@@ -190,6 +192,7 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		mate = p.mate,
 		fichas = p.fichas,
 		achados = p.achados,
+		cesta = p.cesta,
 		moradores = p.moradores,
 		nestIndex = PlayerData.nestIndex(player),
 	}

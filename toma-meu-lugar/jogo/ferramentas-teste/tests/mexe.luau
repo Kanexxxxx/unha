@@ -45,7 +45,8 @@ t("melodia de quatro cristais",a.nota==1 and b.nota==-1 and c3.nota==2 and d4.fi
 local id=d4.caem[1].id local to=d4.caem[1].to root.CFrame=CFrame.new(to+Vector3.new(30,2,0)) for _,q in Ac._caidos do q.nasceu=os.clock()-2 end Ac._passo() t("de longe não pega",Ac._caidos[id]~=nil)
 root.CFrame=CFrame.new(to+Vector3.new(2,2,0)) local c0,f0=P.coins,P.fichas Ac._passo() t("passar por cima pega e paga",Ac._caidos[id]==nil and P.achados.lasca==1 and P.coins>=c0+22) t("primeiro de cada tipo dá uma ficha",P.fichas==f0+1,P.fichas-f0)
 for _,k in {"pimenta","garapa","cebola","dente"} do local r=Ac.solta(A,k,root.Position) Ac._caidos[r.id].nasceu=os.clock()-2 Ac._caidos[r.id].at=root.Position Ac._passo() end
-t("pimenta acelera e garapa não diminui",Ac.pressa(A)==1.55,Ac.pressa(A)) t("alho protege o ninho",(at2.Alho or 0)>os.clock())
+t("pegar só guarda: não acelera nem trava",Ac.pressa(A)==1,Ac.pressa(A)) t("pegar alho não gasta o alho",(at2.Alho or 0)<=os.clock())
+Ac.acelera(A,8,1.55) Ac.acelera(A,25,1.25) t("usar pimenta acelera e garapa não diminui",Ac.pressa(A)==1.55,Ac.pressa(A))
 for i=1,30 do Ac.solta(A,"manga",root.Position) end local n=0 for _ in Ac._caidos do n+=1 end t("teto de achados no chão",n<=14,n)
 -- a pedra aponta um ovo de verdade
 Ne.spawnWild("mata","musgo",um.pedracara.at+Vector3.new(60,0,0)) local fala,alvo=Ac._dica(um.pedracara.at,X.Coisas.pedracara.falas) t("a pedra aponta o ovo",alvo~=nil and not string.find(fala,"{"),fala) print("pedra disse:",fala)

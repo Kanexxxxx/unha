@@ -331,6 +331,27 @@ local function moveToward(g: Gamba, pos: Vector3)
 	g.humanoid:MoveTo(pos)
 end
 
+-- pipoca no chão: gambá larga o plano e vem comer
+local iscas: { { at: Vector3, ate: number } } = {}
+function Thieves.isca(at: Vector3, s: number)
+	table.insert(iscas, { at = at, ate = os.clock() + s })
+end
+local function iscaPerto(pos: Vector3): Vector3?
+	local best: Vector3?, bd = nil, 150
+	for i = #iscas, 1, -1 do
+		if iscas[i].ate < os.clock() then
+			table.remove(iscas, i)
+		else
+			local d = (iscas[i].at - pos).Magnitude
+			if d < bd then
+				best, bd = iscas[i].at, d
+			end
+		end
+	end
+	return best
+end
+Thieves._iscaPerto = iscaPerto
+
 local function think(g: Gamba)
 	if g.state == "gone" or not g.model.Parent then
 		return
@@ -350,6 +371,13 @@ local function think(g: Gamba)
 			g.humanoid.WalkSpeed = T.FleeSpeed
 		elseif age > LIFETIME then
 			g.state = "scared"
+		elseif iscaPerto(pos) then
+			local at = iscaPerto(pos) :: Vector3
+			g.target = nil
+			g.stuckAt, g.stuckSince = pos, os.clock()
+			if ((at - pos) * Vector3.new(1, 0, 1)).Magnitude > 3.5 then
+				moveToward(g, at)
+			end
 		else
 			local tgt = g.target
 			if not tgt or tgt.state == "carried" or tgt.state == "flying" or not tgt.model.Parent then
@@ -398,6 +426,18 @@ local function think(g: Gamba)
 		g.humanoid.Jump = true
 		g.stuckSince = os.clock()
 		g.target = nil
+	end
+end
+
+
+-- foge sem ninguém ter batido (cebola)
+function Thieves.assusta(model: Model)
+	local g = active[model]
+	if g and g.state ~= "gone" then
+		Nests.dropCarried(model)
+		g.state = "scared"
+		g.target = nil
+		g.humanoid.WalkSpeed = T.FleeSpeed
 	end
 end
 

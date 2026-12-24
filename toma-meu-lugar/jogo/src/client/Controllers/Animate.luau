@@ -62,6 +62,8 @@ export type Rig = {
 	landAt: number,
 	landK: number,
 	cheerAt: number,
+	gestoAt: number,
+	gesto: string,
 	carry: number,
 	carryV: number,
 	run: number,
@@ -118,6 +120,8 @@ local function track(model: Model): Rig?
 		landAt = -10,
 		landK = 0,
 		cheerAt = -10,
+		gestoAt = -10,
+		gesto = "",
 		carry = 0,
 		carryV = 0,
 		run = 0,
@@ -172,6 +176,15 @@ function Animate.cheer(model: Model)
 	local rig = track(model)
 	if rig then
 		rig.cheerAt = os.clock()
+	end
+end
+
+-- usar um achado: "come" | "atira" | "ergue" | "finca" | "estoura"
+function Animate.gesto(model: Model, tipo: string)
+	local rig = track(model)
+	if rig then
+		rig.gestoAt = os.clock()
+		rig.gesto = tipo
 	end
 end
 
@@ -500,6 +513,48 @@ local function stepRig(rig: Rig, now: number, dt: number)
 		local hop = math.abs(math.sin(ch * 8.4))
 		shift(rig, 0, hop * 0.9 * e, 0)
 		crouch(rig, (1 - hop) * 0.3 * e, 0.6 * e)
+	end
+
+	-- usando um achado: cada verbo tem o seu jeito
+	local ge = now - rig.gestoAt
+	if ge >= 0 and ge < 0.8 then
+		local e = smooth(ge / 0.12) * (1 - smooth((ge - 0.58) / 0.22))
+		local g = rig.gesto
+		if g == "come" then
+			-- leva à boca, morde três vezes e a cabeça vai junto
+			local m = math.abs(math.sin(ge * 14))
+			add(rig, "RightShoulder", 74 * e, 0, -26 * e, e)
+			add(rig, "RightElbow", (112 + 12 * m) * e, 0, 0, e)
+			add(rig, "Neck", (-14 + 16 * m) * e, 0, 0, 0.6 * e)
+		elseif g == "atira" then
+			local p = punchCurve(math.clamp(ge / 0.7, 0, 1))
+			local vai, puxa = math.max(p, 0), math.max(-p, 0) / 0.45
+			add(rig, "RightShoulder", (150 * puxa + 58 * vai) * e, 0, 14 * puxa, e)
+			add(rig, "RightElbow", 96 * puxa * e, 0, 0, e)
+			add(rig, "LeftShoulder", 70 * puxa * e, 0, 12 * e, 0.7 * e)
+			add(rig, "Waist", (12 * puxa - 20 * vai) * e, (-26 * puxa + 24 * vai) * e, 0)
+		elseif g == "ergue" then
+			add(rig, "RightShoulder", (168 + math.sin(ge * 20) * 5) * e, 0, -6 * e, e)
+			add(rig, "LeftShoulder", 0, 0, -44 * e, 0.8 * e)
+			add(rig, "LeftElbow", 88 * e, 0, 0, 0.8 * e)
+			add(rig, "Neck", 22 * e, 0, 0)
+			shift(rig, 0, 0.25 * math.sin(math.clamp(ge / 0.5, 0, 1) * math.pi), 0)
+		elseif g == "finca" then
+			-- as duas mãos no alto e, pá, no chão
+			local bate = smooth((ge - 0.16) / 0.1)
+			add(rig, "RightShoulder", (165 - 118 * bate) * e, 0, -12 * e, e)
+			add(rig, "LeftShoulder", (165 - 118 * bate) * e, 0, 12 * e, e)
+			add(rig, "Waist", (10 - 48 * bate) * e, 0, 0)
+			crouch(rig, 0.75 * bate * e, 0.7 * e)
+		else -- estoura: encolhe tudo e abre os braços
+			local abre = smooth((ge - 0.2) / 0.08)
+			add(rig, "RightShoulder", 60 * (1 - abre) * e + 20 * abre * e, 0, (-40 + 135 * abre) * e, e)
+			add(rig, "LeftShoulder", 60 * (1 - abre) * e + 20 * abre * e, 0, (40 - 135 * abre) * e, e)
+			add(rig, "RightElbow", 110 * (1 - abre) * e, 0, 0, e)
+			add(rig, "LeftElbow", 110 * (1 - abre) * e, 0, 0, e)
+			add(rig, "Waist", (-26 + 38 * abre) * e, 0, 0)
+			crouch(rig, 0.5 * (1 - abre) * e, 0.5 * e)
+		end
 	end
 
 	local ld = now - rig.landAt

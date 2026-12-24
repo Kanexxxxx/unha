@@ -1,0 +1,32 @@
+--!strict
+-- GERADO por ferramentas-teste/som/sons5.py. Quinta fita: um som para cada achado usado,
+-- o tombo na casca, o espeto do abacaxi e a cesta. Tudo sintetizado por nós.
+local marks: { [string]: { number } } = {
+	us_banana = { 0.050, 0.499 },
+	us_escorrega = { 0.559, 1.179 },
+	us_manga = { 1.238, 2.367 },
+	us_abacaxi = { 2.427, 3.323 },
+	us_espeta = { 3.383, 3.840 },
+	us_garapa = { 3.900, 4.996 },
+	us_feijao = { 5.056, 7.141 },
+	us_cogumelo = { 7.201, 7.965 },
+	us_acai = { 8.025, 10.043 },
+	us_pinhao = { 10.103, 10.663 },
+	us_lasca = { 10.723, 11.823 },
+	us_sempreviva = { 11.883, 13.782 },
+	us_ipe = { 13.842, 15.554 },
+	us_palito = { 15.614, 16.661 },
+	us_ervilha = { 16.721, 17.081 },
+	us_dente = { 17.141, 17.996 },
+	us_cebola = { 18.056, 19.302 },
+	us_pimenta = { 19.362, 20.342 },
+	us_figo = { 20.402, 22.551 },
+	us_caco = { 22.611, 23.511 },
+	us_semente = { 23.570, 24.164 },
+	us_racha = { 24.224, 24.630 },
+	us_pipoca = { 24.690, 25.225 },
+	us_agulha = { 25.285, 26.069 },
+	cesta_abre = { 26.129, 27.756 },
+	cesta_chega = { 27.816, 29.078 },
+}
+return { id = "rbxassetid://136144575709028", marks = marks }

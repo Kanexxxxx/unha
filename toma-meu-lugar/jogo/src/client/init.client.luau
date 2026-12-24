@@ -46,6 +46,8 @@ local ORDER = {
 	"Voo",
 	"Mundo",
 	"Mexe",
+	"Usos",
+	"Cesta",
 	"Moradores",
 	"Balanco",
 	"Mapa",

@@ -9,6 +9,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Arte = require(ReplicatedStorage.Shared.Arte)
+local Usos = require(ReplicatedStorage.Shared.Usos)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Pintura = require(script.Parent.Parent.Lib.Pintura)
 local Ui = require(script.Parent.Parent.Lib.Ui)
@@ -280,6 +282,13 @@ local function render()
 		end
 		for i, p in Catalog.Products do
 			offerCard(robuxOffer(p.name, p.blurb, p.robux, p.color, ""), 20 + i)
+		end
+		for i, c in Usos.Cestas do
+			local of = robuxOffer(c.nome, c.frase, c.robux, c.cor, "")
+			of.picture = function(p: Frame)
+				Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.96, 0.96), BackgroundTransparency = 1, Image = (Arte :: any)[c.arte], ScaleType = Enum.ScaleType.Fit, ZIndex = 8, Parent = p })
+			end
+			offerCard(of, i)
 		end
 		local cl = Catalog.Clube
 		offerCard(robuxOffer(cl.name, cl.blurb, cl.robux, cl.color, "/mês"), 0)

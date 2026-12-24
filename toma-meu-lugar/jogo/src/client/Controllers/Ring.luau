@@ -50,6 +50,7 @@ local function buildPlate(root: Frame)
 		Position = UDim2.new(0.5, 0, 0, 6),
 		Size = UDim2.fromOffset(212, 42),
 		BackgroundTransparency = 1,
+		Visible = false, -- só depois que o servidor disser a hora da rodada
 		Parent = root,
 	})
 	plate = Ui.sticker(plateHolder, { size = UDim2.new(1, 0, 1, 0), color = C.SkyDeep, radius = 8, shadow = 3 })

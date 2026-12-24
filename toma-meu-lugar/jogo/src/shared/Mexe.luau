@@ -9,8 +9,6 @@ export type Achado = {
 	moedas: number,
 	forca: number?,
 	ficha: boolean?, -- dá 1 ficha da quermesse
-	efeito: string?, -- pimenta | garapa | cebola | alho
-	segundos: number?,
 	molde: string?, -- malha, quando não é "ach_<id>"
 }
 export type Coisa = {
@@ -36,7 +34,7 @@ Mexe.Achados = {
 	banana = { nome = "Penca de banana", cor = rgb(255, 210, 60), moedas = 5 },
 	manga = { nome = "Manga madura", cor = rgb(255, 160, 50), moedas = 5, molde = "ilha_manga" },
 	abacaxi = { nome = "Abacaxi invocado", cor = rgb(242, 169, 44), moedas = 8 },
-	garapa = { nome = "Garapa gelada", cor = rgb(169, 194, 60), moedas = 3, efeito = "garapa", segundos = 20 },
+	garapa = { nome = "Garapa gelada", cor = rgb(169, 194, 60), moedas = 3 },
 	feijao = { nome = "Feijão brotado", cor = rgb(150, 60, 44), moedas = 6 },
 	cogumelo = { nome = "Cogumelo pintado", cor = rgb(226, 64, 47), moedas = 7 },
 	acai = { nome = "Cacho de açaí", cor = rgb(92, 36, 112), moedas = 5, forca = 3 },
@@ -46,9 +44,9 @@ Mexe.Achados = {
 	ipe = { nome = "Flor de ipê", cor = rgb(255, 207, 38), moedas = 5 },
 	palito = { nome = "Palito premiado", cor = rgb(255, 111, 168), moedas = 10, ficha = true },
 	ervilha = { nome = "Vagem recheada", cor = rgb(134, 216, 74), moedas = 7 },
-	dente = { nome = "Dente de alho", cor = rgb(251, 243, 228), moedas = 4, efeito = "alho", segundos = 60 },
-	cebola = { nome = "Cebola roxa", cor = rgb(176, 74, 134), moedas = 12, efeito = "cebola", segundos = 7 },
-	pimenta = { nome = "Pimenta brava", cor = rgb(232, 38, 30), moedas = 3, efeito = "pimenta", segundos = 8 },
+	dente = { nome = "Dente de alho", cor = rgb(251, 243, 228), moedas = 4 },
+	cebola = { nome = "Cebola roxa", cor = rgb(176, 74, 134), moedas = 12 },
+	pimenta = { nome = "Pimenta brava", cor = rgb(232, 38, 30), moedas = 3 },
 	figo = { nome = "Figo-da-índia", cor = rgb(226, 71, 106), moedas = 8 },
 	caco = { nome = "Caco antigo", cor = rgb(201, 105, 60), moedas = 9 },
 	semente = { nome = "Semente de abóbora", cor = rgb(251, 238, 203), moedas = 6 },
@@ -112,7 +110,7 @@ Mexe.Coisas = {
 	milho = { ato = "treme", golpes = 1, espera = 90, solta = "pipoca", grito = "POP! POP!", som = "bate_palha" },
 } :: { [string]: Coisa }
 
-Mexe.Pula = { troncocogumelo = 74, feijaozao = 62, cebola = 50 } :: { [string]: number } -- cair em cima joga para o alto
+Mexe.Pula = { troncocogumelo = 74, feijaozao = 62, cebola = 50, cogumelo_plantado = 82 } :: { [string]: number } -- cair em cima joga para o alto
 
 -- quatro cristais diferentes tocados em seguida viram melodia: a lasca só cai na quarta nota
 Mexe.MELODIA = 4

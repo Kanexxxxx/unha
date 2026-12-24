@@ -5,6 +5,13 @@
 local Arte = {
 	al_capa = "rbxassetid://96855343180096",
 	al_marcas = "rbxassetid://102672962774362",
+	ce_achados = "rbxassetid://77865393794841",
+	ce_botao = "rbxassetid://133555341286340",
+	ce_briga = "rbxassetid://101365519412415",
+	ce_corre = "rbxassetid://137377520083669",
+	ce_dono = "rbxassetid://133832201363751",
+	ce_feira = "rbxassetid://70926999944343",
+	ce_fundo = "rbxassetid://89731235502137",
 	es_espelho = "rbxassetid://97017720861293",
 	es_etiqueta = "rbxassetid://118656403261893",
 	es_fundo = "rbxassetid://107725887534163",

@@ -133,6 +133,8 @@ local function melhorOvo(from: Vector3): (Vector3?, string?)
 	return best, nome
 end
 
+Moradores.melhorOvo = melhorOvo
+
 local function agrada(player: Player, posto: Posto, favores: number): { [string]: any }
 	local def = posto.def
 	local at = posto.frame.Position

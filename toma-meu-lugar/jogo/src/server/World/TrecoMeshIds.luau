@@ -394,6 +394,9 @@ M.list["tatubola__Tail"] = { model = 91225499220421, image = 0, size = Vector3.n
 M.list["tucano"] = { model = 88232620937470, image = 0, size = Vector3.new(4.982, 4.619, 5.236), center = Vector3.new(0.609, 2.309, -1.120) }
 M.list["tucano__Blades"] = { model = 116484263071493, image = 0, size = Vector3.new(1.300, 0.080, 1.300), center = Vector3.new(2.300, 0.460, -0.900) }
 M.list["urubu"] = { model = 82965148057370, image = 0, size = Vector3.new(3.719, 5.895, 4.442), center = Vector3.new(0.001, 2.967, -0.252) }
+M.list["uso_abobora"] = { model = 91781728910040, image = 0, size = Vector3.new(4.728, 4.356, 4.604), center = Vector3.new(0.004, 2.281, -0.001) }
+M.list["uso_casca"] = { model = 94785360383448, image = 0, size = Vector3.new(3.373, 1.113, 3.369), center = Vector3.new(0.001, 0.577, 0.003) }
+M.list["uso_pe"] = { model = 101889356870857, image = 0, size = Vector3.new(3.399, 8.200, 3.015), center = Vector3.new(0.352, 3.688, -0.263) }
 M.list["vagalume"] = { model = 74441758416458, image = 0, size = Vector3.new(2.913, 5.485, 2.697), center = Vector3.new(-0.003, 2.736, -0.049) }
 M.list["vagalume__WingL"] = { model = 139124919649243, image = 0, size = Vector3.new(2.498, 1.667, 0.300), center = Vector3.new(1.750, 4.130, 0.600) }
 M.list["vagalume__WingR"] = { model = 110320484271980, image = 0, size = Vector3.new(2.497, 1.666, 0.300), center = Vector3.new(-1.750, 4.129, 0.600) }

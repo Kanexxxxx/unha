@@ -116,7 +116,7 @@ local PINS: { { at: () -> Vector3?, color: Color3, size: number, name: string } 
 }
 
 -- ovo lendário ou mítico no chão: um losango da cor da raridade nos dois mapas. É só isso, sem aviso gigante
-local GEMS = 6
+local GEMS = 14
 type Prize = { at: Vector3, rank: number, model: Model }
 local prizes: { Prize } = {}
 local gemsSmall: { Frame } = {}
@@ -131,6 +131,12 @@ local function gem(parent: Instance, size: number, z: number): Frame
 	return f
 end
 
+-- lasca de cristal: por um tempo, todo ovo caído aparece (os comuns também)
+local vendoTudo = 0
+function Mapa.mostraOvos(segundos: number)
+	vendoTudo = os.clock() + segundos
+end
+
 local function findPrizes()
 	table.clear(prizes)
 	local itens = State.items()
@@ -141,7 +147,7 @@ local function findPrizes()
 	for _, m in itens:GetChildren() do
 		local rank = Config.RarityOrder[tostring(m:GetAttribute("Rarity"))] or 0
 		local core = if m:IsA("Model") then m.PrimaryPart else nil
-		if core and rank >= 4 and m:GetAttribute("Kind") == "egg" and m:GetAttribute("State") == "ground" then
+		if core and (rank >= 4 or os.clock() < vendoTudo) and m:GetAttribute("Kind") == "egg" and m:GetAttribute("State") == "ground" then
 			table.insert(prizes, { at = core.Position, rank = rank, model = m :: Model })
 			if not seen[m :: Model] then
 				seen[m :: Model] = true
@@ -157,7 +163,7 @@ local function findPrizes()
 			seen[m] = nil
 		end
 	end
-	if fresh then -- um toque só: o mapinha dá um pulo e tilinta
+	if fresh and os.clock() >= vendoTudo then -- um toque só: o mapinha dá um pulo e tilinta
 		Ui.pop(disc.Parent :: Frame, 1.1)
 		Ui.sfx("estrela")
 	end
@@ -166,7 +172,7 @@ end
 local function placeGem(f: Frame, i: number, u: number, v: number, base: number, t: number)
 	local pz = prizes[i]
 	f.Position = UDim2.fromScale(u, v)
-	f.BackgroundColor3 = (Config.RarityColor :: any)[if pz.rank >= 5 then "mitico" else "lendario"]
+	f.BackgroundColor3 = (Config.RarityColor :: any)[if pz.rank >= 5 then "mitico" elseif pz.rank == 4 then "lendario" elseif pz.rank == 3 then "epico" elseif pz.rank == 2 then "raro" else "comum"]
 	local k = base * (1 + 0.16 * math.sin(t * 5 + i))
 	f.Size = UDim2.fromOffset(k, k)
 	f.Visible = true

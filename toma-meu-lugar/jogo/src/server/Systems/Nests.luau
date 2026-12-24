@@ -694,6 +694,18 @@ function Nests.adianta(player: Player, s: number): number
 	return n
 end
 
+-- sempre-viva: no próximo tombo a pessoa não solta nada (vale uma vez)
+function Nests.firme(carrier: Model): boolean
+	local player = playerOf(carrier)
+	local ate = player and player:GetAttribute("Firme")
+	if not player or typeof(ate) ~= "number" or ate < os.clock() or not (carrying[carrier] or #(sacks[player] or {}) > 0) then
+		return false
+	end
+	player:SetAttribute("Firme", 0)
+	fxAll("usoFim", { kind = "sempreviva", userId = player.UserId, segurou = true })
+	return true
+end
+
 function Nests.isLocked(i: number): boolean
 	local st = nests[i]
 	return st ~= nil and st.lockedUntil > now()
@@ -733,15 +745,15 @@ local function refreshSlots(i: number)
 	NestModel.level(info, if p then p.nestLevel else 0)
 end
 
-local function collect(player: Player)
+local function collect(player: Player): number
 	local i = nestOf[player]
 	if not i then
-		return
+		return 0
 	end
 	local st = nests[i]
 	local amount = math.floor(st.stored)
 	if amount <= 0 then
-		return
+		return 0
 	end
 	st.stored -= amount
 	local info = World.nests[i]
@@ -750,7 +762,9 @@ local function collect(player: Player)
 	PlayerData.bump(player, "collected", got)
 	Economy.progress(player, "collect", got)
 	fxAll("collect", { nest = i, amount = got, userId = player.UserId })
+	return got
 end
+Nests.recolhe = collect
 
 local function lockNest(player: Player, free: boolean?): boolean
 	local i = nestOf[player]
@@ -790,6 +804,9 @@ local function lockNest(player: Player, free: boolean?): boolean
 		end
 	end)
 	return true
+end
+function Nests.tranca(player: Player): boolean
+	return lockNest(player, true)
 end
 
 local function sell(player: Player, slot: unknown)
@@ -1147,7 +1164,8 @@ local function tick(dt: number)
 			for _, it in ready do
 				hatch(it)
 			end
-			income *= (1 + buff.renda) * (1 + (if p then Paginas.bonus(p.paginas) else 0))
+			local ipe = owner:GetAttribute("Ipe") -- ninho florido rende o dobro
+			income *= (1 + buff.renda) * (1 + (if p then Paginas.bonus(p.paginas) else 0)) * (if typeof(ipe) == "number" and ipe > os.clock() then 2 else 1)
 			if buff.forca > 0 then
 				Economy.addForce(owner, buff.forca * dt)
 			end

@@ -966,6 +966,15 @@ function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 			mp.Parent = folder
 		end
 	end
+	-- peças de quem usa um achado (client/Controllers/Usos)
+	for _, id in { "uso_casca", "uso_pe", "uso_abobora" } do
+		local mp, cf = TrecoModels.meshClone(id)
+		if mp and cf then
+			mp.CFrame = cf.Rotation
+			mp.Name = id
+			mp.Parent = folder
+		end
+	end
 	-- acessórios: o cliente põe na cabeça de cada um (Controllers/Vestir)
 	for _, a in Enfeites.Acessorios do
 		local mp, cf = TrecoModels.meshClone("ac_" .. a.id)

@@ -27,6 +27,7 @@ local caidos: { [number]: Caido } = {}
 local quantos: { [Player]: number } = {}
 local cantigas: { [Player]: { ate: number, tocados: { BasePart } } } = {}
 local boost: { [Player]: { ate: number, k: number } } = {}
+local lerdo: { [Player]: { ate: number, k: number } } = {}
 local serie = 0
 local MAX_NO_CHAO = 14 -- por pessoa
 
@@ -34,10 +35,17 @@ local function fx(kind: string, d: { [string]: any })
 	Net.event("Fx"):FireAllClients(kind, d)
 end
 
--- quanto a pessoa está mais rápida agora (pimenta, garapa)
+-- quanto a pessoa está mais rápida agora (pimenta, garapa) ou mais lenta (cebola)
 function Achados.pressa(player: Player): number
 	local b = boost[player]
-	return if b and b.ate > os.clock() then b.k else 1
+	local l = lerdo[player]
+	local t = os.clock()
+	return (if b and b.ate > t then b.k else 1) * (if l and l.ate > t then l.k else 1)
+end
+
+-- cebola: chorando ninguém corre
+function Achados.trava(player: Player, s: number, k: number)
+	lerdo[player] = { ate = os.clock() + s, k = k }
 end
 
 -- quem mora no mapa também empresta perna (vento do Toninho, garapa da Dirce)
@@ -88,18 +96,6 @@ local function pega(player: Player, c: Caido)
 		Economy.addFicha(player, 1, def.nome)
 	elseif novo then
 		Economy.addFicha(player, 1, `Achado novo: {def.nome}`)
-	end
-	if def.efeito then
-		local s = def.segundos or 8
-		if def.efeito == "pimenta" then
-			boost[player] = { ate = os.clock() + s, k = 1.55 }
-		elseif def.efeito == "garapa" and Achados.pressa(player) < 1.3 then
-			boost[player] = { ate = os.clock() + s, k = 1.22 }
-		elseif def.efeito == "alho" then
-			player:SetAttribute("Alho", os.clock() + s) -- gambá não chega perto do ninho (Nests.eggTargets)
-			Economy.notify(player, "Cheiro de alho: gambá nenhum mexe no seu ninho por 1 minuto.", def.cor)
-		end
-		fx("efeito", { userId = player.UserId, kind = def.efeito, segundos = s })
 	end
 	PlayerData.markChanged(player)
 	fx("cata", { id = c.id, userId = player.UserId, achado = c.achado, novo = novo })
@@ -326,6 +322,7 @@ function Achados.init()
 	Players.PlayerRemoving:Connect(function(player)
 		cantigas[player] = nil
 		boost[player] = nil
+		lerdo[player] = nil
 		for _, c in caidos do
 			if c.dono == player then
 				caidos[c.id] = nil

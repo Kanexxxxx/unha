@@ -681,8 +681,10 @@ local function ligaPulo(char: Model)
 			return
 		end
 		local m = hit.Instance :: BasePart
-		local v = comeca(m, "tampa", Vector3.xAxis)
-		v.q = 1
+		if m.Name ~= "cogumelo_plantado" then -- esse é de passagem: some sozinho, não pode entrar na lista das plantas
+			local v = comeca(m, "tampa", Vector3.xAxis)
+			v.q = 1
+		end
 		task.defer(function()
 			hum:ChangeState(Enum.HumanoidStateType.Jumping)
 			local vel = root.AssemblyLinearVelocity
@@ -719,6 +721,7 @@ function Mexe.start()
 end
 
 Mexe._prop = onProp
+Mexe._efeito = onEfeito
 Mexe._anima = anima
 Mexe._desenha = desenha
 Mexe._cai = cai

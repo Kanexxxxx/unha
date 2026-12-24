@@ -16,6 +16,7 @@ local Achados = require(script.Parent.Achados)
 local PlayerData = require(script.Parent.PlayerData)
 local Ring = require(script.Parent.Ring)
 local Thieves = require(script.Parent.Thieves)
+local Viagem = require(script.Parent.Viagem)
 local World = require(script.Parent.World)
 local Ragdoll = require(script.Parent.Parent.Lib.Ragdoll)
 local Util = require(script.Parent.Parent.Lib.Util)
@@ -37,6 +38,16 @@ end
 local function alive(m: Model): boolean
 	local h = m:FindFirstChildOfClass("Humanoid")
 	return h ~= nil and h.Health > 0
+end
+
+-- efeito que vale por alguns socos (atributo = até quando; atributo.."N" = quantos restam)
+local function gasta(player: Player, attr: string): boolean
+	local ate, n = player:GetAttribute(attr), player:GetAttribute(attr .. "N")
+	if typeof(ate) ~= "number" or ate < os.clock() or typeof(n) ~= "number" or n < 1 then
+		return false
+	end
+	player:SetAttribute(attr .. "N", n - 1)
+	return true
 end
 
 type Target = { kind: string, model: Model?, part: BasePart, player: Player? }
@@ -72,7 +83,8 @@ local function findTarget(attacker: Player, root: BasePart): Target?
 		if pl ~= attacker and c and alive(c) and not c:GetAttribute("Ragdolled") then
 			local grace = c:GetAttribute("GraceUntil")
 			local r = rootOf(c)
-			if r and not (typeof(grace) == "number" and os.clock() < grace) then
+			local casca = pl:GetAttribute("Abobora") -- escondido dentro da abóbora
+			if r and not (typeof(grace) == "number" and os.clock() < grace) and (Ring.isFighter(c) or not (typeof(casca) == "number" and os.clock() < casca)) then
 				consider({ kind = "player", model = c, part = r, player = pl })
 			end
 		end
@@ -117,6 +129,13 @@ local function punch(player: Player, _dir: unknown)
 	-- quem carrega não soca (mãos ocupadas): solta antes
 	if Nests.isCarrying(char) then
 		return
+	end
+
+	-- socar de dentro da abóbora racha a abóbora
+	local casca = player:GetAttribute("Abobora")
+	if typeof(casca) == "number" and casca > t then
+		player:SetAttribute("Abobora", 0)
+		Net.event("Fx"):FireAllClients("usoFim", { kind = "semente", userId = player.UserId })
 	end
 
 	local target = findTarget(player, root)
@@ -168,13 +187,27 @@ local function punch(player: Player, _dir: unknown)
 	end
 	local speed = Formula.launch(p.force, targetForce, power) * (if cruzado then 1.35 else 1)
 	speed = math.min(speed, P.MaxLaunch * 1.35)
+	-- açaí: os próximos socos saem roxos
+	local naBacia = Ring.isFighter(char) -- na bacia ninguém usa achado
+	local roxo = not naBacia and gasta(player, "SocoRoxo")
+	if roxo then
+		speed *= 1.5
+	end
 	local flat = (tRoot.Position - root.Position) * Vector3.new(1, 0, 1)
 	flat = if flat.Magnitude > 0.05 then flat.Unit else root.CFrame.LookVector
 	local velocity = flat * speed + Vector3.new(0, speed * P.LaunchUp + 18, 0)
 	local duration = Formula.ragdollTime(speed)
+	-- abacaxi: quem bate é que voa
+	if target.player and not naBacia and gasta(target.player, "Espinho") then
+		Viagem.knock(player, char, -flat * 48 + Vector3.new(0, 34, 0))
+		Net.event("Fx"):FireAllClients("usoFim", { kind = "abacaxi", userId = target.player.UserId, espetou = true, at = tRoot.Position, resta = target.player:GetAttribute("EspinhoN") })
+		return
+	end
 
-	Nests.dropCarried(model)
-	Nests.spillSack(model)
+	if not Nests.firme(model) then
+		Nests.dropCarried(model)
+		Nests.spillSack(model)
+	end
 	if target.player then
 		Ragdoll.apply(model, duration, velocity, false)
 		model:SetAttribute("GraceUntil", os.clock() + duration + P.GetUpGrace)
@@ -201,6 +234,7 @@ local function punch(player: Player, _dir: unknown)
 		cruzado = cruzado,
 		glove = p.glove,
 		dir = flat,
+		roxo = roxo,
 	})
 end
 

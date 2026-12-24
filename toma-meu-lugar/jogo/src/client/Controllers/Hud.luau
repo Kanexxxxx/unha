@@ -31,6 +31,7 @@ Hud.menu = {} :: { [string]: () -> () }
 Hud.onPunch = nil :: (() -> ())?
 Hud.onAction = nil :: (() -> ())?
 Hud.closeDrawer = nil :: (() -> ())?
+Hud.acoes = nil :: Frame? -- canto dos botões de ação (a Cesta pendura o atalho aqui)
 Hud.onPigeon = nil :: (() -> ())? -- pombo-correio (Mochila)
 Hud.onDrawer = nil :: ((boolean) -> ())? -- Mapa recolhe os avisos enquanto a gaveta está aberta
 
@@ -446,6 +447,7 @@ local function buildActions(root: Frame)
 		BackgroundTransparency = 1,
 		Parent = root,
 	})
+	Hud.acoes = corner
 	punchButton = Ui.button(corner, {
 		text = "",
 		color = C.Tomato,
