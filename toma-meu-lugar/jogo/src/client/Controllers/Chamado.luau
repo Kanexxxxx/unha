@@ -29,7 +29,7 @@ local atual: ProximityPrompt? = nil
 local segurando: ProximityPrompt? = nil
 local ponto: BillboardGui? = nil
 
-local COR: { [string]: Color3 } = { Morador = C.Pink, Porta = C.Turquoise, Casa_bau = C.Gold, Liberar = C.Egg }
+local COR: { [string]: Color3 } = { Morador = C.Pink, Porta = C.Turquoise, Casa_bau = C.Gold, Liberar = C.Egg, Marco = C.Tomato }
 
 -- cadeado e placa do ninho dos outros não são da sua conta
 function Chamado.vale(p: ProximityPrompt): boolean

@@ -27,6 +27,9 @@ local Combat = {}
 -- quem liga estes dois é o Controllers/Chefe (ele usa o Fx, que usa este aqui)
 Combat.alvosDoChefe = nil :: (() -> { BasePart })?
 Combat.tregua = nil :: ((Vector3, Vector3) -> boolean)?
+-- e estes dois, o Controllers/Marcos
+Combat.alvosDoOsso = nil :: (() -> { BasePart })? -- costelas que tocam
+Combat.desvia = nil :: (() -> boolean)? -- subindo no pau de sebo o soco vira puxada
 
 local lastPunch = 0
 local combo = 0
@@ -54,6 +57,11 @@ local function candidates(soGente: boolean?): { BasePart }
 			if r and r:IsA("BasePart") then
 				table.insert(out, r)
 			end
+		end
+	end
+	if Combat.alvosDoOsso then
+		for _, o in Combat.alvosDoOsso() do
+			table.insert(out, o)
 		end
 	end
 	if soGente then
@@ -102,6 +110,9 @@ function Combat.punch()
 		return
 	end
 	if os.clock() < ragdollUntil or char:GetAttribute("Ragdolled") then
+		return
+	end
+	if Combat.desvia and Combat.desvia() then
 		return
 	end
 	if State.carrying() then

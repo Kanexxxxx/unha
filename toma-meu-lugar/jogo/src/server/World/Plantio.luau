@@ -17,6 +17,7 @@ local Mexe = require(ReplicatedStorage.Shared.Mexe)
 local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
 local Largo = require(script.Parent.Largo)
+local Obra = require(script.Parent.Marcos)
 local Peca = require(script.Parent.Peca)
 local Pendura = require(script.Parent.Pendura)
 local Terreno = require(script.Parent.Terreno)
@@ -48,6 +49,9 @@ end
 local function busy(x: number, z: number, r: number): boolean
 	if (x - Papelao.CENTRO.X) ^ 2 + (z - Papelao.CENTRO.Z) ^ 2 < (Largo.LIVRE + r) ^ 2 then
 		return true -- o Largo da Mudança fica limpo para a briga
+	end
+	if Obra.ocupa(x, z, r) then
+		return true
 	end
 	for dx = -1, 1 do
 		for dz = -1, 1 do

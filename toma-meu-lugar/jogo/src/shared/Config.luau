@@ -84,7 +84,7 @@ Config.Avatar = { Height = 3.8, JumpHeight = 7, TrecoScale = 0.8 }
 
 -- Feito paga, além do valor fixo, tantos segundos do que o ninho da pessoa rende. Sem isso, com o ninho
 -- cheio, ficar parado virava 98% da moeda e jogar não valia nada.
-Config.Feitos = { missao = 75, soco = 2, disputa = 90, ringue = 150, chefe = 240 } :: { [string]: number }
+Config.Feitos = { missao = 75, soco = 2, disputa = 90, ringue = 150, chefe = 240, marco = 40 } :: { [string]: number }
 Config.FeitoSocoEspera = 10 -- segundos entre dois socos que pagam pela renda
 
 -- Disputa: ovo Épico ou melhor recém-pego vira caça

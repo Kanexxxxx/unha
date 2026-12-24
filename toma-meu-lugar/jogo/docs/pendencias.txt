@@ -98,7 +98,7 @@ falta conferir|X10|0% ???; X hipótese original corrigida|Tabela coerente com se
 falta conferir|X11|relógio ~116×, eventos curtos|Jogador consegue planejar evento sem urgência falsa|v199: dia de 16 min e tempo de 200 s; aviso 40 s antes de cada evento, com o que preparar; arco-íris não some mais no meio (antes 50 em 30 h duravam menos de 1 min); chuva seguida não é anunciada duas vezes; teste ceu_dura
 meio|X12|braços abertos, deslize e pet teleportando|Corrida, carga, salto, encosta e soco sem glide indevido|Estados de animação e follow com velocidade/offset
 falta conferir|X13|prompt pneu duplicado e menus vulneráveis|Um prompt; teste PvP com menu aberto sem imunidade explorável|v190: um botão só (Chamado); regra: janela aberta não protege, ela fecha e diz quem bateu; teste regras_tela
-a fazer|X14|zonas vazias e hub cheio, C48|Rotas reconhecíveis sem placa; hub legível cheio|NPCs, atividades, landmarks, hierarquia de ninho próprio/alheio
+falta conferir|X14|zonas vazias e hub cheio, C48|Rotas reconhecíveis sem placa; hub legível cheio|sete marcos (orelhao, pinguim, osso, chaleira, disco, jacare, sebo) no mundo e no mapa; vazio caiu de 62% para 48%; falta gente de verdade brincando
 falta conferir|X15|nomes personalizados, remotes, privacidade|Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados|v192: malicia.luau manda 7015 pedidos tortos nos 23 canais: 0 erro, 0 moeda, 0 bicho; troca e passe VIP não perdem mais bicho; nomes filtrados pelo Roblox
 falta conferir|X16|renda idle pode eclipsar soco|Loop ativo significativo sem punir descanso|v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda
 meio|X17|localização e acessibilidade|Testes com texto longo, daltonismo e modo reduzido|movimento reduzido feito (tremor, clarão); falta texto longo e daltonismo
@@ -120,7 +120,7 @@ meio|P02|Casas maiores, mais casas, cada uma com história||11 casas novas escul
 meio|P03|Centro refeito: praça, geladeira, ninhos, porquinho|Nada genérico|peças novas enviadas; falta foto de cada ninho
 meio|P04|250 bichos, do fofo ao sombrio|53 hoje|
 falta conferir|P05|Chefões||Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes.
-a fazer|P06|Caverna na serra e subsolos||
+meio|P06|Caverna na serra e subsolos||Gruta do Eco na crista da serra (-618,528): soco vira lanterna, eco aponta o tunel, morcegos levam embora
 meio|P07|Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo||
 meio|P08|Telas de portal por bioma||
 meio|P09|Clima mexe no mundo e no corpo, não na tela||

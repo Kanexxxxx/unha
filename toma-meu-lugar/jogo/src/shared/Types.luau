@@ -48,6 +48,7 @@ export type Profile = {
 	cesta: { [string]: number }, -- achados comprados: servem para usar, não para trocar
 	escolha: string, -- achado escolhido na última compra de punhado
 	moradores: { [string]: number }, -- favores feitos a cada morador
+	marcos: { [string]: number }, -- quando cada marco do mapa pagou pela última vez
 	pendente: { PremioSave }, -- prêmio sorteado que a roleta ainda está mostrando
 	gratis: { [string]: number }, -- hora (os.time do servidor) do último giro de graça em cada roda
 	correio: number, -- pombos-correio: mandam o que você carrega direto para casa
@@ -95,6 +96,7 @@ export type ProfileView = {
 	aura: string,
 	correio: number,
 	moradores: { [string]: number },
+	marcos: { [string]: number },
 	achados: { [string]: number }, -- o que o mundo soltou e você pegou
 	cesta: { [string]: number },
 	nestIndex: number, -- qual ninho do quintal é seu (0 = nenhum)

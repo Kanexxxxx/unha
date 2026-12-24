@@ -68,6 +68,7 @@ local ORDER = {
 	"Miudezas",
 	"Lagoa",
 	"Chefe",
+	"Marcos",
 	"Sentir",
 	"Olho",
 }

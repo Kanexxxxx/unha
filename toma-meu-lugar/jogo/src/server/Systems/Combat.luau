@@ -15,6 +15,7 @@ local Economy = require(script.Parent.Economy)
 local Nests = require(script.Parent.Nests)
 local Achados = require(script.Parent.Achados)
 local Chefe = require(script.Parent.Chefe)
+local Marcos = require(script.Parent.Marcos)
 local PlayerData = require(script.Parent.PlayerData)
 local Ring = require(script.Parent.Ring)
 local Thieves = require(script.Parent.Thieves)
@@ -186,6 +187,12 @@ local function punch(player: Player, _dir: unknown)
 
 	local target = findTarget(player, root)
 	if not target then
+		-- costela do galinhossauro: é nota, não é briga
+		local osso = Marcos.soco(player, root)
+		if osso then
+			Net.event("Fx"):FireAllClients("punch", { userId = player.UserId, kind = "osso", at = osso, power = 1, speed = 30, cruzado = false, glove = p.glove, dir = root.CFrame.LookVector * Vector3.new(1, 0, 1) })
+			return
+		end
 		if Achados.soco(player, root.Position, root.CFrame.LookVector) then
 			return
 		end

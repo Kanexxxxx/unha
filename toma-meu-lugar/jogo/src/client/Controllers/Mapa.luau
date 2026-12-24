@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Ceu = require(ReplicatedStorage.Shared.Ceu)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Continente = require(ReplicatedStorage.Shared.Continente)
+local Marcos = require(ReplicatedStorage.Shared.Marcos)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Recados = require(script.Parent.Parent.Lib.Recados)
 local Ui = require(script.Parent.Parent.Lib.Ui)
@@ -352,6 +353,17 @@ local function buildDoors(map: ImageLabel)
 	Ui.fit(doorHint, 13, 9)
 end
 
+local function marcosVistos(): number
+	local p = State.profile
+	local n = 0
+	for _, m in Marcos.List do
+		if p and p.marcos and p.marcos[m.id] then
+			n += 1
+		end
+	end
+	return n
+end
+
 local function refreshDoors(t: number)
 	local n = 0
 	for _, d in doorPins do
@@ -366,7 +378,39 @@ local function refreshDoors(t: number)
 		local k = if travelFrom and on and not here then 1.12 + 0.14 * math.max(0, math.sin(t * 5 + d.holder.Position.X.Scale * 9)) else 1
 		Ui.scaleOf(d.holder).Scale = k
 	end
-	doorHint.Text = if travelFrom then "Para onde? Toque numa porta acesa" else `Portas acordadas: {n} de {math.max(0, #doorPins - 1)}`
+	doorHint.Text = if travelFrom then "Para onde? Toque numa porta acesa" else `Portas: {n} de {math.max(0, #doorPins - 1)}  ·  Lugares estranhos: {marcosVistos()} de {#Marcos.List}`
+end
+
+-- os marcos no mapa: descoberto vira selo; por descobrir é um selo em branco, para dar vontade de ir ver
+local selos: { [string]: { holder: Frame, img: ImageLabel, vago: Frame } } = {}
+local function buildMarcos(map: ImageLabel)
+	for _, m in Marcos.List do
+		local n = norm(Vector3.new(m.x, 0, m.z))
+		local h: Frame = Ui.new("Frame", { Name = "Marco_" .. m.id, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(n.X, n.Y), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, ZIndex = 13, Parent = map })
+		local img: ImageLabel = Ui.new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Formas.icon("mc_" .. m.id), Visible = false, ZIndex = 13, Parent = h })
+		local vago: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(24, 24), BackgroundColor3 = C.Cream, BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 13, Parent = h })
+		Ui.corner(vago, 4)
+		Ui.stroke(vago, C.Ink, 1.5)
+		Ui.label(vago, { Size = UDim2.fromScale(1, 1), Text = "?", Font = Ui.Display, TextSize = 17, TextColor3 = C.Ink, ZIndex = 14 })
+		local toque: TextButton = Ui.new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 15, Parent = h })
+		toque.Activated:Connect(function()
+			local p = State.profile
+			if p and p.marcos[m.id] then
+				Hud.toast(`{m.nome}: {m.frase}`, C.Egg)
+			else
+				Hud.toast(`Tem alguma coisa estranha por aqui, em {Mapa.placeName(m.regiao)}. Vá ver de perto.`, C.Cream)
+			end
+		end)
+		selos[m.id] = { holder = h, img = img, vago = vago }
+	end
+end
+function Mapa.marcos()
+	local p = State.profile
+	for id, s in selos do
+		local on = p ~= nil and p.marcos[id] ~= nil
+		s.img.Visible = on
+		s.vago.Visible = not on
+	end
 end
 
 local panel: Ui.Panel?
@@ -382,6 +426,15 @@ type EventRow = { id: string, plate: Frame, state: TextLabel }
 local rows: { EventRow } = {}
 local EVENT_ORDER = { "noite", "luar", "chuva", "tempestade", "arcoiris" }
 
+-- onde escrever o nome sem ficar embaixo de porta nem de marco (0..1 do desenho)
+local NOME_EM: { [string]: Vector2 } = {
+	feira = Vector2.new(0.805, 0.557),
+	mata = Vector2.new(0.626, 0.778),
+	igarape = Vector2.new(0.374, 0.778),
+	panelao = Vector2.new(0.374, 0.216),
+	sertao = Vector2.new(0.626, 0.243),
+	milharal = Vector2.new(0.805, 0.427),
+}
 local function buildPanel()
 	local p = Ui.panel("MAPA DO QUINTAL", Vector2.new(690, 420), C.Turquoise)
 	panel = p
@@ -390,7 +443,8 @@ local function buildPanel()
 	-- nome de cada região no lugar dela
 	for i, r in Continente.List do
 		local a = math.rad((i - 1) * 45 + 22.5)
-		local l = Ui.label(bigMap, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + math.cos(a) * 0.33, 0.5 + math.sin(a) * 0.33), Size = UDim2.fromOffset(92, 32), Text = r.name, TextWrapped = true, Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 10 })
+		local onde = NOME_EM[r.id] or Vector2.new(0.5 + math.cos(a) * 0.33, 0.5 + math.sin(a) * 0.33)
+		local l = Ui.label(bigMap, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(onde.X, onde.Y), Size = UDim2.fromOffset(92, 32), Text = r.name, TextWrapped = true, Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 10 })
 		Ui.textStroke(l, C.Ink, 2)
 	end
 	for i, pin in PINS do
@@ -404,6 +458,7 @@ local function buildPanel()
 	for i = 1, GEMS do
 		gemsBig[i] = gem(bigMap, 15, 13)
 	end
+	buildMarcos(bigMap)
 	buildDoors(bigMap)
 	bigArrow = buildArrow(bigMap, 1.2)
 	bigArrow.ZIndex = 14
@@ -529,6 +584,7 @@ function Mapa.open()
 	end
 	if panel then
 		slowRows = 0
+		Mapa.marcos()
 		refreshBig(Ceu.now(), 1)
 		Ui.openModal(panel)
 		Ui.sfx("vira_mapa")

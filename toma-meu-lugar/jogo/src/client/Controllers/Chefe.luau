@@ -433,7 +433,7 @@ local function sons(e: Papelao.Estado, s: number, pos: Vector3)
 			Audio.at("chefe_pisa", pos, { volume = 0.9, pitch = 1.3 }, 170)
 			Audio.at("cai", pos, { volume = 1 }, 170)
 			Fx.puff(pos + V(0, 4, 0), 20)
-			Fx.shapes(pos + V(0, 7, 0), "quadrado", PARDO, 22, C.Cream)
+			Fx.shapes(pos + V(0, 7, 0), "papelao", PARDO, 22, C.Cream)
 		end)
 		if s > 2.8 then
 			uma("fala", function()
@@ -565,7 +565,7 @@ function Chefe.desenha(t: number, dt: number)
 			local at = pos + V(0, 7, 0)
 			Audio.at("socoforte", at, { volume = 1, pitch = 0.9 }, 150)
 			Fx.comic(at + V(0, 6, 0), "DEVOLVIDO!", C.Turquoise, 1.2)
-			Fx.shapes(at, "quadrado", PARDO, 14, FITA)
+			Fx.shapes(at, "papelao", PARDO, 14, FITA)
 		else
 			por(w.p, T(w.de:Lerp(pos + V(0, 7, 0), u) + V(0, 5 * sin(u * pi), 0)) * A(u * 14, 0, u * 6))
 		end
@@ -727,7 +727,7 @@ function Chefe._evento(d: { [string]: any })
 		else
 			Audio.at("balanca", at, { volume = 1, pitch = 1.3 }, 130)
 			Fx.comic(at + V(0, 7, 0), "MOLA!", C.Tomato, 1.2)
-			Fx.shapes(at + V(0, 3, 0), "quadrado", FITA, 14, C.Tomato)
+			Fx.shapes(at + V(0, 3, 0), "papelao", FITA, 14, C.Tomato)
 		end
 	elseif d.k == "pulou" then
 		local pl = Players:GetPlayerByUserId(d.userId)
@@ -792,7 +792,7 @@ function Chefe.init()
 		if d.kind == "chefe" then
 			levou = os.clock()
 			Audio.at("bate_palha", d.at, { volume = 0.9, pitch = 0.8, vary = 0.1 }, 110)
-			Fx.shapes(d.at + V(0, 2, 0), "quadrado", PARDO, 5, C.Cream)
+			Fx.shapes(d.at + V(0, 2, 0), "papelao", PARDO, 5, C.Cream)
 		end
 	end)
 	Mapa.ponto(C.Tomato, 9, function(): Vector3?

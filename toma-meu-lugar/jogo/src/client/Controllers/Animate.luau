@@ -418,6 +418,20 @@ local function stepRig(rig: Rig, now: number, dt: number)
 		end
 	end
 
+	-- agarrado no pau de sebo: braços abraçam em revezamento, joelhos apertam (quem marca é o Controllers/Marcos)
+	local sobe = model:GetAttribute("Sobe")
+	if typeof(sobe) == "number" then
+		local w = math.sin(sobe * 3.7)
+		for s, sg in SIDES do
+			add(rig, s .. "Shoulder", 118 + 30 * w * sg, 0, sg * -16, 1)
+			add(rig, s .. "Elbow", 34 - 16 * w * sg, 0, 0, 1)
+			add(rig, s .. "Wrist", 0, 0, 0, 1)
+			add(rig, s .. "Hip", 74 - 24 * w * sg, 0, sg * 16, 1)
+			add(rig, s .. "Knee", -84 + 20 * w * sg, 0, 0, 1)
+		end
+		add(rig, "Neck", 22, 0, 0)
+	end
+
 	local petT = now - rig.petAt
 	if petT >= 0 and petT < Animate.PET_TOTAL then
 		local e = smooth(petT / 0.22) * (1 - smooth((petT - Animate.PET_TOTAL + 0.3) / 0.3))

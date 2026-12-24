@@ -21,6 +21,9 @@ local T: { [string]: string } = {
 	semente = "rbxassetid://73997798047070",
 	vento = "rbxassetid://122138351262911",
 	mordida = "rbxassetid://76237594395526", -- ferramentas-teste/fundos/mordida.py
+	-- pedaço rasgado do chefe e pipoca (ferramentas-teste/esculpir/peda.py)
+	papelao = "rbxassetid://95956788814597",
+	pipoca = "rbxassetid://81035261527346",
 	-- clima (ferramentas-teste/esculpir/climaimg.py)
 	risco = "rbxassetid://126410167016918",
 	-- poça de chuva (ferramentas-teste/esculpir/pocaimg.py)
@@ -70,6 +73,14 @@ local P: { [string]: string } = {
 	sol = "rbxassetid://79719113612653",
 	tempestade = "rbxassetid://95636244042088",
 	vento = "rbxassetid://129371743497377",
+	-- selos dos marcos (ferramentas-teste/esculpir/selo.py)
+	mc_orelhao = "rbxassetid://87333101511283",
+	mc_pinguim = "rbxassetid://79647069285097",
+	mc_osso = "rbxassetid://110656952891118",
+	mc_chaleira = "rbxassetid://137288642153412",
+	mc_disco = "rbxassetid://123262588652043",
+	mc_jacare = "rbxassetid://73384325850715",
+	mc_sebo = "rbxassetid://109834420288904",
 }
 -- peças das passagens das portas (ferramentas-teste/esculpir/portais.py)
 local Q: { [string]: string } = {

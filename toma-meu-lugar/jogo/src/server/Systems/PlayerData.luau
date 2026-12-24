@@ -60,6 +60,7 @@ local DEFAULT: Profile = {
 	cesta = {},
 	escolha = "",
 	moradores = {},
+	marcos = {}, -- [marco] = quando pagou pela última vez (os.time)
 	semana = { n = 0, pontos = {}, velhaN = 0, velha = {} },
 }
 
@@ -199,6 +200,7 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		achados = p.achados,
 		cesta = p.cesta,
 		moradores = p.moradores,
+		marcos = p.marcos,
 		nestIndex = PlayerData.nestIndex(player),
 	}
 end
