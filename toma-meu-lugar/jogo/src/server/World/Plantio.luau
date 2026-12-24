@@ -900,7 +900,7 @@ end
 -- `corpo`: caixas sólidas {meia largura, altura, meia fundura, x, z} em unidades da escultura.
 Plantio.casario = {} :: { { id: string, frame: CFrame, model: Model, porta: Vector3 } }
 local CASARIO: { { regiao: string, raio: number, lado: number, key: string, dono: string, k: number, base: number, corpo: { { number } }, luz: Vector3 } } = {
-	{ regiao = "feira", raio = 420, lado = 1, key = "casamelancia", dono = "Dona Magali da Melancia", k = 3.5, base = 4.2, corpo = { { 3.4, 5, 2.4, 0, 0 } }, luz = Vector3.new(0, 1.8, -3.2) },
+	{ regiao = "feira", raio = 420, lado = 1, key = "casamelancia", dono = "Dona Merência Caroço", k = 3.5, base = 4.2, corpo = { { 3.4, 5, 2.4, 0, 0 } }, luz = Vector3.new(0, 1.8, -3.2) },
 	{ regiao = "feira", raio = 560, lado = -1, key = "barbearia", dono = "Seu Tesoura", k = 3.4, base = 4.2, corpo = { { 3.3, 6, 2.5, 0, 0 } }, luz = Vector3.new(0, 2.6, -3.2) },
 	{ regiao = "mata", raio = 440, lado = 1, key = "casaarvore", dono = "os três irmãos macacos", k = 4.2, base = 2.2, corpo = { { 1.3, 9, 1.3, 0, 0.25 } }, luz = Vector3.new(-2.4, 3.6, -2.6) },
 	{ regiao = "igarape", raio = 430, lado = -1, key = "casabarco", dono = "Mestre Boto Teimoso", k = 3.6, base = 4.4, corpo = { { 4.4, 7, 1.9, 0, 0 } }, luz = Vector3.new(0.9, 3.6, -2.2) },

@@ -72,14 +72,22 @@ def lupanela():  # PANELA: manopla de tampa amassada, com o pegador de baquelite
     S.paint(lambda P: .95 - np.sin(P[:, 0] * 5 + P[:, 1] * 3) * np.sin(P[:, 1] * 6 - P[:, 2] * 4), 'b08464', soft=.1)
     return S
 @reg
-def lufeira():  # OURO DE FEIRA: folheada a ouro, anéis de pedra gigante, corrente e moedinhas penduradas
+def lufeira():  # OURO DE FEIRA: folheada a ouro, dedos de arame de pão, tampinha de garrafa, etiqueta esquecida e moedinhas penduradas
     S = Sculpt('lufeira'); O, OD, OL = 'f2b42c', 'c47f12', 'ffdf7a'
     S.ell((0, 1.34, 0), (.8, .7, .62), O, k=0); S.cap((0, .6, 0), (0, 1.0, 0), .5, O, rb=.6, k=.2)
-    for j in range(4): x = -.57 + j * .38; S.cap((x, 1.7, 0), (x, 2.0 - .06 * abs(j - 1.4), 0), .225, O, rb=.2, k=.05)
-    S.cap((.6, .98, 0), (.98, 1.42, 0), .24, O, rb=.22, k=.06); S.paint(lambda P: np.maximum(.8 - np.sin(P[:, 1] * 7 + np.sin(P[:, 0] * 6) * 1.4 + P[:, 2] * 2), P[:, 1] - 1.6), OL, soft=.1)
-    for j, c in enumerate(('d8342e', '2f8f86', '7a3fb0', '2f69d2')):
-        x = -.57 + j * .38; S.torus((x, 1.82, 0), .23, .05, OD, k=.01)
-        for z in (-1, 1): S.ell((x, 1.8, z * (.5 - .22 * (abs(j - 1.5) > 1))), (.14, .14, .12), c, k=0); S.torus((x, 1.8, z * (.46 - .22 * (abs(j - 1.5) > 1))), .14, .04, OL, k=0, R=rotm(rx=1.5708)); S.paint(lambda P, x=x, z=z: np.maximum(np.hypot(P[:, 0] - x + .04, P[:, 1] - 1.88) - .03, .32 - z * P[:, 2]), 'ffffff')
+    for j in range(4): x = -.57 + j * .38; S.cap((x, 1.62, 0), (x * 1.12, 2.16 - .07 * abs(j - 1.4), -.04), .2, O, rb=.185, k=.02)
+    S.cap((.6, .98, 0), (.98, 1.42, 0), .24, O, rb=.22, k=.06); S.paint(lambda P: np.maximum(.8 - np.sin(P[:, 1] * 7 + np.sin(P[:, 0] * 6) * 1.4 + P[:, 2] * 2), np.maximum(P[:, 1] - 1.6, np.maximum(.66 - P[:, 1], P[:, 0] - .78))), OL, soft=.06)
+    for j in range(4):  # nada de pedra: arame de fechar pão em volta de cada dedo e tampinha de garrafa amassada em dois deles
+        x = -.57 + j * .38
+        for h in (1.86, 1.97): S.torus((x * 1.07, h, -.02), .215, .05, '9aa3b2', k=.0)
+        if j in (0, 2):
+            for z in (-1, 1):
+                zz = z * (.6 if j else .4); S.cyl((x, 1.6, zz), .2, .1, '2f69b2' if j else '2f8f86', rad=.03, k=0, R=rotm(rx=1.5708))
+                for q in range(12): a = q * TAU / 12; S.ell((x + np.cos(a) * .205, 1.6 + np.sin(a) * .205, zz - z * .03), (.036, .036, .05), 'e8ebf0', k=.005)
+                for g in (1, -1): S.paint(lambda P, x=x, z=z, g=g: np.maximum(np.maximum(np.abs((P[:, 0] - x) - g * (P[:, 1] - 1.6)) - .035, np.abs(P[:, 0] - x) - .09), .3 - z * P[:, 2]), 'fff6e2')
+    # etiqueta de preço que ninguém tirou, presa por barbante no dedão
+    S.cap((.84, 1.2, -.2), (.98, .92, -.34), .022, 'fff6e2', k=0)
+    S.rbox((1.0, .72, -.36), (.2, .24, .03), .03, 'fff6e2', k=0, R=rotm(rz=.18)); S.paint(lambda P: np.maximum(np.maximum(np.abs(P[:, 1] - .74 - (P[:, 0] - 1.0) * .18) - .035, np.abs(P[:, 0] - 1.0) - .14), .3 + P[:, 2]), 'd8342e'); S.paint(lambda P: np.maximum(np.maximum(np.abs(P[:, 1] - .62 - (P[:, 0] - 1.0) * .18) - .02, np.abs(P[:, 0] - 1.0) - .11), .3 + P[:, 2]), '2b2f4a')
     for z in (-1, 1):  # cifrão de feira: um ovo coroado
         S.ell((0, 1.18, z * .6), (.25, .31, .13), OD, k=.02); S.ell((0, 1.16, z * .67), (.18, .23, .12), 'fff0b8', k=.0)
         for d in (-.15, 0, .15): S.cap((d, 1.44, z * .64), (d * 1.35, 1.6, z * .62), .05, OL, rb=.03, k=.01)
@@ -117,12 +125,17 @@ def tededo():  # CHINELO: sola em camadas, tira em Y com a marca do prego que se
 def teescola():  # ESCOLA: cano alto de lona encardida, biqueira de borracha, cadarço solto arrastando, desenho de caneta
     S = Sculpt('teescola'); L, T = 'f4f0e6', '2b2f4a'
     S.cap((0, .42, .5), (0, 1.35, .56), .46, L, rb=.44, k=0); S.cap((0, .4, .3), (0, .34, -.55), .46, L, rb=.4, k=.3); S.carve(lambda P: d_cyl(P, V(0, 1.6, .56), .33, .7, .05), '9aa0ae', k=.02)
-    S.add(lambda P: sola(P, 0, .15, .13), 'ffffff', 0); S.paint(lambda P: np.maximum(faixa(P, .2, .03), P[:, 1] - .3), 'd8342e'); S.paint(lambda P: np.maximum(.3 - np.sin(P[:, 0] * 30 + P[:, 2] * 24), P[:, 1] - .07), T)
-    S.torus((0, 1.62, .56), .39, .07, 'd8342e', k=.02); S.ell((0, .36, -.78), (.4, .24, .32), 'fffdf6', k=.02); S.rbox((0, .68, -.12), (.17, .05, .5), .05, 'dfe3ea', k=.04, R=rotm(rx=.5))
+    S.add(lambda P: sola(P, 0, .15, .13), 'ffffff', 0); S.paint(lambda P: np.maximum(np.maximum(faixa(P, .2, .05), .55 - np.sin(np.arctan2(P[:, 0], P[:, 2]) * 22)), P[:, 1] - .3), '2f8f86'); S.paint(lambda P: np.maximum(.3 - np.sin(P[:, 0] * 30 + P[:, 2] * 24), P[:, 1] - .07), T)
+    S.torus((0, 1.62, .56), .39, .07, '2f8f86', k=.02); S.ell((0, .36, -.78), (.4, .24, .32), 'fffdf6', k=.02); S.rbox((0, .68, -.12), (.17, .05, .5), .05, 'dfe3ea', k=.04, R=rotm(rx=.5))
     for i in range(5): z, y = -.46 + i * .17, .62 + i * .13; S.cap((-.24, y, z), (.24, y + .03, z + .04), .042, 'ffffff', k=.01); [S.torus((s * .27, y, z), .05, .022, '8a90a0', k=0, R=rotm(rz=s * .9)) for s in (1, -1)]
     for s in (1, -1): S.cap((s * .2, 1.2, .1), (s * .5, .95, -.12), .04, 'ffffff', k=.01); S.cap((s * .5, .95, -.12), (s * .62, .4, -.3), .04, 'ffffff', k=.01); S.cap((s * .62, .4, -.3), (s * .72, .06, -.62), .04, 'ffffff', k=.01); S.ell((s * .72, .06, -.66), (.05, .05, .08), 'd8342e', k=0)
     for s in (1, -1):
-        S.paint(lambda P, s=s: np.maximum(estrela(np.stack([P[:, 2], P[:, 1], P[:, 0]], 1), (.56, 1.02), .24), .3 - s * P[:, 0]), T); S.paint(lambda P, s=s: np.maximum(np.abs(np.hypot(P[:, 2] - .02, P[:, 1] - .56) - .09) - .02, .3 - s * P[:, 0]), '2f69b2')
+        def ovo(P): return np.hypot((P[:, 2] - .54) / .78, (P[:, 1] - 1.02) / (1 + .16 * np.sign(P[:, 1] - 1.02) )) - .25  # ovo sorridente, de caneta azul
+        S.paint(lambda P, s=s: np.maximum(np.abs(ovo(P)) - .024, .3 - s * P[:, 0]), '2f69b2')
+        for e in (-.07, .07): S.paint(lambda P, s=s, e=e: np.maximum(np.hypot(P[:, 2] - .54 - e, (P[:, 1] - 1.08) * .6) - .026, .3 - s * P[:, 0]), '2f69b2')
+        S.paint(lambda P, s=s: np.maximum(np.maximum(np.abs(np.hypot(P[:, 2] - .54, P[:, 1] - 1.02) - .11) - .02, P[:, 1] - .98), .3 - s * P[:, 0]), '2f69b2')
+        for w in (-.1, 0, .1): S.paint(lambda P, s=s, w=w: np.maximum(np.maximum(np.abs(P[:, 2] - .54 - w * (1 + (P[:, 1] - 1.3) * 3)) - .016, np.abs(P[:, 1] - 1.35) - .05), .3 - s * P[:, 0]), 'd8342e')
+        pass
     S.paint(lambda P: .95 - np.sin(P[:, 0] * 7 + P[:, 2] * 5) * np.sin(P[:, 1] * 9 + P[:, 2] * 6), 'd8cdb4', soft=.1); S.rbox((0, .95, 1.0), (.1, .28, .04), .03, 'd8342e', k=.02)
     return S
 @reg
