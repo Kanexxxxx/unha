@@ -27,6 +27,7 @@ local function ride(hum: Humanoid, seat: Seat)
 	Hud.toast("Pule lá no alto para se jogar!", Config.Colors.Turquoise)
 	local lastSign, speed = 0, Vector3.zero
 	Animate.balanco = true
+	Audio.at("senta", pivot, { volume = 0.6 }, 60)
 	local conn = RunService.Heartbeat:Connect(function(dt)
 		local arm = seat.Position - pivot
 		local axis = seat.CFrame.RightVector
@@ -40,7 +41,7 @@ local function ride(hum: Humanoid, seat: Seat)
 		end
 		local sign = math.sign(spin)
 		if sign ~= lastSign and math.abs(ang) > 0.35 then
-			Audio.at("abre", pivot, { volume = 0.25, pitch = 1.5 + math.abs(ang) * 0.3, vary = 0.08 }, 60)
+			Audio.at("range", pivot, { volume = 0.35, pitch = 0.9 + math.abs(ang) * 0.25, vary = 0.08 }, 60)
 		end
 		lastSign = sign
 	end)

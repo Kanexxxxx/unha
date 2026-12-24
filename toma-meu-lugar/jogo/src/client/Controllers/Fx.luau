@@ -32,6 +32,7 @@ local Combat = require(script.Parent.Combat)
 local Vida = require(script.Parent.Vida)
 local Hud = require(script.Parent.Hud)
 local Music = require(script.Parent.Music)
+local Nascimento = require(script.Parent.Nascimento)
 local State = require(script.Parent.State)
 
 local C = Config.Colors
@@ -409,119 +410,6 @@ function Fx.boom(at: Vector3, color: Color3)
 		Shake.add(0.16 * k)
 	end
 end
-
------------------------------------------------------------------- cartão "NASCEU!"
-local revealBusy = false
-local revealQueue: { { id: string, rarity: string, first: boolean } } = {}
-
-local RARITY_NAME: { [string]: string } = { comum = "COMUM", raro = "RARO", epico = "ÉPICO", lendario = "LENDÁRIO", mitico = "MÍTICO" }
-
-local function powerText(id: string): string?
-	local t = Poderes.get(id)
-	return if t and t.poder then t.poder.text else nil
-end
-
-local function showReveal(id: string, rarity: string, first: boolean)
-	local def = Trecos.get(id)
-	if not def then
-		return
-	end
-	revealBusy = true
-	local root = overlay.root
-	local color = rarityColor(rarity)
-	local holder: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(300, 330), BackgroundTransparency = 1, ZIndex = 70, Parent = root })
-	-- raios girando atrás do cartão
-	local rays: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 520), BackgroundTransparency = 1, ZIndex = 70, Parent = holder })
-	for i = 0, 11 do
-		local ray: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.new(1, 0, 0, 34),
-			Rotation = i * 15,
-			BackgroundColor3 = color,
-			BackgroundTransparency = if i % 2 == 0 then 0.2 else 0.5,
-			BorderSizePixel = 0,
-			ZIndex = 70,
-			Parent = rays,
-		})
-		Ui.gradient(ray, Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0).Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.1, 0.15),
-			NumberSequenceKeypoint.new(0.3, 0.5),
-			NumberSequenceKeypoint.new(0.5, 1),
-			NumberSequenceKeypoint.new(0.7, 0.5),
-			NumberSequenceKeypoint.new(0.9, 0.15),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-	end
-	local spin = Ui.renderStep():Connect(function(dt)
-		rays.Rotation += dt * 25
-	end)
-	local card = Ui.sticker(holder, { size = UDim2.fromOffset(260, 300), position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5), rotation = -3, color = C.Paper, radius = 18, shadow = 8, zindex = 72 })
-	Ui.notebook(card, 24)
-	Ui.tape(card, UDim2.new(0.5, 0, 0, -4), 3, color)
-	local title = Ui.label(card, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 44), Text = "NASCEU!", Font = Ui.Comic, TextSize = 46, TextColor3 = color, ZIndex = 76 })
-	Ui.textStroke(title, C.Ink, 3.5)
-	local frame: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(30, 54), Size = UDim2.new(1, -60, 0, 150), BackgroundColor3 = C.Cream, ZIndex = 74, Parent = card })
-	Ui.corner(frame, 14)
-	Ui.stroke(frame, C.Ink, 1.5, 0.3)
-	Ui.gradient(frame, Color3.new(1, 1, 1), color:Lerp(C.Cream, 0.4), 90)
-	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
-	local molde = moldes and moldes:FindFirstChild(id)
-	local vp = Ui.viewport(frame, if molde and molde:IsA("Model") then molde else nil, { ZIndex = 75 }, true)
-	vp.ZIndex = 75
-	local name = Ui.label(card, { Position = UDim2.fromOffset(12, 208), Size = UDim2.new(1, -24, 0, 30), Text = def.name, Font = Ui.Display, TextSize = 24, ZIndex = 76 })
-	Ui.fit(name, 24, 14)
-	local tag = Ui.sticker(card, { size = UDim2.fromOffset(110, 28), position = UDim2.new(0, 20, 0, 242), color = color, radius = 14, shadow = 3, stroke = 2, rotation = -4, zindex = 76 })
-	local tagText = Ui.label(tag, { Size = UDim2.fromScale(1, 1), Text = RARITY_NAME[rarity] or rarity, Font = Ui.Display, TextSize = 16, TextColor3 = C.White, ZIndex = 78 })
-	Ui.textStroke(tagText, C.Ink, 2)
-	local inc = Ui.label(card, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 242), Size = UDim2.fromOffset(110, 28), Text = `+{Formula.short(def.income)}/s`, Font = Ui.Display, TextSize = 22, TextColor3 = C.GrassDeep, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 76 })
-	Ui.textStroke(inc, C.Cream, 1.5)
-	local blurb = Ui.label(card, { Position = UDim2.fromOffset(16, 272), Size = UDim2.new(1, -32, 0, 20), Text = powerText(id) or def.blurb, Font = Ui.Hand, TextSize = 14, TextColor3 = C.InkSoft, ZIndex = 76 })
-	Ui.fit(blurb, 14, 9)
-	if first then
-		local stamp = Ui.sticker(card, { size = UDim2.fromOffset(120, 40), position = UDim2.new(1, -14, 0, 196), anchor = Vector2.new(0.5, 0.5), color = C.Tomato, rotation = 14, radius = 8, shadow = 4, zindex = 80 })
-		local st = Ui.label(stamp, { Size = UDim2.fromScale(1, 1), Text = "NOVO NO ÁLBUM!", Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 82 })
-		Ui.fit(st, 14, 9)
-		Ui.textStroke(st, C.Ink, 2)
-		local ss = Ui.scaleOf(stamp.Parent :: Frame)
-		ss.Scale = 3
-		task.delay(0.5, function()
-			Ui.tween(ss, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
-			Audio.play("carta", { volume = 0.8 })
-		end)
-	end
-	-- entrada: vem de baixo girando
-	local sc = Ui.scaleOf(holder)
-	sc.Scale = 0.2
-	holder.Rotation = 25
-	holder.Position = UDim2.fromScale(0.5, 0.9)
-	Ui.tween(sc, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
-	Ui.tween(holder, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Rotation = 0, Position = UDim2.fromScale(0.5, 0.48) })
-	local stay = 2.6 + rarityRank(rarity) * 0.35
-	task.delay(stay, function()
-		local t = Ui.tween(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
-		Ui.tween(holder, TweenInfo.new(0.25), { Rotation = -20 })
-		t.Completed:Wait()
-		spin:Disconnect()
-		holder:Destroy()
-		revealBusy = false
-		local nextOne = table.remove(revealQueue, 1)
-		if nextOne then
-			showReveal(nextOne.id, nextOne.rarity, nextOne.first)
-		end
-	end)
-end
-
-local function reveal(id: string, rarity: string, first: boolean)
-	if revealBusy then
-		table.insert(revealQueue, { id = id, rarity = rarity, first = first })
-		return
-	end
-	showReveal(id, rarity, first)
-end
-
-Fx.reveal = reveal
 
 ------------------------------------------------------------------ faixa do alto
 -- Uma tira fina presa no alto da tela, uma de cada vez: quem chega depois espera a vez.
@@ -907,10 +795,7 @@ local function onHatch(d: { [string]: any })
 	if d.userId == myId() then
 		local id = if typeof(d.id) == "string" then d.id else ""
 		-- primeiro a pessoa vê o Treco pular da casca; o cartão vem depois
-		task.delay(1.05, reveal, id, rarity, d.first == true)
-		if rank >= 4 then
-			Music.duck(2.5)
-		end
+		task.delay(1.05, Nascimento.show, id, rarity, d.first == true)
 	end
 end
 

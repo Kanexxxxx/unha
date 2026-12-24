@@ -342,7 +342,7 @@ local function swingPendants(t: number, dt: number, eye: Vector3)
 				if y <= p.vx then
 					y = p.vx
 					if p.vy < -16 then
-						Audio.at("bate_fruta", p.drop, { volume = 0.55, vary = 0.12 }, 70)
+						Audio.at("manga_cai", p.drop, { volume = 0.55, vary = 0.12 }, 70)
 						p.vy *= -0.32
 					else
 						p.vy = 0
@@ -404,6 +404,7 @@ local function shakeTree(tree: BasePart, from: Vector3)
 			p.az, p.ax = (math.random() - 0.5) * 6, (math.random() - 0.5) * 6
 		end
 	end
+	Audio.at("galho", from, { volume = 0.7, vary = 0.1 }, 80)
 	Fx.shapes(from + Vector3.new(0, tree.Size.Y * 0.35, 0), "folha", Color3.fromRGB(96, 168, 70), 14)
 end
 

@@ -62,13 +62,6 @@ local prof = State.profile
 if prof then prof.doors = { feira = true, igarape = true, freezer = true } prof.mate = "tucano" end
 local Portas = require(Client.Controllers.Portas)
 pcall(Portas.init)
-Portas.shell(0.55, "freezer")
-task.wait(0.5)
-out.p_casca1 = guiRoot(sg)
-Portas.shell(1, "freezer")
-task.wait(0.3)
-out.p_casca2 = guiRoot(sg)
-Portas.shell(0, "freezer")
 Mapa.travel("quintal")
 task.wait(0.8)
 out.p_mapa = guiRoot(sg)

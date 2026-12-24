@@ -3,24 +3,22 @@
 --   DORMINDO   folha fechada, só treme quando alguém passa (tem coisa viva do outro lado)
 --   ACORDADA   entreabre, vaza luz; você chega perto e ela se escancara. No vão, em vez de escuro,
 --              um OVO ESTRELADO girando devagar: a clara é a beirada do redemoinho, a gema é a passagem
---   VIAGEM     a tela fecha como casca de ovo, racha, e abre do outro lado
+--   VIAGEM     a tela fecha com a cena do lugar para onde a pessoa vai (Transicao.luau)
 
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Config = require(ReplicatedStorage.Shared.Config)
+local Continente = require(ReplicatedStorage.Shared.Continente)
 local Formas = require(ReplicatedStorage.Shared.Formas)
-local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Shake = require(script.Parent.Parent.Lib.Shake)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Audio = require(script.Parent.Audio)
 local Fx = require(script.Parent.Fx)
 local Mapa = require(script.Parent.Mapa)
 local State = require(script.Parent.State)
+local Transicao = require(script.Parent.Transicao)
 
-local C = Config.Colors
 local Portas = {}
 
 -- o que sopra de dentro de cada porta: um gostinho do lugar
@@ -206,55 +204,9 @@ local function stepDoor(d: Door, me: Vector3, t: number, dt: number)
 	end
 end
 
------------------------------------------------------------------- a casca que fecha a tela
-local shell: Ui.Screen
-local top: ImageLabel
-local bottom: ImageLabel
-local title: TextLabel
-local blurb: TextLabel
+------------------------------------------------------------------ viajar
 local busy = false
 local answer: boolean? = nil
-
-local SHUT_T, SHUT_B = UDim2.fromScale(-0.04, -0.02), UDim2.fromScale(-0.04, 0.4)
-local OPEN_T, OPEN_B = UDim2.fromScale(-0.04, -0.72), UDim2.fromScale(-0.04, 1.08)
-
-local function buildShell()
-	shell = Ui.screen("Casca", 80, true)
-	top = Ui.new("ImageLabel", { Name = "Cima", Size = UDim2.fromScale(1.08, 0.624), Position = OPEN_T, BackgroundTransparency = 1, Image = Formas.icon("casca_cima"), ScaleType = Enum.ScaleType.Stretch, ZIndex = 3, Parent = shell.root })
-	bottom = Ui.new("ImageLabel", { Name = "Baixo", Size = UDim2.fromScale(1.08, 0.62), Position = OPEN_B, BackgroundTransparency = 1, Image = Formas.icon("casca_baixo"), ScaleType = Enum.ScaleType.Stretch, ZIndex = 2, Parent = shell.root })
-	title = Ui.label(top, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.new(0.8, 0, 0, 60), Text = "", Font = Ui.Display, TextSize = 52, TextColor3 = C.TomatoDeep, ZIndex = 5 })
-	Ui.fit(title, 52, 20)
-	blurb = Ui.label(bottom, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0.8, 0, 0, 28), Text = "", Font = Ui.BodyBold, TextSize = 20, TextColor3 = C.Ink, ZIndex = 5 })
-	Ui.fit(blurb, 20, 11)
-	shell.setEnabled(false)
-end
-
-function Portas.shell(k: number, id: string) -- para fotos: 0 aberta, 1 fechada
-	shell.setEnabled(true)
-	title.Text = Mapa.placeName(id)
-	local i = Ilhas.get(id)
-	blurb.Text = if i then i.blurb else "lar, doce ninho"
-	top.Position = OPEN_T:Lerp(SHUT_T, k)
-	bottom.Position = OPEN_B:Lerp(SHUT_B, k)
-end
-
-local function openShell()
-	-- a casca racha em três solavancos e abre
-	for i = 1, 3 do
-		local n = i * 0.006
-		top.Position = SHUT_T + UDim2.fromScale((math.random() - 0.5) * 0.012, -n)
-		bottom.Position = SHUT_B + UDim2.fromScale((math.random() - 0.5) * 0.012, n)
-		top.Rotation = (math.random() - 0.5) * 1.2
-		Audio.play("trinca" .. i, { volume = 0.9, vary = 0 })
-		task.wait(0.11)
-	end
-	local info = TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-	Ui.tween(top, info, { Position = OPEN_T, Rotation = -3 })
-	Ui.tween(bottom, info, { Position = OPEN_B })
-	task.wait(0.56)
-	top.Rotation = 0
-	shell.setEnabled(false)
-end
 
 function Portas.travel(id: string)
 	if busy then
@@ -263,35 +215,29 @@ function Portas.travel(id: string)
 	busy = true
 	answer = nil
 	Ui.closeModal(true)
-	Portas.shell(0, id)
-	Audio.play("portal_vai", { volume = 0.9, vary = 0 })
 	Net.event("Travel"):FireServer(id)
-	local info = TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	Ui.tween(top, info, { Position = SHUT_T })
-	Ui.tween(bottom, info, { Position = SHUT_B })
-	task.wait(0.43)
-	Shake.add(0.25)
+	local i = Continente.get(id)
+	Transicao.close(id, Mapa.placeName(id), if i then i.blurb else "lar, doce ninho")
 	local t0 = os.clock()
 	while answer == nil and os.clock() - t0 < 4 do
 		task.wait()
 	end
 	if answer then
-		-- câmera atrás da pessoa, olhando para onde ela saiu
-		task.wait(0.35)
+		-- dá tempo de ler a placa; a câmera acorda atrás da pessoa, olhando para onde ela saiu
+		task.wait(0.55)
 		local _, _, root = State.character()
 		local cam = Workspace.CurrentCamera
 		if root and cam then
-			local back = root.CFrame * CFrame.new(0, 5, 14)
-			cam.CFrame = CFrame.lookAt(back.Position, root.Position + Vector3.new(0, 1.5, 0))
+			local behind = root.CFrame * CFrame.new(0, 4, 10)
+			cam.CFrame = CFrame.lookAt(behind.Position, root.Position + Vector3.new(0, 1.5, 0))
 		end
 	end
-	openShell()
+	Transicao.open(id)
 	busy = false
 end
 
 ------------------------------------------------------------------ ligar
 function Portas.init()
-	buildShell()
 	Mapa.onDoor = Portas.travel
 	Net.event("Warp").OnClientEvent:Connect(function(ok)
 		answer = ok == true

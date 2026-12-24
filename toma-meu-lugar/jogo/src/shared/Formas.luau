@@ -63,6 +63,25 @@ local P: { [string]: string } = {
 	tempestade = "rbxassetid://95636244042088",
 	vento = "rbxassetid://129371743497377",
 }
+-- peças das passagens das portas (ferramentas-teste/esculpir/portais.py)
+local Q: { [string]: string } = {
+	folhetos = "rbxassetid://106658769838126",
+	folhona = "rbxassetid://73137729328927",
+	frutas = "rbxassetid://130107944794042",
+	geladeira = "rbxassetid://85402064086512",
+	nuvem = "rbxassetid://99227601473962",
+	olhos = "rbxassetid://84841080270449",
+	onda = "rbxassetid://128932241410972",
+	palha = "rbxassetid://70399787857483",
+	peixe = "rbxassetid://103762327719059",
+	pipoca = "rbxassetid://101510733613240",
+	pregador = "rbxassetid://85503755027282",
+	raio = "rbxassetid://97413846883704",
+	regia = "rbxassetid://136599992393533",
+	tampa = "rbxassetid://85191695793091",
+	toldo = "rbxassetid://122905798417596",
+}
+Formas.portal = Q
 function Formas.icon(id: string): string
 	return P[id] or P.sol
 end

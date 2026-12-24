@@ -25,6 +25,16 @@ local function nseq(ns: NumberSequence)
 	return out
 end
 
+local function scaleUp(g: Instance): number
+	local k = 1
+	local a: Instance? = g
+	while a do
+		local us = a:FindFirstChildOfClass("UIScale")
+		if us then k *= us.Scale end
+		a = a.Parent
+	end
+	return k
+end
 local function guiNode(g: Instance, origin: Vector2): any
 	if not g:IsA("GuiObject") then
 		return nil
@@ -70,7 +80,10 @@ local function guiNode(g: Instance, origin: Vector2): any
 		n.tx = g.ContentText
 		n.ff = ff.Family
 		n.fw = ff.Weight.Value
-		n.fs = rr(if g.TextScaled then g.TextBounds.Y else g.TextSize)
+		n.fs = rr(if g.TextScaled then g.TextBounds.Y else g.TextSize * scaleUp(g))
+		if g.MaxVisibleGraphemes >= 0 then
+			n.tx = string.sub(n.tx, 1, (utf8.offset(n.tx, g.MaxVisibleGraphemes + 1) or #n.tx + 1) - 1)
+		end
 		n.tc = hex(g.TextColor3)
 		n.tt = rr(g.TextTransparency)
 		n.xa = g.TextXAlignment.Name
@@ -93,8 +106,15 @@ local function guiNode(g: Instance, origin: Vector2): any
 		n.tb = { rr(g.TextBounds.X), rr(g.TextBounds.Y) }
 		n.lh = rr(g.LineHeight)
 	end
+	if g:IsA("ViewportFrame") then
+		local m = g:FindFirstChildWhichIsA("Model", true)
+		n.vp = m and m.Name
+		n.ic = hex(g.ImageColor3)
+		n.it = rr(g.ImageTransparency)
+	end
 	if g:IsA("ImageLabel") or g:IsA("ImageButton") then
 		n.im = g.Image
+		n.ir = { g.ImageRectOffset.X, g.ImageRectOffset.Y, g.ImageRectSize.X, g.ImageRectSize.Y }
 		n.ic = hex(g.ImageColor3)
 		n.it = rr(g.ImageTransparency)
 	end
@@ -160,6 +180,7 @@ local function exportScene(roots: { Instance }): any
 					t = rr(inst.Transparency),
 					rf = rr(inst.Reflectance),
 					n = inst.Name,
+					mk = inst:GetAttribute("MeshKey"),
 				})
 			end
 		elseif inst:IsA("Light") and inst.Enabled then
@@ -224,9 +245,10 @@ local function exportScene(roots: { Instance }): any
 end
 
 -- Terreno: para cada coluna de 4 studs, altura de cima, de baixo e material do topo
-local function exportTerrain(half: number, y0: number, y1: number): any
+local function exportTerrain(half: number, y0: number, y1: number, cx: number?, cz: number?): any
+	local ox, oz = cx or 0, cz or 0
 	local T = workspace.Terrain
-	local region = Region3.new(Vector3.new(-half, y0, -half), Vector3.new(half, y1, half)):ExpandToGrid(4)
+	local region = Region3.new(Vector3.new(ox - half, y0, oz - half), Vector3.new(ox + half, y1, oz + half)):ExpandToGrid(4)
 	local mats, occ = T:ReadVoxels(region, 4)
 	local size = mats.Size
 	local minC = region.CFrame.Position - region.Size / 2
