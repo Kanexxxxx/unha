@@ -18,17 +18,20 @@ local Workspace = game:GetService("Workspace")
 local Ceu = require(ReplicatedStorage.Shared.Ceu)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formas = require(ReplicatedStorage.Shared.Formas)
+local Juntas = require(ReplicatedStorage.Shared.Juntas)
 local Novos = require(ReplicatedStorage.Shared.Novos)
 local Olhos = require(ReplicatedStorage.Shared.Olhos)
+local Jeitos = require(script.Parent.Parent.Lib.Jeitos)
 local Animate = require(script.Parent.Animate)
 
 local Vida = {}
 
 local rad = math.rad
+local MOOD_TIME = 1.5
 
-type Piece = { weld: Weld, base: CFrame, part: BasePart, size: Vector3, upright: boolean, spin: string?, hub: CFrame, crack: boolean }
+type Piece = { weld: Weld, base: CFrame, part: BasePart, size: Vector3, upright: boolean, junta: number, k: number, crack: boolean }
 type Style = { gait: string, speed: number, beat: number, height: number, idle: string, more: { string }? }
-type Lid = { weld: Weld, part: Part, lash: Part, lashWeld: Weld, base: CFrame, w: number, h: number, side: number }
+type Lid = { weld: Weld, part: Part, lash: Part, lashWeld: Weld, base: CFrame, w: number, h: number, side: number, junta: number }
 export type Being = {
 	model: Model,
 	core: BasePart,
@@ -70,6 +73,16 @@ export type Being = {
 	asleep: boolean,
 	dozeAt: number,
 	lean: number, -- inclinação na curva (companheiro que voa)
+	-- o corpo em pedaços (shared/Juntas, client/Lib/Jeitos)
+	ficha: Juntas.Bicho?,
+	corpo: Jeitos.Corpo,
+	deltas: { CFrame },
+	escalas: { number },
+	tam: number, -- escala do modelo
+	molaV: number,
+	altoAntes: number,
+	vyAntes: number,
+	rumo: number,
 }
 
 local beings: { [Model]: Being } = {}
@@ -144,7 +157,6 @@ for _, f in Novos.list do
 end
 local DEFAULT: Style = { gait = "hop", speed = 2, beat = 6, height = 0.6, idle = "stretch" }
 
-local SPIN: { [string]: string } = { Blades = "spin", Valve = "valve", Swirl = "swirl", Hair = "sway", WingL = "wingL", WingR = "wingR", Tail = "tail" }
 local LOOK_R = 15
 local FLOOR_DROP = 0.55 -- a vaga é um cestinho: fora dele o chão é mais baixo
 
@@ -154,35 +166,38 @@ local function smooth(x: number): number
 end
 
 ------------------------------------------------------------------ montar
+-- onde cada peça mora com o bicho parado: medido uma vez só, senão quem chega depois mede no meio do movimento
+local casa: { [Weld]: { cf: CFrame, size: Vector3 } } = setmetatable({}, { __mode = "k" }) :: any
 local function pieceFor(core: BasePart, w: Weld): Piece?
 	local part = w.Part1
 	if not part or w.Part0 ~= core then
 		return nil
 	end
-	local base = w.C0
-	return { weld = w, base = base, part = part, size = part.Size, upright = math.abs(base.UpVector.Y) > 0.96, spin = nil, hub = CFrame.identity, crack = false }
+	local lar = casa[w]
+	if not lar then
+		lar = { cf = w.C0, size = part.Size }
+		casa[w] = lar
+	end
+	local base = lar.cf
+	return { weld = w, base = base, part = part, size = lar.size, upright = math.abs(base.UpVector.Y) > 0.96, junta = 0, k = 1, crack = false }
 end
 
 local function collect(b: Being)
 	b.pieces = {}
-	local hubs: { [Instance]: { kind: string, hub: CFrame } } = {}
-	for name, kind in SPIN do
-		local sub = b.model:FindFirstChild(name)
-		local pp = if sub and sub:IsA("Model") then sub.PrimaryPart else nil
-		if sub and pp then
-			hubs[sub] = { kind = if name == "Blades" and b.id == "frevo" then "parasol" else kind, hub = CFrame.new((b.core.CFrame:ToObjectSpace(pp.CFrame)).Position) }
+	local ficha = b.ficha
+	local num: { [string]: number } = {}
+	if ficha then
+		b.tam = b.model:GetScale()
+		for i, p in ficha.pecas do
+			num[p.n] = i
 		end
+		num.Acessorio = ficha.cab -- o chapéu vai com a cabeça
 	end
 	for _, d in b.model:GetDescendants() do
 		if d:IsA("Weld") and d.Name ~= "Olho" then
 			local p = pieceFor(b.core, d)
 			if p then
-				local owner = p.part.Parent
-				local h = if owner then hubs[owner] else nil
-				if h then
-					p.spin = h.kind
-					p.hub = h.hub
-				end
+				p.junta = num[p.part.Name] or 0
 				table.insert(b.pieces, p)
 			end
 		end
@@ -292,6 +307,15 @@ local function nascer(inst: Model, core: BasePart): Being
 		asleep = false,
 		dozeAt = 0,
 		lean = 0,
+		ficha = Juntas[id],
+		corpo = { t = 0, fase = 0, passo = 0, anda = 0, andar = "", alto = 0, mola = 0, giro = 0, mania = "", forca = 0, sono = 0, feliz = false, estrada = 0 },
+		deltas = {},
+		escalas = {},
+		tam = 1,
+		molaV = 0,
+		altoAntes = 0,
+		vyAntes = 0,
+		rumo = 0,
 	}
 	collect(b)
 	return b
@@ -463,18 +487,37 @@ local function growLids(b: Being)
 	local list: { Lid } = {}
 	b.lids = list
 	local k = b.model:GetScale() -- companheiro é menor que o do ninho
-	for _, o in Olhos[b.id] or {} do
+	for i, o in Olhos[b.id] or {} do
 		local skin = Color3.new(o.c.R * 0.9, o.c.G * 0.9, o.c.B * 0.9)
 		local p, w = flesh(b.model, skin)
 		local lash, lw = flesh(b.model, Color3.new(o.c.R * 0.22, o.c.G * 0.2, o.c.B * 0.24))
 		w.Part0 = b.core
 		lw.Part0 = b.core
 		local at = (o.p - o.n * 0.05) * k
-		table.insert(list, { weld = w, part = p, lash = lash, lashWeld = lw, base = CFrame.new(-Vector3.new(0, 0.1 * k, 0)) * CFrame.lookAt(at, at + o.n), w = o.w * k, h = o.h * k, side = math.sign(o.p.X) })
+		table.insert(list, { weld = w, part = p, lash = lash, lashWeld = lw, base = CFrame.new(-Vector3.new(0, 0.1 * k, 0)) * CFrame.lookAt(at, at + o.n), w = o.w * k, h = o.h * k, side = math.sign(o.p.X), junta = if b.ficha then b.ficha.olho[i] or 0 else 0 })
 		if b.id == "nuvem" then
 			tearDrops(p, b.core)
 		end
 	end
+end
+
+-- leva um ponto do corpo parado para onde o pedaço dele está agora (a junta fala em tamanho 1, a partir do chão)
+local function leva(b: Being, junta: number, base: CFrame): CFrame
+	local d = b.deltas[junta]
+	local f = b.ficha
+	if not d or not f then
+		return base
+	end
+	local k = b.tam
+	local chao = Vector3.new(0, 0.1 * k, 0) -- o núcleo fica um tiquinho acima do chão
+	local em = (base.Position + chao) / k
+	local cresce = b.escalas[junta]
+	if cresce ~= 1 then
+		local hub = f.pecas[junta].hub
+		em = hub + (em - hub) * cresce
+	end
+	local novo = d * (CFrame.new(em) * base.Rotation)
+	return CFrame.new(novo.Position * k - chao) * novo.Rotation
 end
 
 local SQUINT: { [string]: number } = { nuzzle = 0.8, melt = 0.9, zen = 0.85, yawn = 0.9, cheer = 0.45, laugh = 0.75, tantrum = 0.42, boil = 0.4, hug = 0.8, sigh = 0.6, proud = 0.55, lick = 0.7, cry = 0.35, purr = 0.95, crow = 0.8, phase = 0.5 }
@@ -508,11 +551,12 @@ local function stepLids(b: Being, t: number, dt: number, off: CFrame, sx: number
 		end
 		if shut or b.id == "nuvem" then -- a lágrima sai daqui mesmo com o olho aberto
 			local h = l.h * 2.24 * math.max(u, 0.08)
-			local bp = l.base.Position
-			local eye = CFrame.new(bp.X * sx, bp.Y * sy, bp.Z * sx) * l.base.Rotation * CFrame.Angles(0, 0, tilt * l.side)
-			l.part.Size = Vector3.new(l.w * 2.24 * sx, h * sy, 0.36)
+			local onde = if l.junta > 0 then leva(b, l.junta, l.base) else l.base
+			local bp = onde.Position
+			local eye = CFrame.new(bp.X * sx, bp.Y * sy, bp.Z * sx) * onde.Rotation * CFrame.Angles(0, 0, tilt * l.side)
+			l.part.Size = Vector3.new(l.w * 2.24 * sx, h * sy, 0.32)
 			l.weld.C0 = off * eye * CFrame.new(0, (l.h * 1.12 - h / 2) * sy, 0)
-			l.lash.Size = Vector3.new(l.w * 2.1 * sx, 0.1, 0.42)
+			l.lash.Size = Vector3.new(l.w * 2.1 * sx, 0.1, 0.38)
 			l.lashWeld.C0 = off * eye * CFrame.new(0, (l.h * 1.12 - h + 0.05) * sy, 0)
 		end
 	end
@@ -767,7 +811,6 @@ local function idlePose(b: Being, u: number, t: number, p: Pose)
 	end
 end
 
-local MOOD_TIME = 1.5
 
 local function stepTreco(b: Being, t: number, dt: number, eye: Vector3?, p: Pose)
 	-- de noite, quem não é bicho de noite dorme (a não ser que chegue visita)
@@ -935,43 +978,56 @@ local function stepMate(b: Being, t: number, p: Pose)
 	end
 end
 
+-- o que o corpo está fazendo agora vira o que cada pedaço faz: quem é mole chega atrasado, quem olha olha, quem anda anda
+local function pedacos(b: Being, p: Pose, t: number, dt: number)
+	local f = b.ficha
+	if not f then
+		return
+	end
+	local h = math.clamp(dt, 1 / 240, 1 / 30)
+	local c = b.corpo
+	local vy = math.clamp((p.y - b.altoAntes) / h, -14, 14)
+	-- a mola sente a freada, não a subida: a orelha sobe quando o corpo cai
+	b.molaV += (math.clamp(b.vyAntes - vy, -6, 6) * 0.55 - b.sqV * 0.012) - (c.mola * 190 + b.molaV * 11) * h
+	c.mola = math.clamp(c.mola + b.molaV * h, -0.55, 0.55)
+	b.altoAntes, b.vyAntes = p.y, vy
+	local vira = (p.yaw - b.rumo + 180) % 360 - 180
+	b.rumo = p.yaw
+	c.giro += (math.clamp(vira / h / 300, -1, 1) - c.giro) * math.min(1, h * 9)
+	local anda = if b.walking then 1 else 0
+	c.anda += (anda - c.anda) * math.min(1, h * 9)
+	c.sono += ((if b.asleep then 1 else 0) - c.sono) * math.min(1, h * 3)
+	c.t, c.fase, c.andar = t, b.phase, b.style.gait
+	c.passo = t * b.style.beat + b.phase
+	c.estrada = (c.estrada + (c.anda * b.style.speed * 1.35) * h) % (2 * math.pi)
+	c.alto = math.max(0, p.y)
+	c.mania = b.mood
+	local u = (t - b.moodAt) / MOOD_TIME
+	c.forca = if b.mood ~= "" and u >= 0 and u < 1 then smooth(u * 6) * smooth((1 - u) * 6) else 0
+	c.feliz = b.petBy ~= nil
+	Jeitos.mover(f.pecas, c, b.deltas, b.escalas)
+end
+
 local function apply(b: Being, p: Pose, t: number, dt: number)
 	local sy = math.clamp(1 + p.s + b.sq, 0.35, 1.8) * p.scale
 	local sx = p.scale / math.sqrt(math.clamp(1 + p.s + b.sq, 0.35, 1.8))
 	local off = CFrame.new(p.x, p.y, p.z) * CFrame.Angles(0, rad(p.yaw), 0) * CFrame.Angles(rad(p.pitch), 0, rad(p.roll))
+	pedacos(b, p, t, dt)
 	for _, e in b.pieces do
 		local base = e.base
-		if e.spin then
-			local rot: CFrame
-			if e.spin == "spin" then
-				rot = CFrame.Angles(0, t * 7 + b.phase, 0)
-			elseif e.spin == "valve" then
-				rot = CFrame.Angles(0, t * 11, 0) * CFrame.new(0, math.abs(math.sin(t * 5)) * 0.15, 0)
-			elseif e.spin == "swirl" then
-				rot = CFrame.Angles(0, -t * 4, 0)
-			elseif e.spin == "parasol" then
-				-- a sombrinha gira para um lado, freia e volta
-				rot = CFrame.Angles(0, math.sin(t * 2.2 + b.phase) * 3.2, 0) * CFrame.Angles(math.sin(t * 4.4) * 0.14, 0, math.cos(t * 4.4) * 0.14)
-			elseif e.spin == "wingL" or e.spin == "wingR" then
-				-- voando bate forte; no chão só ajeita de vez em quando
-				local air = b.style.gait == "fly" or p.y > 0.9 or b.mood == "crow"
-				local a = if b.asleep then -0.5 elseif air then math.sin(t * (if b.id == "vagalume" then 34 else 15) + b.phase) * 0.62 + 0.12 else math.max(0, math.sin(t * 1.7 + b.phase) - 0.82) * 5 * math.sin(t * 26) * 0.5
-				rot = CFrame.Angles(0, 0, if e.spin == "wingL" then a else -a)
-			elseif e.spin == "tail" then
-				-- rabo: devagar quando está de boa, chicote quando está brincando
-				local happy = b.petBy ~= nil or b.mood == "pounce" or b.mood == "chase"
-				local f = if b.asleep then 0.8 elseif happy then 11 else 3.1
-				rot = CFrame.Angles(math.sin(t * f * 0.6 + 1) * 0.13, 0, math.sin(t * f + b.phase) * (if happy then 0.5 else 0.3)) * CFrame.Angles(0, math.sin(t * f * 0.8) * 0.45, 0)
-			else
-				rot = CFrame.Angles(math.sin(t * 3 + b.phase) * 0.12, 0, math.cos(t * 2.3) * 0.1)
-			end
-			base = e.hub * rot * e.hub:Inverse() * base
+		local cresce = 1
+		if e.junta > 0 and b.deltas[e.junta] then
+			cresce = b.escalas[e.junta]
+			base = leva(b, e.junta, base)
 		end
 		local pos = base.Position
 		e.weld.C0 = off * (CFrame.new(pos.X * sx, pos.Y * sy, pos.Z * sx) * base.Rotation)
 		if e.upright then
-			e.part.Size = Vector3.new(e.size.X * sx, e.size.Y * sy, e.size.Z * sx)
+			e.part.Size = Vector3.new(e.size.X * sx, e.size.Y * sy, e.size.Z * sx) * cresce
+		elseif cresce ~= e.k then
+			e.part.Size = e.size * cresce
 		end
+		e.k = cresce
 	end
 	stepLids(b, t, dt, off, sx, sy)
 	-- depois do corpo no lugar: a aura brota da pele e precisa da posição deste quadro
@@ -1173,11 +1229,12 @@ function Vida.idleOf(b: Being): string
 end
 
 ------------------------------------------------------------------ dentro da tela (Lib/Vitrine)
--- meio corpo para o lado e para a frente, e a altura, da malha principal
+-- meio corpo para o lado e para a frente, e a altura, do bicho inteiro
 function Vida.medida(m: Model): (number, number, number)
-	local c = m:FindFirstChild("Corpo") or m:FindFirstChild("Fire")
-	if c and c:IsA("BasePart") then
-		return c.Size.X / 2, c.Size.Z / 2, c.Size.Y
+	local f = Juntas[tostring(m:GetAttribute("Id") or m:GetAttribute("TrecoId") or m.Name)]
+	if f then
+		local t = f.tam * m:GetScale()
+		return t.X / 2, t.Z / 2, t.Y
 	end
 	local _, tam = m:GetBoundingBox()
 	return tam.X / 2, tam.Z / 2, tam.Y
@@ -1191,6 +1248,32 @@ function Vida.vitrine(m: Model, id: string): Being?
 	m:SetAttribute("Id", id)
 	local b = nascer(m, core)
 	b.kind, b.state, b.bornAt = "treco", "vitrine", -99
+	local feitas: { [BasePart]: boolean } = {}
+	for _, p in b.pieces do
+		feitas[p.part] = true
+	end
+	do
+		-- o molde vem sem solda: cada peça ganha uma "solda" só de anotação, que nunca entra no modelo
+		local num: { [string]: number } = {}
+		if b.ficha then
+			for i, p in b.ficha.pecas do
+				num[p.n] = i
+			end
+			num.Acessorio = b.ficha.cab
+		end
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") and d ~= core and not feitas[d] then
+				local w = Instance.new("Weld")
+				w.Part0, w.Part1 = core, d
+				w.C0 = core.CFrame:ToObjectSpace(d.CFrame)
+				local p = pieceFor(core, w)
+				if p then
+					p.junta = num[d.Name] or 0
+					table.insert(b.pieces, p)
+				end
+			end
+		end
+	end
 	growLids(b)
 	return b
 end
@@ -1225,6 +1308,9 @@ function Vida.posa(b: Being, t: number, dt: number, manias: boolean)
 	-- não deixa pular para fora do quadro
 	p.x, p.z = p.x * 0.4, p.z * 0.4
 	p.y = math.clamp(p.y * 0.45, -0.3, 1.1)
+	-- de ponta-cabeça (morcego dormindo, cambalhota): sobe a própria altura, senão entra no chão
+	local _, _, alto = Vida.medida(b.model)
+	p.y += (1 - math.cos(math.rad(p.pitch)) * math.cos(math.rad(p.roll))) / 2 * alto
 	if t > b.blinkAt + 8 or t < b.blinkAt - 8 then
 		b.blinkAt = t + 0.6
 	end

@@ -5,6 +5,7 @@
 -- fotografar qualquer instante. Serve no mundo, na vitrine do nascimento, na ficha e na pessoa que veste.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Juntas = require(ReplicatedStorage.Shared.Juntas)
 local Poros = require(ReplicatedStorage.Shared.Poros)
 
 local Broto = {}
@@ -200,18 +201,21 @@ function Broto.tem(aura: string): boolean
 	return JEITO[aura] ~= nil and molde(aura .. "_1") ~= nil
 end
 
--- pontos da pele de um Treco (o corpo é a malha "Corpo", ou "Fire" na mula)
+-- pontos da pele de um Treco; cada um mora numa peça (corpo, cabeça, rabo…) e vai com ela
 function Broto.doBicho(m: Model, id: string): ({ Poro }, number)
 	local lista: { Poro } = {}
-	local corpo = m:FindFirstChild("Corpo") or m:FindFirstChild("Fire")
-	local nums = Poros[id]
-	if not corpo or not corpo:IsA("BasePart") or not nums then
+	local corpo = m:FindFirstChild("Corpo")
+	local nums, ficha = Poros[id], Juntas[id]
+	if not corpo or not corpo:IsA("BasePart") or not nums or not ficha then
 		return lista, 0
 	end
-	for i = 1, #nums, 6 do
-		table.insert(lista, { part = corpo, p = Vector3.new(nums[i], nums[i + 1], nums[i + 2]), n = Vector3.new(nums[i + 3], nums[i + 4], nums[i + 5]) })
+	for i = 1, #nums, 7 do
+		local onde: Instance? = if nums[i] > 0 then m:FindFirstChild(ficha.pecas[nums[i]].n) else corpo
+		if onde and onde:IsA("BasePart") then
+			table.insert(lista, { part = onde, p = Vector3.new(nums[i + 1], nums[i + 2], nums[i + 3]), n = Vector3.new(nums[i + 4], nums[i + 5], nums[i + 6]) })
+		end
 	end
-	return lista, corpo.Size.Magnitude / 9
+	return lista, ficha.tam.Magnitude * m:GetScale() / 9
 end
 
 local PESSOA: { { any } } = {

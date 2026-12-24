@@ -1,3 +1,4 @@
+import os
 # Ferramentas comuns das levas novas (chars4 em diante): olho de brasa, pelo em mecha, dente, garra, escama.
 import sys, os, json, sculpt_big; sys.modules['sculpt'] = sculpt_big
 import numpy as np
@@ -62,6 +63,22 @@ def _sdf(S, P, n=200000):
     o = np.empty(len(P))
     for s in range(0, len(P), n): o[s:s + n] = S.sdf(P[s:s + n])
     return o
+from scipy.spatial import cKDTree
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tools/py')))
+import pymeshlab
+def _enxuga(self, v, fc, faces):
+    # menos triângulos sem furar nem costurar pedaços vizinhos: quádricas com peso no plano, sem virar triângulo, sem mudar a topologia
+    if len(fc) > faces:
+        ms = pymeshlab.MeshSet(verbose=False); ms.add_mesh(pymeshlab.Mesh(v, fc)); ms.meshing_decimation_quadric_edge_collapse(targetfacenum=faces, qualitythr=.4, preservenormal=True, preservetopology=True, optimalplacement=True, planarquadric=True, planarweight=.004, autoclean=True)
+        q = ms.current_mesh(); v2, f2 = q.vertex_matrix(), q.face_matrix()
+    else: v2, f2 = v, fc
+    m = trimesh.Trimesh(v2, f2, process=False)
+    for _ in range(2): P = m.vertices; m.vertices = P - self.normal(P) * np.clip(self.sdf(P), -.04, .04)[:, None]
+    # farelo solto: casca minúscula que não encosta em nada
+    cc_ = trimesh.graph.connected_components(m.face_adjacency, nodes=np.arange(len(m.faces)), min_len=1); keep = np.zeros(len(m.faces), bool)
+    for c in cc_: keep[c] = len(c) >= 8 and np.ptp(m.triangles[c].reshape(-1, 3), 0).max() > .12  # dente e bigode ficam
+    m.update_faces(keep); m.remove_unreferenced_vertices()
+    return m
 def build(self, out, step=.035, faces=11000, tex=1024, pad=.3):
     lo = np.array([-10., -1., -10.]); hi = np.array([10., 13., 10.])
     g = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], .25) for i in range(3)], indexing='ij'), -1).reshape(-1, 3); g = g[_sdf(self, g) < .16]; lo = g.min(0) - pad; hi = g.max(0) + pad
@@ -72,14 +89,11 @@ def build(self, out, step=.035, faces=11000, tex=1024, pad=.3):
     near = ndimage.binary_dilation(near); f = np.zeros(vol.shape, bool); up = np.repeat(np.repeat(np.repeat(near, M, 0), M, 1), M, 2); f[:-1, :-1, :-1] = up; f = ndimage.binary_dilation(f)
     ix = np.argwhere(f); vol[f] = _sdf(self, ix * step + lo)
     v, fc, _, _ = measure.marching_cubes(vol, 0., spacing=(step,) * 3); v = v + lo
-    v2, f2 = fast_simplification.simplify(v.astype(np.float32), fc.astype(np.int32), target_count=faces) if len(fc) > faces else (v, fc)
-    m = trimesh.Trimesh(v2, f2, process=True); trimesh.smoothing.filter_taubin(m, iterations=6)
-    for _ in range(3): P = m.vertices; m.vertices = P - self.normal(P) * self.sdf(P)[:, None]
-    T = m.vertices[m.faces]; far = np.maximum.reduce([self.sdf(T.mean(1))] + [self.sdf((T[:, i] + T[:, (i + 1) % 3]) / 2) for i in range(3)]); m.update_faces(far < .07)
-    # farelo solto: casca minúscula que não encosta em nada
-    cc_ = trimesh.graph.connected_components(m.face_adjacency, nodes=np.arange(len(m.faces)), min_len=1); keep = np.zeros(len(m.faces), bool)
-    for c in cc_: keep[c] = len(c) >= 24
-    m.update_faces(keep); m.remove_unreferenced_vertices()
+    alvo = v[::max(1, len(v) // 40000)]
+    for vez, mais in enumerate((1, 1.25)):  # confere: nada de furo, nada de pele faltando; se faltou, mais triângulos
+        m = _enxuga(self, v, fc, int(faces * mais)); d, _ = cKDTree(trimesh.sample.sample_surface(m, 60000, seed=1)[0]).query(alvo); falta = float(np.quantile(d, .9995)); e = np.sort(np.concatenate([m.faces[:, [0, 1]], m.faces[:, [1, 2]], m.faces[:, [2, 0]]]), 1); u, c = np.unique(e, axis=0, return_counts=True); b = u[c == 1]; furo = float(np.linalg.norm(m.vertices[b[:, 0]] - m.vertices[b[:, 1]], axis=1).sum()) if len(b) else 0.
+        if falta < .12 and furo < .25: break
+    if falta >= .1 or furo >= .25: print('  !! pele', os.path.basename(out), 'falta %.2f furo %.2f' % (falta, furo), flush=True)
     vm, F, uv = xatlas.parametrize(m.vertices, m.faces); V3 = m.vertices[vm]; img = _bake(self, V3, F, uv, tex * 3 // 2).resize((tex, tex), Image.LANCZOS)
     o = trimesh.Trimesh(V3, F, vertex_normals=self.normal(V3), process=False)
     o.visual = trimesh.visual.TextureVisuals(uv=uv, image=img, material=trimesh.visual.material.PBRMaterial(baseColorTexture=img, metallicFactor=0., roughnessFactor=.55)); o.export(out + '.glb'); img.save(out + '.png')

@@ -1,431 +1,696 @@
 --!strict
 -- GERADO por ferramentas (mesh/gen_luau.py). Não editar à mão.
 -- Modelos esculpidos (malha lisa + rosto pintado na textura) enviados para a conta dona do jogo.
--- size/center em studs, no espaço do Treco (base em y = 0, cara para -Z).
+-- Cada linha: nome modelo imagem junto(1/0) tamanho(3) centro(3), em studs, no espaço do Treco (base em y = 0, cara para -Z).
+-- modelo 0 = peça que vem dentro do arquivo do bicho.
 
-export type Entry = { model: number, image: number, size: Vector3, center: Vector3 }
+export type Entry = { model: number, image: number, size: Vector3, center: Vector3, junto: boolean }
 
-local M = {}
-M.rot = CFrame.Angles(math.rad(0), math.rad(180), math.rad(0))
-M.list = {} :: { [string]: Entry }
-M.hubs = {} :: { [string]: { [string]: Vector3 } }
-M.list["ac_antena"] = { model = 70773155108133, image = 0, size = Vector3.new(2.264, 2.089, 0.696), center = Vector3.new(0.058, 1.024, -0.005) }
-M.list["ac_bone"] = { model = 126953679174145, image = 0, size = Vector3.new(2.187, 1.139, 3.167), center = Vector3.new(0.001, 0.568, -0.440) }
-M.list["ac_cangaceiro"] = { model = 124520697845945, image = 0, size = Vector3.new(3.239, 1.327, 2.324), center = Vector3.new(-0.001, 0.655, 0.001) }
-M.list["ac_coroa"] = { model = 92300520921524, image = 0, size = Vector3.new(2.099, 1.027, 2.060), center = Vector3.new(0.001, 0.543, 0.000) }
-M.list["ac_flor"] = { model = 75573430604329, image = 0, size = Vector3.new(1.866, 1.883, 0.531), center = Vector3.new(-0.112, 0.115, -0.052) }
-M.list["ac_laco"] = { model = 102652416233321, image = 0, size = Vector3.new(2.407, 1.464, 0.550), center = Vector3.new(0.000, 0.128, -0.021) }
-M.list["ac_oculos"] = { model = 95801635812642, image = 0, size = Vector3.new(2.359, 1.208, 1.040), center = Vector3.new(0.000, 0.020, 0.390) }
-M.list["ac_palha"] = { model = 121337605080977, image = 0, size = Vector3.new(3.728, 1.278, 3.676), center = Vector3.new(-0.038, 0.400, 0.036) }
-M.list["ac_panela"] = { model = 137261910573824, image = 0, size = Vector3.new(3.218, 1.095, 2.266), center = Vector3.new(0.476, 0.503, 0.001) }
-M.list["ach_abacaxi"] = { model = 106017833983201, image = 0, size = Vector3.new(1.429, 2.635, 1.285), center = Vector3.new(0.108, 1.345, -0.045) }
-M.list["ach_acai"] = { model = 116847921891941, image = 0, size = Vector3.new(1.669, 2.359, 1.568), center = Vector3.new(0.057, 1.397, -0.008) }
-M.list["ach_agulha"] = { model = 90527179695168, image = 0, size = Vector3.new(2.195, 2.386, 0.856), center = Vector3.new(0.108, 1.259, 0.005) }
-M.list["ach_banana"] = { model = 134261074319453, image = 0, size = Vector3.new(1.871, 1.900, 1.023), center = Vector3.new(0.001, 1.271, -0.157) }
-M.list["ach_caco"] = { model = 78122153441563, image = 0, size = Vector3.new(1.700, 1.521, 0.550), center = Vector3.new(0.000, 0.983, -0.175) }
-M.list["ach_cebola"] = { model = 104134664251044, image = 0, size = Vector3.new(1.697, 2.120, 1.699), center = Vector3.new(-0.001, 1.023, 0.001) }
-M.list["ach_cogumelo"] = { model = 106949928591261, image = 0, size = Vector3.new(2.136, 2.249, 2.062), center = Vector3.new(0.040, 0.964, -0.010) }
-M.list["ach_dente"] = { model = 113168345921335, image = 0, size = Vector3.new(1.023, 1.997, 1.032), center = Vector3.new(-0.053, 1.031, 0.001) }
-M.list["ach_ervilha"] = { model = 125342333379486, image = 0, size = Vector3.new(2.693, 1.356, 0.674), center = Vector3.new(-0.000, 1.010, -0.013) }
-M.list["ach_feijao"] = { model = 135797882707765, image = 0, size = Vector3.new(2.024, 2.080, 1.017), center = Vector3.new(0.000, 1.332, -0.001) }
-M.list["ach_figo"] = { model = 115719996579406, image = 0, size = Vector3.new(1.324, 1.939, 1.289), center = Vector3.new(0.012, 1.070, 0.027) }
-M.list["ach_garapa"] = { model = 85335132899148, image = 0, size = Vector3.new(1.391, 2.347, 1.163), center = Vector3.new(-0.113, 1.243, -0.001) }
-M.list["ach_ipe"] = { model = 88895706921902, image = 0, size = Vector3.new(2.008, 2.252, 0.796), center = Vector3.new(0.002, 1.159, -0.032) }
-M.list["ach_lasca"] = { model = 87348721251623, image = 0, size = Vector3.new(2.080, 2.260, 1.410), center = Vector3.new(-0.008, 1.142, 0.006) }
-M.list["ach_palito"] = { model = 105340578783096, image = 0, size = Vector3.new(0.913, 2.332, 0.140), center = Vector3.new(0.002, 1.202, 0.000) }
-M.list["ach_pimenta"] = { model = 74155715074103, image = 0, size = Vector3.new(1.025, 2.354, 0.809), center = Vector3.new(0.018, 1.430, 0.001) }
-M.list["ach_pinhao"] = { model = 74995882720038, image = 0, size = Vector3.new(0.994, 2.292, 0.996), center = Vector3.new(0.002, 1.149, 0.001) }
-M.list["ach_pipoca"] = { model = 84435730703561, image = 0, size = Vector3.new(1.620, 1.860, 1.787), center = Vector3.new(0.018, 0.903, -0.052) }
-M.list["ach_semente"] = { model = 82324411200765, image = 0, size = Vector3.new(1.623, 1.603, 0.560), center = Vector3.new(0.001, 1.067, -0.050) }
-M.list["ach_sempreviva"] = { model = 98687059675546, image = 0, size = Vector3.new(1.883, 2.365, 0.537), center = Vector3.new(0.011, 1.175, -0.110) }
-M.list["arara"] = { model = 118884786516335, image = 0, size = Vector3.new(6.649, 6.920, 5.035), center = Vector3.new(0.002, 3.463, 0.177) }
-M.list["arara__WingL"] = { model = 128896348946133, image = 0, size = Vector3.new(1.521, 2.026, 1.555), center = Vector3.new(1.469, 2.335, 0.301) }
-M.list["arara__WingR"] = { model = 131332530167567, image = 0, size = Vector3.new(1.522, 2.024, 1.559), center = Vector3.new(-1.469, 2.335, 0.301) }
-M.list["boitata"] = { model = 106428434961532, image = 0, size = Vector3.new(4.163, 5.047, 5.534), center = Vector3.new(-0.016, 2.874, -0.420) }
-M.list["boitata__Hair"] = { model = 139608716121563, image = 0, size = Vector3.new(1.298, 2.850, 2.506), center = Vector3.new(0.000, 4.955, -0.066) }
-M.list["boiuna"] = { model = 127138462409519, image = 0, size = Vector3.new(6.325, 7.225, 6.560), center = Vector3.new(-0.204, 3.768, -0.012) }
-M.list["boto"] = { model = 79550600922469, image = 0, size = Vector3.new(3.945, 4.494, 4.728), center = Vector3.new(-0.001, 2.309, -0.621) }
-M.list["brigadeiro"] = { model = 71287821344004, image = 0, size = Vector3.new(3.746, 5.512, 3.678), center = Vector3.new(0.002, 3.056, -0.001) }
-M.list["broto_agua_1"] = { model = 119162192152352, image = 0, size = Vector3.new(2.262, 3.597, 1.468), center = Vector3.new(0.382, 1.150, 0.021) }
-M.list["broto_agua_2"] = { model = 83522884321862, image = 0, size = Vector3.new(2.015, 3.357, 1.799), center = Vector3.new(0.003, 1.018, -0.007) }
-M.list["broto_agua_b"] = { model = 103143714588994, image = 0, size = Vector3.new(1.195, 1.950, 1.192), center = Vector3.new(-0.003, 1.026, 0.001) }
-M.list["broto_encanto_1"] = { model = 74700753932682, image = 0, size = Vector3.new(1.406, 3.322, 0.734), center = Vector3.new(0.000, 1.591, 0.007) }
-M.list["broto_encanto_2"] = { model = 81002516361867, image = 0, size = Vector3.new(2.032, 3.135, 0.937), center = Vector3.new(0.026, 1.452, -0.040) }
-M.list["broto_encanto_b"] = { model = 139247504808647, image = 0, size = Vector3.new(1.946, 1.713, 0.991), center = Vector3.new(0.005, 0.783, -0.004) }
-M.list["broto_fatuo_1"] = { model = 91609430463046, image = 0, size = Vector3.new(1.963, 3.543, 1.497), center = Vector3.new(0.021, 1.244, -0.006) }
-M.list["broto_fatuo_2"] = { model = 117174714304488, image = 0, size = Vector3.new(1.742, 3.577, 1.351), center = Vector3.new(-0.122, 1.321, 0.047) }
-M.list["broto_fatuo_b"] = { model = 88438704973168, image = 0, size = Vector3.new(1.353, 2.392, 1.339), center = Vector3.new(0.092, 0.816, -0.001) }
-M.list["broto_fogo_1"] = { model = 76543116759783, image = 0, size = Vector3.new(1.963, 3.543, 1.497), center = Vector3.new(0.021, 1.244, -0.006) }
-M.list["broto_fogo_2"] = { model = 84473236877885, image = 0, size = Vector3.new(1.742, 3.577, 1.351), center = Vector3.new(-0.122, 1.321, 0.047) }
-M.list["broto_fogo_b"] = { model = 116142661906320, image = 0, size = Vector3.new(1.353, 2.392, 1.339), center = Vector3.new(0.092, 0.816, -0.001) }
-M.list["broto_gelo_1"] = { model = 134378780863180, image = 0, size = Vector3.new(1.948, 2.954, 1.604), center = Vector3.new(-0.018, 1.290, 0.035) }
-M.list["broto_gelo_2"] = { model = 92526423825056, image = 0, size = Vector3.new(1.661, 2.645, 0.974), center = Vector3.new(-0.093, 1.128, 0.011) }
-M.list["broto_gelo_b"] = { model = 81031043067319, image = 0, size = Vector3.new(1.931, 1.858, 0.207), center = Vector3.new(0.021, 0.985, -0.006) }
-M.list["broto_ipe_1"] = { model = 106462864637301, image = 0, size = Vector3.new(2.230, 3.131, 1.401), center = Vector3.new(-0.089, 1.355, 0.058) }
-M.list["broto_ipe_2"] = { model = 84327225716638, image = 0, size = Vector3.new(1.743, 2.477, 1.736), center = Vector3.new(0.011, 1.085, -0.012) }
-M.list["broto_ipe_b"] = { model = 106466941917035, image = 0, size = Vector3.new(1.941, 2.013, 0.457), center = Vector3.new(0.049, 0.999, 0.162) }
-M.list["broto_luz_1"] = { model = 91820330795689, image = 0, size = Vector3.new(1.038, 3.416, 0.474), center = Vector3.new(0.071, 1.260, 0.000) }
-M.list["broto_luz_2"] = { model = 87049189136473, image = 0, size = Vector3.new(1.675, 2.879, 0.752), center = Vector3.new(-0.016, 1.283, -0.023) }
-M.list["broto_luz_b"] = { model = 90843820671800, image = 0, size = Vector3.new(1.409, 2.084, 0.482), center = Vector3.new(0.007, 1.075, 0.003) }
-M.list["broto_maldito_1"] = { model = 86241584329969, image = 0, size = Vector3.new(1.963, 3.543, 1.497), center = Vector3.new(0.021, 1.244, -0.006) }
-M.list["broto_maldito_2"] = { model = 140101735367869, image = 0, size = Vector3.new(1.742, 3.577, 1.351), center = Vector3.new(-0.122, 1.321, 0.047) }
-M.list["broto_maldito_b"] = { model = 109554995138856, image = 0, size = Vector3.new(1.353, 2.392, 1.339), center = Vector3.new(0.092, 0.816, -0.001) }
-M.list["broto_mata_1"] = { model = 92074008924758, image = 0, size = Vector3.new(1.917, 2.880, 0.607), center = Vector3.new(0.066, 1.218, 0.023) }
-M.list["broto_mata_2"] = { model = 73303654416188, image = 0, size = Vector3.new(2.373, 2.474, 2.442), center = Vector3.new(0.116, 1.119, -0.084) }
-M.list["broto_mata_b"] = { model = 124912515832933, image = 0, size = Vector3.new(0.606, 1.862, 0.122), center = Vector3.new(0.007, 1.077, 0.001) }
-M.list["broto_noite_1"] = { model = 110590646861683, image = 0, size = Vector3.new(1.963, 3.543, 1.497), center = Vector3.new(0.021, 1.244, -0.006) }
-M.list["broto_noite_2"] = { model = 107710233176405, image = 0, size = Vector3.new(1.742, 3.577, 1.351), center = Vector3.new(-0.122, 1.321, 0.047) }
-M.list["broto_noite_b"] = { model = 94006970003072, image = 0, size = Vector3.new(2.076, 1.977, 0.466), center = Vector3.new(0.003, 1.298, 0.000) }
-M.list["broto_pauta_1"] = { model = 99388982018772, image = 0, size = Vector3.new(1.212, 2.985, 0.930), center = Vector3.new(0.090, 1.440, 0.000) }
-M.list["broto_pauta_2"] = { model = 95634749359162, image = 0, size = Vector3.new(1.405, 3.224, 0.340), center = Vector3.new(-0.081, 1.496, 0.000) }
-M.list["broto_pauta_b"] = { model = 125846839048217, image = 0, size = Vector3.new(1.185, 2.101, 0.432), center = Vector3.new(-0.057, 1.175, -0.001) }
-M.list["broto_peconha_1"] = { model = 97594081900145, image = 0, size = Vector3.new(1.963, 3.543, 1.497), center = Vector3.new(0.021, 1.244, -0.006) }
-M.list["broto_peconha_2"] = { model = 110730712290610, image = 0, size = Vector3.new(1.742, 3.577, 1.351), center = Vector3.new(-0.122, 1.321, 0.047) }
-M.list["broto_peconha_b"] = { model = 123570633614352, image = 0, size = Vector3.new(1.353, 2.392, 1.339), center = Vector3.new(0.092, 0.816, -0.001) }
-M.list["broto_raio_1"] = { model = 89075104219799, image = 0, size = Vector3.new(0.897, 3.134, 0.493), center = Vector3.new(0.061, 1.437, 0.012) }
-M.list["broto_raio_2"] = { model = 92092072409603, image = 0, size = Vector3.new(1.809, 2.938, 0.421), center = Vector3.new(0.166, 1.315, 0.014) }
-M.list["broto_raio_b"] = { model = 138887427301770, image = 0, size = Vector3.new(1.392, 1.401, 0.510), center = Vector3.new(0.005, 1.000, -0.001) }
-M.list["broto_sabao_1"] = { model = 137121245661160, image = 0, size = Vector3.new(2.699, 2.684, 2.691), center = Vector3.new(-0.001, 1.348, -0.003) }
-M.list["broto_sabao_2"] = { model = 133013855278891, image = 0, size = Vector3.new(2.454, 2.036, 2.234), center = Vector3.new(0.018, 0.923, 0.000) }
-M.list["broto_sabao_b"] = { model = 130789870886871, image = 0, size = Vector3.new(1.991, 1.995, 1.994), center = Vector3.new(-0.003, 1.002, 0.001) }
-M.list["broto_sangue_1"] = { model = 100119545590766, image = 0, size = Vector3.new(1.963, 3.543, 1.497), center = Vector3.new(0.021, 1.244, -0.006) }
-M.list["broto_sangue_2"] = { model = 113770894645622, image = 0, size = Vector3.new(1.742, 3.577, 1.351), center = Vector3.new(-0.122, 1.321, 0.047) }
-M.list["broto_sangue_b"] = { model = 101746019420740, image = 0, size = Vector3.new(1.234, 2.045, 1.234), center = Vector3.new(0.002, 1.107, 0.000) }
-M.list["broto_sombra_1"] = { model = 116390994605976, image = 0, size = Vector3.new(1.791, 3.262, 1.213), center = Vector3.new(0.133, 1.031, 0.001) }
-M.list["broto_sombra_2"] = { model = 123874100087272, image = 0, size = Vector3.new(2.053, 3.031, 1.433), center = Vector3.new(0.034, 1.335, 0.001) }
-M.list["broto_sombra_b"] = { model = 94851399336800, image = 0, size = Vector3.new(1.675, 2.070, 0.919), center = Vector3.new(0.217, 0.793, 0.001) }
-M.list["broto_vento_1"] = { model = 70414903894163, image = 0, size = Vector3.new(1.464, 2.867, 0.994), center = Vector3.new(0.277, 1.373, 0.000) }
-M.list["broto_vento_2"] = { model = 107075953148995, image = 0, size = Vector3.new(1.667, 3.289, 0.991), center = Vector3.new(-0.001, 1.450, -0.022) }
-M.list["broto_vento_b"] = { model = 130020481893884, image = 0, size = Vector3.new(1.195, 2.486, 0.370), center = Vector3.new(-0.001, 0.992, 0.005) }
-M.list["caixadagua"] = { model = 136384431424279, image = 0, size = Vector3.new(4.694, 4.366, 3.997), center = Vector3.new(0.351, 2.164, -0.001) }
-M.list["calango"] = { model = 100137984287633, image = 0, size = Vector3.new(3.371, 4.597, 3.247), center = Vector3.new(0.002, 2.309, -0.175) }
-M.list["calango__Tail"] = { model = 127923075399080, image = 0, size = Vector3.new(1.209, 2.916, 3.004), center = Vector3.new(0.106, 1.544, 1.904) }
-M.list["calhambeque"] = { model = 79014027460087, image = 0, size = Vector3.new(4.648, 3.950, 5.449), center = Vector3.new(0.074, 1.975, 0.125) }
-M.list["capivara"] = { model = 102698643937834, image = 0, size = Vector3.new(3.697, 5.104, 5.343), center = Vector3.new(0.000, 2.553, -0.172) }
-M.list["caramelo"] = { model = 73789741467976, image = 0, size = Vector3.new(3.683, 5.097, 3.894), center = Vector3.new(-0.301, 2.550, -0.052) }
-M.list["caramelo__Tail"] = { model = 87137552005739, image = 0, size = Vector3.new(0.583, 1.960, 1.274), center = Vector3.new(0.042, 2.631, 1.808) }
-M.list["casca_base"] = { model = 121249950879166, image = 0, size = Vector3.new(2.756, 2.050, 2.754), center = Vector3.new(-0.001, 1.025, -0.000) }
-M.list["casca_caco"] = { model = 77428939642779, image = 0, size = Vector3.new(1.318, 1.444, 0.505), center = Vector3.new(-0.152, 1.666, -1.125) }
-M.list["casca_topo"] = { model = 102542507270525, image = 0, size = Vector3.new(2.714, 1.990, 2.731), center = Vector3.new(-0.022, 2.445, 0.004) }
-M.list["chinelo"] = { model = 73955574276665, image = 0, size = Vector3.new(3.477, 5.049, 1.561), center = Vector3.new(-0.001, 3.033, -0.070) }
-M.list["chinelo__Hair"] = { model = 85078357082949, image = 0, size = Vector3.new(5.789, 1.598, 0.495), center = Vector3.new(0.000, 4.023, 0.590) }
-M.list["coxinha"] = { model = 113020845811179, image = 0, size = Vector3.new(3.696, 5.291, 3.598), center = Vector3.new(0.000, 2.626, 0.001) }
-M.list["curupira"] = { model = 120568361854610, image = 0, size = Vector3.new(3.306, 4.848, 2.499), center = Vector3.new(0.067, 2.425, 0.000) }
-M.list["curupira__Hair"] = { model = 83817359961221, image = 0, size = Vector3.new(2.447, 2.109, 2.297), center = Vector3.new(0.045, 4.894, 0.150) }
-M.list["feijoada"] = { model = 109314323438625, image = 0, size = Vector3.new(5.394, 5.506, 4.099), center = Vector3.new(-0.003, 2.734, -0.000) }
-M.list["frevo"] = { model = 125491745491773, image = 0, size = Vector3.new(4.216, 4.657, 2.199), center = Vector3.new(-0.111, 2.329, -0.021) }
-M.list["frevo__Blades"] = { model = 97926484322487, image = 0, size = Vector3.new(4.828, 1.597, 4.818), center = Vector3.new(0.005, 5.240, 0.002) }
-M.list["galinha"] = { model = 102138565652305, image = 0, size = Vector3.new(4.045, 4.426, 4.249), center = Vector3.new(0.001, 2.266, -0.167) }
-M.list["galocha"] = { model = 113720122614733, image = 0, size = Vector3.new(3.276, 4.889, 4.117), center = Vector3.new(0.024, 2.374, -0.200) }
-M.list["galotempo"] = { model = 72843038878489, image = 0, size = Vector3.new(3.128, 5.961, 4.086), center = Vector3.new(-0.001, 2.992, -0.245) }
-M.list["galotempo__Hair"] = { model = 114929504084602, image = 0, size = Vector3.new(4.740, 2.958, 2.380), center = Vector3.new(0.003, 3.579, 2.341) }
-M.list["galotempo__WingL"] = { model = 72603067056484, image = 0, size = Vector3.new(1.477, 1.565, 1.660), center = Vector3.new(1.770, 2.127, 0.480) }
-M.list["galotempo__WingR"] = { model = 83945215832392, image = 0, size = Vector3.new(1.474, 1.568, 1.660), center = Vector3.new(-1.769, 2.125, 0.480) }
-M.list["gamba_head"] = { model = 129148304367903, image = 0, size = Vector3.new(3.070, 3.610, 3.719), center = Vector3.new(0.001, 1.005, -0.335) }
-M.list["gatochoque"] = { model = 95154924239060, image = 0, size = Vector3.new(3.992, 5.165, 2.863), center = Vector3.new(0.009, 2.584, 0.194) }
-M.list["gatochoque__Tail"] = { model = 133438148833076, image = 0, size = Vector3.new(0.649, 3.773, 2.420), center = Vector3.new(0.024, 2.627, 1.900) }
-M.list["ilha_abacaxizao"] = { model = 77169430037100, image = 0, size = Vector3.new(5.806, 10.592, 5.884), center = Vector3.new(0.073, 4.841, 0.003) }
-M.list["ilha_abobora"] = { model = 86571027870810, image = 0, size = Vector3.new(4.470, 1.997, 2.856), center = Vector3.new(-0.363, 0.935, -0.403) }
-M.list["ilha_acaizeiro"] = { model = 136022314212241, image = 0, size = Vector3.new(6.718, 8.060, 4.552), center = Vector3.new(0.201, 3.835, 0.228) }
-M.list["ilha_alho"] = { model = 76270476086592, image = 0, size = Vector3.new(3.709, 3.145, 2.669), center = Vector3.new(0.521, 1.573, -0.004) }
-M.list["ilha_araucaria"] = { model = 90334426217678, image = 0, size = Vector3.new(7.375, 10.887, 7.572), center = Vector3.new(-0.110, 4.659, 0.006) }
-M.list["ilha_balanca"] = { model = 100478032826612, image = 0, size = Vector3.new(2.599, 5.560, 3.749), center = Vector3.new(0.001, 2.780, -0.576) }
-M.list["ilha_bananeira"] = { model = 115182361444578, image = 0, size = Vector3.new(6.668, 6.618, 6.669), center = Vector3.new(0.152, 2.761, 0.101) }
-M.list["ilha_barraca"] = { model = 125021475046377, image = 0, size = Vector3.new(6.407, 5.803, 4.529), center = Vector3.new(-0.002, 2.770, -0.107) }
-M.list["ilha_bode"] = { model = 136004167056853, image = 0, size = Vector3.new(2.229, 4.689, 4.419), center = Vector3.new(-0.002, 2.319, -0.133) }
-M.list["ilha_boicaveira"] = { model = 90067511811615, image = 0, size = Vector3.new(7.725, 9.343, 2.994), center = Vector3.new(-0.000, 4.226, 0.198) }
-M.list["ilha_bonecodeneve"] = { model = 130729529693296, image = 0, size = Vector3.new(4.621, 5.391, 2.729), center = Vector3.new(-0.001, 2.598, -0.065) }
-M.list["ilha_bromelia"] = { model = 139660742871567, image = 0, size = Vector3.new(2.628, 2.064, 2.362), center = Vector3.new(0.138, 0.840, -0.166) }
-M.list["ilha_cactao"] = { model = 80434022223959, image = 0, size = Vector3.new(6.369, 10.946, 2.387), center = Vector3.new(0.004, 4.749, 0.000) }
-M.list["ilha_caixote"] = { model = 93980136556792, image = 0, size = Vector3.new(3.400, 2.828, 3.400), center = Vector3.new(0.000, 1.414, 0.000) }
-M.list["ilha_canastra"] = { model = 115713629138996, image = 0, size = Vector3.new(2.819, 1.500, 1.800), center = Vector3.new(0.000, 0.720, -0.030) }
-M.list["ilha_canastratampa"] = { model = 122342403820135, image = 0, size = Vector3.new(2.720, 1.012, 2.040), center = Vector3.new(0.000, 0.286, -0.030) }
-M.list["ilha_canelaema"] = { model = 135712976202253, image = 0, size = Vector3.new(3.140, 3.365, 2.762), center = Vector3.new(0.151, 1.204, -0.098) }
-M.list["ilha_canoa"] = { model = 139393537410949, image = 0, size = Vector3.new(2.103, 1.653, 8.798), center = Vector3.new(0.051, 0.827, 0.000) }
-M.list["ilha_carranca"] = { model = 82559755144384, image = 0, size = Vector3.new(4.319, 7.552, 4.099), center = Vector3.new(0.002, 3.721, -0.149) }
-M.list["ilha_carroca"] = { model = 95977202295103, image = 0, size = Vector3.new(8.430, 6.875, 3.895), center = Vector3.new(-0.915, 3.319, -0.022) }
-M.list["ilha_carrodeboi"] = { model = 74426078837065, image = 0, size = Vector3.new(3.320, 2.875, 6.407), center = Vector3.new(0.000, 1.341, -1.058) }
-M.list["ilha_casabule_dentro"] = { model = 140241178632741, image = 0, size = Vector3.new(7.772, 5.381, 7.908), center = Vector3.new(0.000, 2.500, -0.182) }
-M.list["ilha_casabule_fora"] = { model = 112104347280738, image = 0, size = Vector3.new(12.276, 8.067, 10.174), center = Vector3.new(0.320, 3.583, -0.003) }
-M.list["ilha_casabule_porao"] = { model = 97268480441394, image = 0, size = Vector3.new(5.900, 3.729, 5.900), center = Vector3.new(0.000, -2.035, 0.000) }
-M.list["ilha_casabule_porta"] = { model = 129020334641295, image = 0, size = Vector3.new(1.440, 2.250, 0.470), center = Vector3.new(0.000, 1.155, 0.000) }
-M.list["ilha_casachapeu_dentro"] = { model = 109174442807550, image = 0, size = Vector3.new(7.756, 4.029, 7.520), center = Vector3.new(0.012, 1.825, -0.175) }
-M.list["ilha_casachapeu_fora"] = { model = 95552647722004, image = 0, size = Vector3.new(10.792, 7.248, 9.983), center = Vector3.new(0.004, 2.801, 0.087) }
-M.list["ilha_casachapeu_porao"] = { model = 90950066410951, image = 0, size = Vector3.new(5.900, 3.819, 5.900), center = Vector3.new(0.000, -2.081, 0.000) }
-M.list["ilha_casachapeu_porta"] = { model = 101281045461913, image = 0, size = Vector3.new(1.440, 2.250, 0.408), center = Vector3.new(0.000, 1.155, -0.002) }
-M.list["ilha_casaiglu_dentro"] = { model = 87289369591669, image = 0, size = Vector3.new(8.195, 4.328, 8.676), center = Vector3.new(0.030, 1.973, -0.498) }
-M.list["ilha_casaiglu_fora"] = { model = 113573787660728, image = 0, size = Vector3.new(11.270, 7.647, 12.041), center = Vector3.new(0.000, 3.176, -0.030) }
-M.list["ilha_casaiglu_porao"] = { model = 132702555359513, image = 0, size = Vector3.new(5.900, 3.729, 5.900), center = Vector3.new(0.000, -2.035, 0.000) }
-M.list["ilha_casaiglu_porta"] = { model = 88522805469981, image = 0, size = Vector3.new(1.440, 2.250, 0.600), center = Vector3.new(0.000, 1.155, 0.040) }
-M.list["ilha_casajaca_dentro"] = { model = 112846696736170, image = 0, size = Vector3.new(8.377, 5.977, 8.123), center = Vector3.new(0.022, 2.797, -0.173) }
-M.list["ilha_casajaca_fora"] = { model = 124262969468587, image = 0, size = Vector3.new(10.353, 8.109, 10.552), center = Vector3.new(-0.003, 3.439, -0.211) }
-M.list["ilha_casajaca_porao"] = { model = 74824099576030, image = 0, size = Vector3.new(5.900, 3.729, 5.900), center = Vector3.new(0.000, -2.035, 0.000) }
-M.list["ilha_casajaca_porta"] = { model = 79198443585619, image = 0, size = Vector3.new(1.440, 2.250, 0.448), center = Vector3.new(0.000, 1.155, -0.001) }
-M.list["ilha_casapeixe_dentro"] = { model = 140632381777059, image = 0, size = Vector3.new(7.848, 5.331, 10.041), center = Vector3.new(0.043, 2.474, -0.085) }
-M.list["ilha_casapeixe_fora"] = { model = 120107005619601, image = 0, size = Vector3.new(11.059, 7.277, 13.840), center = Vector3.new(0.006, 2.940, 0.820) }
-M.list["ilha_casapeixe_porao"] = { model = 131144893522447, image = 0, size = Vector3.new(5.900, 3.828, 5.900), center = Vector3.new(0.000, -2.085, 0.000) }
-M.list["ilha_casapeixe_porta"] = { model = 118189377207440, image = 0, size = Vector3.new(1.440, 2.250, 0.360), center = Vector3.new(0.000, 1.155, 0.000) }
-M.list["ilha_casataipa"] = { model = 70620094781610, image = 0, size = Vector3.new(6.700, 5.738, 6.616), center = Vector3.new(0.000, 2.849, -0.392) }
-M.list["ilha_cataventoroda"] = { model = 123221081832308, image = 0, size = Vector3.new(4.559, 4.521, 0.240), center = Vector3.new(-0.000, 0.003, 0.000) }
-M.list["ilha_cataventotorre"] = { model = 107556862056763, image = 0, size = Vector3.new(2.360, 10.180, 4.418), center = Vector3.new(-0.001, 4.573, 1.031) }
-M.list["ilha_cebola"] = { model = 75607657992359, image = 0, size = Vector3.new(2.696, 2.988, 2.058), center = Vector3.new(0.000, 1.295, 0.319) }
-M.list["ilha_cercapau"] = { model = 110195490936342, image = 0, size = Vector3.new(6.568, 3.003, 0.514), center = Vector3.new(-0.005, 1.051, -0.053) }
-M.list["ilha_cipo"] = { model = 126585908248868, image = 0, size = Vector3.new(1.391, 4.158, 1.336), center = Vector3.new(0.026, -1.994, -0.030) }
-M.list["ilha_colherpau"] = { model = 119373920924147, image = 0, size = Vector3.new(2.095, 8.723, 2.403), center = Vector3.new(-0.001, 3.713, -0.004) }
-M.list["ilha_couve"] = { model = 108632026663920, image = 0, size = Vector3.new(3.545, 2.070, 3.153), center = Vector3.new(0.249, 0.536, -0.236) }
-M.list["ilha_cristais"] = { model = 131169464228140, image = 0, size = Vector3.new(2.682, 3.374, 2.381), center = Vector3.new(-0.004, 1.000, -0.001) }
-M.list["ilha_cristalraio"] = { model = 80295018784390, image = 0, size = Vector3.new(3.695, 5.139, 3.492), center = Vector3.new(-0.007, 2.002, 0.043) }
-M.list["ilha_cubogelo"] = { model = 80262416404788, image = 0, size = Vector3.new(3.200, 3.200, 3.200), center = Vector3.new(0.000, 1.600, 0.000) }
-M.list["ilha_embauba"] = { model = 117498869897282, image = 0, size = Vector3.new(5.966, 8.641, 5.460), center = Vector3.new(0.067, 3.783, -0.387) }
-M.list["ilha_ervilhas"] = { model = 132536844940916, image = 0, size = Vector3.new(3.780, 2.817, 2.954), center = Vector3.new(-0.001, 1.093, -0.216) }
-M.list["ilha_espantalhao"] = { model = 133507685154021, image = 0, size = Vector3.new(5.245, 7.716, 2.683), center = Vector3.new(0.003, 3.289, -0.001) }
-M.list["ilha_fardofeno"] = { model = 100196435814791, image = 0, size = Vector3.new(1.900, 2.972, 3.062), center = Vector3.new(0.000, 1.466, -0.002) }
-M.list["ilha_feijaozao"] = { model = 109851270033832, image = 0, size = Vector3.new(6.198, 2.922, 3.199), center = Vector3.new(0.000, 1.889, 0.001) }
-M.list["ilha_florregia"] = { model = 104029293123890, image = 0, size = Vector3.new(5.070, 3.281, 5.074), center = Vector3.new(0.002, 0.420, 0.002) }
-M.list["ilha_fogaozinho"] = { model = 116540241499853, image = 0, size = Vector3.new(5.586, 2.730, 5.585), center = Vector3.new(0.001, 1.365, -0.002) }
-M.list["ilha_fogueira"] = { model = 127735910201233, image = 0, size = Vector3.new(4.890, 2.417, 4.908), center = Vector3.new(0.024, 0.952, 0.000) }
-M.list["ilha_formagelo"] = { model = 84989927119777, image = 0, size = Vector3.new(5.563, 1.271, 3.214), center = Vector3.new(0.381, 0.554, -0.457) }
-M.list["ilha_freezerzao"] = { model = 96787312782276, image = 0, size = Vector3.new(10.400, 10.003, 7.284), center = Vector3.new(0.000, 4.921, 0.542) }
-M.list["ilha_frutas"] = { model = 102556200307005, image = 0, size = Vector3.new(2.961, 1.039, 2.392), center = Vector3.new(-0.181, 0.484, 0.189) }
-M.list["ilha_garapa"] = { model = 101460545480606, image = 0, size = Vector3.new(3.480, 5.248, 2.150), center = Vector3.new(0.090, 2.604, -0.025) }
-M.list["ilha_heliconia"] = { model = 111510006945478, image = 0, size = Vector3.new(4.028, 3.958, 3.951), center = Vector3.new(0.073, 1.719, -0.239) }
-M.list["ilha_ipeamarelo"] = { model = 73718699629877, image = 0, size = Vector3.new(6.585, 8.694, 5.950), center = Vector3.new(0.086, 3.792, -0.256) }
-M.list["ilha_iperoxo"] = { model = 75722865886169, image = 0, size = Vector3.new(6.585, 8.694, 5.950), center = Vector3.new(0.086, 3.792, -0.256) }
-M.list["ilha_jatobao"] = { model = 91190517531119, image = 0, size = Vector3.new(10.205, 13.083, 9.750), center = Vector3.new(0.152, 5.202, 0.177) }
-M.list["ilha_laranja"] = { model = 79513886018071, image = 0, size = Vector3.new(6.000, 0.700, 6.000), center = Vector3.new(0.000, 0.400, 0.000) }
-M.list["ilha_linguica"] = { model = 71406842533686, image = 0, size = Vector3.new(10.623, 7.101, 2.517), center = Vector3.new(-0.001, 2.650, 0.011) }
-M.list["ilha_loureiro"] = { model = 79623721520872, image = 0, size = Vector3.new(5.427, 8.062, 4.889), center = Vector3.new(0.375, 3.586, -0.307) }
-M.list["ilha_luvona"] = { model = 136482648250182, image = 0, size = Vector3.new(4.099, 3.577, 5.499), center = Vector3.new(-0.151, 0.039, -0.200) }
-M.list["ilha_manga"] = { model = 89097702969543, image = 0, size = Vector3.new(1.218, 1.803, 0.715), center = Vector3.new(0.136, -0.857, -0.040) }
-M.list["ilha_mangueira"] = { model = 105148500139227, image = 0, size = Vector3.new(8.465, 10.078, 8.306), center = Vector3.new(0.018, 4.121, -0.146) }
-M.list["ilha_melancionaca"] = { model = 116861463077148, image = 0, size = Vector3.new(10.397, 9.908, 4.387), center = Vector3.new(0.000, 4.410, 1.194) }
-M.list["ilha_mesabar"] = { model = 75300331971830, image = 0, size = Vector3.new(5.690, 5.574, 5.695), center = Vector3.new(0.001, 2.688, 0.002) }
-M.list["ilha_milho"] = { model = 137946309001024, image = 0, size = Vector3.new(3.328, 5.320, 2.642), center = Vector3.new(-0.086, 2.351, 0.367) }
-M.list["ilha_moringa1"] = { model = 129508667189609, image = 0, size = Vector3.new(3.395, 3.584, 2.664), center = Vector3.new(0.000, 1.855, -0.083) }
-M.list["ilha_moringa2"] = { model = 139705864667597, image = 0, size = Vector3.new(3.207, 3.170, 2.696), center = Vector3.new(0.001, 1.648, -0.100) }
-M.list["ilha_moringa3"] = { model = 79838770569582, image = 0, size = Vector3.new(2.597, 3.147, 2.668), center = Vector3.new(0.000, 1.637, -0.086) }
-M.list["ilha_paiol"] = { model = 123284622765109, image = 0, size = Vector3.new(6.299, 5.955, 5.719), center = Vector3.new(-0.004, 1.984, -0.260) }
-M.list["ilha_palafita"] = { model = 75326412419817, image = 0, size = Vector3.new(6.566, 10.474, 6.815), center = Vector3.new(0.000, 2.083, -0.193) }
-M.list["ilha_palma"] = { model = 133439788421272, image = 0, size = Vector3.new(3.167, 3.693, 0.590), center = Vector3.new(0.051, 1.898, -0.004) }
-M.list["ilha_panelona"] = { model = 116846041123946, image = 0, size = Vector3.new(12.600, 7.775, 10.125), center = Vector3.new(0.000, 4.288, -0.537) }
-M.list["ilha_pararraio"] = { model = 140720124174874, image = 0, size = Vector3.new(3.230, 10.102, 3.384), center = Vector3.new(0.024, 4.603, -0.156) }
-M.list["ilha_pedracara"] = { model = 105595854977775, image = 0, size = Vector3.new(4.827, 3.492, 2.735), center = Vector3.new(-0.066, 1.302, -0.017) }
-M.list["ilha_pedraequilibrio"] = { model = 76136327379836, image = 0, size = Vector3.new(3.390, 5.243, 2.794), center = Vector3.new(0.004, 2.471, -0.001) }
-M.list["ilha_perigomelancia"] = { model = 138331636283916, image = 0, size = Vector3.new(5.076, 3.999, 4.000), center = Vector3.new(0.291, 2.000, 0.000) }
-M.list["ilha_picolezao"] = { model = 95534445592483, image = 0, size = Vector3.new(3.150, 8.295, 2.197), center = Vector3.new(0.024, 3.771, -0.002) }
-M.list["ilha_pimenta"] = { model = 105413118297601, image = 0, size = Vector3.new(2.577, 3.596, 2.569), center = Vector3.new(0.024, 1.476, 0.012) }
-M.list["ilha_pinguim"] = { model = 103034372117333, image = 0, size = Vector3.new(4.466, 6.820, 3.547), center = Vector3.new(0.000, 3.390, -0.173) }
-M.list["ilha_pneu"] = { model = 103346825538069, image = 0, size = Vector3.new(1.706, 3.864, 0.470), center = Vector3.new(0.000, -1.870, 0.000) }
-M.list["ilha_ponte"] = { model = 77662342370818, image = 0, size = Vector3.new(2.706, 2.558, 9.064), center = Vector3.new(0.001, 0.777, -0.003) }
-M.list["ilha_portafolha"] = { model = 83015085421874, image = 0, size = Vector3.new(2.840, 4.670, 0.798), center = Vector3.new(0.000, 2.685, -0.001) }
-M.list["ilha_portal"] = { model = 75989802501627, image = 0, size = Vector3.new(5.934, 7.596, 1.700), center = Vector3.new(0.006, 3.348, 0.000) }
-M.list["ilha_porteira"] = { model = 121049631008913, image = 0, size = Vector3.new(8.472, 6.563, 1.394), center = Vector3.new(0.002, 2.362, -0.001) }
-M.list["ilha_postelampada"] = { model = 128333452100437, image = 0, size = Vector3.new(0.939, 6.175, 1.928), center = Vector3.new(0.004, 2.631, -0.544) }
-M.list["ilha_potao"] = { model = 119584689257186, image = 0, size = Vector3.new(6.839, 4.019, 4.700), center = Vector3.new(-0.008, 2.010, 0.000) }
-M.list["ilha_potebarro"] = { model = 74564384111661, image = 0, size = Vector3.new(3.349, 2.115, 2.398), center = Vector3.new(-0.075, 1.062, -0.100) }
-M.list["ilha_potevagalume"] = { model = 121328762079587, image = 0, size = Vector3.new(1.101, 5.024, 2.000), center = Vector3.new(0.071, 2.043, -0.180) }
-M.list["ilha_rede"] = { model = 127463439852176, image = 0, size = Vector3.new(6.702, 4.250, 2.114), center = Vector3.new(-0.004, 1.625, 0.000) }
-M.list["ilha_sacofeijao"] = { model = 125404093921157, image = 0, size = Vector3.new(2.294, 3.113, 2.170), center = Vector3.new(-0.003, 1.363, 0.001) }
-M.list["ilha_samambaiacu"] = { model = 140041581460381, image = 0, size = Vector3.new(4.261, 4.093, 3.803), center = Vector3.new(-0.034, 1.442, -0.248) }
-M.list["ilha_samauma"] = { model = 76587240330793, image = 0, size = Vector3.new(11.062, 17.586, 11.599), center = Vector3.new(0.293, 4.499, -0.369) }
-M.list["ilha_sanfonona"] = { model = 73956068042576, image = 0, size = Vector3.new(6.180, 7.630, 11.700), center = Vector3.new(0.000, 3.415, 0.050) }
-M.list["ilha_sapo"] = { model = 119957109863828, image = 0, size = Vector3.new(2.734, 3.539, 2.394), center = Vector3.new(0.000, 1.720, -0.047) }
-M.list["ilha_sempreviva"] = { model = 102196451451393, image = 0, size = Vector3.new(1.555, 1.883, 1.570), center = Vector3.new(-0.008, 0.867, 0.022) }
-M.list["ilha_solcordel"] = { model = 108042176437331, image = 0, size = Vector3.new(10.472, 11.715, 2.196), center = Vector3.new(0.000, 5.579, -0.098) }
-M.list["ilha_taboa"] = { model = 114290013543911, image = 0, size = Vector3.new(2.152, 4.392, 1.978), center = Vector3.new(0.002, 1.597, 0.064) }
-M.list["ilha_tacho"] = { model = 89654648091134, image = 0, size = Vector3.new(6.990, 6.991, 1.126), center = Vector3.new(0.001, 4.001, -0.017) }
-M.list["ilha_tachobase"] = { model = 132550324587788, image = 0, size = Vector3.new(6.279, 11.440, 3.800), center = Vector3.new(-0.001, 5.282, 0.200) }
-M.list["ilha_toraoca"] = { model = 96039982327309, image = 0, size = Vector3.new(4.543, 4.485, 7.900), center = Vector3.new(0.463, 1.953, 0.000) }
-M.list["ilha_troncocogumelo"] = { model = 134862630599090, image = 0, size = Vector3.new(6.119, 2.607, 1.617), center = Vector3.new(-0.060, 1.234, 0.090) }
-M.list["ilha_varalcordel"] = { model = 77006684508397, image = 0, size = Vector3.new(5.984, 3.917, 0.725), center = Vector3.new(-0.002, 1.530, 0.232) }
-M.list["ilha_vitoriaregia"] = { model = 113977662018016, image = 0, size = Vector3.new(8.297, 0.510, 8.299), center = Vector3.new(0.002, 0.365, -0.001) }
-M.list["jacare"] = { model = 112129496928744, image = 0, size = Vector3.new(5.261, 3.920, 7.145), center = Vector3.new(0.002, 1.943, -0.676) }
-M.list["jacare__Tail"] = { model = 107144407978709, image = 0, size = Vector3.new(2.115, 2.497, 3.908), center = Vector3.new(0.009, 1.719, 3.406) }
-M.list["joaninha"] = { model = 109607721807186, image = 0, size = Vector3.new(4.157, 3.938, 4.349), center = Vector3.new(0.001, 1.960, -0.024) }
-M.list["ki_anel"] = { model = 116725620358664, image = 0, size = Vector3.new(2.923, 0.540, 2.940), center = Vector3.new(-0.002, 0.270, 0.000) }
-M.list["ki_chama1"] = { model = 73091723630861, image = 0, size = Vector3.new(0.646, 1.000, 0.400), center = Vector3.new(-0.011, 0.500, -0.101) }
-M.list["ki_chama2"] = { model = 106423479542835, image = 0, size = Vector3.new(0.607, 1.000, 0.429), center = Vector3.new(0.001, 0.500, -0.086) }
-M.list["ki_cristal"] = { model = 116024400940280, image = 0, size = Vector3.new(0.677, 1.000, 0.225), center = Vector3.new(0.017, 0.500, 0.000) }
-M.list["ki_fita"] = { model = 102135438338820, image = 0, size = Vector3.new(1.884, 1.004, 0.881), center = Vector3.new(0.073, 0.500, 0.440) }
-M.list["ki_fumo"] = { model = 81288451475983, image = 0, size = Vector3.new(0.490, 1.000, 0.179), center = Vector3.new(0.063, 0.500, 0.077) }
-M.list["ki_onda"] = { model = 71940536430816, image = 0, size = Vector3.new(0.697, 1.105, 0.353), center = Vector3.new(0.016, 0.552, 0.164) }
-M.list["ki_pedra"] = { model = 97716110297623, image = 0, size = Vector3.new(1.741, 1.000, 1.158), center = Vector3.new(-0.087, 0.500, -0.262) }
-M.list["ki_raio"] = { model = 115980090119039, image = 0, size = Vector3.new(0.548, 1.057, 0.036), center = Vector3.new(0.030, 0.474, 0.000) }
-M.list["ki_ramo"] = { model = 79364540745465, image = 0, size = Vector3.new(0.508, 1.000, 0.339), center = Vector3.new(0.045, 0.500, -0.031) }
-M.list["lobisomem"] = { model = 121323103064051, image = 0, size = Vector3.new(5.322, 6.246, 5.224), center = Vector3.new(-0.018, 3.117, -0.538) }
-M.list["lobisomem__Tail"] = { model = 138900535785380, image = 0, size = Vector3.new(1.649, 2.183, 2.517), center = Vector3.new(0.244, 2.204, 2.258) }
-M.list["loboguara"] = { model = 114433752231752, image = 0, size = Vector3.new(2.912, 7.307, 5.214), center = Vector3.new(0.002, 3.655, -0.258) }
-M.list["loboguara__Tail"] = { model = 93241039920374, image = 0, size = Vector3.new(1.243, 2.599, 1.952), center = Vector3.new(0.180, 2.498, 2.777) }
-M.list["lua"] = { model = 97321699083434, image = 0, size = Vector3.new(3.824, 5.933, 1.899), center = Vector3.new(-0.086, 2.837, -0.001) }
-M.list["mandacaru"] = { model = 140403302596956, image = 0, size = Vector3.new(5.583, 5.768, 2.542), center = Vector3.new(-0.002, 2.865, 0.000) }
-M.list["mapinguari"] = { model = 138239800359268, image = 0, size = Vector3.new(7.844, 7.921, 4.782), center = Vector3.new(0.012, 2.952, -0.025) }
-M.list["mariposa"] = { model = 89593191408916, image = 0, size = Vector3.new(4.266, 5.745, 2.569), center = Vector3.new(0.004, 3.528, 0.037) }
-M.list["mariposa__WingL"] = { model = 128606865438888, image = 0, size = Vector3.new(3.102, 4.475, 0.343), center = Vector3.new(2.051, 3.115, 0.553) }
-M.list["mariposa__WingR"] = { model = 129152582298603, image = 0, size = Vector3.new(3.102, 4.472, 0.340), center = Vector3.new(-2.051, 3.117, 0.555) }
-M.list["maritaca"] = { model = 112039019716257, image = 0, size = Vector3.new(2.638, 5.269, 4.438), center = Vector3.new(0.000, 2.635, 0.140) }
-M.list["maritaca__WingL"] = { model = 111884292825329, image = 0, size = Vector3.new(1.160, 1.898, 1.598), center = Vector3.new(1.320, 2.150, 0.350) }
-M.list["maritaca__WingR"] = { model = 85431761884353, image = 0, size = Vector3.new(1.159, 1.898, 1.598), center = Vector3.new(-1.320, 2.150, 0.351) }
-M.list["melancia"] = { model = 125253461353580, image = 0, size = Vector3.new(6.198, 3.694, 1.700), center = Vector3.new(0.001, 1.813, -0.050) }
-M.list["morcego"] = { model = 112715451276461, image = 0, size = Vector3.new(2.899, 5.166, 3.995), center = Vector3.new(0.000, 2.517, 0.471) }
-M.list["morcego__WingL"] = { model = 87966373665288, image = 0, size = Vector3.new(3.023, 3.451, 0.518), center = Vector3.new(2.583, 3.067, 0.429) }
-M.list["morcego__WingR"] = { model = 107302427902627, image = 0, size = Vector3.new(3.026, 3.444, 0.515), center = Vector3.new(-2.582, 3.067, 0.428) }
-M.list["mula"] = { model = 96394281422502, image = 0, size = Vector3.new(2.698, 6.855, 5.824), center = Vector3.new(0.000, 3.421, 0.014) }
-M.list["npc_assobio"] = { model = 89314793813335, image = 0, size = Vector3.new(1.950, 3.820, 1.797), center = Vector3.new(0.076, 1.890, 0.048) }
-M.list["npc_assobio__ArmL"] = { model = 128852980748388, image = 0, size = Vector3.new(1.320, 1.095, 1.541), center = Vector3.new(-0.642, 3.095, -0.478) }
-M.list["npc_assobio__ArmR"] = { model = 121585481547457, image = 0, size = Vector3.new(1.179, 5.095, 1.694), center = Vector3.new(1.026, 2.488, -0.557) }
-M.list["npc_assobio__Head"] = { model = 87130555005388, image = 0, size = Vector3.new(3.136, 3.496, 3.597), center = Vector3.new(-0.052, 4.110, -0.002) }
-M.list["npc_assobio__Pet"] = { model = 74919916582820, image = 0, size = Vector3.new(0.600, 0.758, 0.960), center = Vector3.new(0.300, 3.677, -0.972) }
-M.list["npc_astro"] = { model = 122355659655530, image = 0, size = Vector3.new(1.999, 3.699, 1.998), center = Vector3.new(0.001, 1.829, 0.000) }
-M.list["npc_astro__ArmL"] = { model = 95480860484277, image = 0, size = Vector3.new(0.809, 1.205, 1.331), center = Vector3.new(-0.790, 2.806, -0.433) }
-M.list["npc_astro__ArmR"] = { model = 128232456074284, image = 0, size = Vector3.new(0.880, 5.127, 1.608), center = Vector3.new(0.828, 2.613, -0.572) }
-M.list["npc_astro__Extra"] = { model = 119650640619631, image = 0, size = Vector3.new(2.156, 1.278, 0.318), center = Vector3.new(0.068, 6.759, 0.000) }
-M.list["npc_astro__Head"] = { model = 118159681452501, image = 0, size = Vector3.new(2.793, 3.593, 2.504), center = Vector3.new(0.037, 4.562, 0.137) }
-M.list["npc_astro__Pet"] = { model = 109276354397837, image = 0, size = Vector3.new(0.849, 1.654, 1.246), center = Vector3.new(-1.224, 0.802, -0.223) }
-M.list["npc_caldo"] = { model = 114741875158812, image = 0, size = Vector3.new(2.538, 3.272, 2.538), center = Vector3.new(0.000, 1.616, -0.101) }
-M.list["npc_caldo__ArmL"] = { model = 79692489734481, image = 0, size = Vector3.new(1.124, 1.512, 1.765), center = Vector3.new(-1.211, 2.232, -0.551) }
-M.list["npc_caldo__ArmR"] = { model = 91894254733308, image = 0, size = Vector3.new(1.228, 3.016, 2.228), center = Vector3.new(1.109, 2.268, -0.784) }
-M.list["npc_caldo__Extra"] = { model = 110590085645434, image = 0, size = Vector3.new(2.907, 1.726, 2.389), center = Vector3.new(-0.002, 0.857, -2.149) }
-M.list["npc_caldo__Head"] = { model = 133324832176350, image = 0, size = Vector3.new(3.317, 3.006, 2.452), center = Vector3.new(0.001, 3.956, -0.040) }
-M.list["npc_caldo__Pet"] = { model = 117259751643812, image = 0, size = Vector3.new(0.913, 1.167, 0.961), center = Vector3.new(-0.932, 3.407, -0.049) }
-M.list["npc_chica"] = { model = 98746183786547, image = 0, size = Vector3.new(2.399, 3.339, 2.399), center = Vector3.new(0.000, 1.601, 0.000) }
-M.list["npc_chica__ArmL"] = { model = 99106846075536, image = 0, size = Vector3.new(1.225, 1.476, 1.635), center = Vector3.new(-0.793, 2.197, -0.509) }
-M.list["npc_chica__ArmR"] = { model = 128776367393078, image = 0, size = Vector3.new(1.775, 3.651, 2.134), center = Vector3.new(0.570, 1.839, -0.761) }
-M.list["npc_chica__Head"] = { model = 98245450594750, image = 0, size = Vector3.new(2.375, 3.002, 2.311), center = Vector3.new(0.002, 3.778, -0.002) }
-M.list["npc_chica__Pet"] = { model = 136166468459727, image = 0, size = Vector3.new(0.799, 1.018, 1.329), center = Vector3.new(-1.119, 3.329, 0.115) }
-M.list["npc_dirce"] = { model = 124332350694363, image = 0, size = Vector3.new(2.756, 3.218, 2.553), center = Vector3.new(0.000, 1.589, -0.000) }
-M.list["npc_dirce__ArmL"] = { model = 74661245675744, image = 0, size = Vector3.new(1.105, 1.091, 1.899), center = Vector3.new(-1.131, 2.482, -0.607) }
-M.list["npc_dirce__ArmR"] = { model = 118889841273802, image = 0, size = Vector3.new(1.105, 1.092, 1.900), center = Vector3.new(1.131, 2.482, -0.608) }
-M.list["npc_dirce__Head"] = { model = 91795555714377, image = 0, size = Vector3.new(2.360, 3.764, 2.147), center = Vector3.new(0.000, 4.195, -0.043) }
-M.list["npc_dirce__Pet"] = { model = 129741185789927, image = 0, size = Vector3.new(1.043, 2.361, 1.047), center = Vector3.new(-1.046, 2.978, 0.062) }
-M.list["npc_genaro"] = { model = 101856488254707, image = 0, size = Vector3.new(1.598, 3.247, 1.387), center = Vector3.new(0.000, 1.653, -0.056) }
-M.list["npc_genaro__ArmL"] = { model = 98466432792351, image = 0, size = Vector3.new(1.636, 0.632, 0.686), center = Vector3.new(-1.329, 2.847, -0.074) }
-M.list["npc_genaro__ArmR"] = { model = 76820424418638, image = 0, size = Vector3.new(1.638, 0.633, 0.686), center = Vector3.new(1.330, 2.848, -0.075) }
-M.list["npc_genaro__Head"] = { model = 138011140334555, image = 0, size = Vector3.new(3.240, 3.454, 3.280), center = Vector3.new(0.000, 4.207, -0.020) }
-M.list["npc_genaro__Pet"] = { model = 109585594347743, image = 0, size = Vector3.new(0.679, 1.297, 1.899), center = Vector3.new(-1.349, 3.736, -0.012) }
-M.list["npc_lume"] = { model = 89730568561532, image = 0, size = Vector3.new(2.097, 3.139, 2.097), center = Vector3.new(0.002, 1.550, 0.081) }
-M.list["npc_lume__ArmL"] = { model = 99826614330029, image = 0, size = Vector3.new(0.917, 1.048, 1.582), center = Vector3.new(-0.600, 2.296, -0.579) }
-M.list["npc_lume__ArmR"] = { model = 91760218299614, image = 0, size = Vector3.new(1.136, 1.465, 1.562), center = Vector3.new(0.857, 2.292, -0.569) }
-M.list["npc_lume__Extra"] = { model = 76927770600437, image = 0, size = Vector3.new(3.898, 2.538, 0.352), center = Vector3.new(0.000, 2.730, 0.539) }
-M.list["npc_lume__Head"] = { model = 115045508567165, image = 0, size = Vector3.new(3.130, 3.450, 2.225), center = Vector3.new(0.000, 3.882, 0.038) }
-M.list["npc_lume__Pet"] = { model = 137984445021711, image = 0, size = Vector3.new(1.235, 0.939, 1.156), center = Vector3.new(-1.298, 3.450, -0.279) }
-M.list["npc_nevinha"] = { model = 129038306060408, image = 0, size = Vector3.new(2.077, 3.128, 2.084), center = Vector3.new(0.002, 1.545, -0.108) }
-M.list["npc_nevinha__ArmL"] = { model = 91647842213172, image = 0, size = Vector3.new(1.065, 1.311, 1.862), center = Vector3.new(-0.942, 2.232, -0.600) }
-M.list["npc_nevinha__ArmR"] = { model = 117454872981711, image = 0, size = Vector3.new(1.066, 1.311, 1.866), center = Vector3.new(0.942, 2.232, -0.602) }
-M.list["npc_nevinha__Extra"] = { model = 113437638664760, image = 0, size = Vector3.new(4.129, 5.166, 2.591), center = Vector3.new(0.844, 2.577, -2.099) }
-M.list["npc_nevinha__Head"] = { model = 102395743131181, image = 0, size = Vector3.new(2.665, 3.453, 2.633), center = Vector3.new(0.000, 3.767, 0.000) }
-M.list["npc_nevinha__Pet"] = { model = 118935623591773, image = 0, size = Vector3.new(0.919, 1.229, 0.784), center = Vector3.new(-0.619, 2.704, -2.517) }
-M.list["npc_severino"] = { model = 100625235415224, image = 0, size = Vector3.new(1.720, 3.296, 1.356), center = Vector3.new(0.000, 1.629, -0.038) }
-M.list["npc_severino__ArmL"] = { model = 128605616254548, image = 0, size = Vector3.new(1.134, 1.081, 1.588), center = Vector3.new(-1.052, 2.829, -0.539) }
-M.list["npc_severino__ArmR"] = { model = 130353696397296, image = 0, size = Vector3.new(1.420, 1.412, 1.553), center = Vector3.new(0.702, 2.403, -0.522) }
-M.list["npc_severino__Extra"] = { model = 82586405480670, image = 0, size = Vector3.new(3.224, 1.962, 0.485), center = Vector3.new(-0.685, 2.338, -0.863) }
-M.list["npc_severino__Head"] = { model = 110281861929641, image = 0, size = Vector3.new(2.691, 2.926, 2.164), center = Vector3.new(0.005, 3.974, -0.051) }
-M.list["npc_severino__Pet"] = { model = 96753158003861, image = 0, size = Vector3.new(0.952, 1.556, 1.225), center = Vector3.new(-1.298, 0.749, -0.543) }
-M.list["npc_tiao"] = { model = 104460032762912, image = 0, size = Vector3.new(1.900, 3.052, 1.644), center = Vector3.new(0.000, 1.506, -0.022) }
-M.list["npc_tiao__ArmL"] = { model = 134305386557081, image = 0, size = Vector3.new(1.208, 1.151, 1.602), center = Vector3.new(-0.736, 2.337, -0.513) }
-M.list["npc_tiao__ArmR"] = { model = 88581211620991, image = 0, size = Vector3.new(1.286, 3.121, 4.095), center = Vector3.new(0.887, 3.071, -1.760) }
-M.list["npc_tiao__Extra"] = { model = 131098750403404, image = 0, size = Vector3.new(1.355, 1.506, 0.560), center = Vector3.new(0.001, 0.673, -0.020) }
-M.list["npc_tiao__Head"] = { model = 79564700644405, image = 0, size = Vector3.new(3.144, 2.463, 2.900), center = Vector3.new(-0.003, 3.513, 0.000) }
-M.list["npc_tiao__Pet"] = { model = 87759029644704, image = 0, size = Vector3.new(1.320, 0.947, 0.588), center = Vector3.new(0.050, 5.155, 0.004) }
-M.list["npc_toninho"] = { model = 82300508729841, image = 0, size = Vector3.new(1.399, 2.689, 1.099), center = Vector3.new(-0.001, 1.374, -0.029) }
-M.list["npc_toninho__ArmL"] = { model = 117336330810877, image = 0, size = Vector3.new(0.839, 0.751, 1.643), center = Vector3.new(-0.667, 2.309, -0.598) }
-M.list["npc_toninho__ArmR"] = { model = 85593251803683, image = 0, size = Vector3.new(0.809, 1.581, 1.306), center = Vector3.new(0.762, 2.984, -0.431) }
-M.list["npc_toninho__Extra"] = { model = 121985068352051, image = 0, size = Vector3.new(3.705, 2.985, 0.357), center = Vector3.new(-0.002, 2.999, -0.032) }
-M.list["npc_toninho__Head"] = { model = 87169701159782, image = 0, size = Vector3.new(2.299, 2.684, 2.756), center = Vector3.new(-0.000, 3.296, 0.311) }
-M.list["npc_toninho__Pet"] = { model = 91813956255146, image = 0, size = Vector3.new(0.652, 1.676, 0.527), center = Vector3.new(0.742, 0.701, -0.124) }
-M.list["npc_zefa"] = { model = 75143599538009, image = 0, size = Vector3.new(2.238, 3.119, 1.850), center = Vector3.new(0.000, 1.540, 0.055) }
-M.list["npc_zefa__ArmL"] = { model = 87890343378229, image = 0, size = Vector3.new(1.173, 1.704, 1.944), center = Vector3.new(-0.802, 2.041, -0.685) }
-M.list["npc_zefa__ArmR"] = { model = 111841459915202, image = 0, size = Vector3.new(1.168, 1.714, 1.948), center = Vector3.new(0.805, 2.035, -0.687) }
-M.list["npc_zefa__Extra"] = { model = 129139346543487, image = 0, size = Vector3.new(2.649, 2.291, 2.374), center = Vector3.new(-0.135, 0.677, -1.752) }
-M.list["npc_zefa__Head"] = { model = 120078586040757, image = 0, size = Vector3.new(2.257, 2.903, 2.204), center = Vector3.new(-0.001, 3.728, -0.045) }
-M.list["npc_zefa__Pet"] = { model = 127344365089798, image = 0, size = Vector3.new(0.699, 0.968, 1.054), center = Vector3.new(0.550, 1.544, -1.753) }
-M.list["nuvem"] = { model = 96762625202055, image = 0, size = Vector3.new(5.546, 5.229, 6.304), center = Vector3.new(0.057, 2.576, 1.602) }
-M.list["oncapreta"] = { model = 90959636184718, image = 0, size = Vector3.new(3.096, 4.951, 5.756), center = Vector3.new(0.002, 2.438, 0.102) }
-M.list["oncapreta__Tail"] = { model = 107796043639201, image = 0, size = Vector3.new(1.191, 3.066, 2.457), center = Vector3.new(-0.004, 3.157, 3.671) }
-M.list["orelhao"] = { model = 120002184271839, image = 0, size = Vector3.new(4.178, 4.552, 3.460), center = Vector3.new(0.339, 2.273, -0.181) }
-M.list["ovo_abacaxi"] = { model = 138307683447288, image = 0, size = Vector3.new(3.113, 4.572, 3.079), center = Vector3.new(-0.004, 2.286, 0.000) }
-M.list["ovo_arcoiris"] = { model = 95423090736930, image = 0, size = Vector3.new(2.968, 3.739, 2.947), center = Vector3.new(0.007, 1.869, -0.001) }
-M.list["ovo_boitata"] = { model = 89874394618065, image = 0, size = Vector3.new(3.188, 3.440, 3.210), center = Vector3.new(0.023, 1.720, 0.004) }
-M.list["ovo_brasa"] = { model = 116867684676658, image = 0, size = Vector3.new(2.955, 3.618, 2.961), center = Vector3.new(-0.003, 1.809, -0.006) }
-M.list["ovo_cacto"] = { model = 131666423853555, image = 0, size = Vector3.new(3.103, 3.837, 3.133), center = Vector3.new(0.027, 1.919, 0.000) }
-M.list["ovo_comum"] = { model = 92932408635380, image = 0, size = Vector3.new(2.757, 3.442, 2.758), center = Vector3.new(-0.002, 1.721, 0.000) }
-M.list["ovo_cordel"] = { model = 134533322234575, image = 0, size = Vector3.new(2.758, 3.496, 2.814), center = Vector3.new(0.000, 1.748, 0.000) }
-M.list["ovo_cristal"] = { model = 135432067651195, image = 0, size = Vector3.new(3.096, 3.682, 3.080), center = Vector3.new(0.001, 1.841, -0.006) }
-M.list["ovo_epico"] = { model = 70619029551761, image = 0, size = Vector3.new(2.824, 3.504, 2.823), center = Vector3.new(-0.004, 1.752, -0.005) }
-M.list["ovo_gelo"] = { model = 78393689654436, image = 0, size = Vector3.new(2.891, 3.579, 2.871), center = Vector3.new(-0.016, 1.790, -0.034) }
-M.list["ovo_lampiao"] = { model = 99833585390212, image = 0, size = Vector3.new(2.855, 3.653, 2.901), center = Vector3.new(-0.003, 1.826, 0.002) }
-M.list["ovo_lendario"] = { model = 110256980099589, image = 0, size = Vector3.new(2.879, 3.512, 2.879), center = Vector3.new(0.000, 1.756, 0.000) }
-M.list["ovo_luar"] = { model = 84222202198809, image = 0, size = Vector3.new(2.813, 3.482, 2.781), center = Vector3.new(-0.010, 1.741, -0.008) }
-M.list["ovo_marajoara"] = { model = 122716348529785, image = 0, size = Vector3.new(2.752, 3.370, 2.752), center = Vector3.new(0.000, 1.685, 0.000) }
-M.list["ovo_melancia"] = { model = 109449881304855, image = 0, size = Vector3.new(2.752, 3.887, 2.753), center = Vector3.new(0.003, 1.944, -0.004) }
-M.list["ovo_mitico"] = { model = 132792515422740, image = 0, size = Vector3.new(2.832, 3.520, 2.837), center = Vector3.new(0.004, 1.760, 0.007) }
-M.list["ovo_musgo"] = { model = 101818968077164, image = 0, size = Vector3.new(2.941, 3.621, 3.019), center = Vector3.new(-0.026, 1.811, 0.047) }
-M.list["ovo_palha"] = { model = 73442524735964, image = 0, size = Vector3.new(2.993, 3.652, 2.972), center = Vector3.new(-0.002, 1.826, 0.015) }
-M.list["ovo_pirarucu"] = { model = 107902417872136, image = 0, size = Vector3.new(2.949, 3.599, 2.961), center = Vector3.new(-0.011, 1.799, -0.000) }
-M.list["ovo_poca"] = { model = 90082904091318, image = 0, size = Vector3.new(2.796, 3.467, 2.863), center = Vector3.new(-0.001, 1.733, -0.028) }
-M.list["ovo_raio"] = { model = 131702335196540, image = 0, size = Vector3.new(2.856, 3.617, 2.926), center = Vector3.new(-0.001, 1.809, -0.036) }
-M.list["ovo_raro"] = { model = 126337508839735, image = 0, size = Vector3.new(2.778, 3.457, 2.783), center = Vector3.new(-0.003, 1.729, -0.000) }
-M.list["ovo_sorvete"] = { model = 122974446636941, image = 0, size = Vector3.new(2.949, 3.560, 2.957), center = Vector3.new(0.004, 1.780, 0.000) }
-M.list["ovo_temporal"] = { model = 140175403758587, image = 0, size = Vector3.new(3.178, 3.700, 3.176), center = Vector3.new(-0.024, 1.850, -0.015) }
-M.list["panela"] = { model = 72665357730004, image = 0, size = Vector3.new(5.898, 3.150, 3.693), center = Vector3.new(-0.310, 1.825, 0.002) }
-M.list["panela__Valve"] = { model = 129865895856695, image = 0, size = Vector3.new(0.600, 0.930, 0.600), center = Vector3.new(0.000, 3.715, 0.000) }
-M.list["paodequeijo"] = { model = 90274165854951, image = 0, size = Vector3.new(4.198, 3.657, 3.894), center = Vector3.new(0.001, 1.841, 0.000) }
-M.list["pastel"] = { model = 93618938545943, image = 0, size = Vector3.new(4.700, 4.832, 2.640), center = Vector3.new(0.000, 2.412, -0.120) }
-M.list["picole"] = { model = 77255233995959, image = 0, size = Vector3.new(2.999, 5.149, 2.878), center = Vector3.new(0.000, 2.525, 0.001) }
-M.list["piranha"] = { model = 125986379464295, image = 0, size = Vector3.new(4.239, 4.842, 5.224), center = Vector3.new(0.002, 2.462, 0.383) }
-M.list["potefeijao"] = { model = 128842162319371, image = 0, size = Vector3.new(4.416, 5.535, 3.769), center = Vector3.new(0.000, 2.768, 0.187) }
-M.list["preguica"] = { model = 96146527256253, image = 0, size = Vector3.new(4.180, 5.546, 3.995), center = Vector3.new(0.000, 2.189, -0.056) }
-M.list["queroquero"] = { model = 111870121569055, image = 0, size = Vector3.new(3.038, 5.953, 3.999), center = Vector3.new(-0.001, 2.988, -0.250) }
-M.list["queroquero__WingL"] = { model = 76703001334758, image = 0, size = Vector3.new(0.912, 1.758, 2.308), center = Vector3.new(1.253, 2.470, 0.654) }
-M.list["queroquero__WingR"] = { model = 137901254539221, image = 0, size = Vector3.new(0.951, 1.758, 2.988), center = Vector3.new(-1.272, 2.471, 0.314) }
-M.list["racha1"] = { model = 130483359048958, image = 0, size = Vector3.new(1.938, 1.648, 2.781), center = Vector3.new(0.419, 2.208, -0.028) }
-M.list["racha2"] = { model = 120590621803630, image = 0, size = Vector3.new(2.804, 2.170, 2.838), center = Vector3.new(0.028, 1.955, -0.000) }
-M.list["racha3"] = { model = 137756341382398, image = 0, size = Vector3.new(2.864, 2.630, 2.851), center = Vector3.new(-0.007, 1.733, 0.005) }
-M.list["rasgamortalha"] = { model = 84844160791813, image = 0, size = Vector3.new(4.635, 6.735, 3.893), center = Vector3.new(-0.044, 3.413, 0.247) }
-M.list["saci"] = { model = 134529977728215, image = 0, size = Vector3.new(3.674, 5.994, 2.715), center = Vector3.new(0.138, 2.999, 0.080) }
-M.list["saci__Swirl"] = { model = 135307331190195, image = 0, size = Vector3.new(3.042, 1.389, 3.033), center = Vector3.new(0.003, 0.856, -0.004) }
-M.list["sagui"] = { model = 119146592358393, image = 0, size = Vector3.new(4.888, 4.655, 2.707), center = Vector3.new(-0.004, 2.328, -0.356) }
-M.list["sagui__Tail"] = { model = 93080859819564, image = 0, size = Vector3.new(0.644, 3.564, 2.023), center = Vector3.new(0.047, 2.193, 1.625) }
-M.list["sanfona"] = { model = 82983790411733, image = 0, size = Vector3.new(6.851, 5.098, 2.748), center = Vector3.new(0.001, 2.550, -0.124) }
-M.list["sapo"] = { model = 114673425457164, image = 0, size = Vector3.new(4.138, 4.682, 3.886), center = Vector3.new(0.000, 2.315, 0.083) }
-M.list["tamandua"] = { model = 94981655398335, image = 0, size = Vector3.new(2.996, 3.899, 6.458), center = Vector3.new(0.001, 1.900, -1.030) }
-M.list["tamandua__Tail"] = { model = 94429932417184, image = 0, size = Vector3.new(1.516, 2.529, 3.162), center = Vector3.new(0.014, 2.155, 3.085) }
-M.list["tatubola"] = { model = 75713226793452, image = 0, size = Vector3.new(3.298, 3.954, 5.295), center = Vector3.new(0.001, 1.978, -0.450) }
-M.list["tatubola__Tail"] = { model = 91225499220421, image = 0, size = Vector3.new(0.600, 0.899, 1.678), center = Vector3.new(0.000, 0.950, 2.539) }
-M.list["tucano"] = { model = 88232620937470, image = 0, size = Vector3.new(4.982, 4.619, 5.236), center = Vector3.new(0.609, 2.309, -1.120) }
-M.list["tucano__Blades"] = { model = 116484263071493, image = 0, size = Vector3.new(1.300, 0.080, 1.300), center = Vector3.new(2.300, 0.460, -0.900) }
-M.list["urubu"] = { model = 82965148057370, image = 0, size = Vector3.new(3.719, 5.895, 4.442), center = Vector3.new(0.001, 2.967, -0.252) }
-M.list["uso_abobora"] = { model = 91781728910040, image = 0, size = Vector3.new(4.728, 4.356, 4.604), center = Vector3.new(0.004, 2.281, -0.001) }
-M.list["uso_casca"] = { model = 94785360383448, image = 0, size = Vector3.new(3.373, 1.113, 3.369), center = Vector3.new(0.001, 0.577, 0.003) }
-M.list["uso_pe"] = { model = 101889356870857, image = 0, size = Vector3.new(3.399, 8.200, 3.015), center = Vector3.new(0.352, 3.688, -0.263) }
-M.list["vagalume"] = { model = 74441758416458, image = 0, size = Vector3.new(2.913, 5.485, 2.697), center = Vector3.new(-0.003, 2.736, -0.049) }
-M.list["vagalume__WingL"] = { model = 139124919649243, image = 0, size = Vector3.new(2.498, 1.667, 0.300), center = Vector3.new(1.750, 4.130, 0.600) }
-M.list["vagalume__WingR"] = { model = 110320484271980, image = 0, size = Vector3.new(2.497, 1.666, 0.300), center = Vector3.new(-1.750, 4.129, 0.600) }
-M.list["ventilador"] = { model = 93503976571818, image = 0, size = Vector3.new(4.055, 3.799, 3.863), center = Vector3.new(0.121, 2.251, -0.184) }
-M.list["ventilador__Blades"] = { model = 110013872042735, image = 0, size = Vector3.new(6.490, 0.442, 6.483), center = Vector3.new(-0.004, 4.200, 0.000) }
-M.hubs["chinelo"] = { Hair = Vector3.new(0.000, 3.525, 0.579) }
-M.hubs["ventilador"] = { Blades = Vector3.new(0.000, 4.200, 0.000) }
-M.hubs["panela"] = { Valve = Vector3.new(0.000, 3.550, 0.000) }
-M.hubs["tucano"] = { Blades = Vector3.new(2.300, 0.480, -0.900) }
-M.hubs["saci"] = { Swirl = Vector3.new(0.000, 1.200, 0.000) }
-M.hubs["curupira"] = { Hair = Vector3.new(0.000, 4.600, 0.000) }
-M.hubs["boitata"] = { Hair = Vector3.new(0.000, 4.900, 0.000) }
-M.hubs["vagalume"] = { WingL = Vector3.new(0.600, 4.000, 0.600), WingR = Vector3.new(-0.600, 4.000, 0.600) }
-M.hubs["morcego"] = { WingL = Vector3.new(1.150, 3.000, 0.300), WingR = Vector3.new(-1.150, 3.000, 0.300) }
-M.hubs["galotempo"] = { WingL = Vector3.new(1.300, 2.400, 0.100), WingR = Vector3.new(-1.300, 2.400, 0.100), Hair = Vector3.new(0.000, 2.400, 1.450) }
-M.hubs["frevo"] = { Blades = Vector3.new(0.000, 5.300, 0.000) }
-M.hubs["gatochoque"] = { Tail = Vector3.new(0.000, 1.120, 0.850) }
-M.hubs["oncapreta"] = { Tail = Vector3.new(0.000, 2.100, 2.700) }
-M.hubs["lobisomem"] = { Tail = Vector3.new(0.000, 1.700, 1.300) }
-M.hubs["jacare"] = { Tail = Vector3.new(0.000, 1.500, 2.500) }
-M.hubs["caramelo"] = { Tail = Vector3.new(0.000, 1.900, 1.700) }
-M.hubs["calango"] = { Tail = Vector3.new(0.000, 0.950, 0.900) }
-M.hubs["sagui"] = { Tail = Vector3.new(0.000, 0.900, 0.850) }
-M.hubs["tatubola"] = { Tail = Vector3.new(0.000, 1.100, 2.000) }
-M.hubs["tamandua"] = { Tail = Vector3.new(0.000, 2.000, 2.000) }
-M.hubs["loboguara"] = { Tail = Vector3.new(0.000, 3.500, 2.100) }
-M.hubs["mariposa"] = { WingL = Vector3.new(0.560, 2.950, 0.520), WingR = Vector3.new(-0.540, 2.960, 0.510) }
-M.hubs["queroquero"] = { WingL = Vector3.new(0.820, 2.770, 0.160), WingR = Vector3.new(-0.820, 2.790, 0.150) }
-M.hubs["maritaca"] = { WingL = Vector3.new(0.780, 2.630, 0.100), WingR = Vector3.new(-0.760, 2.640, 0.100) }
-M.hubs["arara"] = { WingL = Vector3.new(0.780, 2.850, 0.100), WingR = Vector3.new(-0.740, 2.840, 0.140) }
+local DADOS = [[
+arara__Cocar 0 0 0 3.117 1.476 0.422 -0.002 5.829 -0.205
+arara__Head 0 0 0 2.496 2.298 3.242 0.000 4.150 -0.722
+arara__Leque 0 0 0 3.677 4.572 0.928 1.500 4.618 1.158
+arara__Tail 0 0 0 0.709 1.083 1.290 -0.001 0.816 1.085
+arara__Saia 0 0 0 2.307 0.778 2.260 0.002 1.211 0.050
+arara__PernaL 0 0 0 0.586 1.235 1.033 0.554 0.618 -0.380
+arara__PernaR 0 0 0 0.588 1.230 1.033 -0.548 0.621 -0.380
+arara 138939655869211 0 1 4.482 6.392 3.823 -1.094 3.420 0.783
+arara__WingL 0 0 0 1.511 2.025 1.554 1.463 2.337 0.297
+arara__WingR 0 0 0 1.522 2.012 1.540 -1.469 2.332 0.298
+boitata__Head 0 0 0 2.337 1.969 3.444 -0.001 4.415 -1.472
+boitata__Pescoco2 0 0 0 1.810 1.818 2.274 0.287 3.858 -0.032
+boitata__Pescoco1 0 0 0 1.895 2.533 1.526 0.903 2.921 0.466
+boitata__Cauda 0 0 0 1.969 0.875 3.749 -0.989 0.794 0.162
+boitata 85765896789599 0 1 4.158 2.360 4.145 -0.015 1.711 0.278
+boitata__Hair 0 0 0 1.300 2.838 2.514 0.000 4.956 -0.062
+boiuna__Queixo 0 0 0 1.429 0.519 1.897 -0.003 5.019 -1.452
+boiuna__Head 0 0 0 2.473 2.678 3.934 0.001 6.049 -1.389
+boiuna__Pescoco2 0 0 0 1.898 3.130 2.327 0.201 4.641 0.306
+boiuna__Pescoco1 0 0 0 2.265 2.460 2.556 0.899 3.224 0.221
+boiuna 86537597110595 0 1 6.328 3.381 6.314 -0.206 1.847 0.110
+boto__NadadeiraL 0 0 0 0.951 1.098 0.898 1.500 1.599 -0.200
+boto__NadadeiraR 0 0 0 0.947 1.096 0.897 -1.498 1.600 -0.201
+boto__Cauda 0 0 0 1.341 0.279 0.907 0.548 0.200 -1.050
+boto__Boina 0 0 0 2.339 1.276 2.809 -0.000 3.920 0.339
+boto 112356311911257 0 1 3.098 3.898 4.479 0.000 2.151 -0.740
+brigadeiro__Chapeu 0 0 0 1.579 2.824 1.436 0.521 4.395 0.248
+brigadeiro__Saia 0 0 0 3.744 1.448 3.666 0.002 1.024 0.004
+brigadeiro 128941826731580 0 1 3.299 3.197 3.197 -0.000 2.349 0.000
+caixadagua__Pinga1 0 0 0 0.298 0.378 0.298 2.501 1.850 -0.499
+caixadagua__Pinga2 0 0 0 0.218 0.280 0.218 2.500 1.350 -0.500
+caixadagua__Tampa 0 0 0 3.989 1.844 3.986 0.003 3.423 0.000
+caixadagua__PeL 0 0 0 0.996 0.639 1.239 0.950 0.300 -0.401
+caixadagua__PeR 0 0 0 0.996 0.638 1.235 -0.949 0.300 -0.399
+caixadagua 86522859628945 0 1 4.540 2.700 3.700 0.420 1.950 0.000
+calango__Head 0 0 0 2.596 2.217 2.600 0.000 3.508 -0.500
+calango__BracoL 0 0 0 1.106 1.134 1.314 1.134 2.251 -0.443
+calango__BracoR 0 0 0 1.106 1.131 1.320 -1.134 2.252 -0.440
+calango__PernaL 0 0 0 0.837 1.283 1.605 0.852 0.655 0.095
+calango__PernaR 0 0 0 0.839 1.288 1.607 -0.849 0.654 0.096
+calango 133019874685404 0 1 1.898 3.327 2.407 0.000 2.115 0.255
+calango__Tail 0 0 0 1.206 2.907 3.000 0.104 1.543 1.903
+calhambeque__RodaFL 0 0 0 0.800 1.500 1.499 1.850 0.750 -1.550
+calhambeque__RodaFR 0 0 0 0.800 1.499 1.500 -1.850 0.750 -1.550
+calhambeque__RodaTL 0 0 0 0.800 1.500 1.500 1.850 0.750 1.550
+calhambeque__RodaTR 0 0 0 0.800 1.500 1.500 -1.850 0.750 1.550
+calhambeque__Cabine 0 0 0 3.200 1.800 2.600 0.000 3.050 0.550
+calhambeque__Sirene 0 0 0 0.723 0.727 0.598 2.035 2.484 -1.400
+calhambeque 126260861728822 0 1 4.114 2.149 5.531 0.003 1.526 0.085
+capivara__Laranja 0 0 0 1.009 1.155 0.999 0.005 4.527 -0.600
+capivara__OrelhaL 0 0 0 0.477 0.535 0.320 1.001 4.050 -0.500
+capivara__OrelhaR 0 0 0 0.477 0.535 0.320 -1.000 4.050 -0.500
+capivara__Palha 0 0 0 1.047 0.279 0.424 0.626 2.140 -2.637
+capivara__Head 0 0 0 2.998 2.600 3.149 -0.001 3.000 -0.925
+capivara__PataFL 0 0 0 0.896 0.597 1.096 0.900 0.299 -0.850
+capivara__PataFR 0 0 0 0.894 0.600 1.092 -0.901 0.300 -0.852
+capivara__PataTL 0 0 0 0.899 0.599 1.094 1.200 0.299 1.598
+capivara__PataTR 0 0 0 0.900 0.599 1.095 -1.200 0.300 1.598
+capivara 100203440932291 0 1 3.700 3.099 3.996 0.000 1.599 0.499
+caramelo__OrelhaL 0 0 0 1.075 1.728 0.925 1.011 4.235 -0.185
+caramelo__OrelhaR 0 0 0 1.613 1.368 1.082 -1.339 4.215 -0.317
+caramelo__Lingua 0 0 0 0.398 0.636 0.239 0.080 2.119 -1.780
+caramelo__Head 0 0 0 2.899 2.439 2.798 -0.000 3.099 -0.600
+caramelo__Lenco 0 0 0 0.835 1.229 0.823 -0.002 1.905 -0.943
+caramelo__PataFL 0 0 0 0.752 1.637 1.126 0.639 0.819 -0.425
+caramelo__PataFR 0 0 0 0.756 1.636 1.123 -0.641 0.819 -0.424
+caramelo 128205126398752 0 1 2.698 2.599 3.002 0.000 1.300 0.395
+caramelo__Tail 0 0 0 0.581 1.960 1.270 0.041 2.630 1.810
+chinelo__Sola 0 0 0 2.529 1.641 0.988 0.000 1.329 -0.211
+chinelo 112634257699031 0 1 3.469 4.202 1.561 -0.001 3.451 -0.071
+chinelo__Hair 0 0 0 5.775 1.587 0.494 -0.001 4.019 0.590
+coxinha__Ponta 0 0 0 1.217 1.331 1.028 0.105 4.606 0.064
+coxinha__PeL 0 0 0 0.999 0.639 1.236 0.800 0.300 -0.402
+coxinha__PeR 0 0 0 0.997 0.639 1.236 -0.800 0.299 -0.398
+coxinha 84462729636922 0 1 3.699 4.853 3.595 -0.001 2.577 0.001
+curupira__Head 0 0 0 2.798 2.599 2.499 0.000 3.550 -0.000
+curupira__BracoL 0 0 0 1.170 1.105 0.967 1.135 2.027 -0.286
+curupira__BracoR 0 0 0 1.039 1.237 0.639 -1.070 2.622 -0.121
+curupira__Saia 0 0 0 1.956 0.992 1.858 0.001 1.350 -0.001
+curupira__PernaL 0 0 0 0.756 1.499 1.429 0.449 0.750 0.465
+curupira__PernaR 0 0 0 0.757 1.497 1.430 -0.449 0.749 0.465
+curupira 99856747116283 0 1 1.698 1.599 1.499 0.000 1.899 -0.001
+curupira__Hair 0 0 0 2.441 2.095 2.296 0.042 4.891 0.149
+feijoada__Colher 0 0 0 1.379 2.325 0.748 -1.560 4.335 0.946
+feijoada__Feijao 0 0 0 3.678 1.543 3.192 0.243 3.272 -0.004
+feijoada__PeL 0 0 0 0.742 1.114 0.679 1.062 0.542 0.661
+feijoada__PeR 0 0 0 0.743 1.114 0.678 -1.062 0.542 0.662
+feijoada 85690976879387 0 1 5.388 3.314 4.095 -0.001 1.643 -0.000
+frevo__Head 0 0 0 2.359 3.460 2.099 0.000 2.930 0.029
+frevo__BracoL 0 0 0 1.167 1.504 0.749 1.414 2.583 -0.204
+frevo__BracoR 0 0 0 1.386 0.968 0.708 -1.524 1.914 -0.185
+frevo__PernaL 0 0 0 1.366 1.366 1.337 0.866 0.684 -0.450
+frevo__PernaR 0 0 0 0.837 1.367 0.996 -0.600 0.683 0.232
+frevo__Saia 0 0 0 2.054 0.400 1.824 -0.001 1.120 -0.003
+frevo 124448392856111 0 1 1.639 1.000 1.439 0.001 1.350 -0.001
+frevo__Blades 0 0 0 4.793 1.604 4.818 0.008 5.235 -0.005
+galinha__AsaL 0 0 0 0.605 1.321 1.634 1.720 2.099 0.249
+galinha__AsaR 0 0 0 0.604 1.323 1.637 -1.720 2.101 0.250
+galinha__Cauda 0 0 0 1.435 1.221 0.923 -0.001 3.256 1.496
+galinha__Crista 0 0 0 1.557 1.056 1.206 0.001 3.951 -0.076
+galinha__Barbela 0 0 0 0.397 0.519 0.358 0.001 1.546 -1.694
+galinha__PeL 0 0 0 0.996 0.898 1.297 0.700 0.501 -0.100
+galinha__PeR 0 0 0 0.999 0.899 1.297 -0.700 0.500 -0.098
+galinha 127945984922323 0 1 3.499 3.396 3.932 0.000 2.150 -0.317
+galocha__Sapo 0 0 0 1.806 1.424 1.989 0.000 4.106 0.106
+galocha__AlcaL 0 0 0 0.319 0.996 0.637 1.220 2.701 0.499
+galocha__AlcaR 0 0 0 0.320 0.995 0.636 -1.220 2.700 0.499
+galocha 89179956503699 0 1 3.293 3.890 4.156 0.013 1.875 -0.199
+galotempo__Crista 0 0 0 0.598 1.722 1.833 -0.001 5.113 -0.530
+galotempo__Barbela 0 0 0 0.773 0.719 0.300 -0.001 3.420 -1.420
+galotempo__Head 0 0 0 1.959 1.799 2.590 0.001 4.149 -0.996
+galotempo__Gola 0 0 0 3.106 1.344 3.112 0.000 2.917 -0.418
+galotempo__PernaL 0 0 0 0.752 1.077 1.451 0.650 0.551 -0.003
+galotempo__PernaR 0 0 0 0.753 1.070 1.454 -0.649 0.549 -0.001
+galotempo 78116943812970 0 1 2.897 4.114 3.218 0.001 2.660 0.191
+galotempo__Hair 0 0 0 4.739 2.951 2.368 -0.004 3.577 2.340
+galotempo__WingL 0 0 0 1.469 1.556 1.653 1.768 2.126 0.480
+galotempo__WingR 0 0 0 1.476 1.562 1.649 -1.770 2.129 0.482
+gatochoque__OrelhaL 0 0 0 1.016 1.717 0.960 0.859 4.310 -0.083
+gatochoque__OrelhaR 0 0 0 1.019 1.718 0.961 -0.859 4.310 -0.082
+gatochoque__BigodeL 0 0 0 1.051 0.706 0.158 1.349 2.719 -1.101
+gatochoque__BigodeR 0 0 0 1.051 0.708 0.159 -1.349 2.719 -1.100
+gatochoque__Head 0 0 0 4.016 3.059 2.862 0.019 3.481 0.190
+gatochoque__Guizo 0 0 0 0.720 0.440 0.280 0.000 1.950 -0.950
+gatochoque__PataL 0 0 0 0.620 1.255 0.929 0.600 0.629 -0.656
+gatochoque__PataR 0 0 0 0.615 1.256 0.927 -0.600 0.628 -0.655
+gatochoque 131300722703748 0 1 2.293 2.646 2.208 0.001 1.324 0.146
+gatochoque__Tail 0 0 0 0.651 3.772 2.417 0.025 2.624 1.901
+jacare__Head 0 0 0 2.895 2.532 4.194 -0.002 2.567 -2.147
+jacare__PernaFL 0 0 0 1.710 1.899 1.790 1.779 0.930 -0.766
+jacare__PernaFR 0 0 0 1.711 1.896 1.793 -1.775 0.931 -0.765
+jacare__PernaTL 0 0 0 1.709 1.795 1.784 1.780 0.879 1.688
+jacare__PernaTR 0 0 0 1.712 1.793 1.783 -1.776 0.880 1.690
+jacare 130318720067395 0 1 3.490 3.562 6.799 -0.001 2.129 -0.500
+jacare__Tail 0 0 0 2.107 2.498 3.901 0.005 1.720 3.407
+joaninha__ElitroL 0 0 0 1.830 3.046 3.599 0.935 2.073 0.350
+joaninha__ElitroR 0 0 0 1.829 3.047 3.592 -0.934 2.074 0.352
+joaninha__AntenaL 0 0 0 0.915 0.872 0.651 0.861 3.492 -1.823
+joaninha__AntenaR 0 0 0 0.915 0.874 0.652 -0.861 3.493 -1.822
+joaninha__Head 0 0 0 2.599 2.298 1.699 -0.001 2.000 -1.349
+joaninha__PataFL 0 0 0 0.877 0.903 0.429 1.639 0.446 -0.565
+joaninha__PataFR 0 0 0 0.876 0.907 0.428 -1.639 0.445 -0.565
+joaninha__PataML 0 0 0 0.875 0.904 0.425 1.640 0.445 0.386
+joaninha__PataMR 0 0 0 0.879 0.904 0.426 -1.639 0.444 0.387
+joaninha__PataTL 0 0 0 0.877 0.905 0.429 1.642 0.445 1.284
+joaninha__PataTR 0 0 0 0.877 0.905 0.428 -1.639 0.445 1.284
+joaninha 76470235325523 0 1 3.358 3.158 3.644 0.000 1.879 0.197
+lobisomem__OrelhaL 0 0 0 1.244 1.795 0.955 0.873 5.348 -0.581
+lobisomem__OrelhaR 0 0 0 1.245 1.793 0.960 -0.873 5.348 -0.582
+lobisomem__Queixo 0 0 0 0.912 1.050 1.837 0.002 3.315 -1.861
+lobisomem__Head 0 0 0 2.914 2.171 3.424 -0.057 4.286 -1.431
+lobisomem__PernaL 0 0 0 2.305 2.489 2.079 1.326 1.239 0.208
+lobisomem__PernaR 0 0 0 1.157 1.959 2.086 -0.750 0.971 0.203
+lobisomem__BracoL 0 0 0 1.870 3.488 2.413 1.690 2.048 -0.309
+lobisomem__BracoR 0 0 0 1.938 3.497 2.405 -1.723 2.051 -0.306
+lobisomem 115079849405008 0 1 3.376 4.052 3.108 -0.055 2.929 0.539
+lobisomem__Tail 0 0 0 1.646 2.180 2.508 0.235 2.205 2.257
+loboguara__OrelhaL 0 0 0 1.075 1.909 0.390 0.920 6.349 -0.675
+loboguara__OrelhaR 0 0 0 1.075 1.911 0.390 -0.919 6.353 -0.676
+loboguara__Head 0 0 0 2.299 2.169 2.899 -0.000 4.946 -1.421
+loboguara__CanelaFL 0 0 0 0.536 1.688 0.902 0.542 0.845 -0.436
+loboguara__CanelaFR 0 0 0 0.533 1.691 0.897 -0.538 0.846 -0.436
+loboguara__CanelaTL 0 0 0 0.530 1.688 1.068 0.611 0.847 1.744
+loboguara__CanelaTR 0 0 0 0.539 1.691 1.063 -0.610 0.848 1.744
+loboguara__PernaFL 0 0 0 0.775 2.185 0.803 0.488 2.282 -0.324
+loboguara__PernaFR 0 0 0 0.776 2.186 0.805 -0.488 2.283 -0.324
+loboguara__PernaTL 0 0 0 0.770 2.188 0.972 0.558 2.283 1.860
+loboguara__PernaTR 0 0 0 0.770 2.193 0.975 -0.557 2.282 1.860
+loboguara 96323357805597 0 1 1.897 4.116 3.498 -0.001 4.458 0.550
+loboguara__Tail 0 0 0 1.225 2.613 1.946 0.177 2.490 2.781
+lua__Rato 0 0 0 1.318 1.001 0.477 -0.939 5.300 -0.020
+lua__Palito 0 0 0 0.388 1.657 0.260 0.086 0.700 0.000
+lua 134105147519142 0 1 3.826 4.662 1.900 -0.086 3.433 0.000
+mandacaru__Broto 0 0 0 0.494 0.359 0.495 2.318 4.851 -0.350
+mandacaru__BracoL 0 0 0 2.349 3.161 1.270 1.617 3.228 -0.179
+mandacaru__BracoR 0 0 0 2.350 3.166 1.310 -1.621 3.823 -0.199
+mandacaru__Flor 0 0 0 1.426 0.503 1.442 0.027 5.495 0.002
+mandacaru__PeL 0 0 0 0.998 0.638 1.235 0.600 0.299 -0.550
+mandacaru__PeR 0 0 0 0.997 0.639 1.237 -0.601 0.299 -0.548
+mandacaru 76767930229775 0 1 2.505 5.369 2.539 0.029 2.716 0.001
+mapinguari__Lingua 0 0 0 0.998 1.233 0.830 0.000 1.947 -0.850
+mapinguari__Head 0 0 0 3.375 2.589 2.712 -0.000 5.696 -0.065
+mapinguari__BracoL 0 0 0 2.976 4.943 3.333 2.418 2.609 -0.769
+mapinguari__BracoR 0 0 0 3.000 4.869 3.293 -2.441 2.639 -0.788
+mapinguari__PernaL 0 0 0 1.492 1.598 2.480 0.999 0.746 0.645
+mapinguari__PernaR 0 0 0 1.495 1.599 2.487 -1.002 0.743 0.643
+mapinguari 86434808361490 0 1 5.337 6.575 3.910 0.022 2.292 0.424
+mariposa__AntenaL 0 0 0 1.700 1.431 0.322 1.285 5.690 -0.545
+mariposa__AntenaR 0 0 0 1.699 1.455 0.321 -1.284 5.704 -0.546
+mariposa__Head 0 0 0 2.299 1.913 1.899 -0.000 4.157 -0.250
+mariposa 134732804650225 0 1 2.729 3.641 2.576 0.023 2.476 0.039
+mariposa__WingL 0 0 0 3.101 4.470 0.348 2.050 3.118 0.551
+mariposa__WingR 0 0 0 3.102 4.468 0.347 -2.051 3.117 0.551
+maritaca__Bobes 0 0 0 2.060 0.907 1.313 0.000 4.811 0.042
+maritaca__Head 0 0 0 2.639 2.668 3.046 0.001 3.934 -0.553
+maritaca__Tail 0 0 0 0.797 1.225 1.378 0.002 0.887 1.089
+maritaca__PernaL 0 0 0 0.522 0.967 0.866 0.496 0.483 -0.315
+maritaca__PernaR 0 0 0 0.525 0.967 0.866 -0.494 0.483 -0.315
+maritaca 85415864711488 0 1 2.396 3.352 3.556 -0.001 1.822 0.576
+maritaca__WingL 0 0 0 1.158 1.898 1.598 1.319 2.150 0.350
+maritaca__WingR 0 0 0 1.157 1.898 1.593 -1.319 2.149 0.353
+melancia__BracoL 0 0 0 1.195 1.248 0.898 2.499 1.675 -0.251
+melancia__BracoR 0 0 0 1.195 1.244 0.894 -2.500 1.674 -0.251
+melancia__PernaL 0 0 0 1.048 1.384 1.300 0.750 0.657 -0.249
+melancia__PernaR 0 0 0 1.048 1.383 1.300 -0.750 0.657 -0.249
+melancia 133917828549458 0 1 5.097 2.860 1.600 -0.001 2.230 0.000
+morcego__OrelhaL 0 0 0 1.266 2.313 1.206 0.765 3.942 0.014
+morcego__OrelhaR 0 0 0 1.266 2.316 1.207 -0.766 3.941 0.015
+morcego__PeL 0 0 0 0.677 0.519 0.994 0.499 0.999 -0.199
+morcego__PeR 0 0 0 0.677 0.519 0.994 -0.500 0.999 -0.199
+morcego__Tail 0 0 0 0.290 1.683 1.689 0.000 0.777 1.624
+morcego 131959721614233 0 1 2.898 3.537 2.773 0.000 2.769 -0.137
+morcego__WingL 0 0 0 3.009 3.444 0.520 2.585 3.066 0.430
+morcego__WingR 0 0 0 3.023 3.440 0.520 -2.580 3.064 0.430
+mula__ChamaL 0 0 0 0.656 1.059 0.594 0.600 5.899 -1.700
+mula__ChamaR 0 0 0 0.655 1.059 0.597 -0.500 5.896 -1.800
+mula__ChamaC 0 0 0 0.597 1.097 0.594 0.101 6.300 -1.900
+mula__Head 0 0 0 2.200 3.847 2.388 0.000 4.075 -1.705
+mula__Tail 0 0 0 0.595 1.058 0.951 -0.001 2.951 2.450
+mula__PernaFL 0 0 0 0.896 1.925 0.954 0.750 0.958 -0.901
+mula__PernaFR 0 0 0 0.894 1.925 0.953 -0.749 0.958 -0.899
+mula__PernaTL 0 0 0 0.897 1.925 0.954 0.749 0.958 1.599
+mula__PernaTR 0 0 0 0.894 1.925 0.956 -0.749 0.958 1.599
+mula 101922750816046 0 1 2.700 2.398 3.896 0.000 2.099 0.399
+nuvem__Gota1 0 0 0 0.397 1.636 0.400 -1.499 1.279 0.100
+nuvem__Gota2 0 0 0 0.400 2.091 0.399 -0.800 1.056 0.500
+nuvem__Gota3 0 0 0 0.398 1.788 0.396 -0.099 1.207 -0.201
+nuvem__Gota4 0 0 0 0.398 2.141 0.397 0.600 1.034 0.499
+nuvem__Gota5 0 0 0 0.397 1.693 0.397 1.300 1.258 0.001
+nuvem__Gota6 0 0 0 0.399 1.393 0.395 1.901 1.758 0.401
+nuvem__Lenco 0 0 0 1.165 1.354 0.703 1.723 1.850 -0.975
+nuvem__Arco 0 0 0 0.320 1.819 3.654 0.000 3.599 2.925
+nuvem__FofoL 0 0 0 1.354 1.246 1.354 2.149 2.400 0.201
+nuvem__FofoR 0 0 0 1.236 1.135 1.234 -2.101 2.450 0.201
+nuvem 112481478064438 0 1 4.942 3.694 3.543 0.026 3.345 0.226
+oncapreta__OrelhaL 0 0 0 0.966 1.023 0.463 1.051 4.402 -0.922
+oncapreta__OrelhaR 0 0 0 0.965 1.023 0.462 -1.048 4.402 -0.922
+oncapreta__Queixo 0 0 0 1.040 0.600 0.749 0.000 2.620 -2.175
+oncapreta__Head 0 0 0 2.999 2.438 2.728 0.000 3.350 -1.415
+oncapreta__PernaFL 0 0 0 1.031 2.224 1.872 1.010 1.082 -0.400
+oncapreta__PernaFR 0 0 0 1.032 2.225 1.885 -1.011 1.083 -0.406
+oncapreta__PernaTL 0 0 0 1.014 1.753 1.842 1.037 0.839 2.058
+oncapreta__PernaTR 0 0 0 1.015 1.756 1.873 -1.038 0.840 2.043
+oncapreta 118861308481173 0 1 3.099 2.998 4.044 -0.001 2.149 0.825
+oncapreta__Tail 0 0 0 1.188 3.063 2.456 -0.003 3.157 3.669
+orelhao__Fone 0 0 0 1.060 1.929 0.703 1.901 1.649 -0.487
+orelhao__PeL 0 0 0 0.948 0.606 1.176 0.800 0.300 -0.300
+orelhao__PeR 0 0 0 0.948 0.605 1.175 -0.800 0.299 -0.299
+orelhao 78073304333431 0 1 3.499 4.196 3.461 0.000 2.451 -0.181
+panela__Tampa 0 0 0 3.589 1.099 3.587 0.002 2.849 0.001
+panela 124417473148507 0 1 5.900 2.609 3.690 -0.310 1.554 0.001
+panela__Valve 0 0 0 0.595 0.923 0.591 0.003 3.712 0.002
+paodequeijo__Fio 0 0 0 0.557 1.156 0.908 0.929 2.870 -0.656
+paodequeijo__PeL 0 0 0 0.896 0.576 1.112 0.901 0.300 -0.498
+paodequeijo__PeR 0 0 0 0.894 0.575 1.112 -0.901 0.300 -0.500
+paodequeijo 99829436627846 0 1 4.197 3.618 3.895 -0.001 1.861 0.002
+pastel__Garfo 0 0 0 0.735 0.964 0.399 -1.280 4.346 0.001
+pastel__Borda 0 0 0 4.693 3.443 0.320 -0.001 2.471 0.000
+pastel__PeL 0 0 0 0.945 0.608 1.177 0.752 0.300 -0.300
+pastel__PeR 0 0 0 0.945 0.608 1.177 -0.749 0.300 -0.300
+pastel 85758348986801 0 1 3.497 3.495 2.639 -0.001 2.099 -0.122
+picole__BracoL 0 0 0 0.749 0.544 1.296 1.125 2.625 -0.550
+picole__BracoR 0 0 0 0.748 0.546 1.295 -1.124 2.625 -0.550
+picole__Ponta 0 0 0 0.738 1.486 0.639 0.849 1.423 -1.001
+picole 106357657799644 0 1 2.868 5.150 2.875 0.000 2.525 -0.002
+piranha__Crista 0 0 0 0.287 1.491 2.399 -0.001 4.139 0.454
+piranha__Tail 0 0 0 0.320 2.864 1.306 0.000 2.415 2.349
+piranha__NadadeiraL 0 0 0 1.045 1.113 1.092 1.602 2.000 0.351
+piranha__NadadeiraR 0 0 0 1.043 1.114 1.096 -1.600 2.001 0.349
+piranha__PernaL 0 0 0 0.834 1.152 1.434 0.600 0.617 -0.350
+piranha__PernaR 0 0 0 0.834 1.158 1.435 -0.601 0.619 -0.351
+piranha__Queixo 0 0 0 2.433 1.689 1.726 0.001 1.780 -1.364
+piranha 79897038028511 0 1 2.899 3.498 4.048 0.000 2.299 -0.177
+potefeijao__Tampa 0 0 0 4.392 2.172 2.866 0.000 4.454 0.649
+potefeijao__Feijoes 0 0 0 3.412 0.581 2.579 0.060 3.192 -0.007
+potefeijao__PeL 0 0 0 0.944 0.607 1.174 0.949 0.299 -0.500
+potefeijao__PeR 0 0 0 0.941 0.608 1.172 -0.951 0.300 -0.500
+potefeijao 96204707364248 0 1 4.416 3.707 3.232 0.000 2.103 -0.076
+preguica__Head 0 0 0 2.769 2.564 2.575 0.020 3.682 -0.047
+preguica__Abraco 0 0 0 4.160 2.275 2.310 0.001 1.811 -0.896
+preguica__PeL 0 0 0 0.995 0.897 1.837 0.901 0.450 -0.471
+preguica__PeR 0 0 0 0.997 0.896 1.839 -0.901 0.451 -0.470
+preguica 73187266234799 0 1 3.390 3.674 2.856 0.021 1.262 0.530
+queroquero__Topete 0 0 0 0.236 1.348 1.111 -0.001 5.316 1.083
+queroquero__Head 0 0 0 2.099 1.959 3.223 -0.001 4.050 -0.637
+queroquero__PernaL 0 0 0 0.815 1.417 1.012 0.502 0.719 0.070
+queroquero__PernaR 0 0 0 0.815 1.419 1.012 -0.498 0.720 0.070
+queroquero 125945630469515 0 1 3.018 2.550 3.878 -0.008 2.325 -0.191
+queroquero__WingL 0 0 0 0.910 1.758 2.304 1.251 2.470 0.655
+queroquero__WingR 0 0 0 0.947 1.750 2.990 -1.272 2.473 0.315
+rasgamortalha__OrelhaL 0 0 0 1.151 1.506 0.819 1.008 6.035 -0.107
+rasgamortalha__OrelhaR 0 0 0 1.148 1.502 0.817 -1.008 6.033 -0.106
+rasgamortalha__Head 0 0 0 3.237 2.699 2.851 0.000 4.750 -0.276
+rasgamortalha__Tesoura 0 0 0 1.301 1.998 0.272 -0.001 2.443 -1.561
+rasgamortalha__Capa 0 0 0 4.677 3.808 3.571 -0.054 2.046 0.417
+rasgamortalha__PeL 0 0 0 0.826 1.286 1.201 0.601 0.668 -0.486
+rasgamortalha__PeR 0 0 0 0.834 1.294 1.203 -0.598 0.667 -0.487
+rasgamortalha 106035339743466 0 1 3.258 3.996 3.157 0.003 2.499 -0.072
+saci__Gorro 0 0 0 2.293 1.593 1.318 0.753 5.200 0.350
+saci__Head 0 0 0 2.713 2.948 2.717 -0.002 3.725 0.081
+saci__BracoR 0 0 0 1.155 1.260 0.557 -1.121 2.720 -0.069
+saci__BracoL 0 0 0 1.434 1.232 0.710 1.259 1.791 -0.145
+saci__Perna 0 0 0 0.999 1.577 1.469 0.001 0.790 -0.185
+saci 138120266553478 0 1 1.798 1.898 1.500 0.000 1.851 0.000
+saci__Swirl 0 0 0 3.044 1.372 3.018 0.002 0.856 -0.006
+sagui__TufoL 0 0 0 1.526 2.093 0.469 1.682 3.598 -0.047
+sagui__TufoR 0 0 0 1.532 2.104 0.472 -1.683 3.601 -0.048
+sagui__Head 0 0 0 2.832 2.298 2.381 0.117 3.150 -0.241
+sagui__Banana 0 0 0 2.302 1.273 1.101 -0.740 1.183 -1.157
+sagui__PernaL 0 0 0 0.798 1.047 1.389 0.659 0.524 -0.096
+sagui__PernaR 0 0 0 0.796 1.050 1.388 -0.659 0.525 -0.095
+sagui 107103568524403 0 1 3.038 2.098 2.175 0.014 1.500 -0.088
+sagui__Tail 0 0 0 0.645 3.563 2.018 0.047 2.190 1.623
+sanfona__Head 0 0 0 2.496 2.898 2.397 -1.899 3.650 -0.301
+sanfona__PeL 0 0 0 0.991 1.298 2.134 2.250 0.651 0.002
+sanfona__PeR 0 0 0 0.993 1.300 2.139 -2.248 0.650 0.001
+sanfona__FoleL 0 0 0 3.261 2.808 2.500 1.796 2.216 0.000
+sanfona__FoleR 0 0 0 3.261 2.807 2.500 -1.794 2.216 0.000
+sanfona 136053326266807 0 1 0.200 2.040 2.000 0.000 2.750 0.000
+sapo__Papo 0 0 0 2.394 1.998 1.695 0.000 1.400 -0.951
+sapo__BracoL 0 0 0 1.062 1.947 1.315 1.365 0.984 -1.199
+sapo__BracoR 0 0 0 0.906 1.559 1.039 -1.444 1.179 -1.060
+sapo__Violao 0 0 0 2.421 3.015 0.932 0.847 3.159 1.561
+sapo 118975246038682 0 1 4.130 3.807 3.711 0.001 1.875 0.001
+tamandua__Focinho 0 0 0 0.969 2.472 2.235 0.001 1.991 -3.141
+tamandua__Head 0 0 0 2.074 2.284 2.977 0.003 2.705 -1.490
+tamandua__PernaFL 0 0 0 0.956 1.904 1.647 0.920 0.903 -0.755
+tamandua__PernaFR 0 0 0 0.961 1.900 1.644 -0.922 0.903 -0.754
+tamandua__PernaTL 0 0 0 1.098 1.703 1.716 0.950 0.847 1.242
+tamandua__PernaTR 0 0 0 1.096 1.704 1.718 -0.951 0.847 1.240
+tamandua 128053289165497 0 1 2.618 2.748 4.188 0.000 1.992 0.105
+tamandua__Tail 0 0 0 1.510 2.520 3.134 -0.001 2.156 3.080
+tatubola__OrelhaL 0 0 0 0.656 1.207 0.359 0.620 3.349 -0.929
+tatubola__OrelhaR 0 0 0 0.655 1.206 0.358 -0.620 3.350 -0.929
+tatubola__Head 0 0 0 1.899 1.639 2.647 -0.001 2.350 -1.774
+tatubola__PataFL 0 0 0 0.575 1.076 1.047 0.759 0.590 -0.946
+tatubola__PataFR 0 0 0 0.576 1.075 1.045 -0.759 0.590 -0.946
+tatubola__PataTL 0 0 0 0.718 0.598 1.093 0.950 0.299 0.750
+tatubola__PataTR 0 0 0 0.717 0.596 1.090 -0.950 0.300 0.749
+tatubola 129772876042329 0 1 3.299 3.299 3.750 0.000 2.000 0.325
+tatubola__Tail 0 0 0 0.597 0.896 1.680 -0.001 0.948 2.540
+tucano__AsaL 0 0 0 0.563 1.374 1.294 1.599 1.900 0.301
+tucano__AsaR 0 0 0 0.564 1.373 1.295 -1.600 1.899 0.299
+tucano__Bico 0 0 0 1.295 1.102 2.585 0.001 2.342 -2.446
+tucano__PeL 0 0 0 0.796 0.510 0.988 0.602 0.300 -0.298
+tucano__PeR 0 0 0 0.800 0.509 0.987 -0.600 0.300 -0.299
+tucano 108073824002254 0 1 4.972 4.616 3.199 0.614 2.308 -0.100
+tucano__Blades 0 0 0 1.299 0.080 1.299 2.300 0.460 -0.899
+urubu__Head 0 0 0 2.071 2.531 3.022 0.087 4.654 -0.962
+urubu__Pescoco 0 0 0 1.155 1.891 1.206 -0.001 3.929 0.148
+urubu__AsaL 0 0 0 1.281 3.349 2.048 1.222 2.012 0.937
+urubu__AsaR 0 0 0 1.274 3.358 2.048 -1.223 2.010 0.941
+urubu__PernaL 0 0 0 0.805 1.177 1.136 0.600 0.611 -0.272
+urubu__PernaR 0 0 0 0.805 1.176 1.135 -0.602 0.609 -0.270
+urubu 91602684984431 0 1 2.698 4.454 3.008 0.000 2.782 0.144
+vagalume__AntenaL 0 0 0 1.087 1.217 0.839 0.854 4.870 -0.929
+vagalume__AntenaR 0 0 0 1.085 1.216 0.838 -0.855 4.870 -0.929
+vagalume__BracoL 0 0 0 0.498 0.647 0.647 1.209 2.716 -0.785
+vagalume__BracoR 0 0 0 0.496 0.648 0.645 -1.209 2.714 -0.784
+vagalume__Head 0 0 0 2.699 2.519 2.697 0.001 3.409 -0.049
+vagalume__PernaL 0 0 0 0.320 1.039 0.806 0.782 0.511 -0.274
+vagalume__PernaR 0 0 0 0.320 1.035 0.803 -0.780 0.511 -0.273
+vagalume 111529939281816 0 1 2.092 2.080 2.094 0.001 1.440 0.247
+vagalume__WingL 0 0 0 2.489 1.662 0.300 1.750 4.128 0.600
+vagalume__WingR 0 0 0 2.491 1.664 0.300 -1.752 4.128 0.600
+ventilador__Tontas 0 0 0 4.050 0.629 3.453 0.140 3.380 -0.390
+ventilador 102394999094143 0 1 3.497 3.800 3.500 -0.001 2.250 0.000
+ventilador__Blades 0 0 0 6.488 0.440 6.496 0.005 4.200 0.001
+ac_antena 70773155108133 0 0 2.264 2.089 0.696 0.058 1.024 -0.005
+ac_bone 126953679174145 0 0 2.187 1.139 3.167 0.001 0.568 -0.440
+ac_cangaceiro 124520697845945 0 0 3.239 1.327 2.324 -0.001 0.655 0.001
+ac_coroa 92300520921524 0 0 2.099 1.027 2.060 0.001 0.543 0.000
+ac_flor 75573430604329 0 0 1.866 1.883 0.531 -0.112 0.115 -0.052
+ac_laco 102652416233321 0 0 2.407 1.464 0.550 0.000 0.128 -0.021
+ac_oculos 95801635812642 0 0 2.359 1.208 1.040 0.000 0.020 0.390
+ac_palha 121337605080977 0 0 3.728 1.278 3.676 -0.038 0.400 0.036
+ac_panela 137261910573824 0 0 3.218 1.095 2.266 0.476 0.503 0.001
+ach_abacaxi 106017833983201 0 0 1.429 2.635 1.285 0.108 1.345 -0.045
+ach_acai 116847921891941 0 0 1.669 2.359 1.568 0.057 1.397 -0.008
+ach_agulha 90527179695168 0 0 2.195 2.386 0.856 0.108 1.259 0.005
+ach_banana 134261074319453 0 0 1.871 1.900 1.023 0.001 1.271 -0.157
+ach_caco 78122153441563 0 0 1.700 1.521 0.550 0.000 0.983 -0.175
+ach_cebola 104134664251044 0 0 1.697 2.120 1.699 -0.001 1.023 0.001
+ach_cogumelo 106949928591261 0 0 2.136 2.249 2.062 0.040 0.964 -0.010
+ach_dente 113168345921335 0 0 1.023 1.997 1.032 -0.053 1.031 0.001
+ach_ervilha 125342333379486 0 0 2.693 1.356 0.674 -0.000 1.010 -0.013
+ach_feijao 135797882707765 0 0 2.024 2.080 1.017 0.000 1.332 -0.001
+ach_figo 115719996579406 0 0 1.324 1.939 1.289 0.012 1.070 0.027
+ach_garapa 85335132899148 0 0 1.391 2.347 1.163 -0.113 1.243 -0.001
+ach_ipe 88895706921902 0 0 2.008 2.252 0.796 0.002 1.159 -0.032
+ach_lasca 87348721251623 0 0 2.080 2.260 1.410 -0.008 1.142 0.006
+ach_palito 105340578783096 0 0 0.913 2.332 0.140 0.002 1.202 0.000
+ach_pimenta 74155715074103 0 0 1.025 2.354 0.809 0.018 1.430 0.001
+ach_pinhao 74995882720038 0 0 0.994 2.292 0.996 0.002 1.149 0.001
+ach_pipoca 84435730703561 0 0 1.620 1.860 1.787 0.018 0.903 -0.052
+ach_semente 82324411200765 0 0 1.623 1.603 0.560 0.001 1.067 -0.050
+ach_sempreviva 98687059675546 0 0 1.883 2.365 0.537 0.011 1.175 -0.110
+broto_agua_1 119162192152352 0 0 2.262 3.597 1.468 0.382 1.150 0.021
+broto_agua_2 83522884321862 0 0 2.015 3.357 1.799 0.003 1.018 -0.007
+broto_agua_b 103143714588994 0 0 1.195 1.950 1.192 -0.003 1.026 0.001
+broto_encanto_1 74700753932682 0 0 1.406 3.322 0.734 0.000 1.591 0.007
+broto_encanto_2 81002516361867 0 0 2.032 3.135 0.937 0.026 1.452 -0.040
+broto_encanto_b 139247504808647 0 0 1.946 1.713 0.991 0.005 0.783 -0.004
+broto_fatuo_1 91609430463046 0 0 1.963 3.543 1.497 0.021 1.244 -0.006
+broto_fatuo_2 117174714304488 0 0 1.742 3.577 1.351 -0.122 1.321 0.047
+broto_fatuo_b 88438704973168 0 0 1.353 2.392 1.339 0.092 0.816 -0.001
+broto_fogo_1 76543116759783 0 0 1.963 3.543 1.497 0.021 1.244 -0.006
+broto_fogo_2 84473236877885 0 0 1.742 3.577 1.351 -0.122 1.321 0.047
+broto_fogo_b 116142661906320 0 0 1.353 2.392 1.339 0.092 0.816 -0.001
+broto_gelo_1 134378780863180 0 0 1.948 2.954 1.604 -0.018 1.290 0.035
+broto_gelo_2 92526423825056 0 0 1.661 2.645 0.974 -0.093 1.128 0.011
+broto_gelo_b 81031043067319 0 0 1.931 1.858 0.207 0.021 0.985 -0.006
+broto_ipe_1 106462864637301 0 0 2.230 3.131 1.401 -0.089 1.355 0.058
+broto_ipe_2 84327225716638 0 0 1.743 2.477 1.736 0.011 1.085 -0.012
+broto_ipe_b 106466941917035 0 0 1.941 2.013 0.457 0.049 0.999 0.162
+broto_luz_1 91820330795689 0 0 1.038 3.416 0.474 0.071 1.260 0.000
+broto_luz_2 87049189136473 0 0 1.675 2.879 0.752 -0.016 1.283 -0.023
+broto_luz_b 90843820671800 0 0 1.409 2.084 0.482 0.007 1.075 0.003
+broto_maldito_1 86241584329969 0 0 1.963 3.543 1.497 0.021 1.244 -0.006
+broto_maldito_2 140101735367869 0 0 1.742 3.577 1.351 -0.122 1.321 0.047
+broto_maldito_b 109554995138856 0 0 1.353 2.392 1.339 0.092 0.816 -0.001
+broto_mata_1 92074008924758 0 0 1.917 2.880 0.607 0.066 1.218 0.023
+broto_mata_2 73303654416188 0 0 2.373 2.474 2.442 0.116 1.119 -0.084
+broto_mata_b 124912515832933 0 0 0.606 1.862 0.122 0.007 1.077 0.001
+broto_noite_1 110590646861683 0 0 1.963 3.543 1.497 0.021 1.244 -0.006
+broto_noite_2 107710233176405 0 0 1.742 3.577 1.351 -0.122 1.321 0.047
+broto_noite_b 94006970003072 0 0 2.076 1.977 0.466 0.003 1.298 0.000
+broto_pauta_1 99388982018772 0 0 1.212 2.985 0.930 0.090 1.440 0.000
+broto_pauta_2 95634749359162 0 0 1.405 3.224 0.340 -0.081 1.496 0.000
+broto_pauta_b 125846839048217 0 0 1.185 2.101 0.432 -0.057 1.175 -0.001
+broto_peconha_1 97594081900145 0 0 1.963 3.543 1.497 0.021 1.244 -0.006
+broto_peconha_2 110730712290610 0 0 1.742 3.577 1.351 -0.122 1.321 0.047
+broto_peconha_b 123570633614352 0 0 1.353 2.392 1.339 0.092 0.816 -0.001
+broto_raio_1 89075104219799 0 0 0.897 3.134 0.493 0.061 1.437 0.012
+broto_raio_2 92092072409603 0 0 1.809 2.938 0.421 0.166 1.315 0.014
+broto_raio_b 138887427301770 0 0 1.392 1.401 0.510 0.005 1.000 -0.001
+broto_sabao_1 137121245661160 0 0 2.699 2.684 2.691 -0.001 1.348 -0.003
+broto_sabao_2 133013855278891 0 0 2.454 2.036 2.234 0.018 0.923 0.000
+broto_sabao_b 130789870886871 0 0 1.991 1.995 1.994 -0.003 1.002 0.001
+broto_sangue_1 100119545590766 0 0 1.963 3.543 1.497 0.021 1.244 -0.006
+broto_sangue_2 113770894645622 0 0 1.742 3.577 1.351 -0.122 1.321 0.047
+broto_sangue_b 101746019420740 0 0 1.234 2.045 1.234 0.002 1.107 0.000
+broto_sombra_1 116390994605976 0 0 1.791 3.262 1.213 0.133 1.031 0.001
+broto_sombra_2 123874100087272 0 0 2.053 3.031 1.433 0.034 1.335 0.001
+broto_sombra_b 94851399336800 0 0 1.675 2.070 0.919 0.217 0.793 0.001
+broto_vento_1 70414903894163 0 0 1.464 2.867 0.994 0.277 1.373 0.000
+broto_vento_2 107075953148995 0 0 1.667 3.289 0.991 -0.001 1.450 -0.022
+broto_vento_b 130020481893884 0 0 1.195 2.486 0.370 -0.001 0.992 0.005
+casca_base 121249950879166 0 0 2.756 2.050 2.754 -0.001 1.025 -0.000
+casca_caco 77428939642779 0 0 1.318 1.444 0.505 -0.152 1.666 -1.125
+casca_topo 102542507270525 0 0 2.714 1.990 2.731 -0.022 2.445 0.004
+gamba_head 129148304367903 0 0 3.070 3.610 3.719 0.001 1.005 -0.335
+ilha_abacaxizao 77169430037100 0 0 5.806 10.592 5.884 0.073 4.841 0.003
+ilha_abobora 86571027870810 0 0 4.470 1.997 2.856 -0.363 0.935 -0.403
+ilha_acaizeiro 136022314212241 0 0 6.718 8.060 4.552 0.201 3.835 0.228
+ilha_alho 76270476086592 0 0 3.709 3.145 2.669 0.521 1.573 -0.004
+ilha_araucaria 90334426217678 0 0 7.375 10.887 7.572 -0.110 4.659 0.006
+ilha_balanca 100478032826612 0 0 2.599 5.560 3.749 0.001 2.780 -0.576
+ilha_bananeira 115182361444578 0 0 6.668 6.618 6.669 0.152 2.761 0.101
+ilha_barraca 125021475046377 0 0 6.407 5.803 4.529 -0.002 2.770 -0.107
+ilha_bode 136004167056853 0 0 2.229 4.689 4.419 -0.002 2.319 -0.133
+ilha_boicaveira 90067511811615 0 0 7.725 9.343 2.994 -0.000 4.226 0.198
+ilha_bonecodeneve 130729529693296 0 0 4.621 5.391 2.729 -0.001 2.598 -0.065
+ilha_bromelia 139660742871567 0 0 2.628 2.064 2.362 0.138 0.840 -0.166
+ilha_cactao 80434022223959 0 0 6.369 10.946 2.387 0.004 4.749 0.000
+ilha_caixote 93980136556792 0 0 3.400 2.828 3.400 0.000 1.414 0.000
+ilha_canastra 115713629138996 0 0 2.819 1.500 1.800 0.000 0.720 -0.030
+ilha_canastratampa 122342403820135 0 0 2.720 1.012 2.040 0.000 0.286 -0.030
+ilha_canelaema 135712976202253 0 0 3.140 3.365 2.762 0.151 1.204 -0.098
+ilha_canoa 139393537410949 0 0 2.103 1.653 8.798 0.051 0.827 0.000
+ilha_carranca 82559755144384 0 0 4.319 7.552 4.099 0.002 3.721 -0.149
+ilha_carroca 95977202295103 0 0 8.430 6.875 3.895 -0.915 3.319 -0.022
+ilha_carrodeboi 74426078837065 0 0 3.320 2.875 6.407 0.000 1.341 -1.058
+ilha_casabule_dentro 140241178632741 0 0 7.772 5.381 7.908 0.000 2.500 -0.182
+ilha_casabule_fora 112104347280738 0 0 12.276 8.067 10.174 0.320 3.583 -0.003
+ilha_casabule_porao 97268480441394 0 0 5.900 3.729 5.900 0.000 -2.035 0.000
+ilha_casabule_porta 129020334641295 0 0 1.440 2.250 0.470 0.000 1.155 0.000
+ilha_casachapeu_dentro 109174442807550 0 0 7.756 4.029 7.520 0.012 1.825 -0.175
+ilha_casachapeu_fora 95552647722004 0 0 10.792 7.248 9.983 0.004 2.801 0.087
+ilha_casachapeu_porao 90950066410951 0 0 5.900 3.819 5.900 0.000 -2.081 0.000
+ilha_casachapeu_porta 101281045461913 0 0 1.440 2.250 0.408 0.000 1.155 -0.002
+ilha_casaiglu_dentro 87289369591669 0 0 8.195 4.328 8.676 0.030 1.973 -0.498
+ilha_casaiglu_fora 113573787660728 0 0 11.270 7.647 12.041 0.000 3.176 -0.030
+ilha_casaiglu_porao 132702555359513 0 0 5.900 3.729 5.900 0.000 -2.035 0.000
+ilha_casaiglu_porta 88522805469981 0 0 1.440 2.250 0.600 0.000 1.155 0.040
+ilha_casajaca_dentro 112846696736170 0 0 8.377 5.977 8.123 0.022 2.797 -0.173
+ilha_casajaca_fora 124262969468587 0 0 10.353 8.109 10.552 -0.003 3.439 -0.211
+ilha_casajaca_porao 74824099576030 0 0 5.900 3.729 5.900 0.000 -2.035 0.000
+ilha_casajaca_porta 79198443585619 0 0 1.440 2.250 0.448 0.000 1.155 -0.001
+ilha_casapeixe_dentro 140632381777059 0 0 7.848 5.331 10.041 0.043 2.474 -0.085
+ilha_casapeixe_fora 120107005619601 0 0 11.059 7.277 13.840 0.006 2.940 0.820
+ilha_casapeixe_porao 131144893522447 0 0 5.900 3.828 5.900 0.000 -2.085 0.000
+ilha_casapeixe_porta 118189377207440 0 0 1.440 2.250 0.360 0.000 1.155 0.000
+ilha_casataipa 70620094781610 0 0 6.700 5.738 6.616 0.000 2.849 -0.392
+ilha_cataventoroda 123221081832308 0 0 4.559 4.521 0.240 -0.000 0.003 0.000
+ilha_cataventotorre 107556862056763 0 0 2.360 10.180 4.418 -0.001 4.573 1.031
+ilha_cebola 75607657992359 0 0 2.696 2.988 2.058 0.000 1.295 0.319
+ilha_cercapau 110195490936342 0 0 6.568 3.003 0.514 -0.005 1.051 -0.053
+ilha_cipo 126585908248868 0 0 1.391 4.158 1.336 0.026 -1.994 -0.030
+ilha_colherpau 119373920924147 0 0 2.095 8.723 2.403 -0.001 3.713 -0.004
+ilha_couve 108632026663920 0 0 3.545 2.070 3.153 0.249 0.536 -0.236
+ilha_cristais 131169464228140 0 0 2.682 3.374 2.381 -0.004 1.000 -0.001
+ilha_cristalraio 80295018784390 0 0 3.695 5.139 3.492 -0.007 2.002 0.043
+ilha_cubogelo 80262416404788 0 0 3.200 3.200 3.200 0.000 1.600 0.000
+ilha_embauba 117498869897282 0 0 5.966 8.641 5.460 0.067 3.783 -0.387
+ilha_ervilhas 132536844940916 0 0 3.780 2.817 2.954 -0.001 1.093 -0.216
+ilha_espantalhao 133507685154021 0 0 5.245 7.716 2.683 0.003 3.289 -0.001
+ilha_fardofeno 100196435814791 0 0 1.900 2.972 3.062 0.000 1.466 -0.002
+ilha_feijaozao 109851270033832 0 0 6.198 2.922 3.199 0.000 1.889 0.001
+ilha_florregia 104029293123890 0 0 5.070 3.281 5.074 0.002 0.420 0.002
+ilha_fogaozinho 116540241499853 0 0 5.586 2.730 5.585 0.001 1.365 -0.002
+ilha_fogueira 127735910201233 0 0 4.890 2.417 4.908 0.024 0.952 0.000
+ilha_formagelo 84989927119777 0 0 5.563 1.271 3.214 0.381 0.554 -0.457
+ilha_freezerzao 96787312782276 0 0 10.400 10.003 7.284 0.000 4.921 0.542
+ilha_frutas 102556200307005 0 0 2.961 1.039 2.392 -0.181 0.484 0.189
+ilha_garapa 101460545480606 0 0 3.480 5.248 2.150 0.090 2.604 -0.025
+ilha_heliconia 111510006945478 0 0 4.028 3.958 3.951 0.073 1.719 -0.239
+ilha_ipeamarelo 73718699629877 0 0 6.585 8.694 5.950 0.086 3.792 -0.256
+ilha_iperoxo 75722865886169 0 0 6.585 8.694 5.950 0.086 3.792 -0.256
+ilha_jatobao 91190517531119 0 0 10.205 13.083 9.750 0.152 5.202 0.177
+ilha_laranja 79513886018071 0 0 6.000 0.700 6.000 0.000 0.400 0.000
+ilha_linguica 71406842533686 0 0 10.623 7.101 2.517 -0.001 2.650 0.011
+ilha_loureiro 79623721520872 0 0 5.427 8.062 4.889 0.375 3.586 -0.307
+ilha_luvona 136482648250182 0 0 4.099 3.577 5.499 -0.151 0.039 -0.200
+ilha_manga 89097702969543 0 0 1.218 1.803 0.715 0.136 -0.857 -0.040
+ilha_mangueira 105148500139227 0 0 8.465 10.078 8.306 0.018 4.121 -0.146
+ilha_melancionaca 116861463077148 0 0 10.397 9.908 4.387 0.000 4.410 1.194
+ilha_mesabar 75300331971830 0 0 5.690 5.574 5.695 0.001 2.688 0.002
+ilha_milho 137946309001024 0 0 3.328 5.320 2.642 -0.086 2.351 0.367
+ilha_moringa1 129508667189609 0 0 3.395 3.584 2.664 0.000 1.855 -0.083
+ilha_moringa2 139705864667597 0 0 3.207 3.170 2.696 0.001 1.648 -0.100
+ilha_moringa3 79838770569582 0 0 2.597 3.147 2.668 0.000 1.637 -0.086
+ilha_paiol 123284622765109 0 0 6.299 5.955 5.719 -0.004 1.984 -0.260
+ilha_palafita 75326412419817 0 0 6.566 10.474 6.815 0.000 2.083 -0.193
+ilha_palma 133439788421272 0 0 3.167 3.693 0.590 0.051 1.898 -0.004
+ilha_panelona 116846041123946 0 0 12.600 7.775 10.125 0.000 4.288 -0.537
+ilha_pararraio 140720124174874 0 0 3.230 10.102 3.384 0.024 4.603 -0.156
+ilha_pedracara 105595854977775 0 0 4.827 3.492 2.735 -0.066 1.302 -0.017
+ilha_pedraequilibrio 76136327379836 0 0 3.390 5.243 2.794 0.004 2.471 -0.001
+ilha_perigomelancia 138331636283916 0 0 5.076 3.999 4.000 0.291 2.000 0.000
+ilha_picolezao 95534445592483 0 0 3.150 8.295 2.197 0.024 3.771 -0.002
+ilha_pimenta 105413118297601 0 0 2.577 3.596 2.569 0.024 1.476 0.012
+ilha_pinguim 103034372117333 0 0 4.466 6.820 3.547 0.000 3.390 -0.173
+ilha_pneu 103346825538069 0 0 1.706 3.864 0.470 0.000 -1.870 0.000
+ilha_ponte 77662342370818 0 0 2.706 2.558 9.064 0.001 0.777 -0.003
+ilha_portafolha 83015085421874 0 0 2.840 4.670 0.798 0.000 2.685 -0.001
+ilha_portal 75989802501627 0 0 5.934 7.596 1.700 0.006 3.348 0.000
+ilha_porteira 121049631008913 0 0 8.472 6.563 1.394 0.002 2.362 -0.001
+ilha_postelampada 128333452100437 0 0 0.939 6.175 1.928 0.004 2.631 -0.544
+ilha_potao 119584689257186 0 0 6.839 4.019 4.700 -0.008 2.010 0.000
+ilha_potebarro 74564384111661 0 0 3.349 2.115 2.398 -0.075 1.062 -0.100
+ilha_potevagalume 121328762079587 0 0 1.101 5.024 2.000 0.071 2.043 -0.180
+ilha_rede 127463439852176 0 0 6.702 4.250 2.114 -0.004 1.625 0.000
+ilha_sacofeijao 125404093921157 0 0 2.294 3.113 2.170 -0.003 1.363 0.001
+ilha_samambaiacu 140041581460381 0 0 4.261 4.093 3.803 -0.034 1.442 -0.248
+ilha_samauma 76587240330793 0 0 11.062 17.586 11.599 0.293 4.499 -0.369
+ilha_sanfonona 73956068042576 0 0 6.180 7.630 11.700 0.000 3.415 0.050
+ilha_sapo 119957109863828 0 0 2.734 3.539 2.394 0.000 1.720 -0.047
+ilha_sempreviva 102196451451393 0 0 1.555 1.883 1.570 -0.008 0.867 0.022
+ilha_solcordel 108042176437331 0 0 10.472 11.715 2.196 0.000 5.579 -0.098
+ilha_taboa 114290013543911 0 0 2.152 4.392 1.978 0.002 1.597 0.064
+ilha_tacho 89654648091134 0 0 6.990 6.991 1.126 0.001 4.001 -0.017
+ilha_tachobase 132550324587788 0 0 6.279 11.440 3.800 -0.001 5.282 0.200
+ilha_toraoca 96039982327309 0 0 4.543 4.485 7.900 0.463 1.953 0.000
+ilha_troncocogumelo 134862630599090 0 0 6.119 2.607 1.617 -0.060 1.234 0.090
+ilha_varalcordel 77006684508397 0 0 5.984 3.917 0.725 -0.002 1.530 0.232
+ilha_vitoriaregia 113977662018016 0 0 8.297 0.510 8.299 0.002 0.365 -0.001
+ki_anel 116725620358664 0 0 2.923 0.540 2.940 -0.002 0.270 0.000
+ki_chama1 73091723630861 0 0 0.646 1.000 0.400 -0.011 0.500 -0.101
+ki_chama2 106423479542835 0 0 0.607 1.000 0.429 0.001 0.500 -0.086
+ki_cristal 116024400940280 0 0 0.677 1.000 0.225 0.017 0.500 0.000
+ki_fita 102135438338820 0 0 1.884 1.004 0.881 0.073 0.500 0.440
+ki_fumo 81288451475983 0 0 0.490 1.000 0.179 0.063 0.500 0.077
+ki_onda 71940536430816 0 0 0.697 1.105 0.353 0.016 0.552 0.164
+ki_pedra 97716110297623 0 0 1.741 1.000 1.158 -0.087 0.500 -0.262
+ki_raio 115980090119039 0 0 0.548 1.057 0.036 0.030 0.474 0.000
+ki_ramo 79364540745465 0 0 0.508 1.000 0.339 0.045 0.500 -0.031
+npc_assobio 89314793813335 0 0 1.950 3.820 1.797 0.076 1.890 0.048
+npc_assobio__ArmL 128852980748388 0 0 1.320 1.095 1.541 -0.642 3.095 -0.478
+npc_assobio__ArmR 121585481547457 0 0 1.179 5.095 1.694 1.026 2.488 -0.557
+npc_assobio__Head 87130555005388 0 0 3.136 3.496 3.597 -0.052 4.110 -0.002
+npc_assobio__Pet 74919916582820 0 0 0.600 0.758 0.960 0.300 3.677 -0.972
+npc_astro 122355659655530 0 0 1.999 3.699 1.998 0.001 1.829 0.000
+npc_astro__ArmL 95480860484277 0 0 0.809 1.205 1.331 -0.790 2.806 -0.433
+npc_astro__ArmR 128232456074284 0 0 0.880 5.127 1.608 0.828 2.613 -0.572
+npc_astro__Extra 119650640619631 0 0 2.156 1.278 0.318 0.068 6.759 0.000
+npc_astro__Head 118159681452501 0 0 2.793 3.593 2.504 0.037 4.562 0.137
+npc_astro__Pet 109276354397837 0 0 0.849 1.654 1.246 -1.224 0.802 -0.223
+npc_caldo 114741875158812 0 0 2.538 3.272 2.538 0.000 1.616 -0.101
+npc_caldo__ArmL 79692489734481 0 0 1.124 1.512 1.765 -1.211 2.232 -0.551
+npc_caldo__ArmR 91894254733308 0 0 1.228 3.016 2.228 1.109 2.268 -0.784
+npc_caldo__Extra 110590085645434 0 0 2.907 1.726 2.389 -0.002 0.857 -2.149
+npc_caldo__Head 133324832176350 0 0 3.317 3.006 2.452 0.001 3.956 -0.040
+npc_caldo__Pet 117259751643812 0 0 0.913 1.167 0.961 -0.932 3.407 -0.049
+npc_chica 98746183786547 0 0 2.399 3.339 2.399 0.000 1.601 0.000
+npc_chica__ArmL 99106846075536 0 0 1.225 1.476 1.635 -0.793 2.197 -0.509
+npc_chica__ArmR 128776367393078 0 0 1.775 3.651 2.134 0.570 1.839 -0.761
+npc_chica__Head 98245450594750 0 0 2.375 3.002 2.311 0.002 3.778 -0.002
+npc_chica__Pet 136166468459727 0 0 0.799 1.018 1.329 -1.119 3.329 0.115
+npc_dirce 124332350694363 0 0 2.756 3.218 2.553 0.000 1.589 -0.000
+npc_dirce__ArmL 74661245675744 0 0 1.105 1.091 1.899 -1.131 2.482 -0.607
+npc_dirce__ArmR 118889841273802 0 0 1.105 1.092 1.900 1.131 2.482 -0.608
+npc_dirce__Head 91795555714377 0 0 2.360 3.764 2.147 0.000 4.195 -0.043
+npc_dirce__Pet 129741185789927 0 0 1.043 2.361 1.047 -1.046 2.978 0.062
+npc_genaro 101856488254707 0 0 1.598 3.247 1.387 0.000 1.653 -0.056
+npc_genaro__ArmL 98466432792351 0 0 1.636 0.632 0.686 -1.329 2.847 -0.074
+npc_genaro__ArmR 76820424418638 0 0 1.638 0.633 0.686 1.330 2.848 -0.075
+npc_genaro__Head 138011140334555 0 0 3.240 3.454 3.280 0.000 4.207 -0.020
+npc_genaro__Pet 109585594347743 0 0 0.679 1.297 1.899 -1.349 3.736 -0.012
+npc_lume 89730568561532 0 0 2.097 3.139 2.097 0.002 1.550 0.081
+npc_lume__ArmL 99826614330029 0 0 0.917 1.048 1.582 -0.600 2.296 -0.579
+npc_lume__ArmR 91760218299614 0 0 1.136 1.465 1.562 0.857 2.292 -0.569
+npc_lume__Extra 76927770600437 0 0 3.898 2.538 0.352 0.000 2.730 0.539
+npc_lume__Head 115045508567165 0 0 3.130 3.450 2.225 0.000 3.882 0.038
+npc_lume__Pet 137984445021711 0 0 1.235 0.939 1.156 -1.298 3.450 -0.279
+npc_nevinha 129038306060408 0 0 2.077 3.128 2.084 0.002 1.545 -0.108
+npc_nevinha__ArmL 91647842213172 0 0 1.065 1.311 1.862 -0.942 2.232 -0.600
+npc_nevinha__ArmR 117454872981711 0 0 1.066 1.311 1.866 0.942 2.232 -0.602
+npc_nevinha__Extra 113437638664760 0 0 4.129 5.166 2.591 0.844 2.577 -2.099
+npc_nevinha__Head 102395743131181 0 0 2.665 3.453 2.633 0.000 3.767 0.000
+npc_nevinha__Pet 118935623591773 0 0 0.919 1.229 0.784 -0.619 2.704 -2.517
+npc_severino 100625235415224 0 0 1.720 3.296 1.356 0.000 1.629 -0.038
+npc_severino__ArmL 128605616254548 0 0 1.134 1.081 1.588 -1.052 2.829 -0.539
+npc_severino__ArmR 130353696397296 0 0 1.420 1.412 1.553 0.702 2.403 -0.522
+npc_severino__Extra 82586405480670 0 0 3.224 1.962 0.485 -0.685 2.338 -0.863
+npc_severino__Head 110281861929641 0 0 2.691 2.926 2.164 0.005 3.974 -0.051
+npc_severino__Pet 96753158003861 0 0 0.952 1.556 1.225 -1.298 0.749 -0.543
+npc_tiao 104460032762912 0 0 1.900 3.052 1.644 0.000 1.506 -0.022
+npc_tiao__ArmL 134305386557081 0 0 1.208 1.151 1.602 -0.736 2.337 -0.513
+npc_tiao__ArmR 88581211620991 0 0 1.286 3.121 4.095 0.887 3.071 -1.760
+npc_tiao__Extra 131098750403404 0 0 1.355 1.506 0.560 0.001 0.673 -0.020
+npc_tiao__Head 79564700644405 0 0 3.144 2.463 2.900 -0.003 3.513 0.000
+npc_tiao__Pet 87759029644704 0 0 1.320 0.947 0.588 0.050 5.155 0.004
+npc_toninho 82300508729841 0 0 1.399 2.689 1.099 -0.001 1.374 -0.029
+npc_toninho__ArmL 117336330810877 0 0 0.839 0.751 1.643 -0.667 2.309 -0.598
+npc_toninho__ArmR 85593251803683 0 0 0.809 1.581 1.306 0.762 2.984 -0.431
+npc_toninho__Extra 121985068352051 0 0 3.705 2.985 0.357 -0.002 2.999 -0.032
+npc_toninho__Head 87169701159782 0 0 2.299 2.684 2.756 -0.000 3.296 0.311
+npc_toninho__Pet 91813956255146 0 0 0.652 1.676 0.527 0.742 0.701 -0.124
+npc_zefa 75143599538009 0 0 2.238 3.119 1.850 0.000 1.540 0.055
+npc_zefa__ArmL 87890343378229 0 0 1.173 1.704 1.944 -0.802 2.041 -0.685
+npc_zefa__ArmR 111841459915202 0 0 1.168 1.714 1.948 0.805 2.035 -0.687
+npc_zefa__Extra 129139346543487 0 0 2.649 2.291 2.374 -0.135 0.677 -1.752
+npc_zefa__Head 120078586040757 0 0 2.257 2.903 2.204 -0.001 3.728 -0.045
+npc_zefa__Pet 127344365089798 0 0 0.699 0.968 1.054 0.550 1.544 -1.753
+ovo_abacaxi 138307683447288 0 0 3.113 4.572 3.079 -0.004 2.286 0.000
+ovo_arcoiris 95423090736930 0 0 2.968 3.739 2.947 0.007 1.869 -0.001
+ovo_boitata 89874394618065 0 0 3.188 3.440 3.210 0.023 1.720 0.004
+ovo_brasa 116867684676658 0 0 2.955 3.618 2.961 -0.003 1.809 -0.006
+ovo_cacto 131666423853555 0 0 3.103 3.837 3.133 0.027 1.919 0.000
+ovo_comum 92932408635380 0 0 2.757 3.442 2.758 -0.002 1.721 0.000
+ovo_cordel 134533322234575 0 0 2.758 3.496 2.814 0.000 1.748 0.000
+ovo_cristal 135432067651195 0 0 3.096 3.682 3.080 0.001 1.841 -0.006
+ovo_epico 70619029551761 0 0 2.824 3.504 2.823 -0.004 1.752 -0.005
+ovo_gelo 78393689654436 0 0 2.891 3.579 2.871 -0.016 1.790 -0.034
+ovo_lampiao 99833585390212 0 0 2.855 3.653 2.901 -0.003 1.826 0.002
+ovo_lendario 110256980099589 0 0 2.879 3.512 2.879 0.000 1.756 0.000
+ovo_luar 84222202198809 0 0 2.813 3.482 2.781 -0.010 1.741 -0.008
+ovo_marajoara 122716348529785 0 0 2.752 3.370 2.752 0.000 1.685 0.000
+ovo_melancia 109449881304855 0 0 2.752 3.887 2.753 0.003 1.944 -0.004
+ovo_mitico 132792515422740 0 0 2.832 3.520 2.837 0.004 1.760 0.007
+ovo_musgo 101818968077164 0 0 2.941 3.621 3.019 -0.026 1.811 0.047
+ovo_palha 73442524735964 0 0 2.993 3.652 2.972 -0.002 1.826 0.015
+ovo_pirarucu 107902417872136 0 0 2.949 3.599 2.961 -0.011 1.799 -0.000
+ovo_poca 90082904091318 0 0 2.796 3.467 2.863 -0.001 1.733 -0.028
+ovo_raio 131702335196540 0 0 2.856 3.617 2.926 -0.001 1.809 -0.036
+ovo_raro 126337508839735 0 0 2.778 3.457 2.783 -0.003 1.729 -0.000
+ovo_sorvete 122974446636941 0 0 2.949 3.560 2.957 0.004 1.780 0.000
+ovo_temporal 140175403758587 0 0 3.178 3.700 3.176 -0.024 1.850 -0.015
+racha1 130483359048958 0 0 1.938 1.648 2.781 0.419 2.208 -0.028
+racha2 120590621803630 0 0 2.804 2.170 2.838 0.028 1.955 -0.000
+racha3 137756341382398 0 0 2.864 2.630 2.851 -0.007 1.733 0.005
+uso_abobora 91781728910040 0 0 4.728 4.356 4.604 0.004 2.281 -0.001
+uso_casca 94785360383448 0 0 3.373 1.113 3.369 0.001 0.577 0.003
+uso_pe 101889356870857 0 0 3.399 8.200 3.015 0.352 3.688 -0.263
+]]
 
-return M
+local list: { [string]: Entry } = {}
+for l in string.gmatch(DADOS, "[^\n]+") do
+	local c = string.split(l, " ")
+	local function n(i: number): number
+		return tonumber(c[i]) or 0
+	end
+	list[c[1]] = { model = n(2), image = n(3), junto = n(4) == 1, size = Vector3.new(n(5), n(6), n(7)), center = Vector3.new(n(8), n(9), n(10)) }
+end
+
+return { list = list, rot = CFrame.Angles(math.rad(0), math.rad(180), math.rad(0)) }

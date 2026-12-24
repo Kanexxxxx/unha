@@ -1,4 +1,5 @@
 # Envia cada .glb (e a textura .png) para a conta dona do jogo e guarda os ids em ids.json.
+# `--vivo`: os bichos em pedaços (vivo/*.glb, ids_vivo.json).
 # Uso: python3 upload.py nome1 nome2 ...   (sem nomes = todos os out/*.glb que ainda não subiram)
 import json, os, sys, time, subprocess, glob
 
@@ -7,7 +8,9 @@ def _owner():
     r = subprocess.run(['curl', '-s', 'https://apis.roblox.com/cloud/v2/universes/' + UNIVERSE, '-H', 'x-api-key: proxy-injected'], capture_output=True, text=True)
     return json.loads(r.stdout)['user'].split('/')[1]  # dono do jogo (não fica escrito no repositório)
 USER = _owner()
-IDS = 'ids.json'
+VIVO = '--vivo' in sys.argv
+DIR = 'vivo' if VIVO else 'out'
+IDS = 'ids_vivo.json' if VIVO else 'ids.json'
 ids = json.load(open(IDS)) if os.path.exists(IDS) else {}
 
 def curl(args):
@@ -34,13 +37,13 @@ def send(path, kind, name, mime):
         time.sleep(2)
     print('  demorou demais', op); return None
 
-names = sys.argv[1:] or sorted(os.path.basename(p)[:-4] for p in glob.glob('out/*.glb'))
-for n in names:
-    if n in ids and ids[n].get('model'):
-        continue
-    e = ids.get(n, {})
-    if not e.get('model'):
-        e['model'] = send('out/%s.glb' % n, 'Model', 'SNN_' + n, 'model/gltf-binary')
-    e.setdefault('image', 0)  # a textura já vai dentro do .glb
-    ids[n] = e; print(n, e, flush=True)
-    json.dump(ids, open(IDS, 'w'), indent=1)
+names = [a for a in sys.argv[1:] if a[:2] != '--'] or sorted(os.path.basename(p)[:-4] for p in glob.glob(DIR + '/*.glb'))
+import threading, concurrent.futures as cf
+LK = threading.Lock()
+def one(n):
+    if n in ids and ids[n].get('model') and '--de-novo' not in sys.argv: return
+    m = send('%s/%s.glb' % (DIR, n), 'Model', 'SNN_' + n, 'model/gltf-binary')
+    with LK:
+        if m: ids[n] = {'model': m, 'image': 0}
+        print(n, m, flush=True); json.dump(ids, open(IDS, 'w'), indent=1)
+with cf.ThreadPoolExecutor(4) as ex: list(ex.map(one, [n for n in names if not n.startswith('--')]))

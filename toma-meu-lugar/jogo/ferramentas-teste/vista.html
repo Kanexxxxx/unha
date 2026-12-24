@@ -15,9 +15,9 @@ const sun = new THREE.DirectionalLight('#fff4e4', 2.6); sun.position.set(-40, 80
 sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40}); scene.add(sun);
 const fill = new THREE.DirectionalLight('#dfe8ff', 0.8); fill.position.set(50, 30, -20); scene.add(fill);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(300,300), new THREE.MeshStandardMaterial({color:'#9fd27a'}));
-ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; 
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; if (q.get('chao')) { /*palco*/ scene.background = new THREE.Color('#bfe0ee'); scene.fog = new THREE.Fog('#bfe0ee', 60, 140); ground.material.color.set('#8fcf6a'); ground.material.roughness = 1; scene.add(ground); Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:300}); sun.shadow.mapSize.set(2048,2048); } 
 const cam = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.1, 500);
-const loader = new GLTFLoader(); const cache = {}; const get = k => cache[k] ||= new Promise(r => loader.load('../mesh/out/'+k+'.glb', g => r(g.scene), undefined, () => r(null)));
+const loader = new GLTFLoader(); const cache = {}; const get = k => cache[k] ||= new Promise(r => loader.load('../mesh/vivo/p/'+k+'.glb', g => r(g.scene), undefined, () => loader.load('../mesh/out/'+k+'.glb', g => r(g.scene), undefined, () => r(null))));
 let atual = null;
 window.cena = async d => { if (atual) scene.remove(atual); atual = new THREE.Group(); const c = d.cam;
   for (const p of d.parts) { let o; if (!p.mk) { o = new THREE.Group(); o.add(new THREE.Mesh(new THREE.SphereGeometry(.5,20,14), new THREE.MeshStandardMaterial({color:'#'+p.k}))); p.mk='palpebra'; } else o = await get(p.mk); if (!o) continue; const g = o.clone(true); const bb = new THREE.Box3().setFromObject(o), ce = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());

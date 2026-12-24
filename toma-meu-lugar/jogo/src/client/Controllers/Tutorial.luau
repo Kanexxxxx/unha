@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Ui = require(script.Parent.Parent.Lib.Ui)
+local Filme = require(script.Parent.Filme)
 local State = require(script.Parent.State)
 
 local C = Config.Colors
@@ -126,7 +127,15 @@ function Tutorial.init()
 		if old == nil and not view.tutorialDone and not active then
 			active = true
 			step = 1
-			task.delay(2, show)
+			-- primeiro o filminho; o bilhete só aparece quando o mundo aparece
+			task.delay(0.5, function()
+				local ok = pcall(Filme.toca, function()
+					task.delay(0.6, show)
+				end)
+				if not ok then
+					show()
+				end
+			end)
 		end
 	end)
 end

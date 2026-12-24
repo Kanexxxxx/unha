@@ -14,6 +14,7 @@ local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Mexe = require(ReplicatedStorage.Shared.Mexe)
 local Ovos = require(game:GetService("ReplicatedStorage").Shared.Ovos)
 local MeshIds = require(script.Parent.TrecoMeshIds)
+local Juntas = require(ReplicatedStorage.Shared.Juntas)
 
 local P = Kit.P
 local SP = Enum.Material.SmoothPlastic
@@ -798,6 +799,9 @@ local templates: { [string]: MeshPart } = {}
 function TrecoModels.loadMeshes()
 	local pending = 0
 	for key, e in MeshIds.list do
+		if e.model == 0 then
+			continue -- vem dentro do arquivo do bicho
+		end
 		pending += 1
 		task.spawn(function()
 			local ok, res = pcall(function()
@@ -805,7 +809,18 @@ function TrecoModels.loadMeshes()
 			end)
 			if ok and res then
 				local mp = res:FindFirstChildWhichIsA("MeshPart", true)
-				if mp then
+				if e.junto then
+					-- um arquivo por bicho, com o corpo e todas as peças que mexem
+					for _, d in res:GetDescendants() do
+						if d:IsA("MeshPart") then
+							local nome = if d.Name == "Corpo" then key else key .. "__" .. d.Name
+							if MeshIds.list[nome] then
+								d.Parent = nil
+								templates[nome] = d
+							end
+						end
+					end
+				elseif mp then
 					mp.Parent = nil
 					if e.image > 0 then
 						mp.TextureID = "rbxassetid://" .. e.image
@@ -852,13 +867,14 @@ local function meshBuild(m: Model, id: string): boolean
 	body.Name = "Corpo"
 	body.CFrame = cf
 	body.Parent = m
-	for piece, hubAt in MeshIds.hubs[id] or {} do
-		local mp, pcf = TrecoModels.meshClone(id .. "__" .. piece)
+	local ficha = Juntas[id]
+	for _, p in if ficha then ficha.pecas else {} do
+		local mp, pcf = TrecoModels.meshClone(id .. "__" .. p.n)
 		if mp and pcf then
-			local am, _hub = animated(m, piece, hubAt)
+			mp.Name = p.n
 			mp.CFrame = pcf
-			mp.Parent = am
-			if piece == "Swirl" then
+			mp.Parent = m
+			if p.n == "Swirl" then
 				mp.Transparency = 0.35
 			end
 		end
@@ -873,8 +889,7 @@ local function meshBuild(m: Model, id: string): boolean
 		light.Color = Color3.fromRGB(255, 160, 60)
 		light.Range = 10
 		light.Brightness = 1.2
-		light.Parent = body
-		body.Name = "Fire"
+		light.Parent = m:FindFirstChild("Head") or body
 	end
 	return true
 end

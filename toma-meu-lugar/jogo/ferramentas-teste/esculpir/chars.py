@@ -269,6 +269,9 @@ def calhambeque():
     S.cap((1.75, 2.2, -1.4), (2.05, 2.5, -1.4), 0.08, '38363f', k=0.04)
     S.ell((2.1, 2.55, -1.4), (0.3, 0.3, 0.3), 'f04646', k=0.05)
     S.cyl((0, 1.9, 2.6), 0.7, 0.5, '38363f', rad=0.2, k=0.08, R=rotm(rx=np.pi / 2))
+    for sx in (1, -1):  # suportes do para-choque e as ponteiras
+        S.cap((sx * 1.05, .75, -2.42), (sx * 1.0, 1.0, -1.9), .13, 'c8ced8', k=.05); S.ell((sx * 1.05, .75, -2.55), (.16, .3, .14), 'e8ecf2', k=.04)
+    S.rbox((0, .78, -2.6), (.55, .2, .05), .05, 'f6f2e2', k=0); S.paint(lambda P: np.maximum(np.abs(np.abs(P[:, 0]) - .2) - .12, np.maximum(np.abs(P[:, 1] - .78) - .07, P[:, 2] + 2.6)), '38363f')
     return S
 
 @reg

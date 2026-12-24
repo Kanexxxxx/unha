@@ -14,6 +14,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Formas = require(ReplicatedStorage.Shared.Formas)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Missions = require(ReplicatedStorage.Shared.Missions)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -364,7 +365,7 @@ local function buildMenu(root: Frame)
 	Hud.menu.more = function()
 		setDrawer(not drawerOpen)
 	end
-	drawer = Ui.new("Frame", { Name = "Gaveta", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -122, 0, 58), Size = UDim2.fromOffset(138, 150), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = root })
+	drawer = Ui.new("Frame", { Name = "Gaveta", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -122, 0, 58), Size = UDim2.fromOffset(138, 202), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = root })
 	Ui.list(drawer, Enum.FillDirection.Vertical, 5, Enum.HorizontalAlignment.Right)
 	local reb = menuButton(drawer, "rebirth", "RENASCER", 1, C.Tomato)
 	rebirthMultText = Ui.label(reb.button.face, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 22, 0.5, 0), Size = UDim2.fromOffset(36, 24), Text = "×1.5", Font = Ui.Display, TextSize = 16, TextColor3 = C.Egg, ZIndex = 7 })
@@ -374,6 +375,11 @@ local function buildMenu(root: Frame)
 	local sound = menuButton(drawer, "sound", "MÚSICA", 3)
 	local ni: Frame = Ui.new("Frame", { AnchorPoint = SIDE.AnchorPoint, Position = SIDE.Position, Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, ZIndex = 6, Parent = sound.button.face })
 	noteIcon(ni, 24)
+	-- o filminho de abertura, para ver de novo: um cordel pendurado
+	local film = menuButton(drawer, "film", "FILMINHO", 4)
+	local cd: Frame = Ui.new("Frame", { AnchorPoint = SIDE.AnchorPoint, Position = SIDE.Position, Size = UDim2.fromOffset(22, 26), Rotation = -6, BackgroundColor3 = Color3.fromHex("f3d27e"), ZIndex = 6, Parent = film.button.face })
+	Ui.stroke(cd, C.Ink, 2)
+	Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54), Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1, Image = Formas.filme.bicho1, ZIndex = 7, Parent = cd })
 end
 
 function Hud.badge(key: string, on: boolean)

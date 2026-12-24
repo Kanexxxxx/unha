@@ -5,7 +5,7 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 124 (falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
+- Experiência privada: universo 10773597787, lugar 137970458750917. Última versão publicada: 133 (falta confirmar no celular). O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (controladores) e comum.
 - Mundo: continente único de 2.240 studs com 8 regiões em volta do quintal; céu com hora, chuva, temporal, raio, arco-íris
   com prêmio nas pontas e ovos que só brotam em cada evento (shared/Ceu, server/Eventos, client/Clima).
@@ -13,12 +13,12 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
   gambás ladrões, soco com corpo mole e Cruzado, Força e Pique, missões, presente do dia, loja, renascer, álbum.
 - Visual: placas esmaltadas (Oswald + Montserrat), ilha de terreno, muro, casa da Dona Chica, Chocadeira de
   geladeira velha, ninhos de terra batida, mangueira, varal, caixa d'água, laje, horta, ipês amarelo e roxo.
-- Personagens: 53 Trecos esculpidos (malha lisa + rosto pintado), enviados à conta (refazer: ferramentas-teste/esculpir/LEIA.md).
+- Personagens: 53 Trecos esculpidos em 315 pedaços articulados (v133: shared/Juntas + client/Lib/Jeitos; rabo, mandíbula, asa, roda), enviados à conta (refazer: ferramentas-teste/esculpir/LEIA.md).
 - Rei da Bacia (v48–50): bacia de alumínio gigante flutuando sobre o pátio, fundo de sabão. A cada 5 min o
   sino chama; quem pula na cama elástica (ou aperta ENTRAR perto dela) vai pra bacia. Quem cai está fora;
   o último de pé ganha moedas, Força e a coroa de tampinhas. Faltando gente, entram espantalhos de pano.
 - Casas em que se entra (shared/Casas, World/Casinhas, foto v81_casas): jaca, peixe, iglu, chapéu e bule, cada uma com porão e canastra do dia.
-- v124: 21 achados que se usam (shared/Usos, client/Usos, client/Cesta; comprado e achado são contas separadas). v120: nascimento com cenário por bicho e filme dos raros; 12 moradores; álbum em livro (página cheia = fichas e +5%, shared/Paginas), estante e ficha no cenário do bicho; sacola, pombo, ninho em 6 níveis, loja em 6 abas; Robux tudo com id 0. Testes: tests/mochila (41), tests/paginas (40), usos (91), usos_cliente (54).
+- v133: filme de abertura em cordel (client/Filme, 25 s, "FILMINHO" no botão "+"). v124: 21 achados que se usam (shared/Usos, client/Usos, client/Cesta; comprado e achado são contas separadas). v120: nascimento com cenário por bicho e filme dos raros; 12 moradores; álbum em livro (página cheia = fichas e +5%, shared/Paginas), estante e ficha no cenário do bicho; sacola, pombo, ninho em 6 níveis, loja em 6 abas; Robux tudo com id 0. Testes: tests/mochila (41), tests/paginas (40), usos (91), usos_cliente (54).
 - Quadro-negro de recordes no pátio, a giz. Quermesse (foto v74): ovos por moedas, roleta e moringas por fichas que SÓ se ganham jogando, nunca por Robux; chances na tela.
 - Cliente: tela limpa (foto v67_tela_nova): placar numa linha, tarefa recolhida, mapinha com relógio (Mapa), "+" com o resto.
   Sons próprios (Audio + Fita), passos por chão (Passos). Portas entre regiões (Portas) e Treco que segue a pessoa (Companheiro). Música: trocando a antiga por faixas calmas, uma por região.
@@ -36,5 +36,5 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 A chave fica no ambiente e nunca vai para arquivo nem para o chat.
 
 ## Próximo passo
-1. Caverna na serra, chefões, mais Trecos (53 de 250), filme de abertura, rankings.
+1. Caverna na serra, chefões, mais Trecos (53 de 250), rankings.
 2. Etapa 3: alguém de fora joga no celular. Só com autorização: Robux e abrir ao público.
