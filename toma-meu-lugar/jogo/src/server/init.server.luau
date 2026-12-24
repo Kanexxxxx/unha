@@ -8,7 +8,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 Net.init()
 
 local Systems = script.Systems
-local ORDER = { "PlayerData", "Economy", "Monetization", "World", "Nests", "Mochila", "Viagem", "Achados", "Portas", "Companheiro", "Quermesse", "Porao", "Eventos", "Thieves", "Ring", "Records", "Combat", "Body", "Rescue" }
+local ORDER = { "PlayerData", "Economy", "Monetization", "World", "Nests", "Mochila", "Viagem", "Achados", "Moradores", "Portas", "Companheiro", "Quermesse", "Porao", "Eventos", "Thieves", "Ring", "Records", "Combat", "Body", "Rescue" }
 
 type System = { init: (() -> ())?, start: (() -> ())? }
 

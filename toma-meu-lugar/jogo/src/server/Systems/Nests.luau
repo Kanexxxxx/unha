@@ -677,6 +677,22 @@ function Nests.eggTargets(): { Item }
 	return out
 end
 
+-- adianta o choco de todos os ovos do ninho da pessoa; devolve em quantos mexeu
+function Nests.adianta(player: Player, s: number): number
+	local st = nests[nestOf[player] or 0]
+	local n = 0
+	if st then
+		for _, it in st.slots do
+			if it.kind == "egg" and it.left > 3 then
+				it.left = math.max(3, it.left - s)
+				it.model:SetAttribute("HatchAt", Workspace:GetServerTimeNow() + it.left)
+				n += 1
+			end
+		end
+	end
+	return n
+end
+
 function Nests.isLocked(i: number): boolean
 	local st = nests[i]
 	return st ~= nil and st.lockedUntil > now()

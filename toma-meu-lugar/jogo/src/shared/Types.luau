@@ -39,6 +39,7 @@ export type Profile = {
 	pets: { [string]: PetSave }, -- nome, acessório e aura de cada bicho seu
 	aura: string, -- aura do seu boneco ("" = nenhuma)
 	achados: { [string]: number },
+	moradores: { [string]: number }, -- favores feitos a cada morador
 	correio: number, -- pombos-correio: mandam o que você carrega direto para casa
 	seen: number, -- última vez no jogo (os.time): os ovos continuam chocando enquanto você dorme
 }
@@ -80,6 +81,7 @@ export type ProfileView = {
 	pets: { [string]: PetSave },
 	aura: string,
 	correio: number,
+	moradores: { [string]: number },
 	achados: { [string]: number }, -- o que o mundo soltou e você pegou
 	nestIndex: number, -- qual ninho do quintal é seu (0 = nenhum)
 }

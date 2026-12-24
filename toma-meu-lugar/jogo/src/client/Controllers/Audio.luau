@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 
 local Fita = require(ReplicatedStorage.Shared.Fita)
 local Fita2 = require(ReplicatedStorage.Shared.Fita2) -- vozes da leva nova
+local Fita3 = require(ReplicatedStorage.Shared.Fita3) -- moradores e os bichinhos deles
 local Sounds = require(ReplicatedStorage.Shared.Sounds)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 
@@ -90,11 +91,15 @@ local function find(name: string): (string?, { number }?)
 	if v2 then
 		return Fita2.id, v2
 	end
+	local v3 = Fita3.marks[name]
+	if v3 then
+		return Fita3.id, v3
+	end
 	local id = (Sounds :: any)[name]
 	return if typeof(id) == "string" then id else nil, nil
 end
 function Audio.has(name: string): boolean
-	return Fita.marks[name] ~= nil or Fita2.marks[name] ~= nil or variants[name] ~= nil or typeof((Sounds :: any)[name]) == "string"
+	return Fita.marks[name] ~= nil or Fita2.marks[name] ~= nil or Fita3.marks[name] ~= nil or variants[name] ~= nil or typeof((Sounds :: any)[name]) == "string"
 end
 
 local function makeSound(parent: Instance): Sound
@@ -244,7 +249,9 @@ function Audio.init()
 			ContentProvider:PreloadAsync({ ears[1].s } :: { Instance })
 			local outra = Instance.new("Sound")
 			outra.SoundId = Fita2.id
-			ContentProvider:PreloadAsync({ outra } :: { Instance })
+			local terceira = Instance.new("Sound")
+			terceira.SoundId = Fita3.id
+			ContentProvider:PreloadAsync({ outra, terceira } :: { Instance })
 		end)
 	end)
 	RunService.Heartbeat:Connect(function()

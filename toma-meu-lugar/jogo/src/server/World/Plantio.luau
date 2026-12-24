@@ -9,7 +9,9 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Continente = require(ReplicatedStorage.Shared.Continente)
+local Gente = require(ReplicatedStorage.Shared.Moradores)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
+local Arquipelago = require(script.Parent.Arquipelago)
 local Mexe = require(ReplicatedStorage.Shared.Mexe)
 local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
@@ -669,6 +671,78 @@ local function eggSpots()
 	end
 end
 
+------------------------------------------------------------------ lugar de quem mora no mapa
+-- reservado antes do mato: à vista da estrada, chão firme; quem é do rio fica na beira da água
+Plantio.moradores = {} :: { [string]: CFrame }
+local function molhado(x: number, z: number): boolean
+	return Continente.water(x, z, Continente.height(x, z)) ~= nil
+end
+local cerca = OverlapParams.new()
+cerca.FilterType = Enum.RaycastFilterType.Exclude
+-- alguém já plantou ou construiu bem aqui? (as regiões se montam antes)
+local function ocupado(x: number, z: number): boolean
+	cerca.FilterDescendantsInstances = { Workspace.Terrain }
+	return #Workspace:GetPartBoundsInBox(CFrame.new(x, Continente.height(x, z) + 4.5, z), Vector3.new(8, 6, 8), cerca) > 0
+end
+local function villagers()
+	local ordem: { [string]: number } = {}
+	for i, g in Continente.List do
+		ordem[g.id] = i
+	end
+	for _, m in Gente.List do
+		local i = ordem[m.regiao]
+		if not i then
+			continue
+		end
+		local best, bv, olha = nil :: Vector3?, math.huge, nil :: Vector3?
+		for dr = -60, if m.agua then 330 else 90, 5 do
+			for ang = -21, 21, 1.5 do
+				local a = math.rad(22.5 + (i - 1) * 45 + ang * m.lado)
+				local r = m.raio + dr
+				local x, z = math.cos(a) * r, math.sin(a) * r
+				if m.agua then
+					-- seco aqui, molhado a uns passos
+					local h = Continente.height(x, z)
+					if r < 205 or r > 700 or Continente.water(x, z, h) or slope(x, z, 3) > 0.5 or busy(x, z, 6) or Continente.road(x, z) < 11 then
+						continue
+					end
+					for k = 0, 11 do
+						local b = k / 12 * 6.283
+						local ux, uz = math.cos(b), math.sin(b)
+						if molhado(x + ux * 9, z + uz * 9) and molhado(x + ux * 14, z + uz * 14) and not molhado(x + ux * 5, z + uz * 5) then
+							local nota = math.abs(dr) + math.abs(ang) * 2 + slope(x, z, 4) * 60
+							if nota < bv and not ocupado(x, z) then
+								best, bv, olha = Vector3.new(x, h, z), nota, Vector3.new(ux, 0, uz)
+							end
+						end
+					end
+				elseif free(x, z, 4.5, 0.3) then
+					local via = Continente.road(x, z)
+					local nota = math.abs(via - 16) * 3 + math.abs(dr) * 0.5 + math.abs(ang) + slope(x, z, 5) * 80
+					if nota < bv and not ocupado(x, z) then
+						best, bv, olha = Vector3.new(x, 0, z), nota, nil
+					end
+				end
+			end
+		end
+		if best then
+			local p = ground(best.X, best.Z)
+			if not olha then -- de frente para a estrada
+				local menor = math.huge
+				for k = 0, 23 do
+					local b = k / 24 * 6.283
+					local via = Continente.road(best.X + math.cos(b) * 12, best.Z + math.sin(b) * 12)
+					if via < menor then
+						menor, olha = via, Vector3.new(math.cos(b), 0, math.sin(b))
+					end
+				end
+			end
+			Plantio.moradores[m.id] = CFrame.lookAt(p, p + (olha or Vector3.new(0, 0, 1)))
+			take(p.X, p.Z, 8)
+		end
+	end
+end
+
 function Plantio.build()
 	local old = Workspace:FindFirstChild("Plantio")
 	if old then
@@ -684,7 +758,14 @@ function Plantio.build()
 	for _, h in Casinhas.list do -- ninguém planta em cima de casa
 		take(h.frame.X, h.frame.Z, 19)
 	end
-	for name, step in { gates :: any, doors, bridge, landmarks } do -- nesta ordem
+	for _, p in Arquipelago.pads do -- nem em cima do alvo e da luva de mola
+		take(p.plate.Position.X, p.plate.Position.Z, 9)
+		local caixa = p.model:FindFirstChild("Luva")
+		if caixa and caixa:IsA("BasePart") then
+			take(caixa.Position.X, caixa.Position.Z, 9)
+		end
+	end
+	for name, step in { gates :: any, doors, bridge, landmarks, villagers } do -- nesta ordem
 		local ok, err = pcall(step)
 		if not ok then
 			warn(`[Plantio] "{name}" falhou: {err}`)

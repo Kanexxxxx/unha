@@ -28,7 +28,7 @@ for _,n in {"Carroca","Cavalete","Fogueira","Moringa_moringa3"} do local x=m[n] 
 local PD=require(Sv.Systems.PlayerData) local Ne=require(Sv.Systems.Nests) local Ec=require(Sv.Systems.Economy)
 local ch=Instance.new("Model") local root=Instance.new("Part") root.Name="HumanoidRootPart" root.Anchored=true root.Parent=ch ch.Parent=workspace
 local prof={coins=0,force=1,pique=0,rebirths=0,fichas=0,stats={},album={},missions={},nest={}} local room=true local given={}
-local fake={Character=ch,UserId=1,DisplayName="Ana_Lua",Parent=game}
+local fake={Character=ch,UserId=1,DisplayName="Ana_Lua",Parent=game} local atr={} function fake.GetAttribute(_,k) return atr[k] end function fake.SetAttribute(_,k,v) atr[k]=v end
 local o1,o2,o3,o4,o5=PD.get,PD.passes,PD.markChanged,PD.bump,PD.hold PD.get=function() return prof end PD.passes=function() return {} end PD.markChanged=function() end PD.bump=function() end PD.hold=function() end
 Ne.hasRoom=function() return room end Ne.give=function(_,id) if not room then return false end table.insert(given,id) return true end
 local ans={} local U=require(Sv.Lib.Util) U.allow=function() return true end

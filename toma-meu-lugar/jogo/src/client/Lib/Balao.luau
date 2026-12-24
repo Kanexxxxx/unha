@@ -5,6 +5,8 @@
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cfg = require(ReplicatedStorage.Shared.Mexe)
 local Ui = require(script.Parent.Ui)
 local Audio = require(script.Parent.Parent.Controllers.Audio)
 local C = Ui.Colors
@@ -14,7 +16,7 @@ local Balao = {}
 local PAPEL = Color3.fromRGB(253, 246, 226)
 local abertos: { [Instance]: { host: Instance, fim: number } } = {}
 
-export type Opcoes = { nome: string?, cor: Color3?, voz: string?, tom: number?, segundos: number?, alto: number? }
+export type Opcoes = { nome: string?, cor: Color3?, voz: string?, tom: number?, segundos: number?, alto: number?, item: string?, conta: string? }
 
 function Balao.falando(dono: Instance): boolean
 	local b = abertos[dono]
@@ -27,6 +29,28 @@ function Balao.cala(dono: Instance)
 		b.host:Destroy()
 		abertos[dono] = nil
 	end
+end
+
+-- o pedido em pé num retalho de chita, girando, com a contagem embaixo
+local function amostra(corpo: Frame, achado: string, conta: string)
+	local def = Cfg.Achados[achado]
+	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
+	local src = def and moldes and moldes:FindFirstChild(def.molde or ("ach_" .. achado))
+	if not def or not src or not src:IsA("BasePart") then
+		return
+	end
+	local pano: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Size = UDim2.fromOffset(52, 54), Rotation = 3, BackgroundColor3 = def.cor:Lerp(Color3.new(1, 1, 1), 0.62), ZIndex = 5, Parent = corpo })
+	Ui.corner(pano, 7)
+	Ui.stroke(pano, C.Ink, 2, 0)
+	local m = Instance.new("Model")
+	local p = src:Clone()
+	p.Anchored = true
+	p.Parent = m
+	m.PrimaryPart = p
+	Ui.viewport(pano, m, { Size = UDim2.new(1, 0, 1, -10), ZIndex = 6 }, true, 0.8)
+	m:Destroy()
+	local n = Ui.label(pano, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 3), Size = UDim2.fromOffset(44, 17), Text = conta, Font = Ui.Display, TextSize = 15, TextColor3 = Color3.new(1, 1, 1), ZIndex = 8 })
+	Ui.textStroke(n, C.Ink, 2)
 end
 
 function Balao.fala(dono: BasePart, texto: string, o: Opcoes?)
@@ -49,9 +73,17 @@ function Balao.fala(dono: BasePart, texto: string, o: Opcoes?)
 		return
 	end
 	local letras = utf8.len(texto) or #texto
-	local linhas = math.clamp(math.ceil(letras / 27), 1, 4)
+	local sobra = if op.item then 58 else 0 -- cantinho do que ele quer
+	local verso
+	texto, verso = string.gsub(texto, " / ", "\n") -- verso de cordel quebra onde o poeta mandou
+	local linhas = if verso > 0 then verso + 1 else math.clamp(math.ceil(letras / 27), 1, 4)
 	local larg = if linhas == 1 then math.clamp(letras * 7.4 + 24, 70, 210) else 210
+	if verso > 0 then
+		larg = 250
+	end
 	local alt = linhas * 17 + 14 + (if op.nome then 15 else 0)
+	larg += sobra
+	alt = math.max(alt, if op.item then 66 else 0)
 	local segs = op.segundos or math.clamp(1.8 + letras * 0.055, 2.4, 6.5)
 	local gui = Players.LocalPlayer and Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
 	local bb: BillboardGui = Ui.new("BillboardGui", {
@@ -73,12 +105,15 @@ function Balao.fala(dono: BasePart, texto: string, o: Opcoes?)
 	Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(15, 4), BackgroundColor3 = PAPEL, BorderSizePixel = 0, ZIndex = 4, Parent = corpo })
 	local topo = 6
 	if op.nome then
-		local t = Ui.label(corpo, { Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -20, 0, 15), Text = op.nome, Font = Ui.Display, TextSize = 14, TextColor3 = op.cor or C.Tomato, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
+		local t = Ui.label(corpo, { Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -20 - sobra, 0, 15), Text = op.nome, Font = Ui.Display, TextSize = 14, TextColor3 = if op.cor and Ui.luminance(op.cor) > 0.42 then Ui.darker(op.cor, 0.42) elseif op.cor then op.cor else C.Tomato, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
 		Ui.fit(t, 14, 10)
 		topo = 19
 	end
-	local txt = Ui.label(corpo, { Position = UDim2.fromOffset(10, topo), Size = UDim2.new(1, -20, 1, -topo - 6), Text = texto, Font = Ui.Body, TextSize = 14, TextColor3 = C.Ink, TextWrapped = true, TextXAlignment = if linhas == 1 and not op.nome then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 5 })
+	local txt = Ui.label(corpo, { Position = UDim2.fromOffset(10, topo), Size = UDim2.new(1, -20 - sobra, 1, -topo - 6), Text = texto, Font = Ui.Body, TextSize = 14, TextColor3 = C.Ink, TextWrapped = true, TextXAlignment = if linhas == 1 and not op.nome then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 5 })
 	txt.MaxVisibleGraphemes = 0
+	if op.item then
+		amostra(corpo, op.item, op.conta or "")
+	end
 	abertos[dono] = { host = bb, fim = os.clock() + segs }
 	Ui.pop(corpo)
 	task.spawn(function()
@@ -88,6 +123,9 @@ function Balao.fala(dono: BasePart, texto: string, o: Opcoes?)
 			passo += 1
 			local voz = op.voz
 			if passo % 3 == 1 and voz then
+				if string.sub(voz, -1) == "*" then -- garganta com várias sílabas
+					voz = string.sub(voz, 1, -2) .. math.random(1, 4)
+				end
 				Audio.at(voz, dono.Position, { volume = 0.35, pitch = (op.tom or 1) * (0.92 + math.random() * 0.2) }, 50)
 			end
 			task.wait(0.045)

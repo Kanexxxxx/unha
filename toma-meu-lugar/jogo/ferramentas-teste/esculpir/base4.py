@@ -45,7 +45,7 @@ def salva(nm):
     r = C[nm](); parts = r if isinstance(r, dict) else {'body': r}; out = {}; D = os.environ.get('SAI', 'rasc/')
     for pn, S in parts.items():
         key = nm if pn == 'body' else nm + '__' + pn; b = pn == 'body'
-        out[key] = S.build(D + key, step=float(os.environ.get('STEP', .045)), faces=int(os.environ.get('FACES', 9000)) if b else 3000, tex=int(os.environ.get('TEX', 1024)) if b else 512)
+        out[key] = S.build(D + key, step=float(os.environ.get('STEP', .045)), faces=int(os.environ.get('FACES', 9000)) if b else 7000 if pn in ('Head', 'Extra') else 3000, tex=int(os.environ.get('TEX', 1024)) if b or pn in ('Head', 'Extra') else 512)
         if b and getattr(S, 'olhos', None):
             L = []
             for p, n, d, sq in S.olhos[:2]:

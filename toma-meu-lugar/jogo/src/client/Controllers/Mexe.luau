@@ -721,6 +721,7 @@ Mexe._prop = onProp
 Mexe._anima = anima
 Mexe._desenha = desenha
 Mexe._cai = cai
+Mexe.trilha = trilha
 Mexe._chao = chao
 Mexe._vivos = vivos
 

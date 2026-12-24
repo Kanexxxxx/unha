@@ -40,6 +40,15 @@ function Achados.pressa(player: Player): number
 	return if b and b.ate > os.clock() then b.k else 1
 end
 
+-- quem mora no mapa também empresta perna (vento do Toninho, garapa da Dirce)
+function Achados.acelera(player: Player, s: number, k: number)
+	local b = boost[player]
+	if b and b.ate > os.clock() and b.k > k then
+		k = b.k
+	end
+	boost[player] = { ate = os.clock() + s, k = k }
+end
+
 ------------------------------------------------------------------ cair no chão
 function Achados.solta(player: Player, achado: string, from: Vector3, longe: number?): { [string]: any }?
 	if not Mexe.Achados[achado] or (quantos[player] or 0) >= MAX_NO_CHAO then

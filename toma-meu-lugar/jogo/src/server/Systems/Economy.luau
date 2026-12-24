@@ -54,6 +54,10 @@ function Economy.addForce(player: Player, amount: number, quiet: boolean?): numb
 		return 0
 	end
 	local gained = amount * Formula.forceMult(p.rebirths, PlayerData.passes(player))
+	local banho = player:GetAttribute("Banho") -- banho de cheiro da Zefa: treino em dobro
+	if not quiet and typeof(banho) == "number" and banho > os.clock() then
+		gained *= 2
+	end
 	gained = math.floor(gained * 10 + 0.5) / 10
 	p.force += gained
 	if not quiet then
