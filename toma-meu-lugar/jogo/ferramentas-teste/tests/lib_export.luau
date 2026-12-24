@@ -262,8 +262,11 @@ local function exportTerrain(half: number, y0: number, y1: number, cx: number?, 
 	local ox, oz = cx or 0, cz or 0
 	local T = workspace.Terrain
 	local region = Region3.new(Vector3.new(ox - half, y0, oz - half), Vector3.new(ox + half, y1, oz + half)):ExpandToGrid(4)
-	local mats, occ = T:ReadVoxels(region, 4)
-	local size = mats.Size
+	local ch = T:ReadVoxelChannels(region, 4, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
+	local mats, occ, liq = ch.SolidMaterial, ch.SolidOccupancy, ch.LiquidOccupancy
+	local size = region.Size / 4
+	size = Vector3.new(math.round(size.X), math.round(size.Y), math.round(size.Z))
+	local agua = {}
 	local minC = region.CFrame.Position - region.Size / 2
 	local top, bot, mt = {}, {}, {}
 	local names: { [string]: number } = {}
@@ -271,6 +274,14 @@ local function exportTerrain(half: number, y0: number, y1: number, cx: number?, 
 	for x = 1, size.X do
 		for z = 1, size.Z do
 			local t, b, m = nil, nil, 0
+			local ag = -999
+			for y = size.Y, 1, -1 do
+				if liq[x][y][z] > 0.05 then
+					ag = rr(minC.Y + (y - 1 + liq[x][y][z]) * 4)
+					break
+				end
+			end
+			table.insert(agua, ag)
 			for y = size.Y, 1, -1 do
 				local mm = mats[x][y][z]
 				local o = occ[x][y][z]
@@ -293,5 +304,10 @@ local function exportTerrain(half: number, y0: number, y1: number, cx: number?, 
 			table.insert(mt, m)
 		end
 	end
-	return { min = { rr(minC.X), rr(minC.Z) }, nx = size.X, nz = size.Z, cell = 4, top = top, bot = bot, mat = mt, names = list }
+	local tinta = {}
+	for _, n in { "Pavement", "Cobblestone", "Limestone", "LeafyGrass", "Ground", "Mud", "Sand", "Slate", "Rock", "Snow", "Glacier", "Ice", "Basalt", "CrackedLava", "Sandstone", "Salt", "Asphalt", "Grass" } do
+		local c = workspace.Terrain:GetMaterialColor((Enum.Material :: any)[n])
+		tinta[n] = { rr(c.R * 255), rr(c.G * 255), rr(c.B * 255) }
+	end
+	return { agua = agua, tinta = tinta, min = { rr(minC.X), rr(minC.Z) }, nx = size.X, nz = size.Z, cell = 4, top = top, bot = bot, mat = mt, names = list }
 end

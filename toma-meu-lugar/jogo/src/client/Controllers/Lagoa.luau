@@ -16,7 +16,7 @@ local Fx = require(script.Parent.Fx)
 
 local Lagoa = {}
 Lagoa.pasta = nil :: any
-Lagoa.AGUA = -1.4 -- altura da superfície
+Lagoa.AGUA = -1 -- altura da superfície
 local PEIXES = 7
 
 type Peixe = { part: BasePart, fora: CFrame, a: number, raio: number, vel: number, fundo: number, fase: number, susto: number, pulo: number, de: Vector3, para: Vector3, pos: Vector3, olha: Vector3 }
@@ -41,7 +41,7 @@ function Lagoa.molhado(p: Vector3): boolean
 		return false
 	end
 	local plano = Vector3.new(p.X, 0, p.Z)
-	return (plano - centro).Magnitude < 10.4 or (plano - centro - ladoU * 9).Magnitude < 7.2
+	return (plano - centro).Magnitude < 12.6 or (plano - centro - ladoU * 12.5).Magnitude < 8.6
 end
 
 local rodas: { ParticleEmitter } = {}

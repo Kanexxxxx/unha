@@ -196,14 +196,17 @@ local function chunk(terrain: Terrain, x0: number, z0: number)
 	local y0 = floor((lo - (if rim then 76 else 24)) / CELL) * CELL
 	local y1 = math.ceil((max(hi, 0) + 8) / CELL) * CELL
 	local ny = (y1 - y0) / CELL
-	local AIR, WATER = M.Air, M.Water
+	local AIR = M.Air
 	local mats: { { { Enum.Material } } } = table.create(N) :: { any }
 	local occ: { { { number } } } = table.create(N) :: { any }
+	local liq: { { { number } } } = table.create(N) :: { any } -- água em canal próprio: areia e água cabem na mesma célula
 	for a = 1, N do
 		local ma: { { Enum.Material } }, oa: { { number } } = table.create(ny) :: { any }, table.create(ny) :: { any }
+		local la: { { number } } = table.create(ny) :: { any }
 		for b = 1, ny do
 			ma[b] = table.create(N, AIR) :: { any }
 			oa[b] = table.create(N, 0)
+			la[b] = table.create(N, 0)
 		end
 		local x = x0 + (a - 1) * CELL + 2
 		for c = 1, N do
@@ -261,6 +264,16 @@ local function chunk(terrain: Terrain, x0: number, z0: number)
 				end
 			end
 			local lvl = Continente.water(x, z, h)
+			-- a água entra uma célula por baixo do barranco: a linha da margem segue o chão, não a grade
+			if not lvl and low < h then
+				for _, viz in { { x - CELL, z, e }, { x + CELL, z, o_ }, { x, z - CELL, u }, { x, z + CELL, v } } :: { { number } } do
+					local nl = if viz[3] > -math.huge then Continente.water(viz[1], viz[2], viz[3]) else nil
+					if nl and h > nl then
+						lvl = nl
+						break
+					end
+				end
+			end
 			local b0 = max(1, floor((bottom - y0) / CELL) + 1)
 			local b1 = min(ny, math.ceil((max(h, lvl or h) - y0) / CELL) + 1)
 			for b = b0, b1 do
@@ -270,16 +283,17 @@ local function chunk(terrain: Terrain, x0: number, z0: number)
 					local d = h - under - 2
 					ma[b][c] = if d > 5 then deep(id, h, d, n) else top
 					oa[b][c] = o
-				elseif lvl and under < lvl then
-					ma[b][c] = WATER
-					oa[b][c] = clamp((lvl - under) / CELL, 0, 1)
+				end
+				if lvl and under < lvl and o < 1 and under >= bottom then -- nunca embaixo da casca do chão
+					la[b][c] = clamp((lvl - under) / CELL, 0, 1)
 				end
 			end
 		end
 		mats[a] = ma
 		occ[a] = oa
+		liq[a] = la
 	end
-	terrain:WriteVoxels(Region3.new(Vector3.new(x0, y0, z0), Vector3.new(x0 + N * CELL, y1, z0 + N * CELL)), CELL, mats, occ)
+	terrain:WriteVoxelChannels(Region3.new(Vector3.new(x0, y0, z0), Vector3.new(x0 + N * CELL, y1, z0 + N * CELL)), CELL, { SolidMaterial = mats, SolidOccupancy = occ, LiquidOccupancy = liq })
 end
 
 -- area opcional {x0, z0, x1, z1}: esculpe só um pedaço (testes)

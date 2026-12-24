@@ -1,6 +1,6 @@
 #!/bin/bash
 # area.sh <versao> <nome> <cx> <cz> <meia-largura> <ymin> <ymax>: exporta um pedaço do mundo para render/i_<nome>.json
-S=${S:-.}; cd $S/tests
+S=/tmp/claude-0/s/139897283381/scratchpad; cd $S/tests
 sed "s/\bCX\b/$3/g;s/\bCZ\b/$4/g;s/\bHALF\b/$5/g;s/\bYA\b/$6/g;s/\bYB\b/$7/g" scene_area.luau | cat lib_export.luau - > _a_$2.luau
 python3 run_luau.py $1 _a_$2.luau 300s > _a_$2.txt 2>&1
 echo "== $2"; grep -v '^{"lights"' _a_$2.txt | head -12 | cut -c1-300

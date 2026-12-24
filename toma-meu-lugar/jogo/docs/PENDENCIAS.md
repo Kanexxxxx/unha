@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 68 · 🟨 meio: 20 · 🟦 falta conferir: 47 · ✅ pronto: 0 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 52 · 🟨 meio: 19 · 🟦 falta conferir: 61 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -21,8 +21,8 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **11** Botão em cima do personagem. Deve ficar: Botão num lugar fixo, perto do polegar, nunca no meio.
 - 🟦 **13** Companheiro tampa a tela. Deve ficar: Perto da câmera ele fica transparente ou muda de lado.
 - 🟦 **10** Fala escondida. Deve ficar: O balão respeita a área livre e fecha quando a pessoa se afasta.
-- ⬜ **9** Aviso REI DA BACIA encavalado. Deve ficar: Título e texto separados, dentro da caixa.
-- ⬜ **73** Aviso PONTA DO ARCO-ÍRIS com o mesmo defeito. Deve ficar: Consertar o molde do aviso, para valer em todos.
+- 🟦 **9** Aviso REI DA BACIA encavalado. Deve ficar: Título e texto separados, dentro da caixa. _v176: codigo feito e testado; falta conferir jogando_
+- 🟦 **73** Aviso PONTA DO ARCO-ÍRIS com o mesmo defeito. Deve ficar: Consertar o molde do aviso, para valer em todos. _v176: codigo feito e testado; falta conferir jogando_
 - 🟦 **14** Avisos sem contraste. Deve ficar: Letra clara com contorno, maior, em até duas linhas.
 - 🟦 **47** Três faixas no renascimento. Deve ficar: Só a festa do renascimento. O resto espera. _novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)_
 - ⬜ **15** Personagem dentro do cacto e da planta. Deve ficar: Bater e parar, ou a planta dobrar.
@@ -37,10 +37,10 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **69** As luvas parecem duas bolas. Deve ficar: Luva de boxe de verdade, com polegar, punho e cadarço. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟦 **70** Boneco de braços abertos em Minha Aura. Deve ficar: Boneco iluminado, respirando e reagindo à aura. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟨 **72** Círculos e coluna lisos demais. Deve ficar: Efeito com desenho e movimento, próprio de cada momento. _coluna rosa trocada pelo ovo de luar; falta varrer os outros discos lisos (Fx.ring/flash)_
-- ⬜ **71** Poça de chuva parece buraco. Deve ficar: Água que reflete o céu, com borda irregular e pingo.
-- ⬜ **23** Chão com triângulos e borrões. Deve ficar: Passagens suaves, com detalhe de perto.
-- ⬜ **27** Corte seco entre regiões. Deve ficar: Faixa de mistura, com plantas e chão dos dois lados.
-- ⬜ **26** Sertão e Panelão vermelhos demais. Deve ficar: Barro, areia e marrom.
+- 🟦 **71** Poça de chuva parece buraco. Deve ficar: Água que reflete o céu, com borda irregular e pingo. _v176: codigo feito e testado; falta conferir jogando_
+- 🟦 **23** Chão com triângulos e borrões. Deve ficar: Passagens suaves, com detalhe de perto. _v176: codigo feito e testado; falta conferir jogando_
+- 🟦 **27** Corte seco entre regiões. Deve ficar: Faixa de mistura, com plantas e chão dos dois lados. _v176: codigo feito e testado; falta conferir jogando_
+- 🟦 **26** Sertão e Panelão vermelhos demais. Deve ficar: Barro, areia e marrom. _v176: codigo feito e testado; falta conferir jogando_
 - ⬜ **24** Árvore solta do chão. Deve ficar: Raiz enterrada, acompanhando a ladeira.
 - ⬜ **78** Troncos brancos com pé cortado reto. Deve ficar: Pé alargado, com raiz.
 - ⬜ **48** Ninho com informação demais. Deve ficar: Menos luz. Nome só do bicho mais perto.
@@ -51,7 +51,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **18** Etiqueta escondida no álbum. Deve ficar: A etiqueta fica na frente.
 - 🟦 **19** Texto cortado nas luvas. Deve ficar: Texto mais curto ou cartão maior. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟦 **21** Aviso repetido. Deve ficar: Um só. Se repetir, mostra ×2.
-- ⬜ **81** Dois avisos da Bacia juntos, e "0s" parado. Deve ficar: Um aviso só, que some no zero.
+- 🟦 **81** Dois avisos da Bacia juntos, e "0s" parado. Deve ficar: Um aviso só, que some no zero. _v176: codigo feito e testado; falta conferir jogando_
 - 🟦 **22** Fala recomeça. Deve ficar: Uma conversa de cada vez, até o fim.
 - 🟦 **20** Relógio do ovo parado. Deve ficar: Os dois contam juntos.
 - ⬜ **30** Nome do ovo tapado. Deve ficar: Nome acima do capim, com fundo.
@@ -66,10 +66,10 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **74** Placa de barulho em cima da fala. Deve ficar: Barulho, número e fala em lugares separados.
 - ⬜ **52** Mapa com texto encavalado. Deve ficar: Uma linha por informação e portas separadas.
 - 🟦 **58** Etiqueta ×2 esconde o ganho. Deve ficar: Mostrar os dois.
-- ⬜ **28** Moldura de gelo com corte reto. Deve ficar: Tirar da tela. O frio aparece no corpo e no mundo.
-- ⬜ **29** Bolas de vapor. Deve ficar: Vapor fino, que sobe e se desfaz.
-- ⬜ **25** Lampião estoura a tela. Deve ficar: Luz fraca perto da câmera.
-- ⬜ **49** Lago chapado. Deve ficar: Água com fundo, borda e onda.
+- 🟦 **28** Moldura de gelo com corte reto. Deve ficar: Tirar da tela. O frio aparece no corpo e no mundo. _v176: refeito, testes e fotos ok; falta sentir no celular_
+- 🟦 **29** Bolas de vapor. Deve ficar: Vapor fino, que sobe e se desfaz. _v176: refeito, testes e fotos ok; falta sentir no celular_
+- 🟦 **25** Lampião estoura a tela. Deve ficar: Luz fraca perto da câmera. _v176: codigo feito e testado; falta conferir jogando_
+- 🟦 **49** Lago chapado. Deve ficar: Água com fundo, borda e onda. _v176: codigo feito e testado; falta conferir jogando_
 - 🟦 **75** Aba Robux toda cinza. Deve ficar: Esconder a aba até existir o que vender, ou abrir em outra. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🙋 **76** Lendário comprado sem sorte. Deve ficar: Decisão sua, antes de qualquer venda.
 
@@ -80,8 +80,8 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **80** Estante monta em pedaços. Deve ficar: Abrir já montada.
 - 🟦 **40** Itens Robux sem figura. Deve ficar: Figura própria. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟦 **42** Folha gigante. Deve ficar: Menor, e some perto da câmera.
-- ⬜ **41** Chuva de risco grosso. Deve ficar: Fio fino, de tamanhos variados.
-- ⬜ **61** Bandeirinha vira faixa preta. Deve ficar: Fica transparente de perto.
+- 🟦 **41** Chuva de risco grosso. Deve ficar: Fio fino, de tamanhos variados. _v176: refeito, testes e fotos ok; falta sentir no celular_
+- 🟦 **61** Bandeirinha vira faixa preta. Deve ficar: Fica transparente de perto. _v176: refeito, testes e fotos ok; falta sentir no celular_
 - ⬜ **62** Coisa gigante atrás da estante. Deve ficar: Bicho não passa na frente da câmera com janela aberta.
 - ⬜ **63** Tela lavada depois do mapa. Deve ficar: Neblina que não apague o que está perto.
 - ⬜ **77** Mata toda verde-água. Deve ficar: Cor só na luz do lugar, sem tingir os bichos.
@@ -149,12 +149,12 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **P17** Guardar cópia no Drive da versão nova
 - ⬜ **P18** Rodar todos os testes e conferir permissões antes de cada publicação
 - ⬜ **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas
-- ⬜ **P20** Contar do meu erro das ~110 figuras repetidas na conta
+- ✅ **P20** Contar do meu erro das ~110 figuras repetidas na conta _contado a pessoa_
 - ⬜ **P21** Avisar que o documento 02 do Xinka não veio no ZIP
 - ⬜ **P22** Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto
 - ⬜ **P23** Reler as mensagens antigas da pessoa e as três auditorias, item por item, antes de dizer "acabou"
 - ⬜ **P24** Base das casas novas é um cilindro liso. Deve ficar: Terreiro com pedra, terra e degrau, encaixado no chão _visto nas fotos do casario_
 - ⬜ **P25** Luz na porta das casas novas estoura. Deve ficar: Luz mais fraca e da cor da casa
-- 🟨 **P26** Conta do Roblox moderada por engano (textura do montinho de neve). Deve ficar: Pessoa recorre no site. Nada é enviado, publicado ou testado no Roblox até ela avisar que liberou. Nunca reenviar a mesma textura nem usar outra conta para contornar. _24/12: recurso enviado pela pessoa; suspensão de 7 dias (até 31/12), resposta em até 5 dias. Nada vai ao Roblox até ela avisar que liberou._
-- ⬜ **P27** Conferir a olho toda textura aberta antes de enviar. Deve ficar: Nada redondo e claro com ponto escuro no meio, nem cor de pele com forma ambígua. Rever também as que já estão na conta. _criado depois da P26. Suspeitas desta leva: caramujo e cogumelos (cor de pele com forma redonda); repintar antes de usar_
-- ⬜ **P28** Miudeza de chão e poças novas sem teste nem foto no mapa. Deve ficar: Rodar miudeza.luau e todas as provas quando a conta voltar _código pronto, só os tipos foram conferidos_
+- ✅ **P26** Conta do Roblox moderada por engano (textura do montinho de neve). Deve ficar: Pessoa recorre no site. Nada é enviado, publicado ou testado no Roblox até ela avisar que liberou. Nunca reenviar a mesma textura nem usar outra conta para contornar. _recurso aceito em 24/12, conta liberada_
+- ✅ **P27** Conferir a olho toda textura aberta antes de enviar. Deve ficar: Nada redondo e claro com ponto escuro no meio, nem cor de pele com forma ambígua. Rever também as que já estão na conta. _trava nova: so sobe peca com textura revisada (revisadas.txt)_
+- 🟦 **P28** Miudeza de chão e poças novas sem teste nem foto no mapa. Deve ficar: Rodar miudeza.luau e todas as provas quando a conta voltar _testado e fotografado_

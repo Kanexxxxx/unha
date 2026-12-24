@@ -41,12 +41,12 @@ def mi_couvefolha():  # folha de couve esquecida, com furinho de lagarta
 def mi_folhas():  # três folhas secas da mata, curvadas
     S = Sculpt('mi_folhas'); folha(S, (.0, .02, .25), .3, 1.25, .27, 'b8662c', '7c3f1c', .2); folha(S, (.35, .1, -.3), 2.1, 1.0, .22, 'd99a38', '9a6420', .24); folha(S, (-.5, .04, -.2), 1.2, .95, .21, '8c4a2a', '5e2e18', .18); return S
 @reg
-def mi_cogumelos():  # família de cogumelos orelha-laranja
+def mi_cogumelos():  # família de cogumelos azuis (sem tom de pele: a moderação olha a textura aberta)
     S = Sculpt('mi_cogumelos')
     for x, z, h, r in ((0, 0, .72, .4), (.45, .2, .42, .26), (-.36, .3, .32, .2)):
-        S.ell((x, h + .04, z), (r, r * .55, r), 'e8692c', k=.02); S.carve(lambda Q, x=x, h=h, z=z, r=r: np.maximum(np.linalg.norm((Q - V(x, h - .12 * r / .3, z)) / V(r * .92, r * .4, r * .92), axis=1) - 1, Q[:, 1] - h - .02) * r * .4, 'fbd9a4', k=.02)
-        for j in range(6): a = j * 1.05 + x; S.paint(lambda Q, a=a, x=x, z=z, h=h, r=r: np.linalg.norm(Q - V(x + np.cos(a) * r * .6, h + r * .46, z + np.sin(a) * r * .6), axis=1) - r * .16, 'fff3dc')
-        S.cap((x * .8, 0, z * .8), (x, h + r * .2, z), .12 * r / .3, 'fbeed4', rb=.1 * r / .3, k=.04)
+        S.ell((x, h + .04, z), (r, r * .55, r), '3f6fd0', k=.02); S.carve(lambda Q, x=x, h=h, z=z, r=r: np.maximum(np.linalg.norm((Q - V(x, h - .12 * r / .3, z)) / V(r * .92, r * .4, r * .92), axis=1) - 1, Q[:, 1] - h - .02) * r * .4, '8f7fd8', k=.02)
+        for j in range(6): a = j * 1.05 + x; S.paint(lambda Q, a=a, x=x, z=z, h=h, r=r: np.linalg.norm(Q - V(x + np.cos(a) * r * .6, h + r * .46, z + np.sin(a) * r * .6), axis=1) - r * .16, 'bdeef2')
+        S.cap((x * .8, 0, z * .8), (x, h + r * .2, z), .12 * r / .3, 'c4e4d4', rb=.1 * r / .3, k=.04)
     return S
 @reg
 def mi_broto():  # broto de samambaia ainda enrolado
@@ -57,11 +57,11 @@ def mi_broto():  # broto de samambaia ainda enrolado
     for i in range(7): a = i * .9; S.cap((0, 0, .1), (np.cos(a) * .42, .1, .1 + np.sin(a) * .42), .04, '4d7a34', rb=.015, k=.02)
     return S
 @reg
-def mi_caramujo():  # caramujo de rio: concha em pé, espiral marrom, boca creme
+def mi_caramujo():  # caramujo de rio: concha em pé, espiral verde-água e petróleo, boca amarela
     S = Sculpt('mi_caramujo'); n = 40
     for i in range(n):
-        a = i / n * 4.4 * np.pi; q = .56 * np.exp(-a * .155); S.ell((-np.cos(a) * q * .82, .5 + np.sin(a) * q * .82, (.10 - q * .1)), (q * .5 + .03, q * .5 + .03, q * .62 + .05), 'f0cf9a' if (i // 2) % 2 else 'c98a55', k=.02)
-    S.ell((-.62, .16, .02), (.3, .16, .3), 'fbe6c4', k=.08); S.ell((-.78, .17, .02), (.16, .1, .19), '7a4433', k=0); S.ell((.5, .06, .5), (.15, .07, .12), 'd8d0c4', k=0); return S
+        a = i / n * 4.4 * np.pi; q = .56 * np.exp(-a * .155); S.ell((-np.cos(a) * q * .82, .5 + np.sin(a) * q * .82, (.10 - q * .1)), (q * .5 + .03, q * .5 + .03, q * .62 + .05), '5cc0ae' if (i // 2) % 2 else '1f6478', k=.02)
+    S.ell((-.62, .16, .02), (.3, .16, .3), 'e6cf3e', k=.08); S.ell((-.78, .17, .02), (.16, .1, .19), '2c3d6b', k=0); S.ell((.5, .06, .5), (.15, .07, .12), 'd8d0c4', k=0); return S
 @reg
 def mi_junco():  # tufo de junco com flor branca
     S = Sculpt('mi_junco'); tufo(S, 13, 1.35, '6fa04a', '8dbb58', .55, seed=5)

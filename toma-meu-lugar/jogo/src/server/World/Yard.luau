@@ -23,6 +23,49 @@ Yard.IslandRadius = 182
 Yard.PatioRadius = 26
 Yard.Pond = Vector3.zero
 Yard.PondLado = Vector3.zAxis -- para que lado fica a prainha
+Yard.AGUA = -1 -- altura da água da lagoa (client/Controllers/Lagoa usa a mesma)
+
+-- distância até a beira da lagoa (negativa = dentro): dois círculos que se fundem, com a margem ondulada
+function Yard.beira(p: Vector3, pond: Vector3, tang: Vector3): number
+	local r = Vector3.new(p.X - pond.X, 0, p.Z - pond.Z)
+	local a = r.Magnitude - 13.4
+	local b = (r - tang * 12.5).Magnitude - 9.4
+	local h = math.clamp(0.5 + 0.5 * (b - a) / 7, 0, 1)
+	return b + (a - b) * h - 7 * h * (1 - h) + math.sin(p.X * 0.42 + p.Z * 0.31) * 0.7
+end
+-- altura do chão: barranco macio no lado fundo, prainha que desce devagar no lado raso
+function Yard.fundo(p: Vector3, pond: Vector3, tang: Vector3): number
+	local d = Yard.beira(p, pond, tang)
+	local u = (Vector3.new(p.X - pond.X, 0, p.Z - pond.Z)):Dot(tang)
+	local praia = math.clamp((u - 7) / 7, 0, 1)
+	local dentro = math.max(0, 1.6 - d)
+	return -math.min(dentro * (0.78 - 0.5 * praia), 7.4 - 4.8 * praia)
+end
+-- esculpe coluna por coluna; a mesma célula guarda areia E água, então a beira é rasa de verdade
+function Yard.cavaLagoa(terrain: Terrain, pond: Vector3, tang: Vector3)
+	local M = Enum.Material
+	local x0, z0, y0, n, ny = math.floor((pond.X - 28) / 4) * 4, math.floor((pond.Z - 28) / 4) * 4, -12, 14, 3
+	local reg = Region3.new(Vector3.new(x0, y0, z0), Vector3.new(x0 + n * 4, y0 + ny * 4, z0 + n * 4))
+	local era = terrain:ReadVoxelChannels(reg, 4, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
+	for i = 1, n do
+		for k = 1, n do
+			local p = Vector3.new(x0 + i * 4 - 2, 0, z0 + k * 4 - 2)
+			local d = Yard.beira(p, pond, tang)
+			if d > 3.4 then
+				continue
+			end
+			local h = Yard.fundo(p, pond, tang)
+			for j = 1, ny do
+				local base = y0 + (j - 1) * 4
+				local topo = j == ny
+				era.SolidOccupancy[i][j][k] = math.clamp((h - base) / 4, 0, 1)
+				era.LiquidOccupancy[i][j][k] = if d < 2.4 then math.clamp((Yard.AGUA - base) / 4, 0, 1) else 0
+				era.SolidMaterial[i][j][k] = if h - base <= 0.02 then M.Air elseif not topo and h < -5 then M.Mud elseif d > 1.8 then M.LeafyGrass else M.Sand
+			end
+		end
+	end
+	terrain:WriteVoxelChannels(reg, 4, { SolidMaterial = era.SolidMaterial, SolidOccupancy = era.SolidOccupancy, LiquidOccupancy = era.LiquidOccupancy })
+end
 
 export type Layout = {
 	root: Folder,
@@ -119,7 +162,8 @@ local function island(parent: Instance)
 		-- três rodelas encostadas: canteiro de borda torta, nunca um retângulo. Terra batida sempre com orla de grama baixa
 		local side = Vector3.new(-math.sin(a), 0, math.cos(a))
 		for e = -1, 1 do
-			local q = pos + side * e * sz * 0.42 + pos.Unit * rng:NextNumber(-3, 3)
+			local q0 = pos + side * e * sz * 0.42 + pos.Unit * rng:NextNumber(-3, 3)
+			local q = Vector3.new(q0.X, -2, q0.Z) -- altura exata: um centésimo acima e o Roblox empilha um cubo inteiro de terra
 			terrain:FillCylinder(CFrame.new(q), 4, sz * (0.5 - math.abs(e) * 0.12), Enum.Material.LeafyGrass)
 		end
 		if i % 5 == 0 then
@@ -145,22 +189,14 @@ local function island(parent: Instance)
 	local tang = Vector3.new(-math.sin(pa), 0, math.cos(pa))
 	Yard.Pond = pond
 	Yard.PondLado = tang
-	local rasa = pond + tang * 9
-	-- areia, depois o buraco, depois a água até a mesma altura e lodo só no fundo
-	for _, b in { { pond, 13.6 }, { rasa, 9.6 }, { pond + tang * 5, 11.2 } } :: { { any } } do
-		terrain:FillCylinder(CFrame.new((b[1] :: Vector3) + Vector3.new(0, -2, 0)), 4, b[2] :: number, Enum.Material.Sand)
-	end
-	terrain:FillBall(pond + Vector3.new(0, 3.4, 0), 11.8, Enum.Material.Air)
-	terrain:FillBall(rasa + Vector3.new(0, 4.4, 0), 9.2, Enum.Material.Air)
-	terrain:FillCylinder(CFrame.new(pond + Vector3.new(0, -4.6, 0)), 6.4, 10.8, Enum.Material.Water)
-	terrain:FillCylinder(CFrame.new(rasa + Vector3.new(0, -2.9, 0)), 3, 7.6, Enum.Material.Water)
-	terrain:FillBall(pond + Vector3.new(0, -11.2, 0), 5.2, Enum.Material.Mud)
+	local rasa = pond + tang * 12.5
+	Yard.cavaLagoa(terrain, pond, tang)
 	-- pedras com limo na linha da água; a prainha (lado raso) fica livre para entrar andando
 	local molhe = { 0.35, 1.25, 2.3, 3.0, 3.95, 5.2 } -- ângulos contados a partir da prainha
 	for i, g in molhe do
 		local d = tang * math.cos(g) + Vector3.new(math.cos(pa), 0, math.sin(pa)) * math.sin(g)
 		local centro = if math.cos(g) > 0.3 then rasa else pond
-		local rr = if math.cos(g) > 0.3 then 9.2 else 12.4
+		local rr = if math.cos(g) > 0.3 then 10.2 else 13.6
 		if i == 1 then
 			d = tang * math.cos(1.15) + Vector3.new(math.cos(pa), 0, math.sin(pa)) * math.sin(1.15)
 		end
@@ -176,12 +212,12 @@ local function island(parent: Instance)
 	for i = 1, 7 do
 		local g = if i <= 4 then 2.55 + i * 0.16 else 4.1 + i * 0.15
 		local d = tang * math.cos(g) + Vector3.new(math.cos(pa), 0, math.sin(pa)) * math.sin(g)
-		local t = Peca.poe(f, "taboa", CFrame.new(pond + d * rng:NextNumber(8.8, 10.2) + Vector3.new(0, -2, 0)) * CFrame.Angles(0, i * 1.9, 0), rng:NextNumber(1, 1.4), "Taboa")
+		local t = Peca.poe(f, "taboa", CFrame.new(pond + d * rng:NextNumber(10.6, 12) + Vector3.new(0, -1.6, 0)) * CFrame.Angles(0, i * 1.9, 0), rng:NextNumber(1, 1.4), "Taboa")
 		t:SetAttribute("Bob", "folha")
 	end
 	-- vitória-régia: uma grande com flor e três pequenas, boiando
-	for i, v in { { -3.2, 2.6, 0.62 }, { 2.4, -4.6, 0.42 }, { -6.2, -2.2, 0.36 }, { 6.4, 3.4, 0.3 } } do
-		local pos = pond + tang * v[1] + Vector3.new(math.cos(pa), 0, math.sin(pa)) * v[2] + Vector3.new(0, -1.55, 0)
+	for i, v in { { -3.6, 3.4, 0.72 }, { 1.6, -5.4, 0.5 }, { -7.4, -2.6, 0.42 }, { 4.2, 4.6, 0.36 } } do
+		local pos = pond + tang * v[1] + Vector3.new(math.cos(pa), 0, math.sin(pa)) * v[2] + Vector3.new(0, Yard.AGUA - 0.12 * v[3], 0)
 		local folha = Peca.poe(f, "vitoriaregia", CFrame.new(pos) * CFrame.Angles(0, i * 1.7, 0), v[3], "Regia")
 		folha:SetAttribute("Bob", "agua")
 		if i == 1 then
