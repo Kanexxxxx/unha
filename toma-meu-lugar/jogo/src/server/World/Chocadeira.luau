@@ -46,9 +46,18 @@ function Chocadeira.build(parent: Instance): Info
 	Kit.ball(m, 0.5, dialCF.Position, P.Ink, Enum.Material.Metal, nc({ Name = "DialFace" }))
 
 	-- extensão laranja saindo de trás e indo até a tomada da praça
-	local cord = { Vector3.new(-3, 4, 5.9), Vector3.new(-3.4, 0.35, 8), Vector3.new(-6, 0.35, 10.6), Vector3.new(-5, 0.35, 13.8) }
+	local cord = { Vector3.new(-3, 4, 5.9), Vector3.new(-3, 3.7, 6.6), Vector3.new(-3.1, 0.35, 7.6), Vector3.new(-4.6, 0.35, 9), Vector3.new(-6.4, 0.35, 10.6), Vector3.new(-5.9, 0.3, 12.4), Vector3.new(-4.95, 0.2, 13.9) }
+	local antes = cord[1]
 	for i = 1, #cord - 1 do
-		Kit.tube(m, cord[i], cord[i + 1], 0.3, Color3.fromRGB(230, 110, 30), Enum.Material.SmoothPlastic, nc())
+		-- curva que passa por todos os pontos: fio de verdade não dobra em quina
+		local p0, p1, p2, p3 = cord[math.max(i - 1, 1)], cord[i], cord[i + 1], cord[math.min(i + 2, #cord)]
+		for k = 1, 5 do
+			local t = k / 5
+			local p = 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t)
+			p = Vector3.new(p.X, math.max(p.Y, 0.2), p.Z)
+			Kit.tube(m, antes, p, 0.3, Color3.fromRGB(230, 110, 30), Enum.Material.SmoothPlastic, nc())
+			antes = p
+		end
 	end
 
 	-- cabeça giratória (o cliente gira pelo atributo AimYaw, sempre em volta do eixo em pé)
@@ -65,6 +74,14 @@ function Chocadeira.build(parent: Instance): Info
 	m.WorldPivot = CFrame.new(0, 0, 0)
 	m:ScaleTo(Chocadeira.Scale)
 	return { model = m, turret = turret, muzzle = muzzle, turretPivot = turret:GetPivot() }
+end
+
+-- A tomada onde a Chocadeira é ligada, na beira da praça: três furos fazem uma cara de susto.
+-- O fio sai do lado dela exatamente onde a extensão laranja termina.
+function Chocadeira.tomada(parent: Instance): BasePart
+	local k = 1.2 * Chocadeira.Scale
+	local fim = Vector3.new(-5, 0, 13.8) * Chocadeira.Scale
+	return Peca.poe(parent, "tomadao", CFrame.new(fim + Vector3.new(1.72, 0, 1) * k) * CFrame.Angles(0, math.pi, 0), k)
 end
 
 -- Para onde a cabeça precisa girar para mirar num ponto do chão

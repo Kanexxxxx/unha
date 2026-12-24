@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 7 · 🟨 meio: 16 · 🟦 falta conferir: 111 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 6 · 🟨 meio: 16 · 🟦 falta conferir: 112 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -151,7 +151,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas _enviadas v222_lugares e v222_chefe; faltam roletas, ninhos, casas, árvores, luva_
 - ✅ **P20** Contar do meu erro das ~110 figuras repetidas na conta _contado a pessoa_
 - ⬜ **P21** Avisar que o documento 02 do Xinka não veio no ZIP
-- ⬜ **P22** Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto
+- 🟦 **P22** Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto _v229: geladeira, fio e tomada, bandeirinha amarrada, quadro de recordes, embaúba, escadas dos porões e 8 documentos com carimbo em cima do texto_
 - ⬜ **P23** Reler as mensagens antigas da pessoa e as três auditorias, item por item, antes de dizer "acabou"
 - 🟦 **P24** Base das casas novas é um cilindro liso. Deve ficar: Terreiro com pedra, terra e degrau, encaixado no chão _v186: o próprio terreno faz o terreiro, sem disco_
 - 🟦 **P25** Luz na porta das casas novas estoura. Deve ficar: Luz mais fraca e da cor da casa _v188: luz fraca, da cor de cada casa_

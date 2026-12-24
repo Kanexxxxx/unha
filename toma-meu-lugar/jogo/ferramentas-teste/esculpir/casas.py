@@ -79,6 +79,13 @@ def porao(nome, parede, chao, teto, degrau):
         y = -.3 + (DEEP + .3) * i / n; z = HZ[0] + RUN * (i + .5) / n
         S.rbox((sum(HX) / 2, (y + DEEP) / 2 - .1, z), ((HX[1] - HX[0]) / 2, (y - DEEP) / 2 + .1, RUN / n / 2 + .01), .03, degrau[i % 2], k=0) if y > DEEP + .05 else None
     S.bounds = ((-RB - .1, DEEP - .1, -RB - .1), (RB + .1, -.2, RB + .1)); return S
+def degraus(S, cores, quina):  # chamar depois de pintar a parede: o azulejo e o tijolo da parede escorriam para a escada
+    n = 9
+    for i in range(n):
+        y = -.3 + (DEEP + .3) * i / n; z = HZ[0] + RUN * (i + .5) / n
+        if y <= DEEP + .05: continue
+        f = lambda P, y=y, z=z: d_rbox(P, V(sum(HX) / 2, (y + DEEP) / 2 - .1, z), V((HX[1] - HX[0]) / 2, (y - DEEP) / 2 + .1, RUN / n / 2 + .01), .03) - .03
+        S.paint(f, cores[i % 2]); S.paint(lambda P, f=f, y=y, z=z: np.maximum(f(P), np.maximum(z + RUN / n / 2 - .07 - P[:, 2], y - .1 - P[:, 1])), quina)
 def porta(nome, col, desenha):  # folha da porta: dobradiça em x = -DW
     S = Sculpt(nome + '_porta'); S.camadas = True; S.add(lambda P: np.maximum(arch(P, DW - .03, DH - .03, -.09, .09), .04 - P[:, 1]) - .01, col, 0); desenha(S); return S
 
@@ -119,7 +126,7 @@ def jaca_dentro():
     return S
 def jaca_porao():
     S = porao('jaca', '8a5c38', 'a8794c', '6c4528', ['b9834c', 'a06d3c'])
-    S.paint(lambda P: np.where((P[:, 1] > DEEP + .1) & (P[:, 1] < CEIL - .1), np.sin(P[:, 1] * 5 + np.sin(ang(P) * 5) * .8) - .72, 9), '6e4629', soft=.5); [S.paint(lambda P, a=a, y=y: np.linalg.norm((P - V(*pol(a, RB, y))) * V(1, 1.4, 1), axis=1) - .2, 'c0a078') for a, y in ((2.2, -2), (3.3, -3.1), (4.1, -1.8), (5.2, -2.6), (2.9, -2.6), (4.7, -3.2))]
+    S.paint(lambda P: np.where((P[:, 1] > DEEP + .1) & (P[:, 1] < CEIL - .1), np.sin(P[:, 1] * 5 + np.sin(ang(P) * 5) * .8) - .72, 9), '6e4629', soft=.5); [S.paint(lambda P, a=a, y=y: np.linalg.norm((P - V(*pol(a, RB, y))) * V(1, 1.4, 1), axis=1) - .2, 'c0a078') for a, y in ((2.2, -2), (3.3, -3.1), (4.1, -1.8), (5.2, -2.6), (2.9, -2.6), (4.7, -3.2))]; degraus(S, ['b9834c', 'a06d3c'], 'dcae74')
     for a in (1.9, 2.7, 3.6, 4.4): rope(S, bend([pol(a, RB + .1, CEIL), pol(a + .1, RB - .25, -1.9), pol(a - .06, RB - .12, -2.7)]), .13, .04, 'c9a87a', k=.05)
     for y in (-3.0, -2.15):
         prateleira(S, 2.75, y, .75, .55, 'b9834c', RB)
@@ -168,7 +175,7 @@ def peixe_dentro():
     return S
 def peixe_porao():
     S = porao('peixe', '2c7f96', 'e6cf98', '1f5f78', ['c99a62', 'b0824c'])
-    f = lambda P: (((ang(P) * RB / .46) % 1) - .5, (((P[:, 1] + 20) / .46) % 1) - .5); S.paint(lambda P: np.where((P[:, 1] > DEEP + .12) & (P[:, 1] < CEIL - .08), np.maximum(np.abs(f(P)[0]), np.abs(f(P)[1])) * -1 + .455, 9), 'cfeef0'); S.paint(lambda P: np.where((P[:, 1] > DEEP + .12) & (P[:, 1] < CEIL - .08), np.abs(np.hypot(f(P)[0], f(P)[1]) - .27) - .05, 9), '7fd0dc')
+    f = lambda P: (((ang(P) * RB / .46) % 1) - .5, (((P[:, 1] + 20) / .46) % 1) - .5); S.paint(lambda P: np.where((P[:, 1] > DEEP + .12) & (P[:, 1] < CEIL - .08), np.maximum(np.abs(f(P)[0]), np.abs(f(P)[1])) * -1 + .455, 9), 'cfeef0'); S.paint(lambda P: np.where((P[:, 1] > DEEP + .12) & (P[:, 1] < CEIL - .08), np.abs(np.hypot(f(P)[0], f(P)[1]) - .27) - .05, 9), '7fd0dc'); degraus(S, ['c99a62', 'b0824c'], 'f0dcb0')
     for a in (2.35, 3.3, 4.25):  # escotilhas com peixe passando
         c = pol(a, RB - .04, -2.35); R = rotm(ry=-a + np.pi / 2) @ rotm(rx=np.pi / 2); S.torus(c, .62, .13, 'd8a23c', k=0, R=R); S.paint(lambda P, c=c: np.linalg.norm(P - V(*c), axis=1) - .56, '0f4a66'); S.paint(lambda P, c=c: np.linalg.norm(P - V(*c) - V(0, .18, 0), axis=1) - .36, '2a86a8', soft=.3)
         t = V(-np.sin(a), 0, np.cos(a)); S.paint(lambda P, c=c, t=t: d_ell(np.stack([(P - V(*c)) @ t, P[:, 1] - c[1], 0 * P[:, 0]], 1), V(0, 0, 0), V(.26, .15, 1)) + np.where(np.linalg.norm(P - V(*c), axis=1) < .56, 0, 9), 'ffa04a'); S.paint(lambda P, c=c, t=t: np.where(np.linalg.norm(P - V(*c), axis=1) < .56, np.maximum(np.abs(P[:, 1] - c[1]) - (-((P - V(*c)) @ t) - .2), -((P - V(*c)) @ t) - .42), 9), 'ffa04a')
@@ -207,8 +214,8 @@ def iglu_dentro():
     for i in range(11): a = i * TAU / 11; S.cap(pol(a, 1.2 + .5 * (i % 3), 4.6 - .4 * (i % 3)), pol(a, 1.2 + .5 * (i % 3), 3.75 - .3 * (i % 2)), .13, 'dff4ff', rb=.02, k=.06)
     redondo(S, *pol(-.55, 2.95, .3), .4, .3, 'dff4ff'); return S
 def iglu_porao():
-    S = porao('iglu', '9fd0ee', 'dceefa', '7fb8e0', ['eaf6ff', 'c8e4f6']); S.paint(lambda P: np.where((P[:, 1] > DEEP + .1) & (P[:, 1] < CEIL - .1), np.sin(ang(P) * 9 + np.sin(P[:, 1] * 4)) * np.sin(P[:, 1] * 3 + ang(P) * 2) - .5, 9), 'd4eefc', soft=.4)
-    sab = ['ff8fb0', 'fff0c8', '7a4630', '8ee0c0', 'c8a0f0']
+    S = porao('iglu', '9fd0ee', 'dceefa', '7fb8e0', ['eaf6ff', 'c8e4f6']); S.paint(lambda P: np.where((P[:, 1] > DEEP + .1) & (P[:, 1] < CEIL - .1), np.sin(ang(P) * 9 + np.sin(P[:, 1] * 4)) * np.sin(P[:, 1] * 3 + ang(P) * 2) - .5, 9), 'd4eefc', soft=.4); degraus(S, ['eaf6ff', 'c8e4f6'], 'ffffff')
+    sab = ['ffd23f', 'b8e07a', '5a3a8a', '8ee0c0', '7fd0f0']  # maracujá, limão, açaí, menta e céu-azul
     for i in range(5):  # cubas de sorvete com bola
         p = pol(2.05 + i * .48, 2.4, DEEP + .42); S.cyl(p, .5, .84, 'e8eef4', rad=.08, k=0); S.torus((p[0], p[1] + .4, p[2]), .46, .06, 'b8c4d0', k=0); S.ell((p[0], p[1] + .42, p[2]), (.42, .3, .42), sab[i], k=0); S.ell((p[0] + .1, p[1] + .66, p[2]), (.24, .2, .24), sab[i], k=.05)
     for i in range(12): a = i * 2.4; r = .7 + 1.9 * ((i * .37) % 1); S.cap(pol(a, r, CEIL + .1), pol(a, r, CEIL - .35 - .45 * ((i * .61) % 1)), .17, ['e2b070', 'dff4ff'][i % 2], rb=.02, k=.04) if not (.4 < pol(a, r, 0)[0] < 2.5 and pol(a, r, 0)[2] > -1.9) else None
@@ -246,7 +253,7 @@ def chapeu_dentro():
     c = pol(3.65, 2.95, .42); S.rbox(c, (.45, .42, .75), .06, '6c4528', k=0); S.cyl((c[0], 1.0, c[2]), .13, .3, 'c9ced8', rad=.04, k=0); S.ell((c[0], 1.32, c[2]), (.08, .17, .08), 'ffb02a', k=0)
     redondo(S, *pol(-.55, 2.95, .3), .36, .3, '8a5630'); return S
 def chapeu_porao():
-    S = porao('chapeu', 'b5744a', 'c88a58', '8a5030', ['d8a070', 'c08a58']); S.paint(lambda P: np.where((P[:, 1] > DEEP + .08) & (P[:, 1] < CEIL - .08), np.minimum(np.abs(((P[:, 1] + 20) % .4) - .2) - .025, np.abs(np.sin(ang(P) * 11 + 1.57 * (np.floor((P[:, 1] + 20) / .4) % 2))) - .05), 9), '7c4524')
+    S = porao('chapeu', 'b5744a', 'c88a58', '8a5030', ['d8a070', 'c08a58']); S.paint(lambda P: np.where((P[:, 1] > DEEP + .08) & (P[:, 1] < CEIL - .08), np.minimum(np.abs(((P[:, 1] + 20) % .4) - .2) - .025, np.abs(np.sin(ang(P) * 11 + 1.57 * (np.floor((P[:, 1] + 20) / .4) % 2))) - .05), 9), '7c4524'); degraus(S, ['d8a070', 'c08a58'], 'f0c896')
     S.carve(lambda P: smax(np.hypot(P[:, 0] + 1.05, P[:, 2] - .6) - 1.15, np.maximum(DEEP - .09 - P[:, 1], P[:, 1] - DEEP - .5), .02), '2a8a9a', k=.0); S.torus((-1.05, DEEP + .1, .6), 1.25, .2, 'e0b888', k=0); S.paint(lambda P: np.maximum(np.hypot(P[:, 0] + 1.05, P[:, 2] - .6) - 1.1, P[:, 1] - DEEP - .02), '2f9fb4'); S.paint(lambda P: np.maximum(np.abs(np.sin(np.hypot(P[:, 0] + 1.3, P[:, 2] - .4) * 11)) - .15, np.maximum(np.hypot(P[:, 0] + 1.05, P[:, 2] - .6) - 1.1, P[:, 1] - DEEP - .02)), '8ee0e6', soft=.2)
     for i, (a, h) in enumerate(((3.9, .8), (4.35, .6), (4.75, .9), (2.05, .7))): p = pol(a, 2.32, DEEP); S.ell((p[0], DEEP + h * .55, p[2]), (h * .5, h * .58, h * .5), ['c8603a', 'd8925a', 'a84a2c', 'd8764a'][i], k=0); S.cyl((p[0], DEEP + h * 1.15, p[2]), h * .24, h * .28, ['c8603a', 'd8925a', 'a84a2c', 'd8764a'][i], rad=.04, k=.05); S.paint(lambda P, p=p, h=h: np.where(np.linalg.norm(P - V(p[0], DEEP + h * .55, p[2]), axis=1) < h * .7, np.abs(P[:, 1] - DEEP - h * .6 - .05 * np.sin(ang(P - V(*p)) * 8)) - .035, 9), K)
     # pintura de bicho na parede, em xilogravura: sol e peixe-boi
@@ -281,7 +288,7 @@ def bule_dentro():
     for a, h in ((-.6, .34), (-.95, .28), (.62, .3)): redondo(S, *pol(a, 2.85, h), .36, h, 'fffaf0')   # torrão de açúcar de banco
     return S
 def bule_porao():
-    S = porao('bule', 'a84a34', '6a5650', '4a3a38', ['8a7468', '75625a']); S.paint(lambda P: np.where((P[:, 1] > DEEP + .08) & (P[:, 1] < CEIL - .08), np.minimum(np.abs(((P[:, 1] + 20) % .34) - .17) - .02, np.abs(np.sin(ang(P) * 13 + 1.57 * (np.floor((P[:, 1] + 20) / .34) % 2))) - .045), 9), '6c2c22')
+    S = porao('bule', 'a84a34', '6a5650', '4a3a38', ['8a7468', '75625a']); S.paint(lambda P: np.where((P[:, 1] > DEEP + .08) & (P[:, 1] < CEIL - .08), np.minimum(np.abs(((P[:, 1] + 20) % .34) - .17) - .02, np.abs(np.sin(ang(P) * 13 + 1.57 * (np.floor((P[:, 1] + 20) / .34) % 2))) - .045), 9), '6c2c22'); degraus(S, ['8a7468', '75625a'], 'b8a294')
     c = pol(np.pi, 2.6, DEEP); S.add(lambda P: smax(d_ell(P, V(-2.75, DEEP + .5, 0), V(1.25, 1.75, 1.45)), DEEP - P[:, 1], .02), 'c86a4a', .05)   # forno
     S.carve(lambda P: np.maximum(np.where(P[:, 1] > DEEP + .85, np.hypot(P[:, 2], P[:, 1] - DEEP - .85) - .55, np.maximum(np.abs(P[:, 2]) - .55, DEEP + .3 - P[:, 1])), np.maximum(-2.7 - P[:, 0], P[:, 0] + 1)), '3a1a14', k=.02); S.paint(lambda P: np.where(P[:, 0] < -1.95, np.hypot(P[:, 2], (P[:, 1] - DEEP - .5)) - .42, 9), 'ff7a1f', soft=.3); S.paint(lambda P: np.where(P[:, 0] < -2.2, np.hypot(P[:, 2], (P[:, 1] - DEEP - .42)) - .22, 9), 'ffe07a', soft=.2)
     S.paint(lambda P: np.where((P[:, 0] < -1.3) & (P[:, 1] < -1.9) & (np.abs(P[:, 2]) < 1.5), np.abs(np.where(P[:, 1] > DEEP + .85, np.hypot(P[:, 2], P[:, 1] - DEEP - .85), np.abs(P[:, 2])) - .68) - .1, 9), '7c3a28')

@@ -66,7 +66,7 @@ function Documento.novo(parent: Instance, id: string, lado: number, d: Dados, z:
 	local p: Papel = { frame = f, scale = Ui.scaleOf(f), linhas = linhas, selo = s, seloScale = ss }
 	if d.first then
 		local tinta = Config.Colors.TomatoDeep
-		local e, es = carimbo(f, "PRIMEIRO DA FAMÍLIA", tinta, 128, 28, q.selo.x * k - 14, math.min((q.selo.y + 44) * k + 4, 594 * k), q.selo.r + 3, z + 5)
+		local e, es = carimbo(f, "PRIMEIRO DA FAMÍLIA", tinta, 128, 28, q.selo.x * k - 14, math.min((q.selo.y + 57) * k + 4, 612 * k), q.selo.r + 3, z + 5)
 		e.BackgroundColor3 = Color3.fromRGB(255, 236, 200)
 		e.BackgroundTransparency = 0
 		p.extra, p.extraScale = e, es

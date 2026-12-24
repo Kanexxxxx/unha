@@ -7,6 +7,8 @@ L=['--!strict','-- GERADO por ferramentas-teste/documentos (gen_docs.py). O docu
 'export type Vao = { x: number, y: number, w: number, h: number, t: number, f: string, c: string, r: number, a: string }',
 'export type Papel = { img: string, tinta: string, hora: Vao, dono: Vao, renda: Vao, selo: Vao }','',
 'local D: { [string]: Papel } = {']
+# carimbo que cobria texto (tests/carimbos.luau): quanto cada um anda
+for k,(dx,dy) in {'tamandua':(0,9),'tucano':(0,10),'mandacaru':(0,6),'mariposa':(0,17),'feijoada':(0,13),'lua':(0,8),'mapinguari':(18,0),'picole':(0,-22)}.items(): sl[k]['selo']['x']+=dx; sl[k]['selo']['y']+=dy
 for k in sorted(sl):
     q=sl[k]; i=ids.get('doc_'+k)
     if not i: print('sem imagem',k); continue

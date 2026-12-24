@@ -38,6 +38,10 @@ function World.init()
 	Plantio.build()
 	Pendura.start()
 	World.choc = Chocadeira.build(layout.root)
+	local tomada = Chocadeira.tomada(layout.root)
+	tomada.CanCollide, tomada.CanQuery = true, true
+	tomada:SetAttribute("Soco", true)
+	table.insert(Arquipelago.props, { at = tomada.Position, r = 2.4, model = tomada, ready = 0 })
 	for i, frame in layout.nestFrames do
 		World.nests[i] = NestModel.build(layout.root, i, frame)
 	end

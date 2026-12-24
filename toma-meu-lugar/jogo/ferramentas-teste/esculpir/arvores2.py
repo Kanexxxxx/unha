@@ -27,7 +27,7 @@ def jatobao():
     return T
 @arv
 def embauba():  # a preguiça continua lá em cima
-    T = tronco('embauba', 'leafblade'); T.t[0] = pfolha('3c7a4a', '5fa05c', 'cfe0a8', 8, seed=1); T.t[1] = pfolha('5c9a58', '8cc070', 'eaf0c0', 8, seed=2); T.t[2] = pfolha('a8bcae', 'd4e2d4', 'f4faf0', 8, seed=3); T.t[5] = pfruta('d8483a', 'f08a4a')
+    T = tronco('embauba', 'leafblade'); T.t[0] = pfolha('3c7a4a', '5fa05c', 'cfe0a8', 8, seed=1); T.t[1] = pfolha('5c9a58', '8cc070', 'eaf0c0', 8, seed=2); T.t[2] = pfolha('9cb878', 'c2d69a', 'eef4cc', 8, seed=3); T.t[5] = pfruta('d8483a', 'f08a4a')
     for i in range(7):  # raiz escora: a embaúba se apoia em pernas finas, como na beira do rio de verdade
         a = i / 7 * TAU + .3 * (i % 2); y = .75 + .3 * (i % 3); T.S.cap((np.cos(a) * .22, y, np.sin(a) * .22), (np.cos(a) * .72, y * .45, np.sin(a) * .72), .1, 'b9b4a4', rb=.085, k=.08); T.S.cap((np.cos(a) * .72, y * .45, np.sin(a) * .72), (np.cos(a) * 1.0, -.22, np.sin(a) * 1.0), .085, '9a907c', rb=.07, k=.06)
     tops = [(0, 6.6, .1)] + [(np.cos(a) * 1.5, y + 1.75, np.sin(a) * 1.5) for a, y in ((.5, 5.2), (2.6, 5.7), (4.5, 5.4))]

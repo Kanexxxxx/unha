@@ -459,8 +459,10 @@ local function veggieGarden(parent: Instance, base: Vector3)
 end
 
 -- Bandeirinhas de festa junina: fio com barriga e triângulos coloridos alternados
-local function flags(parent: Instance, a: Vector3, b: Vector3, sag: number)
+local function flags(parent: Instance, a: Vector3, b: Vector3, sag: number, no: Vector3)
 	local m = Kit.model(parent, "Bandeirinhas")
+	-- o barbante sai do colarinho da galinha e se apoia na beirada da geladeira antes de descer
+	Kit.tube(m, no, a, 0.08, P.Paper, Enum.Material.SmoothPlastic, nc({ CastShadow = false }))
 	local colors = { P.Tomato, P.Egg, P.Sky, P.Turquoise, P.Pink, P.Lilac, P.White }
 	local d = b - a
 	local n = math.floor(d.Magnitude / 2.6)
@@ -639,7 +641,9 @@ function Yard.build(): Layout
 		decorate("stepping", stepping, decor, Vector3.new(math.cos(a), 0, math.sin(a)) * (Yard.PatioRadius + 2), Vector3.new(math.cos(a), 0, math.sin(a)) * (Config.Nest.Radius - 24))
 		-- bandeirinhas do topo da Chocadeira até o mastro do portão
 		local gate = Vector3.new(math.cos(a), 0, math.sin(a)) * (Config.Nest.Radius - 22)
-		decorate("flags", flags, decor, Vector3.new(math.cos(a) * 9, 44, math.sin(a) * 9), gate + Vector3.new(0, 14, 0), 6)
+		local c, s = math.cos(a), math.sin(a)
+		local beira = math.min(12.75 / math.max(math.abs(c), 0.01), 9.56 / math.max(math.abs(s), 0.01)) - 2 - 1.7 * math.abs(math.sin(2 * a))
+		decorate("flags", flags, decor, Vector3.new(c * beira, 43.4, s * beira), gate + Vector3.new(0, 14, 0), 6, Vector3.new(c * 4.5, 44.3, s * 4.5))
 		-- entre um ninho e o próximo, um pedaço do quintal
 		local mid = a + math.pi / n
 		local dir = Vector3.new(math.cos(mid), 0, math.sin(mid))

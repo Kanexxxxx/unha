@@ -19,7 +19,7 @@ def geladeira():  # 1 unidade = 2,5 studs (antes da escala da Chocadeira). Gelad
     for x in (-2.2, 2.2):
         for z in (-1.5, 1.5): S.rbox((x, .34, z), (.72, .34, .46), .04, 'c8583a', k=0); S.rbox((x + .06, 1.0, z), (.72, .32, .46), .04, 'b84c30', k=0)
     [S.paint(lambda P, x=x, y=y, z=z: np.maximum(np.maximum(np.abs(P[:, 0] - x) - .13, np.abs(P[:, 1] - y) - .09), np.abs(P[:, 2] - z) - .06), '5a2214') for x in np.arange(-2.75, 2.9, .37) for y in (.22, .46, .88, 1.12) for z in (-1.96,)]
-    S.rbox((0, 5.7, 0), (3.0, 4.4, 2.25), .95, EN, k=0); S.paint(lambda P: np.maximum(np.abs(P[:, 0]) - 9, np.maximum(P[:, 1] - 1.95, 1.3 - P[:, 1])), E2); so(S, -1); S.rbox((0, 5.95, -2.28), (2.72, 3.85, .22), .5, 'b0e2d0', k=.02); i1 = len(S.shapes); S.paint(lambda P: np.maximum(np.abs(d_rbox(P * V(1, 1, 0), V(0, 5.95, 0), V(2.8, 3.93, 1), .5)) - .05, P[:, 2] + 1.9), '4a6a60'); so(S, i1 - 2)
+    S.rbox((0, 5.7, 0), (3.0, 4.4, 2.25), .95, EN, k=0); S.paint(lambda P: np.maximum(np.abs(P[:, 0]) - 9, np.maximum(P[:, 1] - 1.95, 1.3 - P[:, 1])), E2); so(S, -1); S.rbox((0, 5.95, -2.28), (2.72, 3.85, .22), .5, 'b0e2d0', k=.02); i1 = len(S.shapes); S.paint(lambda P: np.maximum(np.abs(d_rbox(P * V(1, 1, 0), V(0, 5.95, 0), V(2.8, 3.93, 1), .5)) - .07, P[:, 2] + 1.55), '4a6a60'); so(S, i1 - 2)
     # visor: a barriga que choca (a lâmpada e o vidro são do jogo)
     S.carve(lambda P: d_rbox(P, V(0, 6.6, -2.7), V(1.75, 1.35, .9), .4), '5a3218', .03)
     # saia de crochê em volta do visor e palha saindo por baixo
@@ -37,8 +37,8 @@ def geladeira():  # 1 unidade = 2,5 studs (antes da escala da Chocadeira). Gelad
     [S.torus((0, 10.12 + j * .2, 0), 1.0 - .03 * j, .16, ['c8ccd2', 'e4e8ec'][j % 2], k=.03) for j in range(3)]; S.cyl((0, 10.3, 0), .95, .5, 'a8acb4', rad=.05, k=.02)
     # botijão com touca, e o recado da Dona Chica
     S.cyl((4.25, 1.05, .9), .82, 1.9, '3a78b8', rad=.4, k=0); S.cyl((4.25, .1, .9), .62, .3, '2a5a90', rad=.05, k=.02); S.torus((4.25, 2.35, .9), .4, .09, '3a78b8', k=.02); S.cyl((4.25, 2.2, .9), .2, .5, 'f4c23a', rad=.04, k=.01); [olho(S, (4.25 + s * .28, 1.35, .13), .17, (s * .1, 0, -1)) for s in (-1, 1)]; S.paint(lambda P: np.maximum(np.maximum(np.abs(P[:, 1] - .82 - .6 * (P[:, 0] - 4.25) ** 2) - .03, np.abs(P[:, 0] - 4.25) - .25), np.abs(P[:, 2] - .1) - .5), '14304e')
-    p = [(4.25, 2.55, .9), (3.9, 3.1, .7), (3.45, 2.9, .5), (3.0, 2.5, .3)]; from base4 import curva
-    q = curva(p, 5); [S.cap(q[i], q[i + 1], .1, 'f4802a', k=0) for i in range(len(q) - 1)]
+    p = [(4.25, 2.4, .9), (4.3, 3.0, .95), (3.95, 3.45, .8), (3.5, 3.15, .6), (3.35, 2.6, .5), (3.2, 2.35, .4), (2.8, 2.35, .3)]; from base4 import curva
+    q = curva(p, 9); [S.cap(q[i], q[i + 1], .1, 'f4802a', k=0) for i in range(len(q) - 1)]
     return S
 @ce(17000, .04)
 def visorchoca():  # tudo o que fica na porta: visor com os ovos na luz, crochê, termômetro, calendário e ímãs
@@ -73,7 +73,7 @@ def cabecachoca():  # 1 unidade = 2 studs. Cabeça da geladeira-galinha: gira, m
 def quadrorec():  # 1 un = 2 studs. A lousa (15 x 8,5 em y 7,6) é do jogo; aqui a moldura com dois galos, troféu e telhadinho
     S = Sculpt('quadrorec'); MD, M2 = 'b8713a', '8a4e24'
     for s in (-1, 1):
-        S.cap((s * 4.15, -.1, 0), (s * 4.15, 6.7, 0), .27, MD, k=0); S.paint(lambda P, s=s: np.maximum(np.abs(P[:, 0] - s * 4.15) - .3, np.maximum(np.sin(P[:, 1] * 4.5 + np.arctan2(P[:, 2], P[:, 0] - s * 4.15)) - .1, P[:, 1] - 6.4)), ['d8344a', '2f7fc0'][(s + 1) // 2]); S.rbox((s * 4.15, .2, 0), (.4, .22, .9), .08, M2, k=.02)
+        S.cap((s * 4.15, -.1, 0), (s * 4.15, 6.7, 0), .27, MD, k=0); S.paint(lambda P, s=s: np.maximum(np.abs(P[:, 0] - s * 4.15) - .3, np.maximum(np.sin(P[:, 1] * 4.5 + np.arctan2(P[:, 2], P[:, 0] - s * 4.15)) - .1, P[:, 1] - 6.4)), ['d8344a', '2f7fc0'][(s + 1) // 2]); so(S, -1); S.rbox((s * 4.15, .2, 0), (.4, .22, .9), .08, M2, k=.02)
         # galo de barro que segura a moldura
         x = s * 5.0; S.ell((x, 2.7, -.1), (.62, .78, .55), 'e8702a', k=.05); S.cap((x, 3.1, -.1), (x - s * .12, 4.1, -.2), .4, 'f4b82a', rb=.3, k=.12); S.ell((x - s * .12, 4.35, -.25), (.36, .38, .34), 'f4b82a', k=.05); S.cap((x - s * .12, 4.32, -.55), (x - s * .12, 4.24, -.85), .1, 'f08020', rb=.02, k=0); [S.ell((x - s * .12, 4.78 - .03 * abs(j), -.25 + j * .17), (.1, .17, .1), 'd8242a', k=.03) for j in (-1, 0, 1)]; S.ell((x - s * .12, 4.05, -.58), (.09, .16, .07), 'd8242a', k=.02); [olho(S, (x - s * .12 + e * .19, 4.44, -.5), .1, (e * .4, 0, -1)) for e in (-1, 1)]; [S.cap((x + s * .3, 2.8, .1), (x + s * (.9 + .12 * j), 3.0 + .42 * j, .15), .17, c, rb=.08, k=.03) for j, c in enumerate(('2f7fc0', '3aa860', 'd8344a', '8a4ac0'))]; [S.cap((x + e * .2, 2.1, -.1), (x + e * .2, 1.6, -.1), .06, 'f0a030', k=0) for e in (-1, 1)]; S.rbox((x, 1.5, -.1), (.7, .12, .45), .06, MD, k=0); S.ell((x - s * .5, 2.8, -.3), (.42, .3, .22), 'd8582a', k=.04, R=rotm(rz=s * .3))
     for y, h in ((6.12, .26), (1.5, .22)): S.rbox((0, y, 0), (4.2, h, .3), .08, MD, k=.02)
@@ -183,4 +183,18 @@ def muroflor():  # primavera cor-de-rosa derramada por cima do muro
 @ce(900, .04, 512)
 def pegada():  # pedra do caminho: laje de barro com a pegada da galinha gigante (diz a lenda)
     S = Sculpt('pegada'); S.add(lambda P: smax(np.hypot(P[:, 0], P[:, 2]) - .95 - .06 * np.sin(np.arctan2(P[:, 2], P[:, 0]) * 5) - .03 * np.sin(np.arctan2(P[:, 2], P[:, 0]) * 11), np.abs(P[:, 1]) - .13, .06), 'd8a878', 0); ds = [(0, -1, .62), (-.72, -.72, .55), (.72, -.72, .55), (0, 1, .32)]; [S.carve(lambda P, d=d: d_cap(P, V(0, .15, .1), V(d[0] * d[2], .15, .1 + d[1] * d[2]), .1, .06), 'a8683c', .03) for d in ds]; S.paint(lambda P: np.maximum(np.abs(np.hypot(P[:, 0], P[:, 2]) - .82) - .025, .08 - P[:, 1]), 'f4e0b8'); return S
+@ce(6500, .022)
+def tomadao():  # 1 un = 1 stud antes da escala da Chocadeira. A tomada de três furos leva um susto a cada ovo; a frente é -Z
+    S = Sculpt('tomadao'); AM, A2, CZ, ESC = 'f2b92e', 'cf8f1c', 'f4efe2', '2a2430'
+    S.rbox((0, .16, 0), (.95, .16, .72), .1, '8a8078', k=0); S.rbox((0, .36, 0), (.74, .1, .56), .08, 'a69c92', k=.03)
+    S.rbox((0, 1.62, 0), (.86, 1.2, .5), .26, AM, k=.06); S.paint(lambda P: np.maximum(np.abs(P[:, 1] - .62) - .07, np.abs(P[:, 0]) - 1.1), A2)
+    S.rbox((0, 1.86, -.5), (.62, .74, .07), .2, CZ, k=0)
+    S.add(lambda P: np.maximum(np.max(np.stack([np.abs((P[:, 0]) * np.cos(a) + (P[:, 1] - 1.9) * np.sin(a)) for a in (0, 1.0472, 2.0944)]), 0) - .55, np.abs(P[:, 2] + .6) - .06) - .03, 'ddd6c6', 0)
+    for x, y, r in ((-.22, 2.04, .13), (.22, 2.04, .13), (0, 1.68, .17)): S.carve(lambda P, x=x, y=y, r=r: np.maximum(np.hypot(P[:, 0] - x, (P[:, 1] - y) * (.72 if y < 1.8 else .9)) - r, np.abs(P[:, 2] + .72) - .5), ESC, .015)
+    for s in (-1, 1): S.cap((s * .13, 2.37, -.68), (s * .38, 2.28, -.67), .045, ESC, k=0)   # sobrancelha
+    S.cap((0, 2.78, 0), (0, 3.08, 0), .05, '6a6460', k=0); S.ell((0, 3.18, 0), (.14, .14, .14), 'e2432f', k=0)   # luzinha de ligada
+    S.cyl((.96, 1.35, 0), .27, .3, 'f4802a', rad=.06, k=0, R=rotm(rz=1.5708)); S.cap((1.05, 1.35, 0), (1.34, 1.22, 0), .15, 'f4802a', rb=.12, k=.04)
+    from base4 import curva; q = curva([(1.3, 1.24, 0), (1.62, .95, .0), (1.72, .5, .1), (1.72, .18, .45), (1.72, .16, 1.0)], 6); [S.cap(q[i], q[i + 1], .12, 'f4802a', k=0) for i in range(len(q) - 1)]
+    [S.cap((x, .3, z), (x * 1.25 + .05, .3 + h, z * 1.3), .05, c, rb=.015, k=.01) for x, z, h, c in ((-.9, -.4, .5, '5fa83e'), (-.8, -.55, .35, '7fc04a'), (.7, -.6, .42, '5fa83e'), (-.95, .2, .4, '7fc04a'))]
+    return S
 centro.C_.update(C_); centro.FACES = FACES

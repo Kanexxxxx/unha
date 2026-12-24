@@ -459,7 +459,7 @@ local CACO: { [string]: { string } } = {
 	ervilhas = { "bolha", "86d84a" }, cubogelo = { "floco", "c8f2ff" }, picolezao = { "gota", "ff8fc0" }, fardofeno = { "folha", "f0ca72" }, milho = { "semente", "fff3cf" },
 	bananeira = { "folha", "6fb84a" }, embauba = { "folha", "8fc46a" }, acaizeiro = { "gota", "5c2470" }, samambaiacu = { "folha", "4f9a3c" }, araucaria = { "folha", "3f6b3a" },
 	iperoxo = { "coracao", "c86ae0" }, ipeamarelo = { "estrela", "ffcf26" }, loureiro = { "folha", "5f8f4a" }, couve = { "folha", "7fcf6a" }, sempreviva = { "estrela", "fff0d0" },
-	cactao = { "raio", "e8ffb0" }, palma = { "raio", "e2476a" }, pimenta = { "chama", "ff5a20" }, garapa = { "gota", "c8e05a" }, sacofeijao = { "semente", "7a2f22" },
+	tomadao = { "raio", "ffe066" }, cactao = { "raio", "e8ffb0" }, palma = { "raio", "e2476a" }, pimenta = { "chama", "ff5a20" }, garapa = { "gota", "c8e05a" }, sacofeijao = { "semente", "7a2f22" },
 	jaqueira = { "folha", "3c8f44" }, cajueiro = { "folha", "b2cf58" }, laranjeira = { "folha", "48a23c" }, coqueiro = { "folha", "86bc42" }, cacaueiro = { "folha", "d88a5a" }, jabuticabeira = { "folha", "5aa846" },
 	buriti = { "folha", "6cb448" }, pessegueiro = { "coracao", "ff9ec4" }, geladinheira = { "floco", "d8f0fc" }, coxinheira = { "brasa", "ffc060" }, umbuzeiro = { "folha", "a4cc4c" }, abacateiro = { "folha", "5aa846" }, pipoqueira = { "semente", "fff3cf" },
 	tapacaixote = { "folha", "c08a4c" }, tapabalaio = { "pena", "e6c07a" }, bambuzal = { "folha", "9ac84c" }, raizama = { "folha", "4a8a38" }, aningal = { "folha", "5ab058" }, canoasempe = { "gota", "6ac0e0" }, pedraria = { "fumaca", "b8a894" }, orgaos = { "nota", "b88ae8" },

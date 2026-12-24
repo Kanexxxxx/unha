@@ -157,6 +157,8 @@ Mexe.Coisas = {
 	potebarro = { ato = "estoura", golpes = 1, espera = 90, solta = "caco", moedas = 5, some = true, grito = "CATAPLOFT!", som = "bate_pedra" },
 	bode = { ato = "chifra", golpes = 3, espera = 50, moedas = 18, grito = "BÉÉÉÉ!", som = "bate_borracha", falas = { "Béé. (Isso foi um aviso.)", "Béééé! (Conta até três.)" } },
 	boicaveira = { ato = "resmungo", golpes = 1, espera = 40, moedas = 5, grito = "MUUU…", som = "bate_pedra", falas = { "Já fui bonito. Tinha até franja.", "Vai chover? Meu osso está doendo.", "Se achar minha língua, me avisa." } },
+	-- Centro: a tomada da Chocadeira
+	tomadao = { ato = "treme", golpes = 1, espera = 45, moedas = 4, grito = "ZZZZT!", som = "bate_metal", falas = { "UI! Avisa antes!", "Eu já tomo susto a cada ovo…", "110 ou 220? Depende do meu humor.", "Quem me desligar fica sem ovo!" } },
 	-- Milharal
 	abobora = { ato = "estoura", golpes = 2, espera = 90, solta = "semente", some = true, grito = "RACHOU!", som = "bate_fruta" },
 	fardofeno = { ato = "rola", golpes = 3, espera = 100, solta = "agulha", chance = 0.1, azar = "SÓ PALHA…", moedas = 7, some = true, anda = 9, grito = "LÁ VAI!", som = "bate_palha" },
