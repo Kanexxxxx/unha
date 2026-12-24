@@ -13,8 +13,8 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Cabecas = require(ReplicatedStorage.Shared.Cabecas)
+local Arte = require(ReplicatedStorage.Shared.Arte)
 local Config = require(ReplicatedStorage.Shared.Config)
-local Formas = require(ReplicatedStorage.Shared.Formas)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ovos = require(ReplicatedStorage.Shared.Ovos)
@@ -69,38 +69,28 @@ local function eggName(model: Model, rarity: string): string
 	return if o then o.name else (RARITY_NAME[rarity] or rarity)
 end
 
--- De longe só o símbolo da raridade; o nome abre quando você chega perto. Comum nem símbolo tem.
+-- Quem mostra a raridade de longe é a marca no chão e o selo em cima do ovo (Lib/Marca), à mesma distância para todas.
+-- Aqui é só o nome, que abre quando você chega perto, com o selo dentro da plaquinha.
 local function groundEggCard(model: Model, core: BasePart): Card
 	local rarity = tostring(model:GetAttribute("Rarity") or "comum")
 	local color = rarityColor(rarity)
 	local rank = Config.RarityOrder[rarity] or 1
-	local bb = billboard(core, Vector2.new(156, 46), Vector3.new(0, 3.1, 0), if rank >= 4 then 110 elseif rank >= 3 then 70 elseif rank == 2 then 40 else 20)
-	-- losango da raridade: uma ponta para cada degrau acima de raro
-	local gem: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(13, 13), Rotation = 45, BackgroundColor3 = color, Visible = rank >= 2, ZIndex = 4, Parent = bb })
-	Ui.corner(gem, 3)
-	Ui.stroke(gem, C.Ink, 1.5)
-	if rank >= 4 then
-		Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12), Rotation = -45, BackgroundTransparency = 1, Image = Formas.get("estrela"), ImageColor3 = C.White, ZIndex = 5, Parent = gem })
-	end
+	local bb = billboard(core, Vector2.new(176, 26), Vector3.new(0, 3.5, 0), 44)
 	-- o nome tem chão próprio, escuro, e de perto passa na frente do capim e do próprio ovo
 	local nome = eggName(model, rarity)
-	local name: Frame = Ui.new("Frame", { Name = "Nome", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 22), Size = UDim2.fromOffset(math.clamp((utf8.len(nome) or #nome) * 8 + 22, 60, 150), 22), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, ZIndex = 4, Parent = bb })
+	local name: Frame = Ui.new("Frame", { Name = "Nome", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), Size = UDim2.fromOffset(math.clamp((utf8.len(nome) or #nome) * 8 + 36, 74, 170), 23), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, ZIndex = 4, Parent = bb })
 	Ui.corner(name, 6)
-	Ui.new("Frame", { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(0, 4, 1, -8), BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 5, Parent = name })
-	Ui.fit(Ui.label(name, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -18, 1, 0), Text = nome, Font = Ui.Display, TextSize = 15, TextColor3 = C.White, ZIndex = 5 }), 15, 12)
-	local phase = math.random() * 6
+	Ui.stroke(name, color, 1.5)
+	Ui.new("ImageLabel", { Name = "Selo", Position = UDim2.fromOffset(2, 1), Size = UDim2.fromOffset(21, 21), BackgroundTransparency = 1, Image = Arte.ca_selo, ImageRectOffset = Vector2.new((rank - 1) * 128, 0), ImageRectSize = Vector2.new(128, 128), ZIndex = 5, Parent = name })
+	Ui.fit(Ui.label(name, { Position = UDim2.fromOffset(26, 0), Size = UDim2.new(1, -33, 1, 0), Text = nome, Font = Ui.Display, TextSize = 15, TextColor3 = C.White, ZIndex = 5 }), 15, 12)
 	return {
 		bb = bb,
 		kind = "groundEgg",
-		update = function(now)
+		update = function(_now)
 			local _, _, root = State.character()
 			local perto = root ~= nil and (root.Position - core.Position).Magnitude < 20 and not Hud.tapado(core.Position + Vector3.new(0, 3.1, 0))
 			name.Visible = perto
 			bb.AlwaysOnTop = perto
-			if rank >= 2 then
-				local k = 13 + math.sin(now * 4 + phase) * (if rank >= 4 then 2.4 else 1)
-				gem.Size = UDim2.fromOffset(k, k)
-			end
 		end,
 		destroy = function()
 			bb:Destroy()

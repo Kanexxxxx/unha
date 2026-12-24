@@ -215,9 +215,9 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 		items = {
 			{ key = "caixote", k = { 1.3, 1.9 }, w = 2, r = 1.3, soco = true },
 			{ key = "sacofeijao", k = { 1.2, 1.8 }, w = 1.5, r = 1.2, soco = true },
-			{ key = "frutas", k = { 1.4, 1.9 }, w = 2, r = 1.2, soft = true },
+			{ key = "frutas", k = { 1.4, 1.9 }, w = 2, r = 1.4 },
 			{ key = "abacaxizao", k = { 0.7, 1.4 }, w = 1.2, r = 1.8, soco = true },
-			{ key = "garapa", k = { 1.8, 2 }, w = 0.6, r = 1.6, soco = true },
+			{ key = "garapa", k = { 1.8, 2 }, w = 0.6, r = 1.8, soco = true },
 		},
 	},
 	mata = {
@@ -249,12 +249,12 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 	freezer = {
 		chance = 0.34,
 		items = {
-			{ key = "picolezao", k = { 1.8, 3.2 }, w = 3, r = 1.2, sink = 0.4 },
+			{ key = "picolezao", k = { 1.8, 3.2 }, w = 3, r = 1.5, sink = 0.4 },
 			{ key = "cristais", k = { 1.4, 2.6 }, w = 4, r = 1.2 },
 			{ key = "bonecodeneve", k = { 1.4, 2 }, w = 2, r = 1.3, soco = true },
 			{ key = "ervilhas", k = { 1.7, 2.2 }, w = 1.6, r = 1.4, soco = true },
 			{ key = "formagelo", k = { 2, 2.6 }, w = 1.4, r = 1.6 },
-			{ key = "potao", k = { 2, 3.6 }, w = 0.8, r = 2.4, sink = 0.35 },
+			{ key = "potao", k = { 2, 3.6 }, w = 0.8, r = 3.2, sink = 0.35 },
 			{ key = "cubogelo", k = { 0.8, 1.7 }, w = 3, r = 1.4, soco = true },
 		},
 	},
@@ -273,12 +273,12 @@ local T_MATO: { [string]: { chance: number, items: { Item } } } = {
 	sertao = {
 		chance = 0.36,
 		items = {
-			{ key = "cactao", k = { 1.4, 3 }, w = 5, r = 1, sink = 0.3 },
-			{ key = "palma", k = { 1.4, 1.9 }, w = 4, r = 1.1 },
-			{ key = "potebarro", k = { 1, 1.8 }, w = 1.6, r = 1.2, soco = true },
+			{ key = "cactao", k = { 1.4, 3 }, w = 5, r = 2.4, sink = 0.3 },
+			{ key = "palma", k = { 1.4, 1.9 }, w = 4, r = 1.5 },
+			{ key = "potebarro", k = { 1, 1.8 }, w = 1.6, r = 1.6, soco = true },
 			{ key = "cercapau", k = { 1.7, 2 }, w = 1.6, r = 2.4 },
-			{ key = "bode", k = { 1.4, 1.7 }, w = 1.4, r = 1.3, soco = true },
-			{ key = "boicaveira", k = { 1, 1.8 }, w = 0.6, r = 1.8 },
+			{ key = "bode", k = { 1.4, 1.7 }, w = 1.4, r = 2, soco = true },
+			{ key = "boicaveira", k = { 1, 1.8 }, w = 0.6, r = 3 },
 		},
 	},
 	milharal = {

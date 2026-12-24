@@ -554,7 +554,7 @@ local function contest(player: Player, char: Model, item: Item)
 		item.tomaram = tomaram
 		if not tomaram[player] then
 			tomaram[player] = true
-			Economy.addCoins(player, D.Steal * order, "Interceptou!", item.core.Position)
+			Economy.addCoins(player, D.Steal * order + Economy.feito(player, "disputa"), "Interceptou!", item.core.Position)
 			Economy.addForce(player, 15 * order)
 			PlayerData.bump(player, "intercepts")
 			Nests.Intercepted:Fire(player, first, item.id)
@@ -1187,6 +1187,7 @@ local function tick(dt: number)
 			if buff.forca > 0 then
 				Economy.addForce(owner, buff.forca * dt)
 			end
+			Economy.setRenda(owner, income)
 			if income > 0 and p then
 				st.stored += income * dt
 				local shown = st.stored * Formula.coinMult(p.rebirths, PlayerData.passes(owner))
@@ -1251,7 +1252,7 @@ local function fastTick()
 					local wasStolen = item.home ~= nil and item.home ~= player
 					if item.chased and item.hot > now() and item.first == player then
 						fxAll("escaped", { userId = player.UserId, rarity = item.rarity, id = item.id })
-						Economy.addCoins(player, D.Escape * (Config.RarityOrder[item.rarity] - 2), "Escapou!", item.core.Position)
+						Economy.addCoins(player, D.Escape * (Config.RarityOrder[item.rarity] - 2) + Economy.feito(player, "disputa") // 2, "Escapou!", item.core.Position)
 					end
 					char:SetAttribute("Cacado", nil)
 					if s then

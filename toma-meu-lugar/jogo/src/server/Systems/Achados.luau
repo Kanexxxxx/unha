@@ -295,7 +295,7 @@ function Achados.soco(player: Player, from: Vector3, look: Vector3): boolean
 	if not c then
 		if t > alvo.ready then
 			alvo.ready = t + (if alvo.tree then 40 else 20)
-			d.coins = Economy.addCoins(player, if alvo.tree then rng:NextInteger(1, 3) else rng:NextInteger(3, 9), "Soco", alvo.at)
+			d.coins = Economy.addCoins(player, (if alvo.tree then rng:NextInteger(1, 3) else rng:NextInteger(3, 9)) + Economy.feito(player, "soco"), "Soco", alvo.at)
 		end
 		fx("prop", d)
 		return true
@@ -336,7 +336,7 @@ function Achados.soco(player: Player, from: Vector3, look: Vector3): boolean
 	alvo.ready = t + c.espera
 	d.fim, d.espera = true, c.espera
 	if c.moedas then
-		d.coins = Economy.addCoins(player, c.moedas + rng:NextInteger(0, math.ceil(c.moedas * 0.4)), "Achou", alvo.at)
+		d.coins = Economy.addCoins(player, c.moedas + rng:NextInteger(0, math.ceil(c.moedas * 0.4)) + Economy.feito(player, "soco"), "Achou", alvo.at)
 	end
 	if c.solta then
 		if not c.chance or rng:NextNumber() < c.chance then

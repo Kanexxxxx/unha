@@ -12,19 +12,19 @@ export type Shoe = { id: string, mesh: string, name: string, blurb: string, pric
 
 Catalog.Gloves = {
 	{ id = "la", mesh = "ilha_lula", name = "Luva de Lã", blurb = "Tricotada pela vó. Esquenta, não machuca.", price = 0, power = 1.0, color = Color3.fromRGB(255, 120, 120), trim = Color3.fromRGB(255, 240, 220), order = 1 },
-	{ id = "panodeprato", mesh = "ilha_lupano", name = "Luva de Pano de Prato", blurb = "Xadrez, cheirando a alho.", price = 400, power = 1.25, color = Color3.fromRGB(240, 70, 70), trim = Color3.fromRGB(255, 255, 255), order = 2 },
-	{ id = "remendada", mesh = "ilha_luremenda", name = "Luva Remendada", blurb = "Já foi de boxe. Hoje é de briga.", price = 2500, power = 1.6, color = Color3.fromRGB(200, 40, 50), trim = Color3.fromRGB(255, 213, 74), order = 3 },
-	{ id = "panela", mesh = "ilha_lupanela", name = "Luva de Panela", blurb = "Feita de tampa de panela amassada. Faz PLÉM.", price = 12000, power = 2.1, color = Color3.fromRGB(190, 196, 210), trim = Color3.fromRGB(80, 80, 96), order = 4 },
-	{ id = "feira", mesh = "ilha_lufeira", name = "Luva de Ouro de Feira", blurb = "Ouro? Talvez. Brilha? Muito.", price = 60000, power = 2.8, color = Color3.fromRGB(255, 196, 40), trim = Color3.fromRGB(255, 120, 40), order = 5 },
-	{ id = "trovao", mesh = "ilha_lutrovao", name = "Luva Trovão", blurb = "Cada soco tem som de chuva de verão.", price = 300000, power = 3.6, color = Color3.fromRGB(90, 200, 255), trim = Color3.fromRGB(255, 255, 140), order = 6 },
+	{ id = "panodeprato", mesh = "ilha_lupano", name = "Luva de Pano de Prato", blurb = "Xadrez, cheirando a alho.", price = 1200, power = 1.25, color = Color3.fromRGB(240, 70, 70), trim = Color3.fromRGB(255, 255, 255), order = 2 },
+	{ id = "remendada", mesh = "ilha_luremenda", name = "Luva Remendada", blurb = "Já foi de boxe. Hoje é de briga.", price = 12000, power = 1.6, color = Color3.fromRGB(200, 40, 50), trim = Color3.fromRGB(255, 213, 74), order = 3 },
+	{ id = "panela", mesh = "ilha_lupanela", name = "Luva de Panela", blurb = "Feita de tampa de panela amassada. Faz PLÉM.", price = 90000, power = 2.1, color = Color3.fromRGB(190, 196, 210), trim = Color3.fromRGB(80, 80, 96), order = 4 },
+	{ id = "feira", mesh = "ilha_lufeira", name = "Luva de Ouro de Feira", blurb = "Ouro? Talvez. Brilha? Muito.", price = 800000, power = 2.8, color = Color3.fromRGB(255, 196, 40), trim = Color3.fromRGB(255, 120, 40), order = 5 },
+	{ id = "trovao", mesh = "ilha_lutrovao", name = "Luva Trovão", blurb = "Cada soco tem som de chuva de verão.", price = 6000000, power = 3.6, color = Color3.fromRGB(90, 200, 255), trim = Color3.fromRGB(255, 255, 140), order = 6 },
 } :: { Glove }
 
 Catalog.Shoes = {
 	{ id = "dedo", mesh = "ilha_tededo", name = "Chinelo de Dedo", blurb = "Escorrega na grama molhada.", price = 0, pique = 1.0, color = Color3.fromRGB(60, 140, 255), trim = Color3.fromRGB(255, 255, 255), order = 1 },
-	{ id = "escola", mesh = "ilha_teescola", name = "Tênis de Escola", blurb = "Cadarço desamarrado desde a 3ª série.", price = 350, pique = 1.3, color = Color3.fromRGB(240, 240, 240), trim = Color3.fromRGB(40, 40, 60), order = 2 },
-	{ id = "mola", mesh = "ilha_temola", name = "Tênis de Mola", blurb = "Boing a cada passo.", price = 3000, pique = 1.7, color = Color3.fromRGB(255, 120, 190), trim = Color3.fromRGB(180, 180, 200), order = 3 },
-	{ id = "foguete", mesh = "ilha_tefoguete", name = "Tênis Foguete", blurb = "Sai fumaça do calcanhar.", price = 15000, pique = 2.3, color = Color3.fromRGB(255, 84, 70), trim = Color3.fromRGB(255, 213, 74), order = 4 },
-	{ id = "nuvem", mesh = "ilha_tenuvem", name = "Tênis de Nuvem", blurb = "Você nem encosta no chão.", price = 80000, pique = 3.0, color = Color3.fromRGB(230, 240, 255), trim = Color3.fromRGB(92, 190, 255), order = 5 },
+	{ id = "escola", mesh = "ilha_teescola", name = "Tênis de Escola", blurb = "Cadarço desamarrado desde a 3ª série.", price = 900, pique = 1.3, color = Color3.fromRGB(240, 240, 240), trim = Color3.fromRGB(40, 40, 60), order = 2 },
+	{ id = "mola", mesh = "ilha_temola", name = "Tênis de Mola", blurb = "Boing a cada passo.", price = 15000, pique = 1.7, color = Color3.fromRGB(255, 120, 190), trim = Color3.fromRGB(180, 180, 200), order = 3 },
+	{ id = "foguete", mesh = "ilha_tefoguete", name = "Tênis Foguete", blurb = "Sai fumaça do calcanhar.", price = 150000, pique = 2.3, color = Color3.fromRGB(255, 84, 70), trim = Color3.fromRGB(255, 213, 74), order = 4 },
+	{ id = "nuvem", mesh = "ilha_tenuvem", name = "Tênis de Nuvem", blurb = "Você nem encosta no chão.", price = 1500000, pique = 3.0, color = Color3.fromRGB(230, 240, 255), trim = Color3.fromRGB(92, 190, 255), order = 5 },
 } :: { Shoe }
 
 local gloveById: { [string]: Glove } = {}

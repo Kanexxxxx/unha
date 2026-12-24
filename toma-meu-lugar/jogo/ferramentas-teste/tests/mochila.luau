@@ -67,8 +67,8 @@ t("aura que não tem é recusada",M.adorn(A,"","aura","ceu")==false) P[A].owned.
 P[A].mate="saci" M.show(A) t("companheiro leva o enfeite",A:GetAttribute("MateAcess")=="palha")
 t("nome comprido é recusado",M.adorn(A,"saci","nome","abcdefghijklmnopqrstuvwxyz")==false)
 -- ninho e sacola
-P[A].coins=2500 local s0=PD.slotCount(A) Ec._buy(A,"ninho","") t("reforma do ninho dá uma vaga",P[A].nestLevel==2 and PD.slotCount(A)==s0+1 and P[A].coins==0) task.wait(.3) t("todo mundo vê a reforma",sawFx("nestUp")~=nil)
-P[A].coins=1800 Ec._buy(A,"sacola","") t("sacola maior",P[A].sack==1 and F.carryMax(P[A].sack,{})==2)
+P[A].coins=5000 local s0=PD.slotCount(A) Ec._buy(A,"ninho","") t("reforma do ninho dá uma vaga",P[A].nestLevel==2 and PD.slotCount(A)==s0+1 and P[A].coins==0) task.wait(.3) t("todo mundo vê a reforma",sawFx("nestUp")~=nil)
+P[A].coins=15000 Ec._buy(A,"sacola","") t("sacola maior",P[A].sack==1 and F.carryMax(P[A].sack,{})==2)
 -- caça ao ovo
 local function ground(id,at) local it=Ne.spawnWild("feira",id,at) return it end
 local far=Vector3.new(300,20,300) ra.CFrame=CFrame.new(far) rb.CFrame=CFrame.new(far+Vector3.new(6,0,0))

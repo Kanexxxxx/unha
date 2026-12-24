@@ -21,10 +21,10 @@ export type Ilha = {
 
 local LIST: { Ilha } = {
 	{ id = "feira", name = "FEIRA DE DOMINGO", blurb = "a xepa nunca acaba", angle = 22.5, dist = 500, y = 20, radius = 122, pad = 146, price = 0, color = Color3.fromRGB(232, 106, 42), danger = "melancia rolando ladeira abaixo" },
-	{ id = "igarape", name = "IGARAPÉ DO BOTO", blurb = "pise só na vitória-régia", angle = 112.5, dist = 520, y = 0, radius = 128, pad = 146, price = 400, color = Color3.fromRGB(38, 128, 104), danger = "piranha que pula" },
-	{ id = "freezer", name = "FREEZER ESQUECIDO", blurb = "alguém deixou a porta aberta", angle = 202.5, dist = 560, y = 58, radius = 120, pad = 146, price = 2500, color = Color3.fromRGB(74, 160, 214), danger = "cubo de gelo deslizando" },
-	{ id = "sertao", name = "SERTÃO DE CORDEL", blurb = "onde o desenho virou chão", angle = 292.5, dist = 540, y = 34, radius = 126, pad = 146, price = 9000, color = Color3.fromRGB(196, 84, 40), danger = "redemoinho que arranca do chão" },
-	{ id = "panelao", name = "PANELÃO", blurb = "a feijoada está quase no ponto", angle = 247.5, dist = 800, y = 92, radius = 132, pad = 120, price = 35000, color = Color3.fromRGB(196, 44, 32), danger = "feijão em brasa caindo do céu" },
+	{ id = "igarape", name = "IGARAPÉ DO BOTO", blurb = "pise só na vitória-régia", angle = 112.5, dist = 520, y = 0, radius = 128, pad = 146, price = 1500, color = Color3.fromRGB(38, 128, 104), danger = "piranha que pula" },
+	{ id = "freezer", name = "FREEZER ESQUECIDO", blurb = "alguém deixou a porta aberta", angle = 202.5, dist = 560, y = 58, radius = 120, pad = 146, price = 20000, color = Color3.fromRGB(74, 160, 214), danger = "cubo de gelo deslizando" },
+	{ id = "sertao", name = "SERTÃO DE CORDEL", blurb = "onde o desenho virou chão", angle = 292.5, dist = 540, y = 34, radius = 126, pad = 146, price = 150000, color = Color3.fromRGB(196, 84, 40), danger = "redemoinho que arranca do chão" },
+	{ id = "panelao", name = "PANELÃO", blurb = "a feijoada está quase no ponto", angle = 247.5, dist = 800, y = 92, radius = 132, pad = 120, price = 1000000, color = Color3.fromRGB(196, 44, 32), danger = "feijão em brasa caindo do céu" },
 }
 
 local Ilhas = {}

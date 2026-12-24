@@ -66,7 +66,7 @@ local n = 0
 for _, id in { "coxinha", "panela", "gatochoque" } do n += 1 local m = Instance.new("Model") m:SetAttribute("Kind", "treco") m:SetAttribute("Id", id) m:SetAttribute("Nest", 3) m:SetAttribute("Slot", n) m:SetAttribute("State", "slot") m.Parent = itens end
 local function shot(name) task.wait(0.8) out[name] = guiRoot(sg) end
 shot("n_hud")
-Mochila.open() shot("n_mochila") Ui.closeModal(true) task.wait(0.3)
+Mochila.open() Mochila.modo(2) shot("n_mochila") Ui.closeModal(true) task.wait(0.3)
 Ficha.open("coxinha") shot("n_ficha") Ui.closeModal(true) task.wait(0.3)
 Ficha.open("") shot("n_aura") Ui.closeModal(true) task.wait(0.3)
 Shop.open("casa") shot("n_casa") Shop.open("acess") shot("n_acess") Shop.open("aura") shot("n_auras") Shop.open("robux") shot("n_robux") Ui.closeModal(true) task.wait(0.3)

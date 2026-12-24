@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 33 · 🟨 meio: 21 · 🟦 falta conferir: 80 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 15 · 🟨 meio: 18 · 🟦 falta conferir: 101 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -25,25 +25,25 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **73** Aviso PONTA DO ARCO-ÍRIS com o mesmo defeito. Deve ficar: Consertar o molde do aviso, para valer em todos. _v176: codigo feito e testado; falta conferir jogando_
 - 🟦 **14** Avisos sem contraste. Deve ficar: Letra clara com contorno, maior, em até duas linhas.
 - 🟦 **47** Três faixas no renascimento. Deve ficar: Só a festa do renascimento. O resto espera. _novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)_
-- ⬜ **15** Personagem dentro do cacto e da planta. Deve ficar: Bater e parar, ou a planta dobrar.
+- 🟦 **15** Personagem dentro do cacto e da planta. Deve ficar: Bater e parar, ou a planta dobrar. _v192: 1326 objetos duros medidos; folhagem abre quando alguém passa, cacto e objeto seguram o corpo; espaço de cacto, bode e outros do tamanho real; teste grudados_
 - 🟦 **66** O ovo some da mão logo depois de pegar. Deve ficar: O pombo aparece, pega o ovo e sai voando, com aviso que dá pra ler. _v186: pombo com chapéu de carteiro desce, pega e leva; o ovo fica na mão até ele pegar_
-- ⬜ **4** Efeitos repetidos. Deve ficar: Cada efeito com desenho e movimento próprios.
+- 🟦 **4** Efeitos repetidos. Deve ficar: Cada efeito com desenho e movimento próprios. _v188: 16 marcas desenhadas, uma por momento; teste marcas.luau não deixa voltar disco liso_
 - 🟦 **68** Loja com desenhos repetidos. Deve ficar: Cada item com formato próprio. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
-- ⬜ **5** Música com fala. Deve ficar: Só música instrumental.
+- 🟦 **5** Música com fala. Deve ficar: Só música instrumental. _achada: Bossa da Saudade tinha cantora (25% de voz) e tocava no quintal; trocada por Guaranha; as outras 22 deram menos de 0,5%_
 
 ## Dos vídeos: médios
 
 - 🟦 **67** Quatro reformas do ninho em meio segundo. Deve ficar: Cada reforma tem confirmação ou pausa, e uma cena curta do ninho mudando. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟦 **69** As luvas parecem duas bolas. Deve ficar: Luva de boxe de verdade, com polegar, punho e cadarço. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟦 **70** Boneco de braços abertos em Minha Aura. Deve ficar: Boneco iluminado, respirando e reagindo à aura. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
-- 🟨 **72** Círculos e coluna lisos demais. Deve ficar: Efeito com desenho e movimento, próprio de cada momento. _coluna rosa trocada pelo ovo de luar; falta varrer os outros discos lisos (Fx.ring/flash)_
+- 🟦 **72** Círculos e coluna lisos demais. Deve ficar: Efeito com desenho e movimento, próprio de cada momento. _v188: 16 marcas desenhadas, uma por momento; teste marcas.luau não deixa voltar disco liso_
 - 🟦 **71** Poça de chuva parece buraco. Deve ficar: Água que reflete o céu, com borda irregular e pingo. _v176: codigo feito e testado; falta conferir jogando_
 - 🟦 **23** Chão com triângulos e borrões. Deve ficar: Passagens suaves, com detalhe de perto. _v176: codigo feito e testado; falta conferir jogando_
 - 🟦 **27** Corte seco entre regiões. Deve ficar: Faixa de mistura, com plantas e chão dos dois lados. _v176: codigo feito e testado; falta conferir jogando_
 - 🟦 **26** Sertão e Panelão vermelhos demais. Deve ficar: Barro, areia e marrom. _v176: codigo feito e testado; falta conferir jogando_
 - 🟦 **24** Árvore solta do chão. Deve ficar: Raiz enterrada, acompanhando a ladeira. _v186: assento medido pela ponta da raiz_
 - 🟦 **78** Troncos brancos com pé cortado reto. Deve ficar: Pé alargado, com raiz. _v186: embaúba com raiz escora, açaizeiro com saia de raiz_
-- 🟨 **48** Ninho com informação demais. Deve ficar: Menos luz. Nome só do bicho mais perto. _v186: nome só do bicho mais perto; falta baixar a luz do ninho_
+- 🟦 **48** Ninho com informação demais. Deve ficar: Menos luz. Nome só do bicho mais perto. _v188: nome só do bicho mais perto; coroa do ninho com metade da luz_
 - 🟦 **50** Moedas voando sobre os números. Deve ficar: Poucas moedas, só no ícone.
 - 🟦 **51** PISE: TRANCA atrás do SOCO. Deve ficar: A placa muda de lado. _a placa some atrás de botão_
 - 🟦 **17** Álbum abre sem as folhas. Deve ficar: O livro já abre pronto. _v186: janela espera as imagens, desliza sem girar_
@@ -58,7 +58,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **46** Fichas pulam. Deve ficar: Muda uma vez só. _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟦 **53** Tacho da Sorte sem graça. Deve ficar: A câmera vai até a roda do mundo, com clique, suspense e festa. _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟦 **54** Não diz pra onde foi o ovo. Deve ficar: Um aviso, com o lugar certo.
-- ⬜ **56** Carroça do Ovo confusa. Deve ficar: "Menos de 1%", letra igual, tudo carregado junto.
+- 🟦 **56** Carroça do Ovo confusa. Deve ficar: "Menos de 1%", letra igual, tudo carregado junto. _v188: carroça pintada com caixote de palha e carinha de cada bicho; moringa viva no toco; chance em 100 grãos_
 - 🟨 **55** Cor do botão muda de sentido. Deve ficar: Verde pode, cinza não pode, em todo lugar. _v169: loja e ficha já seguem verde pode, cinza não pode; falta conferir as outras telas_
 - 🟦 **57** Enfeite some no bicho. Deve ficar: Aura mais baixa na prova, troca sem sumir. _v186_
 - 🟦 **59** Placa de liberar região. Deve ficar: O botão aparece já em frente à placa, em lugar livre, e diz o que a compra dá.
@@ -83,8 +83,8 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **41** Chuva de risco grosso. Deve ficar: Fio fino, de tamanhos variados. _v176: refeito, testes e fotos ok; falta sentir no celular_
 - 🟦 **61** Bandeirinha vira faixa preta. Deve ficar: Fica transparente de perto. _v176: refeito, testes e fotos ok; falta sentir no celular_
 - 🟦 **62** Coisa gigante atrás da estante. Deve ficar: Bicho não passa na frente da câmera com janela aberta. _v186: bicho perto da lente vira vidro_
-- 🟨 **63** Tela lavada depois do mapa. Deve ficar: Neblina que não apague o que está perto. _v186: véu some devagar; falta capim colado na lente_
-- ⬜ **77** Mata toda verde-água. Deve ficar: Cor só na luz do lugar, sem tingir os bichos.
+- 🟦 **63** Tela lavada depois do mapa. Deve ficar: Neblina que não apague o que está perto. _v188: a névoa nascia colada na câmera e pintava a tela; agora mora em bancos baixos à frente_
+- 🟦 **77** Mata toda verde-água. Deve ficar: Cor só na luz do lugar, sem tingir os bichos. _v188: a névoa nascia colada na câmera e pintava a tela; agora mora em bancos baixos à frente_
 - 🟦 **79** Pedras pretas na neve. Deve ficar: Pedra com textura e neve em cima. _v176: era o erro de cor do chão; fotos da neve sem pedra preta_
 - 🟦 **33** Pote de aura sem vidro. Deve ficar: Pote primeiro. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
 - 🟦 **34** Minha Aura ignora a compra. Deve ficar: Abrir já com ela no corpo. _v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular_
@@ -101,22 +101,22 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **X01** 19/25 após caixa, cacto e bode. Deve ficar: Testar cada alvo, 25 hits válidos completam, inválidos não contam e feedback explica _Definir alvos elegíveis; servidor emite hit válido e missão atualiza; comunicar exceções_
 - ⬜ **X02** nenhum PvP visto em ~9 min. Deve ficar: Alcance, cooldown, mira, hitstop e knockback legíveis; sem dano indevido _Testar loop soco/roubo com dois clientes; não inferir ausência de PvP_
 - ⬜ **X03** objetivo ignorável e risco pouco legível, C7/8. Deve ficar: Novato conclui sem ajuda; cada transição limpa dica e seta _Estado carregar/soltar/roubar/entregar/autoentregar; distância, direção e risco explícitos_
-- ⬜ **X04** 109K esconde +16, moedas sem nome. Deve ficar: +16 visível sem sobrepor HUD; reconciliação com servidor _Saldo exato acessível, ganho incremental e nomes_
-- ⬜ **X05** estante sem busca, filtro e critério. Deve ficar: Testar 40 criaturas, equipar melhores conforme critério exibido _Ordenar renda/raridade, comparar e explicar melhores_
-- ⬜ **X06** preços $, verbos e atributos ambíguos. Deve ficar: Cada compra informa custo, saldo, efeito e estado equipado _Moeda identificada, ações consistentes, comparação e preview_
-- ⬜ **X07** Robux em breve, C40. Deve ficar: Nenhum botão de compra morto _Ocultar itens indisponíveis sem apagar catálogo interno_
-- ⬜ **X08** 7,3K→1,3M; auras 9K–4M. Deve ficar: Curva justificável e aprovada, sem alteração arbitrária de saldo _Modelar renda, preços, tempo até compra e retorno; simular progressão_
+- 🟦 **X04** 109K esconde +16, moedas sem nome. Deve ficar: +16 visível sem sobrepor HUD; reconciliação com servidor _ganho aparece no placar; tocar mostra o saldo exato com o nome da moeda_
+- 🟦 **X05** estante sem busca, filtro e critério. Deve ficar: Testar 40 criaturas, equipar melhores conforme critério exibido _v190: estante em 4 ordens, critério escrito no botão, comparação com quem sairia do ninho_
+- 🟦 **X06** preços $, verbos e atributos ambíguos. Deve ficar: Cada compra informa custo, saldo, efeito e estado equipado _v190: a moeda desenhada no lugar do $; etiqueta É SEU/EM USO/preço; prévia no espelho_
+- 🟦 **X07** Robux em breve, C40. Deve ficar: Nenhum botão de compra morto _v190: aba de Robux, cestas e punhado só aparecem com produto de verdade_
+- 🟦 **X08** 7,3K→1,3M; auras 9K–4M. Deve ficar: Curva justificável e aprovada, sem alteração arbitrária de saldo _v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda_
 - 🙋 **X09** Luva de Ouro, Tênis Turbo, Encomenda Lendária, cadeado. Deve ficar: Testar confronto pago/grátis; política e modelo comercial documentados _Avaliar vantagem paga no PvP, alternativas cosméticas/conveniência; aprovação de Kanex_
-- ⬜ **X10** 0% ???; X hipótese original corrigida. Deve ficar: Tabela coerente com servidor, sem chance ambígua _Auditar probabilidades reais, arredondamento, elegibilidade e restrições_
+- 🟦 **X10** 0% ???; X hipótese original corrigida. Deve ficar: Tabela coerente com servidor, sem chance ambígua _v188: abaixo de 1% vira "1 em 250"; por cento com uma casa e soma 100_
 - ⬜ **X11** relógio ~116×, eventos curtos. Deve ficar: Jogador consegue planejar evento sem urgência falsa _Medir ciclo e duração; ajustar com consequências e antecipação_
 - 🟨 **X12** braços abertos, deslize e pet teleportando. Deve ficar: Corrida, carga, salto, encosta e soco sem glide indevido _Estados de animação e follow com velocidade/offset_
-- ⬜ **X13** prompt pneu duplicado e menus vulneráveis. Deve ficar: Um prompt; teste PvP com menu aberto sem imunidade explorável _Árbitro de prompts; regra de risco em menus explícita_
+- 🟦 **X13** prompt pneu duplicado e menus vulneráveis. Deve ficar: Um prompt; teste PvP com menu aberto sem imunidade explorável _v190: um botão só (Chamado); regra: janela aberta não protege, ela fecha e diz quem bateu; teste regras_tela_
 - ⬜ **X14** zonas vazias e hub cheio, C48. Deve ficar: Rotas reconhecíveis sem placa; hub legível cheio _NPCs, atividades, landmarks, hierarquia de ninho próprio/alheio_
 - ⬜ **X15** nomes personalizados, remotes, privacidade. Deve ficar: Inputs maliciosos, spam, nomes inadequados e duplicação bloqueados _Filtragem Roblox, validação servidor, limites e moderação_
-- ⬜ **X16** renda idle pode eclipsar soco. Deve ficar: Loop ativo significativo sem punir descanso _Medir progressão ativa/passiva e incentivos_
-- ⬜ **X17** localização e acessibilidade. Deve ficar: Testes com texto longo, daltonismo e modo reduzido _Decidir BR vs tradução; contraste, símbolos, redução de movimento/flash_
+- 🟦 **X16** renda idle pode eclipsar soco. Deve ficar: Loop ativo significativo sem punir descanso _v191: simulador economia.py; antes 93-98% da moeda vinha parado e 1º renascer em 21 min; agora 47% de jogar na 1ª hora, renascer em 1h14; feitos pagam pela renda_
+- 🟨 **X17** localização e acessibilidade. Deve ficar: Testes com texto longo, daltonismo e modo reduzido _movimento reduzido feito (tremor, clarão); falta texto longo e daltonismo_
 - 🟨 **G01** escala compacta. Deve ficar: Comparar rotas e taxa de ovos antes/depois _Medir studs, velocidade, travessia e densidade de encontros; expandir com conteúdo_
-- ⬜ **G02** aura de raridade de ovos. Deve ficar: Testar perto/longe, noite/dia, sem radar _Distância limitada, oclusão e assinatura visual por raridade_
+- 🟦 **G02** aura de raridade de ovos. Deve ficar: Testar perto/longe, noite/dia, sem radar _v190: palha, estrelas, renda, sol e pétalas no chão, ritmo e selo próprios; some a 62 studs para todas; o losango antigo entregava o lendário a 110; teste marca_ovo_
 - 🙋 **G03** radar Robux. Deve ficar: Grátis continua encontrando ovos; compra só após aprovação _Entitlement servidor, sinal de proximidade/direção, sem coordenada global_
 - 🟦 **G04** roletas 4h/2h, C45/46/53. Deve ficar: Testar reconexão, relógio manipulado, giro concorrente e prêmio único _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟨 **G05** pegadas e clima. Deve ficar: Sem partículas obstruindo avatar, custo medido _Rastros temporários por material, chuva e frio no mundo/corpo_
@@ -125,7 +125,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **G08** árvore cai. Deve ficar: Aproximação repetida, multiplayer, sem queda involuntária _Separar árvore estática/interativa; testar Anchored, assemblies, ownership, scripts_
 - 🟨 **G09** modelos/cards incoerentes. Deve ficar: Cada criatura comparada com card e animações _Inventário unitário de modelos, rigs, materiais, thumbnails fiéis_
 - 🟦 **G10** história e intro. Deve ficar: Novato entende objetivo; skip não quebra estado _v158: abertura nova em 3D dentro do quintal, 30 s, com PULAR; conferida em foto, falta ver no celular_
-- ⬜ **G11** áudio. Deve ficar: Nenhuma música com voz; spam de ações sem fadiga _Ouvir faixa inteira, ID/licença, voz, loop, mix e SFX_
+- 🟦 **G11** áudio. Deve ficar: Nenhuma música com voz; spam de ações sem fadiga _v191: 23 faixas passadas no detector de voz, todas APM, volume medido; sons iguais não se amontoam (telas); falta ouvido humano_
 - ⬜ **G12** desempenho e segurança. Deve ficar: Metas acordadas, testes de carga, rede ruim, reentrada e rollback _Baseline em dispositivos reais, streaming/LOD, memória, servidor autoritativo_
 
 ## Pedidos da pessoa
@@ -139,7 +139,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **P07** Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo
 - 🟨 **P08** Telas de portal por bioma
 - 🟨 **P09** Clima mexe no mundo e no corpo, não na tela
-- 🟨 **P10** Música calma, instrumental, uma por região _falta trocar as que restam antigas e ouvir todas_
+- 🟦 **P10** Música calma, instrumental, uma por região _v191: 23 faixas passadas no detector de voz, todas APM, volume medido; sons iguais não se amontoam (telas); falta ouvido humano_
 - 🟨 **P11** Várias pessoas competindo, interceptar ovo, luta melhor, rankings
 - 🙋 **P12** Loja com Robux e assinatura barata _montar tudo; criar produto só com o sim da pessoa_
 - 🟨 **P13** 20 achados úteis e compráveis
@@ -154,9 +154,9 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **P22** Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto
 - ⬜ **P23** Reler as mensagens antigas da pessoa e as três auditorias, item por item, antes de dizer "acabou"
 - 🟦 **P24** Base das casas novas é um cilindro liso. Deve ficar: Terreiro com pedra, terra e degrau, encaixado no chão _v186: o próprio terreno faz o terreiro, sem disco_
-- ⬜ **P25** Luz na porta das casas novas estoura. Deve ficar: Luz mais fraca e da cor da casa
+- 🟦 **P25** Luz na porta das casas novas estoura. Deve ficar: Luz mais fraca e da cor da casa _v188: luz fraca, da cor de cada casa_
 - ✅ **P26** Conta do Roblox moderada por engano (textura do montinho de neve). Deve ficar: Pessoa recorre no site. Nada é enviado, publicado ou testado no Roblox até ela avisar que liberou. Nunca reenviar a mesma textura nem usar outra conta para contornar. _recurso aceito em 24/12, conta liberada_
 - ✅ **P27** Conferir a olho toda textura aberta antes de enviar. Deve ficar: Nada redondo e claro com ponto escuro no meio, nem cor de pele com forma ambígua. Rever também as que já estão na conta. _trava nova: so sobe peca com textura revisada (revisadas.txt)_
 - 🟦 **P28** Miudeza de chão e poças novas sem teste nem foto no mapa. Deve ficar: Rodar miudeza.luau e todas as provas quando a conta voltar _testado e fotografado_
-- 🟦 **P26** Chão 2 studs mais alto que o planejado: tudo enterrado até o joelho. Deve ficar: Cerca, ninho, porquinho, árvore e casa em cima do chão _achado meu, v186; teste chao.luau mede o mundo inteiro_
-- ⬜ **P27** Carroça do Ovo e Moringa ainda são janela cinza com três cartões iguais. Deve ficar: Cada uma com cara de barraca de verdade _visto nas fotos_
+- 🟦 **P29** Chão 2 studs mais alto que o planejado: tudo enterrado até o joelho. Deve ficar: Cerca, ninho, porquinho, árvore e casa em cima do chão _achado meu, v186; teste chao.luau mede o mundo inteiro_
+- 🟦 **P30** Carroça do Ovo e Moringa ainda são janela cinza com três cartões iguais. Deve ficar: Cada uma com cara de barraca de verdade _v188: carroça pintada com caixote de palha e carinha de cada bicho; moringa viva no toco; chance em 100 grãos_

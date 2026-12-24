@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
+local Marca = require(script.Parent.Parent.Lib.Marca)
 local Broto = require(script.Parent.Parent.Lib.Broto)
 local Veu = require(script.Parent.Parent.Lib.Veu)
 local Vida = require(script.Parent.Vida)
@@ -189,9 +190,39 @@ local function place(set: Set, feet: CFrame, moving: boolean, t: number)
 	end
 end
 
+-- ovo solto no chão: a assinatura da raridade (Lib/Marca)
+local ovos: { [Model]: Marca.Assinatura } = {}
+local function largaOvo(m: Model)
+	local a = ovos[m]
+	if a then
+		Marca.apaga(a)
+		ovos[m] = nil
+	end
+end
+local function poseOvo(b: Vida.Being, feet: CFrame, t: number)
+	local cam = Workspace.CurrentCamera
+	local longe = if cam then (feet.Position - cam.CFrame.Position).Magnitude else math.huge
+	if b.state ~= "ground" or longe > Marca.LONGE then
+		largaOvo(b.model)
+		return
+	end
+	local a = ovos[b.model]
+	if not a then
+		local rx, rz, h = Vida.medida(b.model)
+		a = Marca.novo(folder, tostring(b.model:GetAttribute("Rarity") or "comum"), math.max(rx, rz), h)
+		ovos[b.model] = a
+	end
+	Marca.mover(a :: Marca.Assinatura, feet.Position, longe, t)
+end
+Aura._ovos = ovos
+
 -- chamado por Vida a cada quadro que o Treco é desenhado
 local none: { [Model]: boolean } = {}
 local function pose(b: Vida.Being, feet: CFrame, moving: boolean, t: number)
+	if b.kind == "egg" then
+		poseOvo(b, feet, t)
+		return
+	end
 	if b.kind ~= "treco" or none[b.model] then
 		return
 	end
@@ -268,6 +299,11 @@ function Aura.start()
 			if not p.Parent then
 				wipe(s)
 				people[p] = nil
+			end
+		end
+		for m, a in ovos do
+			if not m.Parent or now - a.visto > 0.6 then
+				largaOvo(m)
 			end
 		end
 		for m, s in sets do

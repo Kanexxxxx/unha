@@ -6,7 +6,17 @@
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local GuiService = game:GetService("GuiService")
+
 local Shake = {}
+
+-- quem ligou "reduzir movimento" no aparelho recebe só um sopro do tremor e nenhum puxão de lente
+function Shake.calmo(): boolean
+	local ok, v = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	return ok and v == true
+end
 
 local trauma = 0
 local fovKick = 0
@@ -15,11 +25,13 @@ local seed = math.random() * 1000
 local applied = CFrame.identity -- o que o tremor somou no quadro anterior
 
 function Shake.add(amount: number)
-	trauma = math.min(1, trauma + amount)
+	trauma = math.min(if Shake.calmo() then 0.25 else 1, trauma + amount * (if Shake.calmo() then 0.3 else 1))
 end
 
 function Shake.kick(degrees: number)
-	fovKick = math.max(fovKick, degrees)
+	if not Shake.calmo() then
+		fovKick = math.max(fovKick, degrees)
+	end
 end
 
 function Shake.init()

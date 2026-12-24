@@ -475,6 +475,33 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 		ZIndex = z + 2,
 	})
 	Ui.fit(label, opt.textSize or 24)
+	-- "$ 120" vira a moeda do jogo e o número: cifrão solto parecia dinheiro de verdade
+	local moeda: Frame? = nil
+	local function escreve(text: string)
+		local limpo, n = string.gsub(text, "%$ ", "")
+		label.Text = limpo
+		if n == 0 then
+			if moeda then
+				moeda.Visible = false
+				label.Position, label.Size = UDim2.fromOffset(6, 0), UDim2.new(1, -12, 1, 0)
+			end
+			return
+		end
+		local T = opt.textSize or 24
+		local lado = math.clamp(math.floor(T * 1.05), 14, 24)
+		local m = moeda or Ui.coin(face, lado, { AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = z + 2 })
+		moeda = m
+		m.Visible = true
+		local larg = (utf8.len(limpo) or #limpo) * T * 0.47
+		-- encostada no número, em qualquer largura; em botão estreito não sai pela beirada
+		local x = -larg / 2 - 3
+		if opt.size.X.Scale == 0 then
+			x = math.max(x, lado / 2 + 6 - opt.size.X.Offset / 2)
+		end
+		m.Position = UDim2.new(0.5, x, 0.5, 0)
+		label.Position, label.Size = UDim2.fromOffset(lado + 8, 0), UDim2.new(1, -lado - 14, 1, 0)
+	end
+	escreve(opt.text)
 	if luminance(color) > 0.62 then
 		label.TextColor3 = opt.textColor or C.Ink
 	end
@@ -521,9 +548,7 @@ function Ui.button(parent: Instance, opt: ButtonOptions): Button
 		root = root,
 		face = face,
 		label = label,
-		setText = function(text: string)
-			label.Text = text
-		end,
+		setText = escreve,
 		setEnabled = function(on: boolean)
 			isEnabled = on
 			local c = if on then current else Color3.fromRGB(150, 140, 160)

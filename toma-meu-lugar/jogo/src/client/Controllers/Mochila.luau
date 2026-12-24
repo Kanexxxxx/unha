@@ -77,6 +77,14 @@ local function nestCells(): { [number]: Cell }
 end
 
 local ORDER = Config.RarityOrder
+-- como a estante se arruma; tocar no botão passa para a próxima
+local MODOS = { { id = "raridade", nome = "MAIS RAROS ANTES" }, { id = "renda", nome = "MAIS RENDA ANTES" }, { id = "ovos", nome = "OVOS ANTES" }, { id = "nome", nome = "DE A A Z" } }
+local modo = 1
+local botaoModo: Ui.Button
+local function renda(c: Cell): number
+	local d = if c.kind == "treco" then Trecos.get(c.id) else nil
+	return if d then d.income else 0
+end
 local function bagCells(view: Types.ProfileView): { Cell }
 	local by: { [string]: Cell } = {}
 	local out: { Cell } = {}
@@ -95,6 +103,20 @@ local function bagCells(view: Types.ProfileView): { Cell }
 		end
 	end
 	table.sort(out, function(a: Cell, b: Cell): boolean
+		local m = MODOS[modo].id
+		if m == "renda" and renda(a) ~= renda(b) then
+			return renda(a) > renda(b)
+		elseif m == "ovos" and a.kind ~= b.kind then
+			return a.kind == "egg"
+		elseif m == "ovos" and a.kind == "egg" and a.left ~= b.left then
+			return a.left < b.left -- o mais perto de nascer primeiro
+		elseif m == "nome" then
+			local _, na = rarityOf(a.kind, a.id)
+			local _, nb = rarityOf(b.kind, b.id)
+			if na ~= nb then
+				return na < nb
+			end
+		end
 		local ra, rb = ORDER[(rarityOf(a.kind, a.id))] or 0, ORDER[(rarityOf(b.kind, b.id))] or 0
 		if ra ~= rb then
 			return ra > rb
@@ -254,6 +276,19 @@ local function drawSide(view: Types.ProfileView, free: boolean)
 		y += 47
 	end
 	if c.from == "mochila" then
+		-- diz com quem troca e quanto ganha antes da pessoa apertar
+		local pior: Cell? = nil
+		for _, q in nestCells() do
+			if q.kind == "treco" and (not pior or renda(q) < renda(pior :: Cell)) then
+				pior = q
+			end
+		end
+		if not free and pior and c.kind == "treco" then
+			local d = renda(c) - renda(pior)
+			local _, nome = rarityOf("treco", pior.id)
+			s.Text = if d > 0 then `+{Formula.short(d)}/s a mais que {nome}` elseif d < 0 then `rende {Formula.short(-d)}/s a menos que {nome}` else `rende igual a {nome}`
+			s.TextColor3 = if d > 0 then C.Grass:Lerp(C.Ink, 0.45) elseif d < 0 then C.TomatoDeep else C.InkSoft
+		end
 		act(if free then "PÔR NO NINHO" else "TROCAR COM O PIOR", C.Turquoise, function()
 			if free then
 				Net.event("Mochila"):FireServer("por", c.pos, c.id)
@@ -304,7 +339,7 @@ render = function(force: boolean?)
 	local nest = nestCells()
 	local bag = bagCells(view)
 	-- só redesenha quando algo mudou de verdade (moeda subindo não conta)
-	local parts = { view.slotCount .. "/" .. view.nestLevel }
+	local parts = { view.slotCount .. "/" .. view.nestLevel .. "/" .. modo }
 	for slot = 1, Config.Nest.MaxSlots do
 		local c = nest[slot]
 		table.insert(parts, if c then c.kind .. c.id else "-")
@@ -345,6 +380,7 @@ render = function(force: boolean?)
 	-- as prateleiras começam logo abaixo do ninho e vão até embaixo; sempre sobra tábua para mostrar que cabe mais
 	local top = 40 + filas * (lado + 4) + 2
 	bagTitle.Position = UDim2.fromOffset(16, top)
+	botaoModo.root.Position = UDim2.fromOffset(440, top - 5)
 	bagGrid.Position = UDim2.fromOffset(8, top + 25)
 	bagGrid.Size = UDim2.new(0, 604, 1, -top - 33)
 	local rows = math.max(math.ceil(#bag / POR_FILA), math.ceil((panel.frame.Size.Y.Offset - top - 33) / FILA))
@@ -401,6 +437,15 @@ function Mochila.escolhe(de: string, qual: string | number)
 	render(true)
 end
 
+function Mochila.modo(n: number)
+	modo = n
+	botaoModo.setText(MODOS[n].nome)
+	bagGrid.CanvasPosition = Vector2.zero
+	render(true)
+end
+Mochila._ordem = bagCells
+Mochila._modos = MODOS
+
 function Mochila.init()
 	panel = Ui.quadro("Mochila", Vector2.new(872, 448))
 	local b = panel.body
@@ -414,14 +459,17 @@ function Mochila.init()
 		return l
 	end
 	nestTitle = titulo(16)
-	Ui.button(b, { text = "PÔR OS MELHORES NO NINHO", color = C.Grass, size = UDim2.fromOffset(224, 34), position = UDim2.fromOffset(384, 8), textSize = 15, depth = 4, zindex = 16, onClick = function()
+	Ui.button(b, { text = "NINHO: QUEM RENDE MAIS", color = C.Grass, size = UDim2.fromOffset(224, 34), position = UDim2.fromOffset(384, 8), textSize = 15, depth = 4, zindex = 16, onClick = function()
 		Net.event("Mochila"):FireServer("arrumar")
 	end })
 	nestRow = Ui.new("Frame", { Position = UDim2.fromOffset(12, 40), Size = UDim2.fromOffset(596, 150), BackgroundTransparency = 1, ZIndex = 8, Parent = b })
 	nestCellsLayout = Ui.new("UIGridLayout", { CellSize = UDim2.fromOffset(92, 92), CellPadding = UDim2.fromOffset(6, 4), SortOrder = Enum.SortOrder.LayoutOrder, Parent = nestRow })
 	bagTitle = titulo(154)
 	Ui.fit(bagTitle, 19, 11)
-	bagTitle.Size = UDim2.fromOffset(590, 24)
+	bagTitle.Size = UDim2.fromOffset(410, 24)
+	botaoModo = Ui.button(b, { text = MODOS[modo].nome, color = C.Turquoise, size = UDim2.fromOffset(168, 30), position = UDim2.fromOffset(440, 150), textSize = 14, depth = 3, zindex = 16, sound = "vira_mapa", onClick = function()
+		Mochila.modo(modo % #MODOS + 1)
+	end })
 	bagGrid = Ui.new("ScrollingFrame", { Position = UDim2.fromOffset(8, 176), Size = UDim2.new(0, 604, 1, -182), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = C.Cream, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 8, Parent = b })
 	Ui.new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 0), Parent = bagGrid })
 	Ui.rola(bagGrid)

@@ -1,6 +1,7 @@
 --!strict
 -- As músicas do jogo: faixas gravadas por músicos de verdade, do acervo da APM Music que o Roblox
 -- libera para qualquer jogo (criador APMOfficial). Nenhuma foi copiada para cá: só o número dela.
+-- Todas sem voz: cada uma passou pelo detector (ferramentas-teste/canta.py; acima de 1% não entra).
 -- `volume` já deixa todas com a mesma altura (medidas uma a uma; alvo de fundo: -27 dB).
 
 export type Faixa = { id: number, nome: string, disco: string, volume: number }
@@ -8,7 +9,7 @@ export type Faixa = { id: number, nome: string, disco: string, volume: number }
 local Musicas: { [string]: { Faixa } } = {
 	quintal = {
 		{ id = 1836174971, nome = "Delicate Choro", disco = "Sound of Rio", volume = 0.45 },
-		{ id = 9047431479, nome = "Bossa da Saudade", disco = "Brazil States of Mind", volume = 0.22 },
+		{ id = 1837233997, nome = "Guaranha", disco = "Brazilian Miniatures", volume = 0.16 },
 	},
 	feira = {
 		{ id = 1836174667, nome = "Soothing Bossa", disco = "Sound of Rio", volume = 0.25 },

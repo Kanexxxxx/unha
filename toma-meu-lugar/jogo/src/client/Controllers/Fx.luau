@@ -724,6 +724,12 @@ local function onPunch(d: { [string]: any })
 		Audio.at("forca", at, { volume = 0.6 })
 		floatNumber(at + Vector3.new(0, 2, 0), if cruzado then "+2 Força" else "+1 Força", C.Tomato, 0.8)
 	end
+	if d.victim == myId() and d.victim ~= 0 and Ui.anyModalOpen() then
+		-- regra do jogo: janela aberta não protege ninguém. Ela sai da frente e a pessoa vê quem bateu
+		Ui.closeModal(true)
+		local quem = Players:GetPlayerByUserId(if typeof(d.userId) == "number" then d.userId else 0)
+		Hud.toast(if quem then `{quem.DisplayName} te acertou! Com janela aberta também vale soco.` else "Você apanhou! Com janela aberta também vale soco.", C.Tomato)
+	end
 	if mine then
 		Combat.confirmedHit(cruzado)
 		Shake.add(if cruzado then 0.45 else 0.18 + strength * 0.15)

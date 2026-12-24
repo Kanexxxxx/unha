@@ -466,7 +466,7 @@ local function finish()
 	if winner then
 		local wp = winner.player
 		if wp then
-			local coins = Economy.addCoins(wp, 400 + winner.knocks * 150, "ring", winner.root.Position)
+			local coins = Economy.addCoins(wp, 400 + winner.knocks * 150 + Economy.feito(wp, "ringue"), "ring", winner.root.Position)
 			Economy.addForce(wp, 120 + winner.knocks * 40)
 			Economy.progress(wp, "king")
 			PlayerData.bump(wp, "kings")

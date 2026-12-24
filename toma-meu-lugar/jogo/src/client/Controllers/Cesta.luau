@@ -113,8 +113,10 @@ local function limpaLeva()
 		end
 	end
 end
-local function precoRobux(robux: number, produto: number): string
-	return if produto == 0 then `{robux} ROBUX · EM BREVE` else `{robux} ROBUX`
+-- só aparece à venda o que tem produto de verdade; `Cesta._mostraTudo` serve para as fotos de conferência
+Cesta._mostraTudo = false
+local function vende(produto: number): boolean
+	return produto ~= 0 or Cesta._mostraTudo
 end
 
 local function desenhaSaco()
@@ -125,7 +127,10 @@ local function desenhaSaco()
 	saco.falta.Visible = false
 	saco.quanto.Visible = c == nil
 	saco.por.root.Visible = false
-	saco.mais.root.Visible = true
+	saco.mais.root.Visible = vende(if c then c.productId else Lista.Punhado.productId)
+	for _, x in Lista.Cestas do
+		prontas[x.key].Visible = vende(x.productId)
+	end
 	if c then
 		saco.arte.Image = (Arte :: any)[c.arte]
 		saco.arte.ImageRectOffset, saco.arte.ImageRectSize = Vector2.zero, Vector2.zero
@@ -153,8 +158,8 @@ local function desenhaSaco()
 			end
 		end
 		saco.usar.root.Visible = false
-		saco.mais.setText(precoRobux(c.robux, c.productId))
-		saco.mais.setColor(if c.productId == 0 then C.InkSoft else C.Grass)
+		saco.mais.setText(`{c.robux} ROBUX`)
+		saco.mais.setColor(C.Grass)
 		return
 	end
 	local u = Lista.get(escolhido) :: Lista.Uso
@@ -166,12 +171,16 @@ local function desenhaSaco()
 	saco.quanto.Text = if n > 0 then `×{n}` else "ainda não tem"
 	saco.usar.root.Visible = n > 0
 	saco.por.root.Visible = n > 0
-	saco.falta.Visible = n == 0
-	saco.falta.Text = `Bata {u.onde}.`
+	-- quem já tem também precisa saber onde buscar mais: o recado desce para o fundo do saco, no lugar da venda
+	local livre = not vende(Lista.Punhado.productId)
+	saco.falta.Visible = n == 0 or livre
+	saco.falta.Position = UDim2.fromOffset(10, if n == 0 then 158 else 258)
+	saco.falta.TextColor3 = if n == 0 then C.Tomato else MARROM
+	saco.falta.Text = if n == 0 then `Bata {u.onde}.` else `Para achar mais, bata {u.onde}.`
 	saco.por.setText(if atalho == u.id then "NO ATALHO" else "PÔR NO ATALHO")
 	saco.por.setColor(if atalho == u.id then C.Grass elseif n > 0 then C.Sky else C.InkSoft)
-	saco.mais.setText(`+{Lista.PUNHADO} · {precoRobux(Lista.Punhado.robux, Lista.Punhado.productId)}`)
-	saco.mais.setColor(if Lista.Punhado.productId == 0 then C.InkSoft else C.Egg)
+	saco.mais.setText(`+{Lista.PUNHADO} · {Lista.Punhado.robux} ROBUX`)
+	saco.mais.setColor(C.Egg)
 end
 
 local function desenhaVagas()

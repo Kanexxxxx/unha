@@ -581,6 +581,11 @@ local function celula(item: Item, k: number)
 		texto = `{item.preco} Rbx`
 	end
 	local t = Ui.label(tag, { Position = UDim2.fromScale(0.24, 0.1), Size = UDim2.fromScale(0.7, 0.72), Text = texto, Font = Ui.Display, TextSize = T_ETIQ, TextColor3 = rgb(66, 34, 14), ZIndex = 13 })
+	if not item.etiqueta and e == "compra" then
+		t.Text = Formula.short(item.preco)
+		t.Position, t.Size = UDim2.fromScale(0.4, 0.1), UDim2.fromScale(0.54, 0.72)
+		Ui.coin(tag, 16, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.31, 0.46), ZIndex = 13 })
+	end
 	Ui.fit(t, T_ETIQ, 11)
 	local press: TextButton = Ui.new("TextButton", { Name = "Toque", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 14, Parent = root })
 	press.Activated:Connect(function()

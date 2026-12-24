@@ -742,7 +742,7 @@ local function stepStorm(t: number, eye: Vector3)
 			drawBolt(s.at, s.n)
 			bolt.t0 = now
 			local d = (s.at - eye).Magnitude
-			flash = math.clamp(1.25 - d / 1100, 0.3, 1)
+			flash = math.clamp(1.25 - d / 1100, 0.3, 1) * (if Shake.calmo() then 0.2 else 1)
 			markLight.Brightness = 9
 			if d < 260 then
 				Fx.shapes(s.at + Vector3.new(0, 2, 0), "raio", rgb(255, 230, 80), 16, rgb(150, 220, 255))

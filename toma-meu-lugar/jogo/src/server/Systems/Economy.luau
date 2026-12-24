@@ -47,6 +47,31 @@ function Economy.addCoins(player: Player, amount: number, source: string?, at: V
 	return gained
 end
 
+-- Quanto o ninho de cada pessoa rende por segundo (sem multiplicador). Quem conta é o Nests.
+local rendas: { [Player]: number } = {}
+local ultimoSoco: { [Player]: number } = {}
+function Economy.setRenda(player: Player, porSegundo: number?)
+	rendas[player] = porSegundo
+end
+function Economy.renda(player: Player): number
+	return rendas[player] or 0
+end
+-- O tanto a mais que um feito paga para esta pessoa (ver Config.Feitos)
+function Economy.feito(player: Player, qual: string): number
+	if qual == "soco" then
+		local t = os.clock()
+		if t - (ultimoSoco[player] or -1e9) < Config.FeitoSocoEspera then
+			return 0
+		end
+		ultimoSoco[player] = t
+	end
+	return math.floor(Economy.renda(player) * (Config.Feitos[qual] or 0))
+end
+Players.PlayerRemoving:Connect(function(player)
+	rendas[player] = nil
+	ultimoSoco[player] = nil
+end)
+
 -- Força com multiplicador. Sem `quiet`, o número pula do corpo do jogador.
 function Economy.addForce(player: Player, amount: number, quiet: boolean?): number
 	local p = PlayerData.get(player)
@@ -93,7 +118,7 @@ function Economy.addPique(player: Player, amount: number)
 end
 
 ------------------------------------------------------------------ missões
-local function newMission(p: any, avoid: { [string]: boolean }): any
+local function newMission(p: any, avoid: { [string]: boolean }, renda: number?): any
 	local pool: { Missions.Template } = {}
 	for _, t in Missions.Pool do
 		if not avoid[t.id] then
@@ -102,10 +127,16 @@ local function newMission(p: any, avoid: { [string]: boolean }): any
 	end
 	local t = pool[math.random(1, #pool)]
 	local k = Missions.scale(p.rebirths)
+	local goal = math.max(1, math.floor(t.goal * (if t.goal <= 3 then 1 else k)))
+	if t.stat == "collect" then -- cofrinho: sempre uns três minutos de ninho, senão com ninho cheio ela se cumpria sozinha
+		local tres = (renda or 0) * 180
+		local passo = 10 ^ math.max(2, math.floor(math.log10(math.max(tres, 1))) - 1)
+		goal = math.max(goal, math.floor(tres / passo) * passo)
+	end
 	return {
 		id = t.id,
 		progress = 0,
-		goal = math.max(1, math.floor(t.goal * (if t.goal <= 3 then 1 else k))),
+		goal = goal,
 		reward = math.floor(t.reward * k),
 		force = math.floor(t.force * k),
 	}
@@ -142,11 +173,11 @@ function Economy.progress(player: Player, stat: string, amount: number?)
 				for _, other in p.missions do
 					have[other.id] = true
 				end
-				p.missions[i] = newMission(p, have)
-				Economy.addCoins(player, m.reward)
+				p.missions[i] = newMission(p, have, Economy.renda(player))
+				local pago = Economy.addCoins(player, m.reward + Economy.feito(player, "missao"))
 				Economy.addForce(player, m.force, true)
 				Economy.addFicha(player, 1, "missão cumprida")
-				fx(player, "mission", { text = desc, coins = m.reward, force = m.force })
+				fx(player, "mission", { text = desc, coins = pago, force = m.force })
 			end
 		end
 	end

@@ -68,16 +68,22 @@ Config.Nest = {
 }
 
 -- Ninho que sobe de nível: preço para chegar no nível 2, 3, 4…
-Config.NestLevels = { 2500, 12000, 50000, 220000, 1000000, 4500000 }
+-- (a curva inteira saiu de ferramentas-teste/economia.py: mudou preço, renda ou Feitos, rode de novo)
+Config.NestLevels = { 5000, 50000, 500000, 4000000, 30000000, 200000000 }
 Config.NestNames = { "Ninho de Palha", "Ninho de Chita", "Ninho de Azulejo", "Ninho de Madeira de Lei", "Ninho Junino", "Ninho Barroco", "Palácio do Ovo" }
 
 -- Sacola: quantos ovos a mais cabem na caminhada (o primeiro vai nas mãos)
-Config.Sack = { Prices = { 1800, 14000, 90000 }, Pass = 3 }
+Config.Sack = { Prices = { 15000, 300000, 5000000 }, Pass = 3 }
 Config.Bag = { Size = 40, PassSize = 80 }
 Config.Courier = { Price = 600, Start = 2, Max = 99, Cooldown = 12, Flight = 2.6, Lotes = { ["1"] = 1, ["5"] = 5, ["10"] = 10 } :: { [string]: number } }
 
 -- Boneco: todo avatar entra no mundo com a mesma altura, seja qual for o corpo da pessoa
 Config.Avatar = { Height = 3.8, JumpHeight = 7, TrecoScale = 0.8 }
+
+-- Feito paga, além do valor fixo, tantos segundos do que o ninho da pessoa rende. Sem isso, com o ninho
+-- cheio, ficar parado virava 98% da moeda e jogar não valia nada.
+Config.Feitos = { missao = 75, soco = 2, disputa = 90, ringue = 150 } :: { [string]: number }
+Config.FeitoSocoEspera = 10 -- segundos entre dois socos que pagam pela renda
 
 -- Disputa: ovo Épico ou melhor recém-pego vira caça
 Config.Dispute = { Seconds = 30, Near = 90, Shield = 2, Steal = 400, Escape = 150 }
@@ -95,8 +101,8 @@ Config.Thieves = {
 }
 
 Config.Rebirth = {
-	BaseCost = 30000,
-	CostGrowth = 3.4,
+	BaseCost = 300000,
+	CostGrowth = 5,
 	MultPerRebirth = 0.5,
 	MaxRebirths = 50,
 }
