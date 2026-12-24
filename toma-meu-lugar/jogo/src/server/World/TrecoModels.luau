@@ -945,6 +945,17 @@ function TrecoModels.publishTemplates(ids: { string }, eggs: { string })
 			mp.Parent = folder
 		end
 	end
+	-- peças da aura que brota da pele (client/Lib/Broto)
+	for key in MeshIds.list do
+		if string.sub(key, 1, 6) == "broto_" then
+			local mp, cf = TrecoModels.meshClone(key)
+			if mp and cf then
+				mp.CFrame = cf
+				mp:SetAttribute("Center", cf.Position)
+				mp.Parent = folder
+			end
+		end
+	end
 	-- acessórios: o cliente põe na cabeça de cada um (Controllers/Vestir)
 	for _, a in Enfeites.Acessorios do
 		local mp, cf = TrecoModels.meshClone("ac_" .. a.id)

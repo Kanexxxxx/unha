@@ -9,7 +9,9 @@ th = np.radians(8)
 hubs = {
     'chinelo': {'Hair': [0, 3.0 + 0.6 * np.cos(th) - 0.5 * np.sin(th), 0.6 * np.sin(th) + 0.5 * np.cos(th)]},
     'ventilador': {'Blades': [0, 4.2, 0]}, 'panela': {'Valve': [0, 3.55, 0]},
-    'tucano': {'Blades': [2.3, 0.48, -0.9]}, 'saci': {'Swirl': [0, 1.2, 0]}, 'curupira': {'Hair': [0, 4.6, 0]},
+    'tucano': {'Blades': [2.3, 0.48, -0.9]}, 'saci': {'Swirl': [0, 1.2, 0]}, 'curupira': {'Hair': [0, 4.6, 0]}, 'boitata': {'Hair': [0, 4.9, 0]},
+    'vagalume': {'WingL': [.6, 4.0, .6], 'WingR': [-.6, 4.0, .6]}, 'morcego': {'WingL': [1.15, 3.0, .3], 'WingR': [-1.15, 3.0, .3]},
+    'galotempo': {'WingL': [1.3, 2.4, .1], 'WingR': [-1.3, 2.4, .1], 'Hair': [0, 2.4, 1.45]}, 'frevo': {'Blades': [0, 5.3, 0]}, 'gatochoque': {'Tail': [0, 1.12, .85]},
 }
 def v(a): return 'Vector3.new(%s)' % ', '.join('%.3f' % x for x in a)
 L = ['--!strict', '-- GERADO por ferramentas (mesh/gen_luau.py). Não editar à mão.',

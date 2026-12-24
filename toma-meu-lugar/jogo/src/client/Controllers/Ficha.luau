@@ -12,6 +12,7 @@ local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
 local Trecos = require(ReplicatedStorage.Shared.Trecos)
+local Broto = require(script.Parent.Parent.Lib.Broto)
 local Pintura = require(script.Parent.Parent.Lib.Pintura)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Hud = require(script.Parent.Hud)
@@ -42,8 +43,8 @@ local last: "acess" | "aura" = "acess"
 type Chip = { root: Frame, plate: Frame, price: TextLabel, item: string }
 local acessChips: { Chip } = {}
 local auraChips: { Chip } = {}
-local pintura: { ImageLabel } = {}
-local pintada = ""
+local broto: Broto.Jogo? = nil
+local viva = false
 
 local function petNow(): (string, string, string)
 	local v = State.profile
@@ -64,6 +65,10 @@ end
 
 ------------------------------------------------------------------ vitrine
 local function showModel()
+	if broto then
+		Broto.fim(broto)
+		broto = nil
+	end
 	for _, ch in stage:GetChildren() do
 		if ch:IsA("ViewportFrame") then
 			ch:Destroy()
@@ -80,7 +85,7 @@ local function showModel()
 					d:Destroy()
 				end
 			end
-			Ui.viewport(stage, me, { ZIndex = 9 }, true)
+			Ui.viewport(stage, me, { ZIndex = 9 }, true, 1.35)
 			me:Destroy()
 		end
 		return
@@ -95,7 +100,7 @@ local function showModel()
 	if tryAcess ~= "" then
 		Vestir.put(m, tryAcess)
 	end
-	Ui.viewport(stage, m, { ZIndex = 9 }, true)
+	Ui.viewport(stage, m, { ZIndex = 9 }, true, 1.35)
 	m:Destroy()
 end
 
@@ -105,12 +110,21 @@ local function paintAura()
 	-- sem aura comprada, mostra a que o bicho já tem de nascença
 	local own = Poderes.get(id)
 	local qual = if a then a.aura elseif own then own.aura else ""
-	if qual ~= pintada then
-		pintada = qual
-		for _, img in pintura do
-			img:Destroy()
+	if broto then
+		Broto.fim(broto)
+		broto = nil
+	end
+	local vp = stage:FindFirstChildOfClass("ViewportFrame")
+	local m = vp and vp:FindFirstChildOfClass("Model")
+	if vp and m and qual ~= "" then
+		local poros, esc
+		if id == "" then
+			poros, esc = Broto.daPessoa(m)
+		else
+			poros, esc = Broto.doBicho(m, id)
 		end
-		pintura = Pintura.vestir(stage, qual, UDim2.fromScale(0.5, 0.46), UDim2.fromScale(1.12, 1.12), 8, 10)
+		local rank = if a then 5 elseif def then math.max(3, Config.RarityOrder[def.rarity] or 3) else 4
+		broto = Broto.novo(vp, qual, rank, poros, esc, if id == "" then -1 else 1)
 	end
 	local base = if def then (Config.RarityColor :: any)[def.rarity] :: Color3 else C.Sky
 	stage.BackgroundColor3 = if a then a.cor:Lerp(C.Ink, 0.62) else base:Lerp(C.White, 0.62)
@@ -167,6 +181,7 @@ local function pick(kind: "acess" | "aura", item: string)
 	if kind == "acess" then
 		tryAcess = item
 		showModel()
+		paintAura()
 	else
 		tryAura = item
 		paintAura()
@@ -290,6 +305,18 @@ function Ficha.open(which: string)
 	paintAura()
 	paint()
 	Ui.openModal(panel)
+	if not viva then
+		viva = true
+		task.spawn(function()
+			while Ui.isOpen(panel) do
+				if broto then
+					Broto.mover(broto :: Broto.Jogo, os.clock(), Vector3.zero, 1, 1)
+				end
+				Ui.renderStep():Wait()
+			end
+			viva = false
+		end)
+	end
 end
 
 function Ficha.init()

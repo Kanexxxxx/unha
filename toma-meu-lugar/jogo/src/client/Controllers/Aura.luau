@@ -1,8 +1,8 @@
 --!strict
 -- O que a raridade faz aparecer em volta de cada Treco (a lista está em shared/Poderes):
 --   raro      rastro ao andar
---   épico     rastro + aura pintada quadro a quadro, que passa atrás e na frente do bicho
---   lendário  a mesma aura, maior, com luz própria e faíscas
+--   épico     rastro + aura que BROTA DA PELE dele (client/Lib/Broto): labareda, cristal, cipó, onda…
+--   lendário  mais brotos, maiores, com luz própria
 --   mítico    tudo isso + a toalhinha de crochê acesa girando no chão
 --   da loja   a aura comprada vale como a de um mítico, no bicho ou na pessoa
 -- As formas (coração, nota, pena, floco…) são desenhos nossos, um por personagem.
@@ -17,6 +17,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Poderes = require(ReplicatedStorage.Shared.Poderes)
+local Broto = require(script.Parent.Parent.Lib.Broto)
 local Vida = require(script.Parent.Vida)
 
 local Aura = {}
@@ -25,16 +26,18 @@ type Look = { aura: string, tex: string, cor: Color3, cor2: Color3, rank: number
 type Set = {
 	host: Part,
 	trail: ParticleEmitter,
-	aura: ParticleEmitter?,
-	folhas: { { gui: BillboardGui, img: ImageLabel } }, -- a pintura: [1] atrás, [2] na frente
-	def: Auras.Folhas?,
-	phase: number,
-	perto: boolean, -- só os mais próximos da câmera mostram a pintura
+	broto: Broto.Jogo?, -- a aura que sai do corpo
+	nivel: number, -- 1 = inteira; 0.5 = metade das peças; 0 = longe demais, descansa
+	forca: number, -- cresce de 0 a 1 quando aparece
+	antes: Vector3, -- onde estava no quadro passado, para a aura ficar para trás quando ele corre
+	vel: Vector3,
+	quando: number,
 	disc: Part?,
 	rank: number,
 	k: number, -- tamanho de quem veste
 	key: string,
 	seen: number,
+	char: Model?,
 }
 local sets: { [Model]: Set } = {}
 local people: { [Player]: Set } = {}
@@ -71,7 +74,7 @@ local function lookOf(b: Vida.Being): (Look?, string)
 	return { aura = traje.aura, tex = Formas.get(traje.forma), cor = traje.cor, cor2 = traje.cor2, rank = rank, k = k }, extra
 end
 
-local function build(traje: Look, key: string): Set
+local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: number, tras: number): Set
 	local rank, tex, k = traje.rank, traje.tex, traje.k
 	local host = Instance.new("Part")
 	host.Name = "Aura"
@@ -90,17 +93,11 @@ local function build(traje: Look, key: string): Set
 	trail.SpreadAngle = Vector2.new(40, 40)
 	trail.Rate = 5 + rank * 2
 
-	local set: Set = { host = host, trail = trail, aura = nil, folhas = {}, def = Auras.get(traje.aura), phase = math.random() * 4, perto = true, disc = nil, rank = rank, k = k, key = key, seen = 0 }
-	if rank >= 3 then
-		local a = emitter(host, tex, traje.cor, traje.cor2, (0.55 + rank * 0.1) * (0.4 + k * 0.7))
-		a.Lifetime = NumberRange.new(1.4, 2.4)
-		a.Speed = NumberRange.new(1.4, 2.6)
-		a.SpreadAngle = Vector2.new(14, 14)
-		a.Rate = if rank >= 5 then 4 elseif rank == 4 then 2.5 else 1.2
-		a.Shape = Enum.ParticleEmitterShape.Cylinder
-		a.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-		set.aura = a
-	end
+	local set: Set = {
+		host = host, trail = trail, disc = nil, rank = rank, k = k, key = key, seen = 0,
+		broto = if rank >= 3 then Broto.novo(folder, traje.aura, rank, poros, esc, tras) else nil,
+		nivel = 0, forca = 0, antes = Vector3.zero, vel = Vector3.zero, quando = 0,
+	}
 	if rank >= 4 then
 		local l = Instance.new("PointLight")
 		l.Color = traje.cor
@@ -108,30 +105,6 @@ local function build(traje: Look, key: string): Set
 		l.Brightness = 1.1
 		l.Shadows = false
 		l.Parent = host
-	end
-	local def = set.def
-	if rank >= 3 and def then
-		local side = (6 + rank * 0.55) * k
-		for i, id in { def.t, def.f } do
-			local bb = Instance.new("BillboardGui")
-			bb.Name = if i == 1 then "Atras" else "Frente"
-			bb.Size = UDim2.fromScale(side, side)
-			bb.Adornee = host
-			bb.LightInfluence = 0.15
-			bb.MaxDistance = 130
-			bb.ClipsDescendants = false
-			-- a roda do chão fica nos pés; uma folha recua e a outra avança, e o corpo fica no meio
-			bb.StudsOffsetWorldSpace = Vector3.new(0, side * 0.41, 0)
-			bb.StudsOffset = Vector3.new(0, 0, if i == 1 then -1.5 * k else 1.7 * k)
-			local img = Instance.new("ImageLabel")
-			img.BackgroundTransparency = 1
-			img.Size = UDim2.fromScale(1, 1)
-			img.Image = id
-			img.ImageRectSize = Vector2.new(Auras.LADO, Auras.LADO)
-			img.Parent = bb
-			bb.Parent = host
-			set.folhas[i] = { gui = bb, img = img }
-		end
 	end
 	if rank >= 5 then
 		local d = Instance.new("Part")
@@ -171,6 +144,9 @@ end
 
 local function wipe(s: Set)
 	s.host:Destroy()
+	if s.broto then
+		Broto.fim(s.broto)
+	end
 	if s.disc then
 		s.disc:Destroy()
 	end
@@ -188,22 +164,15 @@ local function place(set: Set, feet: CFrame, moving: boolean, t: number)
 	set.seen = t
 	set.host.CFrame = feet * CFrame.new(0, 0.3, 0)
 	set.trail.Enabled = moving
-	if set.aura then
-		set.aura.Enabled = true
+	local dt = math.clamp(t - set.quando, 0, 0.1)
+	if dt > 0 then
+		local v = (feet.Position - set.antes) / dt
+		set.vel = set.vel:Lerp(if v.Magnitude > 60 then Vector3.zero else v, math.min(1, dt * 6))
+		set.antes, set.quando = feet.Position, t
+		set.forca = math.min(1, set.forca + dt * 1.6)
 	end
-	local def = set.def
-	if def then
-		for _, q in set.folhas do
-			if q.gui.Enabled ~= set.perto then
-				q.gui.Enabled = set.perto
-			end
-			if set.perto then
-				local at = Auras.quadro(def, t + set.phase)
-				if q.img.ImageRectOffset ~= at then
-					q.img.ImageRectOffset = at
-				end
-			end
-		end
+	if set.broto then
+		Broto.mover(set.broto, t, set.vel, set.forca, set.nivel)
 	end
 	if set.disc then
 		set.disc.CFrame = CFrame.new(feet.Position + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, t * 0.6, 0)
@@ -223,7 +192,8 @@ local function pose(b: Vida.Being, feet: CFrame, moving: boolean, t: number)
 			none[b.model] = true
 			return
 		end
-		s = build(look, key)
+		local poros, esc = Broto.doBicho(b.model, b.id)
+		s = build(look, key, poros, esc, 1)
 		sets[b.model] = s
 	end
 	place(s :: Set, feet, moving or b.state == "carried", t)
@@ -239,14 +209,16 @@ local function dressPeople(t: number)
 		local root = hum and hum.RootPart
 		local s = people[p]
 		local far = root ~= nil and cam ~= nil and (root.Position - cam.CFrame.Position).Magnitude > 160
-		if s and (not e or not root or far or s.key ~= e.id) then
+		if s and (not e or not root or far or s.key ~= e.id or s.char ~= char) then
 			wipe(s)
 			people[p] = nil
 			s = nil
 		end
 		if e and root and hum and not far then
 			if not s then
-				s = build({ aura = e.aura, tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 5, k = 0.62 }, e.id)
+				local poros, esc = Broto.daPessoa(char :: Model)
+				s = build({ aura = e.aura, tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 4, k = 0.62 }, e.id, poros, esc, -1)
+				s.char = char
 				people[p] = s
 			end
 			local v = root.AssemblyLinearVelocity
@@ -291,19 +263,20 @@ function Aura.start()
 				drop(m)
 			elseif now - s.seen > 0.6 then -- longe da câmera: descansa
 				s.trail.Enabled = false
-				if s.aura then
-					s.aura.Enabled = false
+				if s.broto then
+					Broto.mover(s.broto, now, Vector3.zero, 0, 0)
+					s.forca = 0
 				end
 			end
 		end
-		-- a pintura anima só em quem está perto: no celular, dez de uma vez já enchem a tela
+		-- a aura inteira só em quem está perto: no celular, muitas de uma vez pesam e enchem a tela
 		local cam = Workspace.CurrentCamera
 		if cam then
 			local eye = cam.CFrame.Position
 			local fila: { { s: Set, d: number } } = {}
 			for _, grupo in { sets :: any, people :: any } do
 				for _, s: Set in grupo do
-					if s.def and #s.folhas > 0 then
+					if s.broto then
 						table.insert(fila, { s = s, d = (s.host.Position - eye).Magnitude - (if s.rank >= 5 then 25 else 0) })
 					end
 				end
@@ -312,12 +285,7 @@ function Aura.start()
 				return a.d < b.d
 			end)
 			for i, f in fila do
-				f.s.perto = i <= 10 and f.d < 110 and now - f.s.seen < 0.6
-				if not f.s.perto then
-					for _, q in f.s.folhas do
-						q.gui.Enabled = false
-					end
-				end
+				f.s.nivel = if i <= 4 and f.d < 70 then 1 elseif i <= 10 and f.d < 120 then 0.5 else 0
 			end
 		end
 		for m in none do

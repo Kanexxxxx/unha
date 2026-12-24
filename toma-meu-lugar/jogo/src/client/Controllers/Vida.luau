@@ -918,10 +918,6 @@ local function stepMate(b: Being, t: number, p: Pose)
 end
 
 local function apply(b: Being, p: Pose, t: number, dt: number)
-	local cb = Vida.onPose
-	if cb then
-		cb(b, b.core.CFrame * CFrame.new(p.x, math.min(0, p.y), p.z), b.walking, t)
-	end
 	local sy = math.clamp(1 + p.s + b.sq, 0.35, 1.8) * p.scale
 	local sx = p.scale / math.sqrt(math.clamp(1 + p.s + b.sq, 0.35, 1.8))
 	local off = CFrame.new(p.x, p.y, p.z) * CFrame.Angles(0, rad(p.yaw), 0) * CFrame.Angles(rad(p.pitch), 0, rad(p.roll))
@@ -960,6 +956,11 @@ local function apply(b: Being, p: Pose, t: number, dt: number)
 		end
 	end
 	stepLids(b, t, dt, off, sx, sy)
+	-- depois do corpo no lugar: a aura brota da pele e precisa da posição deste quadro
+	local cb = Vida.onPose
+	if cb then
+		cb(b, b.core.CFrame * CFrame.new(p.x, math.min(0, p.y), p.z), b.walking, t)
+	end
 end
 
 local function step(b: Being, t: number, dt: number, eye: Vector3?)

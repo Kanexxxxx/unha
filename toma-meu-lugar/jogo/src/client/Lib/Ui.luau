@@ -783,7 +783,7 @@ function Ui.anyModalOpen(): boolean
 end
 
 -- Mostra um modelo 3D girando dentro de um quadro (loja, álbum, card de nascimento)
-function Ui.viewport(parent: Instance, model: Model?, props: { [string]: any }?, spin: boolean?): ViewportFrame
+function Ui.viewport(parent: Instance, model: Model?, props: { [string]: any }?, spin: boolean?, folga: number?): ViewportFrame
 	local vp: ViewportFrame = Ui.new("ViewportFrame", {
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 1),
@@ -804,7 +804,7 @@ function Ui.viewport(parent: Instance, model: Model?, props: { [string]: any }?,
 		m.Parent = vp
 		local cf, size = m:GetBoundingBox()
 		local radius = size.Magnitude / 2
-		local dist = radius / math.tan(math.rad(15)) * 1.05
+		local dist = radius / math.tan(math.rad(15)) * 1.05 * (folga or 1)
 		local center = cf.Position
 		local function place(angle: number)
 			local dir = Vector3.new(math.sin(angle), 0.32, -math.cos(angle)).Unit
