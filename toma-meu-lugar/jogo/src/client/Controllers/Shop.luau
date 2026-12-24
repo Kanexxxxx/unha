@@ -733,6 +733,7 @@ function Shop.init()
 		Name = "Estante", Position = UDim2.fromOffset(15, 114), Size = UDim2.fromOffset(LARG, 318), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 7, ScrollBarImageColor3 = rgb(255, 226, 110), CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 7, Parent = b,
 	})
+	Ui.rola(grade)
 	-- nicho e lousa ocupam os buracos da pintura da direita (640×800 para 330×412)
 	nicho = Ui.new("Frame", { Name = "Nicho", Position = UDim2.fromOffset(578 + 18, 36 + 32), Size = UDim2.fromOffset(290, 148), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 8, Parent = b })
 	lousa = Ui.new("Frame", { Name = "Lousa", Position = UDim2.fromOffset(578 + 21, 36 + 201), Size = UDim2.fromOffset(284, 186), BackgroundTransparency = 1, ZIndex = 11, Parent = b })

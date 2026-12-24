@@ -288,7 +288,7 @@ local function exportTerrain(half: number, y0: number, y1: number, cx: number?, 
 				if mm ~= Enum.Material.Air and o > 0.05 then
 					local base = minC.Y + (y - 1) * 4
 					if not t then
-						t = base + o * 4
+						t = base + o * 4 + 2 -- o Roblox desenha o chão meia célula acima (medido com raio)
 						local nm = mm.Name
 						if not names[nm] then
 							table.insert(list, nm)

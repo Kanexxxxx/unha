@@ -11,6 +11,7 @@ local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Relevo = require(ReplicatedStorage.Shared.Relevo)
 local Kit = require(script.Parent.Kit)
 local Medidas = require(script.Parent.CasasMedidas)
+local Terreno = require(script.Parent.Terreno)
 local TrecoModels = require(script.Parent.TrecoModels)
 
 local M = Enum.Material
@@ -70,9 +71,8 @@ local function dig(ilha: Ilhas.Ilha, base: CFrame)
 	local t = Workspace.Terrain
 	local g = base.Position
 	local soil = SOIL[ilha.id] or M.Grass
-	-- platô firme embaixo e ar limpo em cima
-	t:FillCylinder(CFrame.new(g + Vector3.new(0, -12, 0)), 24, 20, soil)
-	t:FillCylinder(CFrame.new(g + Vector3.new(0, 15, 0)), 29.6, 20, M.Air)
+	-- platô firme na altura exata da soleira, emendado com o chão em volta
+	Terreno.terreiro(g.X, g.Z, g.Y, 19, 5, soil)
 	-- Porão: cavado cubo por cubo. FillCylinder arredonda e deixa migalha de terra dentro da sala.
 	-- Entre cubo cheio e cubo vazio a superfície passa no meio do caminho, daí a folga de meio cubo.
 	local lo = ((g - Vector3.new(16, 20, 16)) / 4):Floor() * 4

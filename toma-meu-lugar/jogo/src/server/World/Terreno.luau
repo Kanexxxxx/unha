@@ -166,6 +166,11 @@ local function heartSkin(k: Heart, x: number, z: number, h: number, base: Enum.M
 end
 
 local CELL = 4
+-- MEIA CÉLULA. O Roblox desenha (e colide) o chão 2 studs acima do que a ocupação do cubo diria: um cubo cheio com ar
+-- em cima termina 2 studs além da borda dele. Medido com raio em cinco regiões: 1,98 de mediana, e a água não tem esse
+-- desvio. Quem esculpe em altura h precisa pedir h - 2; sem isso o mundo inteiro fica enterrado até o joelho.
+local MEIA = 2
+Terreno.MEIA = MEIA
 local N = 64 -- células por bloco
 
 local function chunk(terrain: Terrain, x0: number, z0: number)
@@ -195,7 +200,7 @@ local function chunk(terrain: Terrain, x0: number, z0: number)
 	local rim = max(abs(x0), abs(x0 + N * CELL)) ^ 2 + max(abs(z0), abs(z0 + N * CELL)) ^ 2 > 860 ^ 2
 	local y0 = floor((lo - (if rim then 76 else 24)) / CELL) * CELL
 	local y1 = math.ceil((max(hi, 0) + 8) / CELL) * CELL
-	local ny = (y1 - y0) / CELL
+	local ny: number = (y1 - y0) / CELL
 	local AIR = M.Air
 	local mats: { { { Enum.Material } } } = table.create(N) :: { any }
 	local occ: { { { number } } } = table.create(N) :: { any }
@@ -278,7 +283,7 @@ local function chunk(terrain: Terrain, x0: number, z0: number)
 			local b1 = min(ny, math.ceil((max(h, lvl or h) - y0) / CELL) + 1)
 			for b = b0, b1 do
 				local under = y0 + (b - 1) * CELL
-				local o = min(clamp((h - under) / CELL, 0, 1), clamp((under + CELL - bottom) / CELL, 0, 1))
+				local o = min(clamp((h - MEIA - under) / CELL, 0, 1), clamp((under + CELL - bottom) / CELL, 0, 1))
 				if o > 0.02 then
 					local d = h - under - 2
 					ma[b][c] = if d > 5 then deep(id, h, d, n) else top
@@ -294,6 +299,106 @@ local function chunk(terrain: Terrain, x0: number, z0: number)
 		liq[a] = la
 	end
 	terrain:WriteVoxelChannels(Region3.new(Vector3.new(x0, y0, z0), Vector3.new(x0 + N * CELL, y1, z0 + N * CELL)), CELL, { SolidMaterial = mats, SolidOccupancy = occ, LiquidOccupancy = liq })
+end
+
+-- TERREIRO: aplaina o chão em volta de uma casa. Plano até `r`, e daí até `r + faixa` volta à ladeira sem degrau.
+-- É o próprio terreno que muda (corta de um lado, aterra do outro): nada de disco pendurado no barranco.
+function Terreno.terreiro(x: number, z: number, y: number, r: number, faixa: number, piso: Enum.Material?)
+	local terrain = Workspace.Terrain
+	local R = r + faixa + CELL
+	local x0, z0 = floor((x - R) / CELL) * CELL, floor((z - R) / CELL) * CELL
+	local n = math.ceil(2 * R / CELL) + 1
+	local hs = table.create(n * n, 0)
+	local lo: number, hi: number = y, y
+	for a = 0, n - 1 do
+		for c = 0, n - 1 do
+			local h = Continente.height(x0 + a * CELL + 2, z0 + c * CELL + 2)
+			hs[a * n + c + 1] = h
+			lo, hi = min(lo, h), max(hi, h)
+		end
+	end
+	local y0 = floor(((lo :: number) - 16) / CELL) * CELL
+	local y1 = math.ceil(((hi :: number) + 8) / CELL) * CELL
+	local ny: number = (y1 - y0) / CELL
+	local reg = Region3.new(Vector3.new(x0, y0, z0), Vector3.new(x0 + n * CELL, y1, z0 + n * CELL)) :: Region3
+	local lido = terrain:ReadVoxelChannels(reg, CELL, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
+	local mats, occ, liq = lido.SolidMaterial, lido.SolidOccupancy, lido.LiquidOccupancy
+	for a = 1, n do
+		local px = x0 + (a - 1) * CELL + 2
+		for c = 1, n do
+			local pz = z0 + (c - 1) * CELL + 2
+			local d = sqrt((px - x) ^ 2 + (pz - z) ^ 2)
+			if d >= r + faixa then
+				continue
+			end
+			local h0: number = hs[(a - 1) * n + c] or y
+			local t = clamp((d - r) / faixa, 0, 1)
+			local h = y + (h0 - y) * t * t * (3 - 2 * t)
+			-- o chão de cima da coluna continua o mesmo; no miolo entra o piso batido, de borda irregular
+			local topo: Enum.Material = M.Ground
+			for b = ny, 1, -1 do
+				if occ[a][b][c] > 0.02 and mats[a][b][c] ~= M.Air then
+					topo = mats[a][b][c]
+					break
+				end
+			end
+			if piso and d < r * 0.82 + (noise(px / 7, pz / 7, 41) :: number) * 5 then
+				topo = piso
+			end
+			for b = 1, ny do
+				local under = y0 + (b - 1) * CELL
+				local o = clamp((h - MEIA - under) / CELL, 0, 1)
+				if o > 0.02 then
+					local fundo = h - under > 7
+					if not fundo or mats[a][b][c] == M.Air then
+						mats[a][b][c] = topo
+					end
+					-- embaixo da casca antiga o que já existia continua valendo
+					occ[a][b][c] = if h0 - under > 16 and h >= h0 - 1 then occ[a][b][c] else o
+				else
+					mats[a][b][c] = M.Air
+					occ[a][b][c] = 0
+				end
+			end
+		end
+	end
+	terrain:WriteVoxelChannels(reg, CELL, { SolidMaterial = mats, SolidOccupancy = occ, LiquidOccupancy = liq })
+end
+
+-- quem enche o chão com FillCylinder e FillBall pensa na borda do cubo: aqui o topo de cada coluna desce a meia célula
+-- que o Roblox soma, e y = 0 passa a ser y = 0. Só dentro do raio R.
+function Terreno.assenta(R: number)
+	local terrain = Workspace.Terrain
+	local n = math.ceil((R + CELL) / CELL)
+	local y0, ny = -12, 9
+	local reg = Region3.new(Vector3.new(-n * CELL, y0, -n * CELL), Vector3.new(n * CELL, y0 + ny * CELL, n * CELL))
+	local lido = terrain:ReadVoxelChannels(reg, CELL, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
+	local mats, occ = lido.SolidMaterial, lido.SolidOccupancy
+	for a = 1, 2 * n do
+		local x = (a - n) * CELL - 2
+		for c = 1, 2 * n do
+			local z = (c - n) * CELL - 2
+			if x * x + z * z > R * R then
+				continue
+			end
+			for b = ny, 2, -1 do
+				if occ[a][b][c] > 0.02 then
+					local under = y0 + (b - 1) * CELL
+					local topo = under + occ[a][b][c] * CELL
+					-- na emenda com o resto do mundo (já certo) o chão plano pode estar entre -2 e 0
+					local alvo = if topo <= 0 then -MEIA else topo - MEIA
+					local m = mats[a][b][c]
+					for q = b, b - 1, -1 do
+						local o = clamp((alvo - (y0 + (q - 1) * CELL)) / CELL, 0, 1)
+						occ[a][q][c] = o
+						mats[a][q][c] = if o > 0.02 then m else M.Air
+					end
+					break
+				end
+			end
+		end
+	end
+	terrain:WriteVoxelChannels(reg, CELL, { SolidMaterial = mats, SolidOccupancy = occ, LiquidOccupancy = lido.LiquidOccupancy })
 end
 
 -- area opcional {x0, z0, x1, z1}: esculpe só um pedaço (testes)

@@ -135,6 +135,10 @@ function Pendura.dress(key: string, parent: Instance, base: CFrame, k: number, l
 	local pomar = Pontos[key]
 	if pomar then
 		for i, p in pomar.pontos do
+			local at = (base * CFrame.new(p * k)).Position
+			if at.Y < ground(at.X, at.Z).Y + 3.6 then
+				continue -- na ladeira, o galho baixo do lado de cima já encostou no barranco
+			end
 			hang(parent, "solta_" .. pomar.fruta, base * CFrame.new(p * k) * CFrame.Angles(0, i * 2.4, 0), k * (0.92 + (i % 3) * 0.12), "fruta")
 		end
 	end
@@ -153,7 +157,8 @@ function Pendura.dress(key: string, parent: Instance, base: CFrame, k: number, l
 		end
 	elseif key == "jatobao" then
 		for i, p in CIPO do
-			if (luck * 97 + i * 3) % 5 < 3.4 then
+			local at = (base * CFrame.new(p * k)).Position
+			if (luck * 97 + i * 3) % 5 < 3.4 and at.Y > ground(at.X, at.Z).Y + 9 * k * 0.3 then
 				hang(parent, "cipo", base * CFrame.new(p * k) * CFrame.Angles(0, i * 1.9, 0), k * (0.7 + (i % 3) * 0.17), "cipo")
 			end
 		end

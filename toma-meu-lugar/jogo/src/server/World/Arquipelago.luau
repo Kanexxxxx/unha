@@ -260,7 +260,7 @@ function BUILD.igarape(info)
 	end
 	put(info, "canoa", 30, -62, 2.1, { yaw = 35, y = Relevo.WATER - 0.9, bob = "agua" })
 	put(info, "canoa", -40, 44, 2.1, { yaw = 110, y = Relevo.WATER - 0.9, bob = "agua" })
-	spots(info, { { -20, 28 }, { 21, 22 }, { 2, 48 }, { -46, -24 }, { 48, -6 }, { 38, 60 }, { -100, 20 }, { 100, 24 }, { 40, 94 }, { -44, 92 } })
+	spots(info, { { -20, 28 }, { 21, 22 }, { 2, 48 }, { -46, -24 }, { 48, -6 }, { 38, 60 }, { -106, 44 }, { 100, 24 }, { 40, 94 }, { -44, 92 } })
 	for i = 1, 20 do
 		local a = i / 20 * math.pi * 2 + 0.2
 		local r = rng:NextNumber(96, 116)

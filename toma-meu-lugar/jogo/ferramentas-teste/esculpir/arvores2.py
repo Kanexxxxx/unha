@@ -28,6 +28,8 @@ def jatobao():
 @arv
 def embauba():  # a preguiça continua lá em cima
     T = tronco('embauba', 'leafblade'); T.t[0] = pfolha('3c7a4a', '5fa05c', 'cfe0a8', 8, seed=1); T.t[1] = pfolha('5c9a58', '8cc070', 'eaf0c0', 8, seed=2); T.t[2] = pfolha('a8bcae', 'd4e2d4', 'f4faf0', 8, seed=3); T.t[5] = pfruta('d8483a', 'f08a4a')
+    for i in range(7):  # raiz escora: a embaúba se apoia em pernas finas, como na beira do rio de verdade
+        a = i / 7 * TAU + .3 * (i % 2); y = .75 + .3 * (i % 3); T.S.cap((np.cos(a) * .22, y, np.sin(a) * .22), (np.cos(a) * .72, y * .45, np.sin(a) * .72), .1, 'b9b4a4', rb=.085, k=.08); T.S.cap((np.cos(a) * .72, y * .45, np.sin(a) * .72), (np.cos(a) * 1.0, -.22, np.sin(a) * 1.0), .085, '9a907c', rb=.07, k=.06)
     tops = [(0, 6.6, .1)] + [(np.cos(a) * 1.5, y + 1.75, np.sin(a) * 1.5) for a, y in ((.5, 5.2), (2.6, 5.7), (4.5, 5.4))]
     for t, c in enumerate(tops):
         for i in range(7):
@@ -65,6 +67,8 @@ def buriti():  # palmeira de leque com o pé na água e cacho de escama vermelha
 @arv
 def acaizeiro():  # touceira de três, coroa fina e vassoura de açaí
     T = Arvore('acaizeiro'); S = T.S; g = T.g; verdes(T, '1f5e36', '2f8440', '56aa48', '9cd05c', 'e0f0a0', 2); T.t[3] = pfolha('6a8a3a', '9ab85a', 'd0e090', 1); T.t[5] = pfruta('2a1238', '4a2060', '8a6ab0'); T.t[6] = tira(lambda u, v: mix(hx('c04a3a'), hx('e08a4a'), v))
+    for i in range(22):  # saia de raizinha vermelha que segura a touceira no barro
+        a = i * 2.39996; r = .28 + .16 * (i % 3); c = V(.12 if i % 2 else -.05, 0, .2); S.cap(c + V(np.cos(a) * r * .75, .5 - .1 * (i % 3), np.sin(a) * r * .75), c + V(np.cos(a) * (r + .5), -.22, np.sin(a) * (r + .5)), .07, ['a8604a', '8c4c3c', 'b87a5c'][i % 3], rb=.045, k=.05)
     for x, z, h, b in ((0, 0, 8.2, .5), (.7, .3, 6.4, 1.0), (-.5, .5, 5.2, -.9)):
         topo = V(x + b, h, z); galho(S, [(x * .5, -.25, z * .5), (x * .8 + b * .2, h * .5, z), topo - V(0, .7, 0), topo], .2, .13, 'b9ab8f', k=.05); S.cap(topo - V(0, .8, 0), topo, .19, '7fae4a', rb=.15, k=.05)
         for i in range(11):

@@ -237,7 +237,8 @@ local CONFETTI = { C.Tomato, C.Egg, C.Turquoise, C.Sky, C.Pink, C.Grass, C.Lilac
 -- Tamanho em pixels, nunca em studs: de perto a placa antiga virava um outdoor na frente do boneco.
 -- No máximo três ao mesmo tempo, e a mesma palavra não se repete em cima da outra.
 local COMIC_MAX = 3
-local comics: { Instance } = {}
+type Placa = { holder: Instance, at: Vector3, andar: number, ate: number }
+local comics: { Placa } = {}
 local comicAt: { [string]: number } = {}
 function Fx.comic(at: Vector3, word: string, color: Color3, scale: number?, life: number?)
 	local s = math.clamp(scale or 1, 0.7, 1.35)
@@ -246,22 +247,38 @@ function Fx.comic(at: Vector3, word: string, color: Color3, scale: number?, life
 		return
 	end
 	comicAt[word] = now
+	-- cada barulho num andar: placa nova sobe para cima da que já está ali, e as reticências de quem fala ficam livres
+	local usados: { [number]: boolean } = {}
 	for i = #comics, 1, -1 do
-		if not comics[i].Parent then
+		local c = comics[i]
+		if not c.holder.Parent or now > c.ate then
 			table.remove(comics, i)
+		elseif (c.at - at).Magnitude < 9 then
+			usados[c.andar] = true
 		end
 	end
 	if #comics >= COMIC_MAX then
-		(table.remove(comics, 1) :: Instance):Destroy()
+		(table.remove(comics, 1) :: Placa).holder:Destroy()
+	end
+	local andar = 0
+	while usados[andar] do
+		andar += 1
+	end
+	-- em cima da própria pessoa a placa vai para o lado: ninguém perde o boneco de vista
+	local _, _, eu = State.character()
+	local lado = 0
+	if eu and (Vector3.new(eu.Position.X, 0, eu.Position.Z) - Vector3.new(at.X, 0, at.Z)).Magnitude < 2.2 and at.Y - eu.Position.Y < 4 then
+		lado = 0.72
 	end
 	local holder = fxPart(Vector3.one * 0.1, CFrame.new(at), C.White)
 	holder.Transparency = 1
-	table.insert(comics, holder)
+	table.insert(comics, { holder = holder, at = at, andar = andar, ate = now + (life or 0.8) })
 	local high = 30 * s
-	local wide = math.clamp(22 + (utf8.len(word) or #word) * 12.5, 48, 128) * s
+	local wide = math.clamp(22 + (utf8.len(word) or #word) * 12.5, 48, 176) * s
 	local bb: BillboardGui = Ui.new("BillboardGui", {
 		Size = UDim2.fromOffset(wide + 14, high + 14),
 		StudsOffsetWorldSpace = Vector3.new(0, 0.8, 0),
+		SizeOffset = Vector2.new(lado, andar * 0.96),
 		AlwaysOnTop = true,
 		LightInfluence = 0,
 		MaxDistance = 90,
@@ -299,7 +316,15 @@ local function floatNumber(at: Vector3, text: string, color: Color3, size: numbe
 	local holder = fxPart(Vector3.one * 0.1, CFrame.new(at + Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1))), C.White)
 	holder.Transparency = 1
 	local s = size or 1
+	-- número e barulho nunca no mesmo lugar: com placa por perto, o número sobe pela esquerda dela
+	local lado = 0
+	for _, c in comics do
+		if c.holder.Parent and os.clock() < c.ate and (c.at - at).Magnitude < 9 then
+			lado = -1.15
+		end
+	end
 	local bb: BillboardGui = Ui.new("BillboardGui", {
+		SizeOffset = Vector2.new(lado, 0),
 		Size = UDim2.fromOffset(92 * s, 30 * s),
 		AlwaysOnTop = true,
 		LightInfluence = 0,
@@ -1387,87 +1412,115 @@ handlers.nestUp = function(d)
 		Fx.banner("NINHO REFORMADO!", `{Config.NestNames[tonumber(d.level) or 1] or "Ninho maior"}: mais um lugar para chocar`, C.Turquoise, 2.8)
 	end
 end
--- pombo-correio: sobe com o ovo no bico, faz a volta e vai embora para o ninho
+-- pombo-correio da Dona Chica. Três tempos, para ninguém achar que o ovo sumiu:
+--   chega   desce rasante até as mãos de quem chamou (o ovo continua ali, à vista)
+--   pega    bate asa parado no ar, agarra o ovo com as patas, cai pena
+--   leva    sobe em curva e vai na direção do ninho
+local CHEGA, PEGA = 0.75, 0.4
 handlers.pombo = function(d)
-	local origin = d.at
+	if typeof(d.at) ~= "Vector3" then
+		return
+	end
+	local maos: Vector3 = d.at + Vector3.new(0, 0.6, 0)
 	local home: Vector3? = nil
-	local owner = if typeof(d.userId) == "number" then Players:GetPlayerByUserId(d.userId) else nil
 	for _, n in State.nests() do
-		if owner and n:GetAttribute("Owner") == owner.UserId then
+		if n:GetAttribute("Owner") == d.userId then
 			home = nestPos(n:GetAttribute("NestIndex"))
 		end
 	end
-	if typeof(origin) ~= "Vector3" then
-		return
-	end
-	local from: Vector3 = origin
-	local to: Vector3 = (home or from + Vector3.new(90, 0, 0)) + Vector3.new(0, 5, 0)
+	local to: Vector3 = (home or maos + Vector3.new(90, 0, 0)) + Vector3.new(0, 5, 0)
 	-- longe demais para ver chegar: some no céu, na direção certa
-	if (to - from).Magnitude > 130 then
-		to = from + (to - from).Unit * 130 + Vector3.new(0, 34, 0)
+	if (to - maos).Magnitude > 130 then
+		to = maos + (to - maos).Unit * 130 + Vector3.new(0, 34, 0)
 	end
-	local secs = Config.Courier.Flight
-	local bird = fxPart(Vector3.new(0.7, 0.6, 1.2), CFrame.new(from), Color3.fromRGB(196, 202, 214), Enum.Material.SmoothPlastic)
-	bird.Transparency = 1
-	local parts: { { p: BasePart, off: CFrame, wing: number } } = {}
-	local function add(size: Vector3, off: CFrame, c: Color3, wing: number?)
-		local p = fxPart(size, bird.CFrame * off, c, Enum.Material.SmoothPlastic)
-		local m = Instance.new("SpecialMesh")
-		m.MeshType = Enum.MeshType.Sphere
-		m.Parent = p
-		table.insert(parts, { p = p, off = off, wing = wing or 0 })
+	local flat = Vector3.new(to.X - maos.X, 0, to.Z - maos.Z)
+	local rumo = if flat.Magnitude > 0.1 then flat.Unit else Vector3.zAxis
+	local lado = Vector3.new(-rumo.Z, 0, rumo.X)
+	if d.userId == myId() then
+		Hud.toast(if d.where == "mochila" then "Pombo-correio: ninho cheio, o ovo vai para a mochila!" else "Pombo-correio: o ovo vai para o seu ninho!", C.Sky)
 	end
-	local cinza, claro = Color3.fromRGB(150, 160, 178), Color3.fromRGB(214, 220, 230)
-	add(Vector3.new(0.8, 0.7, 1.3), CFrame.new(), claro)
-	add(Vector3.new(0.52, 0.52, 0.52), CFrame.new(0, 0.36, -0.62), Color3.fromRGB(96, 130, 120))
-	add(Vector3.new(0.14, 0.14, 0.32), CFrame.new(0, 0.32, -0.94), Color3.fromRGB(240, 170, 60))
-	add(Vector3.new(0.6, 0.1, 0.7), CFrame.new(0, 0.05, 0.85), cinza)
-	add(Vector3.new(1.5, 0.1, 0.7), CFrame.new(0.8, 0.12, 0), cinza, 1)
-	add(Vector3.new(1.5, 0.1, 0.7), CFrame.new(-0.8, 0.12, 0), cinza, -1)
+	local moldes = ReplicatedStorage:FindFirstChild("Moldes")
+	local pecas: { { p: BasePart, fora: CFrame, asa: number } } = {}
+	local K = 1.15
+	for _, q in { { "ilha_pombocorpo", 0 }, { "ilha_pomboasa1", 1 }, { "ilha_pomboasa2", -1 } } do
+		local src = moldes and moldes:FindFirstChild(q[1] :: string)
+		if src and src:IsA("BasePart") then
+			local p = src:Clone()
+			local c = src:GetAttribute("Center")
+			p.Size = src.Size * K
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = true, false, false, false, true
+			p.Parent = Workspace
+			Debris:AddItem(p, CHEGA + PEGA + Config.Courier.Flight + 1)
+			table.insert(pecas, { p = p, fora = src.CFrame.Rotation + (if typeof(c) == "Vector3" then c * K else Vector3.zero), asa = q[2] :: number })
+		end
+	end
 	local egg = eggModel(tostring(d.id))
 	if egg then
-		egg:ScaleTo(egg:GetScale() * 0.6)
+		egg:PivotTo(CFrame.new(maos))
 	end
-	Audio.at("voo", from, { volume = 0.9, pitch = 1.2 }, 90)
-	Fx.shapes(from, "pena", claro, 7, cinza)
+	local de = maos - rumo * 26 + lado * 9 + Vector3.new(0, 17, 0)
+	local pouso = maos + Vector3.new(0, 1.9, 0)
+	local high = math.max(maos.Y, to.Y) + 22
+	local volta = Vector3.new(maos.X, high, maos.Z) + lado * 14
+	Audio.at("voo", maos, { volume = 0.9, pitch = 1.2 }, 90)
+	local secs = Config.Courier.Flight
 	local t0 = os.clock()
-	local flat: Vector3 = to - from
-	local side: Vector3 = Vector3.new(-flat.Z, 0, flat.X)
-	side = if side.Magnitude > 0.1 then side.Unit else Vector3.xAxis
-	local high = math.max(from.Y, to.Y) + 22
-	local last = from
+	local last, olha, pegou = de, rumo, false
+	local bate = 0
 	local conn: RBXScriptConnection
-	conn = Ui.renderStep():Connect(function()
-		local u = math.min(1, (os.clock() - t0) / secs)
-		local e = u * u * (3 - 2 * u)
-		local a, b2 = from:Lerp(Vector3.new(from.X, high, from.Z) + side * 14, e), (Vector3.new(from.X, high, from.Z) + side * 14):Lerp(to, e)
-		local pos = a:Lerp(b2, e)
+	conn = Ui.renderStep():Connect(function(dt)
+		local t = os.clock() - t0
+		local pos: Vector3
+		local ritmo = 24
+		if t < CHEGA then
+			local u = t / CHEGA
+			local e = 1 - (1 - u) * (1 - u)
+			pos = de:Lerp(maos + Vector3.new(0, 0.4, 0) - rumo * 4, e):Lerp(pouso, e * e)
+			ritmo = if u < 0.6 then 9 else 30 -- plana e depois freia batendo asa
+		elseif t < CHEGA + PEGA then
+			pos = pouso + Vector3.new(0, math.sin((t - CHEGA) * 18) * 0.18 - 0.35 * math.sin((t - CHEGA) / PEGA * math.pi), 0)
+			ritmo = 34
+			if not pegou and t > CHEGA + PEGA * 0.5 then
+				pegou = true
+				Audio.at("pega", maos, { volume = 0.7, pitch = 1.15 }, 60)
+				Fx.shapes(pouso, "pena", Color3.fromRGB(143, 163, 208), 7, Color3.fromRGB(58, 77, 134))
+			end
+		else
+			local u = math.min(1, (t - CHEGA - PEGA) / secs)
+			local e = u * u * (3 - 2 * u)
+			pos = pouso:Lerp(volta, e):Lerp(volta:Lerp(to, e), e)
+			ritmo = 24 - 8 * u
+			if u >= 1 then
+				conn:Disconnect()
+				for _, q in pecas do
+					q.p:Destroy()
+				end
+				if egg then
+					egg:Destroy()
+				end
+				Fx.shapes(to, "pena", Color3.fromRGB(143, 163, 208), 6, Color3.fromRGB(58, 77, 134))
+				return
+			end
+		end
 		local dir = pos - last
-		local cf = if dir.Magnitude > 0.01 then CFrame.lookAlong(pos, dir.Unit) else CFrame.new(pos)
 		last = pos
-		local flap = math.sin(os.clock() * 26) * 0.8
-		for _, q in parts do
-			q.p.CFrame = if q.wing ~= 0 then cf * CFrame.Angles(0, 0, flap * q.wing) * q.off else cf * q.off
+		if dir.Magnitude > 0.03 and (t < CHEGA or t > CHEGA + PEGA) then
+			olha = olha:Lerp(dir.Unit, math.min(1, dt * 9))
+		else
+			olha = olha:Lerp(rumo, math.min(1, dt * 6))
 		end
-		if egg then
-			egg:PivotTo(CFrame.new(pos - Vector3.new(0, 1.7, 0)) * CFrame.Angles(math.sin(os.clock() * 6) * 0.2, 0, 0))
+		bate += dt * ritmo
+		-- freando, o corpo empina; em voo, inclina para dentro da curva
+		local empina = if t < CHEGA then math.clamp((t / CHEGA - 0.6) * 1.6, 0, 0.6) elseif t < CHEGA + PEGA then 0.55 else 0
+		local cf = CFrame.lookAlong(pos, if math.abs(olha.Unit.Y) > 0.98 then rumo else olha.Unit) * CFrame.Angles(empina, 0, 0)
+		local flap = math.sin(bate) * (if ritmo < 10 then 0.25 else 0.85) + 0.12
+		for _, q in pecas do
+			q.p.CFrame = if q.asa ~= 0 then cf * CFrame.new(q.asa * 0.4, 0.26, 0) * CFrame.Angles(0, 0, flap * q.asa) * q.fora else cf * q.fora
 		end
-		if u >= 1 then
-			conn:Disconnect()
-			for _, q in parts do
-				q.p:Destroy()
-			end
-			bird:Destroy()
-			if egg then
-				egg:Destroy()
-			end
-			Fx.shapes(to, "pena", claro, 6, cinza)
-			dust(to, 5)
+		if egg and pegou then
+			egg:PivotTo(egg:GetPivot():Lerp(CFrame.new(pos - Vector3.new(0, 1.9, 0)) * CFrame.Angles(math.sin(bate * 0.25) * 0.2, 0, 0), math.min(1, dt * 16)))
 		end
 	end)
-	if d.userId == myId() then
-		Hud.toast(if d.where == "mochila" then "O pombo leva! Ninho cheio: vai para a mochila." else "O pombo-correio leva para o seu ninho!", C.Sky)
-	end
 end
 
 handlers.arcoiris = function(d)

@@ -236,6 +236,12 @@ function Vitrine.janela(parent: Instance, id: string, size: UDim2, position: UDi
 		end
 	end
 	assenta()
+	-- cenário, bicho e aura aparecem juntos: nunca um fundo preto esperando o dono
+	raiz.Visible = false
+	task.spawn(function()
+		Ui.espera(raiz, 1.4, if j then { j.vp } else nil)
+		raiz.Visible = true
+	end)
 	return { raiz = raiz, cena = cena, jogo = j, assenta = assenta }
 end
 

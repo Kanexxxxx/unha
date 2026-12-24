@@ -306,6 +306,12 @@ end
 local function buildDoors(map: ImageLabel)
 	for _, s in doorSpots() do
 		local n = norm(s.at)
+		-- as portas de saída ficam todas em volta do quintal: no desenho, abrem a roda para o dedo acertar uma só
+		local v = Vector2.new(n.X - 0.5, n.Y - 0.5)
+		if s.id ~= "quintal" and v.Magnitude < 0.17 and v.Magnitude > 0.01 then
+			v = v.Unit * 0.17
+			n = Vector2.new(0.5 + v.X, 0.5 + v.Y) :: any
+		end
 		local h: Frame = Ui.new("Frame", { Name = "Porta_" .. s.id, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(n.X, n.Y), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, ZIndex = 16, Parent = map })
 		-- portinha de arco com maçaneta, igual à do mundo
 		local frame: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 26), BackgroundColor3 = C.White, BorderSizePixel = 0, ZIndex = 16, Parent = h })

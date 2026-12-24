@@ -17,6 +17,7 @@ local Casinhas = require(script.Parent.Casinhas)
 local Kit = require(script.Parent.Kit)
 local Peca = require(script.Parent.Peca)
 local Pendura = require(script.Parent.Pendura)
+local Terreno = require(script.Parent.Terreno)
 local TrecoModels = require(script.Parent.TrecoModels)
 
 local C = Config.Colors
@@ -73,7 +74,7 @@ ray.IgnoreWater = true
 local function ground(x: number, z: number): Vector3
 	ray.FilterDescendantsInstances = { Workspace.Terrain }
 	local h = Continente.height(x, z)
-	local hit = Workspace:Raycast(Vector3.new(x, h + 24, z), Vector3.new(0, -60, 0), ray)
+	local hit = Workspace:Raycast(Vector3.new(x, h + 60, z), Vector3.new(0, -110, 0), ray)
 	return if hit then hit.Position else Vector3.new(x, h, z)
 end
 Plantio.ground = ground
@@ -171,8 +172,9 @@ local function place(region: string, it: Item, x: number, z: number, k: number, 
 	mp.Size *= k
 	local parent = folder(region)
 	local t = it.trunk
-	local rx = if t then t[1] * 1.5 * k else mp.Size.X * 0.36
-	local rz = if t then t[1] * 1.5 * k else mp.Size.Z * 0.36
+	-- árvore: a raiz abre até umas duas vezes o tronco. É a ponta dela que não pode ficar no ar na ladeira.
+	local rx = if t then t[1] * 2.1 * k else mp.Size.X * 0.36
+	local rz = if t then t[1] * 2.1 * k else mp.Size.Z * 0.36
 	local g, turn = seat(it.key, x, z, yaw, rx, rz, mp.Size.Y)
 	local base = CFrame.new(g - Vector3.new(0, (it.sink or 0.12) * k, 0)) * turn
 	mp.CFrame = base * CFrame.new(cf.Position * k) * cf.Rotation
@@ -897,16 +899,20 @@ end
 -- Uma casa com dono e história em cada região (duas na feira). Não se entra nelas: são de quem mora.
 -- `corpo`: caixas sólidas {meia largura, altura, meia fundura, x, z} em unidades da escultura.
 Plantio.casario = {} :: { { id: string, frame: CFrame, model: Model, porta: Vector3 } }
-local CASARIO: { { regiao: string, raio: number, lado: number, key: string, dono: string, k: number, base: number, chao: Color3, corpo: { { number } }, luz: Vector3 } } = {
-	{ regiao = "feira", raio = 420, lado = 1, key = "casamelancia", dono = "Dona Magali da Melancia", k = 3.5, base = 4.2, chao = Color3.fromRGB(198, 150, 98), corpo = { { 3.4, 5, 2.4, 0, 0 } }, luz = Vector3.new(0, 1.8, -3.2) },
-	{ regiao = "feira", raio = 560, lado = -1, key = "barbearia", dono = "Seu Tesoura", k = 3.4, base = 4.2, chao = Color3.fromRGB(150, 146, 140), corpo = { { 3.3, 6, 2.5, 0, 0 } }, luz = Vector3.new(0, 2.6, -3.2) },
-	{ regiao = "mata", raio = 440, lado = 1, key = "casaarvore", dono = "os três irmãos macacos", k = 4.2, base = 2.2, chao = Color3.fromRGB(92, 78, 50), corpo = { { 1.3, 9, 1.3, 0, 0.25 } }, luz = Vector3.new(-2.4, 3.6, -2.6) },
-	{ regiao = "igarape", raio = 430, lado = -1, key = "casabarco", dono = "Mestre Boto Teimoso", k = 3.6, base = 4.4, chao = Color3.fromRGB(150, 122, 84), corpo = { { 4.4, 7, 1.9, 0, 0 } }, luz = Vector3.new(0.9, 3.6, -2.2) },
-	{ regiao = "serra", raio = 430, lado = 1, key = "casaqueijo", dono = "a família Canastra", k = 3.6, base = 4, chao = Color3.fromRGB(150, 140, 122), corpo = { { 2.6, 7, 2.6, -0.8, 0.8 }, { 1.6, 7, 1.6, 1.4, 1.6 } }, luz = Vector3.new(-1.4, 2.4, -3.8) },
-	{ regiao = "freezer", raio = 440, lado = -1, key = "casapicole", dono = "Seu Pinguço Picolé", k = 3.6, base = 4.6, chao = Color3.fromRGB(226, 240, 250), corpo = { { 3.4, 6, 1.7, 0, 0 }, { 1.2, 8, 1.2, 4.2, 0.9 } }, luz = Vector3.new(0, 2.7, -2.8) },
-	{ regiao = "panelao", raio = 430, lado = 1, key = "casacuscuz", dono = "Tia Cuscuz", k = 3.6, base = 4.2, chao = Color3.fromRGB(110, 70, 58), corpo = { { 2.7, 7, 2.7, 0, 0 } }, luz = Vector3.new(-0.7, 3.4, -3.8) },
-	{ regiao = "sertao", raio = 440, lado = -1, key = "casacordel", dono = "o poeta Zé da Rima", k = 3.7, base = 4.4, chao = Color3.fromRGB(196, 120, 72), corpo = { { 3.6, 6, 2.2, 0, 0 } }, luz = Vector3.new(-0.9, 2.6, -3) },
-	{ regiao = "milharal", raio = 430, lado = 1, key = "casaespiga", dono = "o Vigia da Pamonha", k = 3.8, base = 3.6, chao = Color3.fromRGB(176, 132, 70), corpo = { { 2.4, 8, 2.4, 0, 0 }, { 1.1, 0.95, 1.1, 0, -2.75 } }, luz = Vector3.new(0, 2.5, -3.8) },
+local CASARIO: { { regiao: string, raio: number, lado: number, key: string, dono: string, k: number, base: number, corpo: { { number } }, luz: Vector3 } } = {
+	{ regiao = "feira", raio = 420, lado = 1, key = "casamelancia", dono = "Dona Magali da Melancia", k = 3.5, base = 4.2, corpo = { { 3.4, 5, 2.4, 0, 0 } }, luz = Vector3.new(0, 1.8, -3.2) },
+	{ regiao = "feira", raio = 560, lado = -1, key = "barbearia", dono = "Seu Tesoura", k = 3.4, base = 4.2, corpo = { { 3.3, 6, 2.5, 0, 0 } }, luz = Vector3.new(0, 2.6, -3.2) },
+	{ regiao = "mata", raio = 440, lado = 1, key = "casaarvore", dono = "os três irmãos macacos", k = 4.2, base = 2.2, corpo = { { 1.3, 9, 1.3, 0, 0.25 } }, luz = Vector3.new(-2.4, 3.6, -2.6) },
+	{ regiao = "igarape", raio = 430, lado = -1, key = "casabarco", dono = "Mestre Boto Teimoso", k = 3.6, base = 4.4, corpo = { { 4.4, 7, 1.9, 0, 0 } }, luz = Vector3.new(0.9, 3.6, -2.2) },
+	{ regiao = "serra", raio = 430, lado = 1, key = "casaqueijo", dono = "a família Canastra", k = 3.6, base = 4, corpo = { { 2.6, 7, 2.6, -0.8, 0.8 }, { 1.6, 7, 1.6, 1.4, 1.6 } }, luz = Vector3.new(-1.4, 2.4, -3.8) },
+	{ regiao = "freezer", raio = 440, lado = -1, key = "casapicole", dono = "Seu Pinguço Picolé", k = 3.6, base = 4.6, corpo = { { 3.4, 6, 1.7, 0, 0 }, { 1.2, 8, 1.2, 4.2, 0.9 } }, luz = Vector3.new(0, 2.7, -2.8) },
+	{ regiao = "panelao", raio = 430, lado = 1, key = "casacuscuz", dono = "Tia Cuscuz", k = 3.6, base = 4.2, corpo = { { 2.7, 7, 2.7, 0, 0 } }, luz = Vector3.new(-0.7, 3.4, -3.8) },
+	{ regiao = "sertao", raio = 440, lado = -1, key = "casacordel", dono = "o poeta Zé da Rima", k = 3.7, base = 4.4, corpo = { { 3.6, 6, 2.2, 0, 0 } }, luz = Vector3.new(-0.9, 2.6, -3) },
+	{ regiao = "milharal", raio = 430, lado = 1, key = "casaespiga", dono = "o Vigia da Pamonha", k = 3.8, base = 3.6, corpo = { { 2.4, 8, 2.4, 0, 0 }, { 1.1, 0.95, 1.1, 0, -2.75 } }, luz = Vector3.new(0, 2.5, -3.8) },
+}
+-- o chão batido de cada quintal
+local PISO: { [string]: Enum.Material } = {
+	feira = M.Limestone, mata = M.Ground, igarape = M.Sand, serra = M.Pavement, freezer = M.Slate, panelao = M.Basalt, sertao = M.Sandstone, milharal = M.Ground,
 }
 local function casario()
 	table.clear(Plantio.casario)
@@ -946,7 +952,7 @@ local function casario()
 				menor, olha = via, Vector3.new(math.cos(b), 0, math.sin(b))
 			end
 		end
-		-- o terreiro nasce na altura da frente; a base de terra batida cobre o desnível de trás
+		-- o terreiro nasce na altura da frente e o chão em volta é moldado até ele
 		local alto: number, baixo: number = -math.huge, math.huge
 		for k = 0, 11 do
 			local b = k / 12 * 6.283
@@ -958,9 +964,7 @@ local function casario()
 		local cf = CFrame.lookAlong(Vector3.new(melhor.X, y, melhor.Z), olha :: Vector3)
 		local m = Kit.model(folder(c.regiao), "Casa_" .. c.key)
 		m:SetAttribute("Dono", c.dono)
-		local fundo = y - baixo + 3
-		Kit.cyl(m, fundo, r0 * 2 + 3, cf * CFrame.new(0, -fundo / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), c.chao, M.SmoothPlastic, { Name = "Terreiro" })
-		Kit.cyl(m, fundo + 1, r0 * 2 + 5, cf * CFrame.new(0, -fundo / 2 - 0.9, 0) * CFrame.Angles(0, 0, math.rad(90)), c.chao:Lerp(C.Ink, 0.25), M.SmoothPlastic, { Name = "Beirada" })
+		Terreno.terreiro(melhor.X, melhor.Z, y, r0 + 1, 13, PISO[c.regiao])
 		Peca.poe(m, c.key, cf, c.k, "Casa").CanQuery = true
 		for _, b in c.corpo do
 			Peca.corpo(m, Vector3.new(b[1] * 2, b[2], b[3] * 2) * c.k, cf * CFrame.new(b[4] * c.k, b[2] * c.k / 2, b[5] * c.k))

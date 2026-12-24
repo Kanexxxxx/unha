@@ -14,6 +14,8 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Ui = require(script.Parent.Parent.Lib.Ui)
+
 local Olho = {}
 
 Olho.VIDRO = 0.76 -- quanto some o que está no caminho
@@ -265,6 +267,39 @@ function Olho.olha(pessoa: Vector3, lente: Vector3, agora: number)
 	end
 end
 
+-- bicho, gambá, ovo na mão dos outros e gente: quem encosta na lente vira vidro. Com janela aberta a folga é maior,
+-- para ninguém aparecer gigante atrás dela
+local JUNTO, JANELA = 3.4, 9
+function Olho.vivos(pessoa: Vector3, lente: Vector3, agora: number, eu: Instance?)
+	local folga = if Ui.anyModalOpen() then JANELA else JUNTO
+	local v = pessoa - lente
+	local L2 = math.max(0.01, v:Dot(v))
+	local function ve(m: Instance)
+		if m == eu or not m:IsA("Model") then
+			return
+		end
+		local em = m:GetPivot().Position
+		local u = math.clamp((em - lente):Dot(v) / L2, 0, 0.7)
+		if (em - (lente + v * u)).Magnitude > folga then
+			return
+		end
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 0.9 then
+				marca(d, Olho.COLADO, agora)
+			end
+		end
+	end
+	for _, f in fora do
+		if f:IsA("Folder") then
+			for _, m in f:GetChildren() do
+				ve(m)
+			end
+		else
+			ve(f)
+		end
+	end
+end
+
 function Olho.passo(dt: number, agora: number)
 	for d, v in vidros do
 		if not pinta(d, v, dt, agora) then
@@ -347,6 +382,7 @@ function Olho.start()
 			local dir = lente - pessoa
 			if dir.Magnitude > 0.5 then
 				Olho.olha(pessoa, pessoa + dir.Unit * d, agora)
+				Olho.vivos(pessoa, lente, agora, char)
 			end
 		end
 		Olho.passo(dt, agora)

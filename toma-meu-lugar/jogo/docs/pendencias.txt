@@ -19,7 +19,7 @@ falta conferir|73|Aviso PONTA DO ARCO-ÍRIS com o mesmo defeito|Consertar o mold
 falta conferir|14|Avisos sem contraste|Letra clara com contorno, maior, em até duas linhas.|
 falta conferir|47|Três faixas no renascimento|Só a festa do renascimento. O resto espera.|novo cartão Renascer: segurar o ovo, tudo com número; ovo de luar no lugar da coluna rosa (teste renasce 207)
 a fazer|15|Personagem dentro do cacto e da planta|Bater e parar, ou a planta dobrar.|
-a fazer|66|O ovo some da mão logo depois de pegar|O pombo aparece, pega o ovo e sai voando, com aviso que dá pra ler.|
+falta conferir|66|O ovo some da mão logo depois de pegar|O pombo aparece, pega o ovo e sai voando, com aviso que dá pra ler.|v186: pombo com chapéu de carteiro desce, pega e leva; o ovo fica na mão até ele pegar
 a fazer|4|Efeitos repetidos|Cada efeito com desenho e movimento próprios.|
 falta conferir|68|Loja com desenhos repetidos|Cada item com formato próprio.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 a fazer|5|Música com fala|Só música instrumental.|
@@ -32,30 +32,30 @@ falta conferir|71|Poça de chuva parece buraco|Água que reflete o céu, com bor
 falta conferir|23|Chão com triângulos e borrões|Passagens suaves, com detalhe de perto.|v176: codigo feito e testado; falta conferir jogando
 falta conferir|27|Corte seco entre regiões|Faixa de mistura, com plantas e chão dos dois lados.|v176: codigo feito e testado; falta conferir jogando
 falta conferir|26|Sertão e Panelão vermelhos demais|Barro, areia e marrom.|v176: codigo feito e testado; falta conferir jogando
-a fazer|24|Árvore solta do chão|Raiz enterrada, acompanhando a ladeira.|
-a fazer|78|Troncos brancos com pé cortado reto|Pé alargado, com raiz.|
-a fazer|48|Ninho com informação demais|Menos luz. Nome só do bicho mais perto.|
+falta conferir|24|Árvore solta do chão|Raiz enterrada, acompanhando a ladeira.|v186: assento medido pela ponta da raiz
+falta conferir|78|Troncos brancos com pé cortado reto|Pé alargado, com raiz.|v186: embaúba com raiz escora, açaizeiro com saia de raiz
+meio|48|Ninho com informação demais|Menos luz. Nome só do bicho mais perto.|v186: nome só do bicho mais perto; falta baixar a luz do ninho
 falta conferir|50|Moedas voando sobre os números|Poucas moedas, só no ícone.|
-a fazer|51|PISE: TRANCA atrás do SOCO|A placa muda de lado.|
-a fazer|17|Álbum abre sem as folhas|O livro já abre pronto.|
-a fazer|16|Janela vaza ao girar|Tudo se move junto, preso na moldura.|
-a fazer|18|Etiqueta escondida no álbum|A etiqueta fica na frente.|
+falta conferir|51|PISE: TRANCA atrás do SOCO|A placa muda de lado.|a placa some atrás de botão
+falta conferir|17|Álbum abre sem as folhas|O livro já abre pronto.|v186: janela espera as imagens, desliza sem girar
+falta conferir|16|Janela vaza ao girar|Tudo se move junto, preso na moldura.|v186: janela espera as imagens, desliza sem girar
+falta conferir|18|Etiqueta escondida no álbum|A etiqueta fica na frente.|v186: nome é irmão da figurinha, na frente de tudo; teste folheia as 10 páginas
 falta conferir|19|Texto cortado nas luvas|Texto mais curto ou cartão maior.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 falta conferir|21|Aviso repetido|Um só. Se repetir, mostra ×2.|
 falta conferir|81|Dois avisos da Bacia juntos, e "0s" parado|Um aviso só, que some no zero.|v176: codigo feito e testado; falta conferir jogando
 falta conferir|22|Fala recomeça|Uma conversa de cada vez, até o fim.|
 falta conferir|20|Relógio do ovo parado|Os dois contam juntos.|
-a fazer|30|Nome do ovo tapado|Nome acima do capim, com fundo.|
+falta conferir|30|Nome do ovo tapado|Nome acima do capim, com fundo.|v186: nome em plaquinha escura com faixa da raridade
 falta conferir|46|Fichas pulam|Muda uma vez só.|v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular
 falta conferir|53|Tacho da Sorte sem graça|A câmera vai até a roda do mundo, com clique, suspense e festa.|v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular
 falta conferir|54|Não diz pra onde foi o ovo|Um aviso, com o lugar certo.|
 a fazer|56|Carroça do Ovo confusa|"Menos de 1%", letra igual, tudo carregado junto.|
 meio|55|Cor do botão muda de sentido|Verde pode, cinza não pode, em todo lugar.|v169: loja e ficha já seguem verde pode, cinza não pode; falta conferir as outras telas
-a fazer|57|Enfeite some no bicho|Aura mais baixa na prova, troca sem sumir.|
+falta conferir|57|Enfeite some no bicho|Aura mais baixa na prova, troca sem sumir.|v186
 falta conferir|59|Placa de liberar região|O botão aparece já em frente à placa, em lugar livre, e diz o que a compra dá.|
 falta conferir|60|Pombo sem ovo|Aparece só com ovo na mão.|
-a fazer|74|Placa de barulho em cima da fala|Barulho, número e fala em lugares separados.|
-a fazer|52|Mapa com texto encavalado|Uma linha por informação e portas separadas.|
+falta conferir|74|Placa de barulho em cima da fala|Barulho, número e fala em lugares separados.|v186: placas empilham e desviam da fala
+falta conferir|52|Mapa com texto encavalado|Uma linha por informação e portas separadas.|v186: portas empurradas para fora do meio
 falta conferir|58|Etiqueta ×2 esconde o ganho|Mostrar os dois.|
 falta conferir|28|Moldura de gelo com corte reto|Tirar da tela. O frio aparece no corpo e no mundo.|v176: refeito, testes e fotos ok; falta sentir no celular
 falta conferir|29|Bolas de vapor|Vapor fino, que sobe e se desfaz.|v176: refeito, testes e fotos ok; falta sentir no celular
@@ -64,17 +64,17 @@ falta conferir|49|Lago chapado|Água com fundo, borda e onda.|v176: codigo feito
 falta conferir|75|Aba Robux toda cinza|Esconder a aba até existir o que vender, ou abrir em outra.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 decisão da pessoa|76|Lendário comprado sem sorte|Decisão sua, antes de qualquer venda.|
 # Dos vídeos: leves
-a fazer|31|Letra pequena demais|Tamanho mínimo de letra no celular.|
-a fazer|32|Retrato demora a carregar|Mostrar tudo junto.|
-a fazer|80|Estante monta em pedaços|Abrir já montada.|
+falta conferir|31|Letra pequena demais|Tamanho mínimo de letra no celular.|v186: mínimo 12 no texto, 11 no ajustado; teste telas confere 542 textos
+falta conferir|32|Retrato demora a carregar|Mostrar tudo junto.|v186: janela espera as imagens, desliza sem girar
+falta conferir|80|Estante monta em pedaços|Abrir já montada.|v186: janela espera as imagens, desliza sem girar
 falta conferir|40|Itens Robux sem figura|Figura própria.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 falta conferir|42|Folha gigante|Menor, e some perto da câmera.|
 falta conferir|41|Chuva de risco grosso|Fio fino, de tamanhos variados.|v176: refeito, testes e fotos ok; falta sentir no celular
 falta conferir|61|Bandeirinha vira faixa preta|Fica transparente de perto.|v176: refeito, testes e fotos ok; falta sentir no celular
-a fazer|62|Coisa gigante atrás da estante|Bicho não passa na frente da câmera com janela aberta.|
-a fazer|63|Tela lavada depois do mapa|Neblina que não apague o que está perto.|
+falta conferir|62|Coisa gigante atrás da estante|Bicho não passa na frente da câmera com janela aberta.|v186: bicho perto da lente vira vidro
+meio|63|Tela lavada depois do mapa|Neblina que não apague o que está perto.|v186: véu some devagar; falta capim colado na lente
 a fazer|77|Mata toda verde-água|Cor só na luz do lugar, sem tingir os bichos.|
-a fazer|79|Pedras pretas na neve|Pedra com textura e neve em cima.|
+falta conferir|79|Pedras pretas na neve|Pedra com textura e neve em cima.|v176: era o erro de cor do chão; fotos da neve sem pedra preta
 falta conferir|33|Pote de aura sem vidro|Pote primeiro.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 falta conferir|34|Minha Aura ignora a compra|Abrir já com ela no corpo.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 falta conferir|35|Não diz quanto falta|"Faltam 1.200 moedas."|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
@@ -82,7 +82,7 @@ falta conferir|36|Pombo comprado um por um|Botão de comprar 5 ou 10.|v169: feit
 falta conferir|37|Aba Casa vazia|Mostrar o ninho por dentro, antes e depois.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 falta conferir|38|Frase igual nos enfeites|Frase própria para cada um.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 falta conferir|39|Marca real em enfeite|"Palha de aço".|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
-a fazer|82|Lista puxa e volta sem precisar|Só rola quando tem mais coisa embaixo.|
+falta conferir|82|Lista puxa e volta sem precisar|Só rola quando tem mais coisa embaixo.|v186: só rola quando sobra conteúdo
 falta conferir|83|Letra de tamanhos diferentes lado a lado|O mesmo tamanho na mesma tela.|v169: feito e testado (loja: 107 conferências); falta a pessoa ver no celular
 # Do pacote das 3 auditorias (X e G)
 falta conferir|X01|19/25 após caixa, cacto e bode|Testar cada alvo, 25 hits válidos completam, inválidos não contam e feedback explica|Definir alvos elegíveis; servidor emite hit válido e missão atualiza; comunicar exceções
@@ -138,8 +138,10 @@ pronto|P20|Contar do meu erro das ~110 figuras repetidas na conta||contado a pes
 a fazer|P21|Avisar que o documento 02 do Xinka não veio no ZIP||
 a fazer|P22|Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto||
 a fazer|P23|Reler as mensagens antigas da pessoa e as três auditorias, item por item, antes de dizer "acabou"||
-a fazer|P24|Base das casas novas é um cilindro liso|Terreiro com pedra, terra e degrau, encaixado no chão|visto nas fotos do casario
+falta conferir|P24|Base das casas novas é um cilindro liso|Terreiro com pedra, terra e degrau, encaixado no chão|v186: o próprio terreno faz o terreiro, sem disco
 a fazer|P25|Luz na porta das casas novas estoura|Luz mais fraca e da cor da casa|
 pronto|P26|Conta do Roblox moderada por engano (textura do montinho de neve)|Pessoa recorre no site. Nada é enviado, publicado ou testado no Roblox até ela avisar que liberou. Nunca reenviar a mesma textura nem usar outra conta para contornar.|recurso aceito em 24/12, conta liberada
 pronto|P27|Conferir a olho toda textura aberta antes de enviar|Nada redondo e claro com ponto escuro no meio, nem cor de pele com forma ambígua. Rever também as que já estão na conta.|trava nova: so sobe peca com textura revisada (revisadas.txt)
 falta conferir|P28|Miudeza de chão e poças novas sem teste nem foto no mapa|Rodar miudeza.luau e todas as provas quando a conta voltar|testado e fotografado
+falta conferir|P26|Chão 2 studs mais alto que o planejado: tudo enterrado até o joelho|Cerca, ninho, porquinho, árvore e casa em cima do chão|achado meu, v186; teste chao.luau mede o mundo inteiro
+a fazer|P27|Carroça do Ovo e Moringa ainda são janela cinza com três cartões iguais|Cada uma com cara de barraca de verdade|visto nas fotos

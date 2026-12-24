@@ -13,6 +13,7 @@ local Arte = require(ReplicatedStorage.Shared.Arte)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
 local Kit = require(script.Parent.Kit)
 local Peca = require(script.Parent.Peca)
+local Terreno = require(script.Parent.Terreno)
 local TrecoModels = require(script.Parent.TrecoModels)
 
 local P = Kit.P
@@ -58,9 +59,9 @@ function Yard.cavaLagoa(terrain: Terrain, pond: Vector3, tang: Vector3)
 			for j = 1, ny do
 				local base = y0 + (j - 1) * 4
 				local topo = j == ny
-				era.SolidOccupancy[i][j][k] = math.clamp((h - base) / 4, 0, 1)
+				era.SolidOccupancy[i][j][k] = math.clamp((h - Terreno.MEIA - base) / 4, 0, 1)
 				era.LiquidOccupancy[i][j][k] = if d < 2.4 then math.clamp((Yard.AGUA - base) / 4, 0, 1) else 0
-				era.SolidMaterial[i][j][k] = if h - base <= 0.02 then M.Air elseif not topo and h < -5 then M.Mud elseif d > 1.8 then M.LeafyGrass else M.Sand
+				era.SolidMaterial[i][j][k] = if h - Terreno.MEIA - base <= 0.02 then M.Air elseif not topo and h < -5 then M.Mud elseif d > 1.8 then M.LeafyGrass else M.Sand
 			end
 		end
 	end
@@ -178,6 +179,7 @@ local function island(parent: Instance)
 		terrain:FillCylinder(CFrame.new(d * Config.Nest.Radius + Vector3.new(0, -2, 0)), 4, 31, Enum.Material.LeafyGrass)
 		terrain:FillBlock(CFrame.lookAt(d * 60 + Vector3.new(0, -2, 0), Vector3.new(0, -2, 0)), Vector3.new(14, 4, 72), Enum.Material.LeafyGrass)
 	end
+	terrain:FillCylinder(CFrame.new(0, -2, 0), 4, Yard.PatioRadius + 3, Enum.Material.LeafyGrass) -- capim não fura o mosaico
 	for _, i in Ilhas.List do
 		local c = Ilhas.padOut(i).Position
 		terrain:FillCylinder(CFrame.new(c.X, -2, c.Z), 4, 20, Enum.Material.LeafyGrass)
@@ -190,6 +192,7 @@ local function island(parent: Instance)
 	Yard.Pond = pond
 	Yard.PondLado = tang
 	local rasa = pond + tang * 12.5
+	Terreno.assenta(R + 3)
 	Yard.cavaLagoa(terrain, pond, tang)
 	-- pedras com limo na linha da água; a prainha (lado raso) fica livre para entrar andando
 	local molhe = { 0.35, 1.25, 2.3, 3.0, 3.95, 5.2 } -- ângulos contados a partir da prainha

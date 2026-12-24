@@ -74,7 +74,7 @@ local function groundEggCard(model: Model, core: BasePart): Card
 	local rarity = tostring(model:GetAttribute("Rarity") or "comum")
 	local color = rarityColor(rarity)
 	local rank = Config.RarityOrder[rarity] or 1
-	local bb = billboard(core, Vector2.new(112, 46), Vector3.new(0, 2.9, 0), if rank >= 4 then 110 elseif rank >= 3 then 70 elseif rank == 2 then 40 else 20)
+	local bb = billboard(core, Vector2.new(156, 46), Vector3.new(0, 3.1, 0), if rank >= 4 then 110 elseif rank >= 3 then 70 elseif rank == 2 then 40 else 20)
 	-- losango da raridade: uma ponta para cada degrau acima de raro
 	local gem: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(13, 13), Rotation = 45, BackgroundColor3 = color, Visible = rank >= 2, ZIndex = 4, Parent = bb })
 	Ui.corner(gem, 3)
@@ -82,16 +82,21 @@ local function groundEggCard(model: Model, core: BasePart): Card
 	if rank >= 4 then
 		Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12), Rotation = -45, BackgroundTransparency = 1, Image = Formas.get("estrela"), ImageColor3 = C.White, ZIndex = 5, Parent = gem })
 	end
-	local name = Ui.label(bb, { Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 16), Text = eggName(model, rarity), Font = Ui.Display, TextSize = 14, TextColor3 = color:Lerp(C.White, 0.45), Visible = false, ZIndex = 4 })
-	Ui.fit(name, 14, 9)
-	Ui.textStroke(name, C.Ink, 2)
+	-- o nome tem chão próprio, escuro, e de perto passa na frente do capim e do próprio ovo
+	local nome = eggName(model, rarity)
+	local name: Frame = Ui.new("Frame", { Name = "Nome", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 22), Size = UDim2.fromOffset(math.clamp((utf8.len(nome) or #nome) * 8 + 22, 60, 150), 22), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, ZIndex = 4, Parent = bb })
+	Ui.corner(name, 6)
+	Ui.new("Frame", { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(0, 4, 1, -8), BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 5, Parent = name })
+	Ui.fit(Ui.label(name, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -18, 1, 0), Text = nome, Font = Ui.Display, TextSize = 15, TextColor3 = C.White, ZIndex = 5 }), 15, 12)
 	local phase = math.random() * 6
 	return {
 		bb = bb,
 		kind = "groundEgg",
 		update = function(now)
 			local _, _, root = State.character()
-			name.Visible = root ~= nil and (root.Position - core.Position).Magnitude < 20
+			local perto = root ~= nil and (root.Position - core.Position).Magnitude < 20 and not Hud.tapado(core.Position + Vector3.new(0, 3.1, 0))
+			name.Visible = perto
+			bb.AlwaysOnTop = perto
 			if rank >= 2 then
 				local k = 13 + math.sin(now * 4 + phase) * (if rank >= 4 then 2.4 else 1)
 				gem.Size = UDim2.fromOffset(k, k)
@@ -137,6 +142,8 @@ local function slotEggCard(model: Model, core: BasePart): Card
 end
 
 ------------------------------------------------------------------ Treco no ninho
+-- no ninho cheio, nome e botão são só do bicho mais perto; dos outros sobe apenas o que rendem
+local maisPerto: BasePart? = nil
 local popQueue: { { card: Frame, text: string } } = {}
 
 local function trecoCard(model: Model, core: BasePart): Card
@@ -146,10 +153,10 @@ local function trecoCard(model: Model, core: BasePart): Card
 	local color = rarityColor(rarity)
 	local cab = Cabecas[id]
 	local high = (if cab then cab.top.Y else 4.6) * model:GetScale() + 1.5
-	local bb = billboard(core, Vector2.new(116, 66), Vector3.new(0, high, 0), 26, true)
-	local paper: Frame = Ui.new("Frame", { Name = "Nome", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(112, 34), BackgroundTransparency = 1, ZIndex = 4, Parent = bb })
+	local bb = billboard(core, Vector2.new(136, 66), Vector3.new(0, high, 0), 26, true)
+	local paper: Frame = Ui.new("Frame", { Name = "Nome", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(132, 34), BackgroundTransparency = 1, ZIndex = 4, Parent = bb })
 	local nameL = Ui.label(paper, { Size = UDim2.new(1, 0, 0, 18), Text = "", Font = Ui.Display, TextSize = 15, TextColor3 = color:Lerp(C.White, 0.5), ZIndex = 4 })
-	Ui.fit(nameL, 15, 9)
+	Ui.fit(nameL, 15, 12)
 	Ui.textStroke(nameL, C.Ink, 2)
 	local inc = Ui.label(paper, { Position = UDim2.fromOffset(0, 17), Size = UDim2.new(1, 0, 0, 15), Text = `+{Formula.short(if def then def.income else 0)}/s`, Font = Ui.Display, TextSize = 13, TextColor3 = C.Egg, ZIndex = 4 })
 	Ui.textStroke(inc, C.Ink, 1.8)
@@ -157,7 +164,7 @@ local function trecoCard(model: Model, core: BasePart): Card
 		text = `VENDER $ {Formula.short(if def then Trecos.sellPrice(def) else 0)}`,
 		color = C.Grass,
 		size = UDim2.fromOffset(96, 26),
-		position = UDim2.fromOffset(10, 36),
+		position = UDim2.fromOffset(20, 36),
 		textSize = 13,
 		radius = 9,
 		depth = 3,
@@ -178,7 +185,9 @@ local function trecoCard(model: Model, core: BasePart): Card
 			nameL.Text = if own ~= "" then own elseif def then def.name else id
 			local mine = model:GetAttribute("Nest") == State.nestIndex() and State.nestIndex() > 0
 			local _, _, root = State.character()
-			sell.root.Visible = mine and root ~= nil and (root.Position - core.Position).Magnitude < 7
+			nameL.Visible = maisPerto == core
+			inc.Visible = maisPerto == core
+			sell.root.Visible = mine and maisPerto == core and root ~= nil and (root.Position - core.Position).Magnitude < 7
 			if mine then
 				table.insert(popQueue, { card = paper, text = `+{Formula.short(if def then def.income else 0)}` })
 			end
@@ -252,12 +261,12 @@ local function piggyCard(nest: Model): Card?
 	if not piggy or not piggy:IsA("BasePart") then
 		return nil
 	end
-	local bb = billboard(piggy, Vector2.new(112, 40), Vector3.new(0, 4, 0), 42)
-	local paper = Ui.sticker(bb, { size = UDim2.fromOffset(100, 32), position = UDim2.fromOffset(6, 3), color = C.Pink, rotation = 2, radius = 12, shadow = 3, stroke = 2 })
+	local bb = billboard(piggy, Vector2.new(128, 44), Vector3.new(0, 4, 0), 42)
+	local paper = Ui.sticker(bb, { size = UDim2.fromOffset(116, 35), position = UDim2.fromOffset(6, 3), color = C.Pink, rotation = 2, radius = 12, shadow = 3, stroke = 2 })
 	Ui.coin(paper, 22, { Position = UDim2.fromOffset(-7, -5), ZIndex = 5 })
 	local amount = Ui.label(paper, { Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -20, 0, 19), Text = "0", Font = Ui.Display, TextSize = 17, TextColor3 = C.White, ZIndex = 4 })
 	Ui.textStroke(amount, C.Ink, 2)
-	local rate = Ui.label(paper, { Position = UDim2.fromOffset(6, 17), Size = UDim2.new(1, -12, 0, 14), Text = "+0/s", Font = Ui.Display, TextSize = 11, TextColor3 = C.Ink, ZIndex = 4 })
+	local rate = Ui.label(paper, { Position = UDim2.fromOffset(4, 18), Size = UDim2.new(1, -8, 0, 15), Text = "+0/s", Font = Ui.Display, TextSize = 13, TextColor3 = C.Ink, ZIndex = 4 })
 	local holder = paper.Parent :: Frame
 	local shown = 0
 	return {
@@ -288,9 +297,9 @@ local function lockCard(nest: Model): Card?
 	if not button or not button:IsA("BasePart") then
 		return nil
 	end
-	local bb = billboard(button, Vector2.new(98, 28), Vector3.new(0, 2.6, 0), 30)
-	local paper = Ui.sticker(bb, { size = UDim2.fromOffset(90, 22), position = UDim2.fromOffset(4, 2), color = C.Turquoise, rotation = -3, radius = 8, shadow = 2, stroke = 1.5 })
-	local t = Ui.label(paper, { Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), Text = "", Font = Ui.Display, TextSize = 12, TextColor3 = C.White, ZIndex = 4 })
+	local bb = billboard(button, Vector2.new(124, 32), Vector3.new(0, 2.6, 0), 30)
+	local paper = Ui.sticker(bb, { size = UDim2.fromOffset(116, 26), position = UDim2.fromOffset(4, 2), color = C.Turquoise, rotation = -3, radius = 8, shadow = 2, stroke = 1.5 })
+	local t = Ui.label(paper, { Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), Text = "", Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 4 })
 	Ui.textStroke(t, C.Ink, 1.6)
 	return {
 		bb = bb,
@@ -404,6 +413,18 @@ function Cards.start()
 		end
 		acc = 0
 		table.clear(popQueue)
+		maisPerto = nil
+		local _, _, root = State.character()
+		local menor = 14
+		for m, c in itemCards do
+			local core = m.PrimaryPart
+			if c.kind == "treco" and root and core then
+				local d = (root.Position - core.Position).Magnitude
+				if d < menor then
+					menor, maisPerto = d, core
+				end
+			end
+		end
 		for _, c in itemCards do
 			c.update(now)
 		end

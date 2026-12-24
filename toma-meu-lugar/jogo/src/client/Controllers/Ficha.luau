@@ -77,8 +77,11 @@ end
 
 ------------------------------------------------------------------ vitrine
 local function showModel()
-	if vivo then
-		Vitrine.fim(vivo)
+	-- o de antes só sai quando o novo já está pintado: ninguém some na troca
+	local velho = vivo
+	if velho then
+		velho.vp.ZIndex = 8
+		task.delay(0.12, Vitrine.fim, velho)
 		vivo = nil
 	end
 	if id == "" then
@@ -342,7 +345,8 @@ function Ficha.open(which: string, prova: string?)
 			while Ui.isOpen(panel) do
 				local j = vivo
 				if j then
-					Vitrine.passo(j, os.clock(), 1)
+					-- provando enfeite, a aura abaixa: quem tem que aparecer é o laço
+					Vitrine.passo(j, os.clock(), if last == "acess" and tryAcess ~= "" then 0.4 else 1)
 				end
 				Ui.renderStep():Wait()
 			end

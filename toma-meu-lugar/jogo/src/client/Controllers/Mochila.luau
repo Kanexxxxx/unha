@@ -424,6 +424,7 @@ function Mochila.init()
 	bagTitle.Size = UDim2.fromOffset(590, 24)
 	bagGrid = Ui.new("ScrollingFrame", { Position = UDim2.fromOffset(8, 176), Size = UDim2.new(0, 604, 1, -182), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = C.Cream, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 8, Parent = b })
 	Ui.new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 0), Parent = bagGrid })
+	Ui.rola(bagGrid)
 	side = Ui.new("Frame", { Name = "Escolhido", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 16), Size = UDim2.new(0, 226, 1, -28), BackgroundTransparency = 1, ZIndex = 8, Parent = b })
 
 	Hud.menu.bag = Mochila.open

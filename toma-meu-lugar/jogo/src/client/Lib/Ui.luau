@@ -10,6 +10,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ContentProvider = game:GetService("ContentProvider")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -141,6 +142,8 @@ function Ui.list(parent: Instance, dir: Enum.FillDirection, gap: number, hAlign:
 	})
 end
 
+-- a menor letra do jogo inteiro: numa tela de celular, menos que isto ninguém lê
+Ui.LETRA = 12
 function Ui.label(parent: Instance, props: { [string]: any }): TextLabel
 	local base: { [string]: any } = {
 		BackgroundTransparency = 1,
@@ -154,6 +157,7 @@ function Ui.label(parent: Instance, props: { [string]: any }): TextLabel
 	for k, v in props do
 		base[k] = v
 	end
+	base.TextSize = math.max(base.TextSize, Ui.LETRA)
 	return Ui.new("TextLabel", base)
 end
 
@@ -161,8 +165,8 @@ function Ui.fit(label: TextLabel | TextButton, max: number, min: number?): TextL
 	label.TextScaled = true
 	label.TextWrapped = true
 	local c = label:FindFirstChildOfClass("UITextSizeConstraint") or Ui.new("UITextSizeConstraint", { Parent = label })
-	c.MaxTextSize = math.floor(max)
-	c.MinTextSize = math.floor(min or 8)
+	c.MaxTextSize = math.max(Ui.LETRA, math.floor(max))
+	c.MinTextSize = math.max(Ui.LETRA - 1, math.floor(min or 0))
 	return label
 end
 
@@ -732,6 +736,83 @@ function Ui.panel(title: string, size: Vector2, accent: Color3?, onClose: (() ->
 	return panel
 end
 
+-- A janela só aparece quando a pintura dela já chegou: nada de moldura vazia com as peças pingando.
+-- Quem já foi visto uma vez abre na hora; na primeira, espera no máximo PRONTA segundos.
+Ui.PRONTA = 0.9
+local prontas: { [string]: boolean } = {}
+
+-- as pinturas que ainda não vieram, dentro de uma peça de tela
+local function faltando(raiz: Instance): { Instance }
+	local out: { Instance } = {}
+	if testHost then
+		return out
+	end
+	for _, d in raiz:GetDescendants() do
+		if d:IsA("ImageLabel") or d:IsA("ImageButton") then
+			if d.Image ~= "" and not prontas[d.Image] and not d.IsLoaded then
+				table.insert(out, d)
+			end
+		end
+	end
+	return out
+end
+
+-- espera as pinturas (e os modelos das vitrines) de `raiz`, com limite. Devolve logo se nada falta
+function Ui.espera(raiz: Instance, limite: number?, junto: { Instance }?)
+	local lista = faltando(raiz)
+	for _, i in junto or {} do
+		table.insert(lista, i)
+	end
+	if #lista == 0 or testHost then
+		return
+	end
+	local feito = false
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync(lista)
+		end)
+		for _, i in lista do
+			if i:IsA("ImageLabel") or i:IsA("ImageButton") then
+				prontas[i.Image] = true
+			end
+		end
+		feito = true
+	end)
+	local t0 = os.clock()
+	while not feito and os.clock() - t0 < (limite or Ui.PRONTA) do
+		task.wait()
+	end
+end
+
+-- traz pinturas de fundo, sem segurar ninguém (a próxima página, as molduras da estante)
+function Ui.adianta(ids: { string })
+	if testHost then
+		return
+	end
+	local lista: { string } = {}
+	for _, id in ids do
+		if id ~= "" and not prontas[id] then
+			table.insert(lista, id)
+		end
+	end
+	if #lista == 0 then
+		return
+	end
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync(lista :: any)
+		end)
+		for _, id in lista do
+			prontas[id] = true
+		end
+	end)
+end
+
+-- A janela sobe inteira, sem girar: o Roblox não recorta nada dentro de uma peça girada, e era por isso que
+-- cartão e aba escapavam da moldura na abertura e no fechamento.
+local ENTRA = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local SAI = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+local MEIO, BAIXO = Vector2.new(0.5, 0.5), Vector2.new(0.5, 0.4)
 function Ui.openModal(panel: Panel)
 	local current = openModal
 	if current == panel then
@@ -743,17 +824,33 @@ function Ui.openModal(panel: Panel)
 	openModal = panel
 	sfx("abre")
 	local f = panel.frame
-	f.Visible = true
 	local s = Ui.scaleOf(f)
-	s.Scale = 0.55
-	f.Rotation = -8
-	Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
-	Ui.tween(f, Ui.BOUNCY, { Rotation = 0 })
 	local scrim = modalScrim
 	if scrim then
 		scrim.Visible = true
 		Ui.tween(scrim, Ui.SMOOTH, { BackgroundTransparency = 0.45 })
 	end
+	local function entra()
+		f.Visible = true
+		f.Rotation = 0
+		s.Scale = 0.86
+		f.AnchorPoint = BAIXO
+		Ui.tween(s, ENTRA, { Scale = 1 })
+		Ui.tween(f, ENTRA, { AnchorPoint = MEIO })
+	end
+	if testHost then
+		entra()
+		return
+	end
+	task.spawn(function()
+		task.wait() -- quem abre a janela ainda está pondo as coisas dela
+		if openModal == panel then
+			Ui.espera(f)
+		end
+		if openModal == panel then
+			entra()
+		end
+	end)
 end
 
 function Ui.closeModal(silent: boolean?)
@@ -767,17 +864,18 @@ function Ui.closeModal(silent: boolean?)
 	end
 	local f = current.frame
 	local s = Ui.scaleOf(f)
-	local t = Ui.tween(s, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.6 })
-	Ui.tween(f, TweenInfo.new(0.16), { Rotation = 6 })
+	local t = Ui.tween(s, SAI, { Scale = 0.88 })
+	Ui.tween(f, SAI, { AnchorPoint = BAIXO })
 	t.Completed:Once(function()
 		if openModal ~= current then
 			f.Visible = false
-			f.Rotation = 0
+			f.AnchorPoint = MEIO
 		end
 	end)
 	local scrim = modalScrim
 	if scrim then
-		local ts = Ui.tween(scrim, Ui.FAST, { BackgroundTransparency = 1 })
+		-- o escuro sai devagar: de uma vez, o olho vê o mundo lavado por meio segundo
+		local ts = Ui.tween(scrim, TweenInfo.new(0.38, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
 		ts.Completed:Once(function()
 			if not openModal then
 				scrim.Visible = false
@@ -788,6 +886,38 @@ function Ui.closeModal(silent: boolean?)
 	if cb then
 		cb()
 	end
+end
+
+-- Lista que só rola quando tem mais coisa embaixo: quase vazia, o dedo não puxa nada e nada volta
+function Ui.rola(l: ScrollingFrame): ScrollingFrame
+	l.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+	local function ve()
+		local sobra = l.AbsoluteCanvasSize.Y - l.AbsoluteWindowSize.Y > 6
+		l.ScrollingEnabled = sobra
+		if not sobra then
+			l.CanvasPosition = Vector2.zero
+		end
+	end
+	-- na dúvida, confere de novo: uma lista cheia travada seria pior que uma vazia que balança
+	local marcado = false
+	local function logo()
+		ve()
+		if not marcado then
+			marcado = true
+			task.delay(0.15, function()
+				marcado = false
+				ve()
+			end)
+		end
+	end
+	for _, prop in { "AbsoluteCanvasSize", "AbsoluteWindowSize", "CanvasSize", "Visible" } do
+		l:GetPropertyChangedSignal(prop):Connect(logo)
+	end
+	l.ChildAdded:Connect(logo)
+	l.ChildRemoved:Connect(logo)
+	l.InputBegan:Connect(ve)
+	ve()
+	return l
 end
 
 function Ui.isOpen(panel: Panel): boolean

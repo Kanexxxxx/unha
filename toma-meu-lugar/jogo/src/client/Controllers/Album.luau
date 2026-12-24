@@ -141,18 +141,19 @@ local function figura(id: string, cx: number, cy: number, tam: number, ordem: nu
 	end
 	Ui.new("ImageLabel", { Name = "Moldura", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = MOLDURA[def.rarity], ImageTransparency = if tenho then 0 else 0.42, ImageColor3 = if tenho then C.White else Color3.fromRGB(190, 180, 170), ZIndex = 24, Parent = raiz })
 	-- tira de papel com o nome
-	local larg = math.max(96, T * 0.86)
-	local tira: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, -T * 0.135), Size = UDim2.fromOffset(larg, 29), BackgroundColor3 = if tenho then C.Cream else Color3.fromRGB(206, 196, 176), BorderSizePixel = 0, Rotation = -giro * 0.6, ZIndex = 30, Parent = raiz })
+	local larg = math.max(96, T * 0.86, math.min(146, (utf8.len(def.name) or #def.name) * 5.4 + 18))
+	-- irmã da figurinha, não filha: fica na frente de TODAS as molduras e auras da página
+	local tira: Frame = Ui.new("Frame", { Name = "Nome_" .. id, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(cx * K, cy * K + T * 0.365), Size = UDim2.fromOffset(larg, 33), BackgroundColor3 = if tenho then C.Cream else Color3.fromRGB(206, 196, 176), BorderSizePixel = 0, Rotation = giro * 0.4, ZIndex = 45, Parent = cola })
 	Ui.corner(tira, 3)
 	Ui.new("Frame", { Size = UDim2.new(0, 5, 1, 0), BackgroundColor3 = cor, BorderSizePixel = 0, ZIndex = 31, Parent = tira })
-	local nome = Ui.label(tira, { Position = UDim2.fromOffset(8, 1), Size = UDim2.new(1, -12, 0, 16), Text = "", Font = Ui.Display, TextSize = 14, TextColor3 = C.Ink, ZIndex = 31 })
-	Ui.fit(nome, 14, 8)
-	local conta = Ui.label(tira, { Position = UDim2.fromOffset(8, 15), Size = UDim2.new(1, -12, 0, 13), Text = "", Font = Ui.BodyBold, TextSize = 10, TextColor3 = C.InkSoft, ZIndex = 31 })
-	Ui.fit(conta, 10, 7)
-	local com: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.14, 0.2), Size = UDim2.fromOffset(62, 18), Rotation = -18, BackgroundColor3 = C.Tomato, BorderSizePixel = 0, Visible = false, ZIndex = 32, Parent = raiz })
+	local nome = Ui.label(tira, { Position = UDim2.fromOffset(8, 1), Size = UDim2.new(1, -12, 0, 17), Text = "", Font = Ui.Display, TextSize = 15, TextColor3 = C.Ink, ZIndex = 31 })
+	Ui.fit(nome, 15, 11)
+	local conta = Ui.label(tira, { Position = UDim2.fromOffset(8, 17), Size = UDim2.new(1, -12, 0, 15), Text = "", Font = Ui.BodyBold, TextSize = 12, TextColor3 = C.InkSoft, ZIndex = 31 })
+	Ui.fit(conta, 12, 10)
+	local com: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.2, 0.3), Size = UDim2.fromOffset(70, 20), Rotation = -18, BackgroundColor3 = C.Tomato, BorderSizePixel = 0, Visible = false, ZIndex = 32, Parent = raiz })
 	Ui.corner(com, 4)
 	Ui.stroke(com, C.White, 1.5, 0)
-	Ui.label(com, { Size = UDim2.fromScale(1, 1), Text = "COM VOCÊ", Font = Ui.Display, TextSize = 11, TextColor3 = C.White, ZIndex = 33 })
+	Ui.label(com, { Size = UDim2.fromScale(1, 1), Text = "COM VOCÊ", Font = Ui.Display, TextSize = 13, TextColor3 = C.White, ZIndex = 33 })
 	if nova then
 		local selo: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.88, 0.16), Size = UDim2.fromOffset(52, 22), Rotation = 14, BackgroundColor3 = C.Egg, BorderSizePixel = 0, ZIndex = 32, Parent = raiz })
 		Ui.corner(selo, 4)
@@ -173,6 +174,11 @@ local function figura(id: string, cx: number, cy: number, tam: number, ordem: nu
 	end)
 	-- a figurinha é colada: vem de cima, grande, e bate no papel
 	local s = Ui.scaleOf(raiz)
+	local st = Ui.scaleOf(tira)
+	st.Scale = 0.4
+	task.delay(if nova then 0.34 else 0.06, function()
+		Ui.tween(st, Ui.BOUNCY, { Scale = 1 })
+	end)
 	if nova then
 		s.Scale = 1.9
 		raiz.Rotation = giro + 22
@@ -203,7 +209,7 @@ local function colar()
 	task.spawn(function()
 		-- uma de cada vez: monta sem engasgar o celular, e fica bonito de ver
 		for i, id in bichos do
-			if minha ~= vez or not panel.frame.Visible then
+			if minha ~= vez or not Ui.isOpen(panel) then
 				return
 			end
 			local lado = if i <= nEsq then 0 else 1
@@ -226,6 +232,12 @@ local function abrir(i: number, anima: boolean)
 	end
 	local antes = pagina
 	pagina = i
+	-- a folha seguinte e a anterior já ficam prontas para virar
+	local vizinhas = {}
+	for _, d in { 1, -1 } do
+		table.insert(vizinhas, (Arte :: any)["pg_" .. Paginas.List[(i + d - 1) % #Paginas.List + 1].id])
+	end
+	Ui.adianta(vizinhas)
 	if not anima then
 		folha(esquerda, i, 0)
 		folha(direita, i, 1)
