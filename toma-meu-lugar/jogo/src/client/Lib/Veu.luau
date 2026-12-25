@@ -33,6 +33,7 @@ local TOM: { [string]: { Color3 } } = {
 	mata = { rgb(40, 140, 56), rgb(120, 206, 70), rgb(240, 255, 150) }, ipe = { rgb(240, 176, 20), rgb(255, 214, 60), rgb(255, 248, 190) },
 	raio = { rgb(255, 176, 10), rgb(255, 226, 60), rgb(255, 255, 226) }, luz = { rgb(240, 160, 30), rgb(255, 214, 90), rgb(255, 252, 214) },
 	gelo = { rgb(70, 170, 250), rgb(170, 228, 255), rgb(246, 254, 255) }, sabao = { rgb(150, 220, 255), rgb(255, 170, 220), rgb(255, 255, 255) },
+	fitas = { rgb(240, 56, 84), rgb(255, 206, 60), rgb(255, 246, 220) },
 	pauta = { rgb(232, 120, 30), rgb(60, 150, 240), rgb(255, 244, 210) },
 }
 local NOITE = rgb(24, 14, 40)
@@ -577,6 +578,58 @@ CENA.pauta = {
 			local ang = i / #g.nota * TAU + passo * 0.3
 			local h = H * 0.4
 			poe(j, a, no(ang, 1.62, H * (0.02 + 0.09 * (i % 3) + (if (floor(b) + i) % 2 == 0 then 0.13 * pulo else 0)) - h * 0.2) * giro(0, PI, 0.1 * sin(b * PI + i)), h, h * q.f)
+		end
+	end,
+}
+
+-- FITAS: a dança do pau-de-fita. Metade das fitas vai, metade volta, e elas se cruzam por dentro e por fora
+CENA.fitas = {
+	monta = function(n: Faz, tom: { Color3 }, rank: number): Grupos
+		local fitas: { Ator }, flores: { Ator } = {}, {}
+		for _ = 1, por(rank, 1, 2, 3) do
+			for k = 1, 4 do
+				for _, a in n("fitona" .. k, 1, tom) do
+					table.insert(fitas, a)
+				end
+			end
+		end
+		for _ = 1, por(rank, 1, 1, 2) do
+			for k = 1, 3 do
+				for _, a in n("fuxico" .. k, 1, tom) do
+					table.insert(flores, a)
+				end
+			end
+		end
+		return { mastro = n("mastro", 1, tom), fita = fitas, flor = flores }
+	end,
+	move = function(j: Jogo, q: Quadro, t: number)
+		local g, H = j.g, q.H
+		local alto = H * 2.05 * q.f
+		local batida = abs(sin(t * 3.3)) -- zabumba
+		local pau = fundo(q, 0, 0, q.R * 0.5) * giro(0.03 * sin(t * 1.65), 0, 0.045 * sin(t * 1.65 + 1)) * CFrame.new(0, 0.05 * H * batida, 0)
+		poe(j, g.mastro[1], pau, H * 1.7, alto, 0, H * 1.7)
+		local topo = (pau * CFrame.new(0, alto * 0.8, 0)).Position
+		for i, a in g.fita do
+			local vai = if i % 2 == 0 then 1 else -1
+			local u = t * 0.62 * vai + i / #g.fita * TAU
+			local ang = PI / 2 + 1.5 * sin(u)
+			local pe = roda(q, ang, 2.35 + 0.3 * cos(u) * vai, H * (0.34 + 0.34 * abs(sin(u * 1.5 + i)))).Position -- esticada para longe, como quem dança segurando a ponta
+			local cima = topo - pe
+			local cumpre = cima.Magnitude
+			if cumpre > 0.05 then
+				cima = cima / cumpre
+				local fora = Vector3.new(pe.X - q.chao.X, 0, pe.Z - q.chao.Z)
+				fora = if fora.Magnitude > 0.05 then fora.Unit else q.chao.LookVector
+				local dir = cima:Cross(-fora)
+				dir = if dir.Magnitude > 0.05 then dir.Unit else q.chao.RightVector
+				local ginga = 1 + 0.22 * sin(t * 3.1 + i * 2.1) -- a curva da fita abre e fecha com o vento
+				poe(j, a, CFrame.fromMatrix(pe, dir, cima, dir:Cross(cima)) * giro(0, 0.5 * sin(t * 2.3 + i * 1.7), 0), H * 0.95 * ginga, cumpre * q.f, 0, H)
+			end
+		end
+		for i, a in g.flor do
+			local ang = i / #g.flor * TAU - t * 0.7
+			local s = H * (0.26 + 0.05 * (i % 3)) * q.f * (1 + 0.12 * batida)
+			poe(j, a, roda(q, ang, 1.75, H * (0.42 + 0.3 * sin(t * 1.3 + i * 2.2))) * giro(0.75, 0.35 * sin(t * 1.7 + i), 0) * giro(0, 0, t * 1.4 * (if i % 2 == 0 then 1 else -1)), s, s, 0, s)
 		end
 	end,
 }

@@ -15,23 +15,23 @@ export type Ovo = {
 
 local LIST: { Ovo } = {
 	-- quintal
-	{ id = "comum", name = "Ovo Caipira", ilha = "quintal", rarity = "comum", hatch = 25, weight = 7445, pool = { { id = "chinelo", w = 25 }, { id = "coxinha", w = 18 }, { id = "paodequeijo", w = 16 }, { id = "calango", w = 10 }, { id = "brigadeiro", w = 8 }, { id = "joaninha", w = 7 }, { id = "sapo", w = 6 }, { id = "pintolixo", w = 3 }, { id = "barata", w = 2 }, { id = "sagui", w = 3 }, { id = "caramelo", w = 2 } } },
-	{ id = "raro", name = "Ovo de Azulejo", ilha = "quintal", rarity = "raro", hatch = 90, weight = 2140, pool = { { id = "ventilador", w = 35 }, { id = "panela", w = 24 }, { id = "orelhao", w = 16 }, { id = "galinha", w = 8 }, { id = "tatubola", w = 7 }, { id = "tamandua", w = 4 }, { id = "tartaruga", w = 2 }, { id = "quati", w = 2 }, { id = "preguica", w = 2 } } },
-	{ id = "epico", name = "Ovo de Chita", ilha = "quintal", rarity = "epico", hatch = 300, weight = 400, pool = { { id = "calhambeque", w = 46 }, { id = "capivara", w = 25 }, { id = "tucano", w = 11 }, { id = "urubu", w = 11 }, { id = "tanajura", w = 7 } } },
-	{ id = "lendario", name = "Ovo Barroco", ilha = "quintal", rarity = "lendario", hatch = 1200, weight = 14, pool = { { id = "saci", w = 56 }, { id = "boto", w = 31 }, { id = "caixadagua", w = 13 } } },
+	{ id = "comum", name = "Ovo Caipira", ilha = "quintal", rarity = "comum", hatch = 25, weight = 7445, pool = { { id = "chinelo", w = 23 }, { id = "coxinha", w = 16 }, { id = "paodequeijo", w = 16 }, { id = "calango", w = 10 }, { id = "brigadeiro", w = 8 }, { id = "joaninha", w = 7 }, { id = "sapo", w = 6 }, { id = "pintolixo", w = 3 }, { id = "barata", w = 2 }, { id = "sagui", w = 3 }, { id = "caramelo", w = 2 }, { id = "ourico", w = 4 } } },
+	{ id = "raro", name = "Ovo de Azulejo", ilha = "quintal", rarity = "raro", hatch = 90, weight = 2140, pool = { { id = "ventilador", w = 31 }, { id = "panela", w = 21 }, { id = "orelhao", w = 16 }, { id = "galinha", w = 8 }, { id = "tatubola", w = 7 }, { id = "tamandua", w = 4 }, { id = "tartaruga", w = 2 }, { id = "quati", w = 2 }, { id = "preguica", w = 2 }, { id = "siri", w = 4 }, { id = "anta", w = 3 } } },
+	{ id = "epico", name = "Ovo de Chita", ilha = "quintal", rarity = "epico", hatch = 300, weight = 400, pool = { { id = "calhambeque", w = 40 }, { id = "capivara", w = 25 }, { id = "tucano", w = 11 }, { id = "urubu", w = 11 }, { id = "tanajura", w = 7 }, { id = "jabuti", w = 6 } } },
+	{ id = "lendario", name = "Ovo Barroco", ilha = "quintal", rarity = "lendario", hatch = 1200, weight = 14, pool = { { id = "saci", w = 50 }, { id = "boto", w = 31 }, { id = "caixadagua", w = 13 }, { id = "boifitas", w = 6 } } },
 	{ id = "mitico", name = "Ovo de Fitinha", ilha = "quintal", rarity = "mitico", hatch = 3600, weight = 1, pool = { { id = "mula", w = 78 }, { id = "curupira", w = 20 }, { id = "teju", w = 2 } } },
 	-- feira
-	{ id = "melancia", name = "Ovo Melancia", ilha = "feira", rarity = "raro", hatch = 90, weight = 4200, pool = { { id = "melancia", w = 50 }, { id = "galinha", w = 31 }, { id = "maritaca", w = 18 }, { id = "pastel", w = 1 } } },
+	{ id = "melancia", name = "Ovo Melancia", ilha = "feira", rarity = "raro", hatch = 90, weight = 4200, pool = { { id = "melancia", w = 47 }, { id = "galinha", w = 31 }, { id = "maritaca", w = 18 }, { id = "pastel", w = 1 }, { id = "siri", w = 3 } } },
 	{ id = "abacaxi", name = "Ovo Abacaxi", ilha = "feira", rarity = "epico", hatch = 300, weight = 620, pool = { { id = "calhambeque", w = 49 }, { id = "pastel", w = 30 }, { id = "polvo", w = 21 } } },
 	-- igarapé
-	{ id = "marajoara", name = "Ovo Marajoara", ilha = "igarape", rarity = "epico", hatch = 300, weight = 1100, pool = { { id = "capivara", w = 45 }, { id = "piranha", w = 30 }, { id = "jacare", w = 14.55 }, { id = "tartaruga", w = 10 }, { id = "boto", w = 0.4 }, { id = "boiuna", w = 0.05 } } },
+	{ id = "marajoara", name = "Ovo Marajoara", ilha = "igarape", rarity = "epico", hatch = 300, weight = 1100, pool = { { id = "capivara", w = 40 }, { id = "piranha", w = 30 }, { id = "jacare", w = 14.55 }, { id = "tartaruga", w = 10 }, { id = "boto", w = 0.4 }, { id = "boiuna", w = 0.05 }, { id = "anta", w = 5 } } },
 	{ id = "pirarucu", name = "Ovo de Pirarucu", ilha = "igarape", rarity = "lendario", hatch = 1200, weight = 18, pool = { { id = "boto", w = 99 }, { id = "boiuna", w = 1 } } },
 	-- freezer
 	{ id = "gelo", name = "Ovo Congelado", ilha = "freezer", rarity = "raro", hatch = 90, weight = 5200, pool = { { id = "picole", w = 77 }, { id = "ursoisopor", w = 20 }, { id = "morsa", w = 2.6 }, { id = "potefeijao", w = 0.4 } } },
 	{ id = "sorvete", name = "Ovo Napolitano", ilha = "freezer", rarity = "lendario", hatch = 1200, weight = 22, pool = { { id = "potefeijao", w = 72 }, { id = "caixadagua", w = 28 } } },
 	-- sertão
-	{ id = "cordel", name = "Ovo de Cordel", ilha = "sertao", rarity = "epico", hatch = 300, weight = 1050, pool = { { id = "mandacaru", w = 62 }, { id = "loboguara", w = 19.6 }, { id = "jegue", w = 17.4 }, { id = "sanfona", w = 0.6 }, { id = "cabriola", w = 0.4 } } },
-	{ id = "cacto", name = "Ovo Espinhento", ilha = "sertao", rarity = "lendario", hatch = 1200, weight = 20, pool = { { id = "saci", w = 52 }, { id = "sanfona", w = 30 }, { id = "cabriola", w = 18 } } },
+	{ id = "cordel", name = "Ovo de Cordel", ilha = "sertao", rarity = "epico", hatch = 300, weight = 1050, pool = { { id = "mandacaru", w = 53.7 }, { id = "loboguara", w = 19.6 }, { id = "jegue", w = 17.4 }, { id = "sanfona", w = 0.6 }, { id = "cabriola", w = 0.4 }, { id = "jabuti", w = 8 }, { id = "boifitas", w = 0.3 } } },
+	{ id = "cacto", name = "Ovo Espinhento", ilha = "sertao", rarity = "lendario", hatch = 1200, weight = 20, pool = { { id = "saci", w = 44 }, { id = "sanfona", w = 26 }, { id = "cabriola", w = 16 }, { id = "boifitas", w = 14 } } },
 	-- panelão
 	{ id = "brasa", name = "Ovo de Brasa", ilha = "panelao", rarity = "lendario", hatch = 1200, weight = 60, pool = { { id = "feijoada", w = 97.5 }, { id = "mula", w = 2.5 } } },
 	{ id = "boitata", name = "Ovo do Boitatá", ilha = "panelao", rarity = "mitico", hatch = 3600, weight = 3, pool = { { id = "mula", w = 86 }, { id = "boitata", w = 14 } } },
@@ -40,12 +40,12 @@ local LIST: { Ovo } = {
 	{ id = "cristal", name = "Ovo de Ametista", ilha = "serra", rarity = "lendario", hatch = 1200, weight = 32, pool = { { id = "saci", w = 51.9 }, { id = "caixadagua", w = 35 }, { id = "oncapreta", w = 12 }, { id = "curupira", w = 0.9 }, { id = "mapinguari", w = 0.1 }, { id = "teju", w = 0.1 } } },
 	{ id = "palha", name = "Ovo de Palha de Milho", ilha = "milharal", rarity = "raro", hatch = 90, weight = 5000, pool = { { id = "panela", w = 36 }, { id = "galinha", w = 24 }, { id = "queroquero", w = 19 }, { id = "porcoespiga", w = 17.6 }, { id = "calhambeque", w = 3.2 }, { id = "sanfona", w = 0.2 } } },
 	-- só quando o céu manda
-	{ id = "lampiao", name = "Ovo Lampião", ilha = "", quando = "noite", rarity = "raro", hatch = 90, weight = 100, pool = { { id = "vagalume", w = 90 }, { id = "morcego", w = 6 }, { id = "mariposa", w = 4 } } },
-	{ id = "luar", name = "Ovo de Queijo Lunar", ilha = "", quando = "luar", rarity = "lendario", hatch = 1200, weight = 100, pool = { { id = "morcego", w = 40 }, { id = "lua", w = 30 }, { id = "mariposa", w = 16 }, { id = "lobisomem", w = 9 }, { id = "rasgamortalha", w = 5 } } },
-	{ id = "poca", name = "Ovo Poça", ilha = "", quando = "chuva", rarity = "raro", hatch = 90, weight = 9940, pool = { { id = "galocha", w = 90 }, { id = "frevo", w = 6 }, { id = "tanajura", w = 4 } } },
+	{ id = "lampiao", name = "Ovo Lampião", ilha = "", quando = "noite", rarity = "raro", hatch = 90, weight = 100, pool = { { id = "vagalume", w = 78 }, { id = "coruja", w = 12 }, { id = "morcego", w = 6 }, { id = "mariposa", w = 4 } } },
+	{ id = "luar", name = "Ovo de Queijo Lunar", ilha = "", quando = "luar", rarity = "lendario", hatch = 1200, weight = 100, pool = { { id = "morcego", w = 35 }, { id = "lua", w = 26 }, { id = "arraia", w = 9 }, { id = "mariposa", w = 16 }, { id = "lobisomem", w = 9 }, { id = "rasgamortalha", w = 5 } } },
+	{ id = "poca", name = "Ovo Poça", ilha = "", quando = "chuva", rarity = "raro", hatch = 90, weight = 9940, pool = { { id = "galocha", w = 87 }, { id = "peixeboi", w = 3 }, { id = "frevo", w = 6 }, { id = "tanajura", w = 4 } } },
 	{ id = "temporal", name = "Ovo Pé-d'Água", ilha = "", quando = "chuva", rarity = "lendario", hatch = 1200, weight = 60, pool = { { id = "frevo", w = 52 }, { id = "nuvem", w = 43 }, { id = "rasgamortalha", w = 5 } } },
 	{ id = "raio", name = "Ovo Raio", ilha = "", quando = "tempestade", rarity = "epico", hatch = 300, weight = 100, pool = { { id = "gatochoque", w = 97 }, { id = "galotempo", w = 3 } } },
-	{ id = "arcoiris", name = "Ovo Arco-Íris", ilha = "", quando = "arcoiris", rarity = "epico", hatch = 300, weight = 100, pool = { { id = "frevo", w = 62 }, { id = "morcego", w = 28 }, { id = "nuvem", w = 6.5 }, { id = "lua", w = 3 }, { id = "galotempo", w = 0.4 }, { id = "curupira", w = 0.1 } } },
+	{ id = "arcoiris", name = "Ovo Arco-Íris", ilha = "", quando = "arcoiris", rarity = "epico", hatch = 300, weight = 100, pool = { { id = "frevo", w = 52 }, { id = "peixeboi", w = 10 }, { id = "morcego", w = 28 }, { id = "nuvem", w = 6.5 }, { id = "lua", w = 3 }, { id = "galotempo", w = 0.4 }, { id = "curupira", w = 0.1 } } },
 }
 
 -- Em cada região brota também o ovo do quintal: o de lá é o prêmio de ter ido longe, não a regra.

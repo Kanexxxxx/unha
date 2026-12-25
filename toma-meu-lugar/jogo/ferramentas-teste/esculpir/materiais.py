@@ -1,7 +1,7 @@
 # De que cada bicho é feito: (material principal, [(cor, material daquela cor)…])
-PELO = 'capivara caramelo gatochoque loboguara oncapreta lobisomem mapinguari morcego sagui preguica tamandua quati jegue mula saci curupira cabriola ursoisopor'.split()
-PENA = 'galinha tucano arara maritaca queroquero urubu rasgamortalha galotempo pintolixo'.split()
-COURO = 'calango jacare boiuna boitata tatubola tartaruga teju sapo piranha boto polvo'.split()
+PELO = 'capivara caramelo gatochoque loboguara oncapreta lobisomem mapinguari morcego sagui preguica tamandua quati jegue mula saci curupira cabriola ursoisopor boifitas'.split()
+PENA = 'galinha tucano arara maritaca queroquero urubu rasgamortalha galotempo pintolixo coruja'.split()
+COURO = 'calango jacare boiuna boitata tatubola tartaruga teju sapo piranha boto polvo anta jabuti peixeboi arraia'.split()
 MASSA = 'coxinha pastel paodequeijo'.split(); METAL = 'panela calhambeque ventilador feijoada orelhao'.split()
 M = {}
 for n, l in (('pelo', PELO), ('pena', PENA), ('couro', COURO), ('massa', MASSA), ('metal', METAL)):

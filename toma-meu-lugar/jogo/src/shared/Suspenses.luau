@@ -18,6 +18,8 @@ local S: { [string]: Suspense } = {
 	curupira = { abre = "folhas", frases = { "As pegadas vão para lá.", "Quem pisou veio de lá.", "Atrás de você." } },
 	galotempo = { abre = "raio", frases = { "O vento parou de repente.", "O cata-vento apontou para cá.", "Segura o telhado." } },
 	cabriola = { abre = "porta", frases = { "Toc, toc, toc.", "“Abre, filhinho. É a mamãe.”", "A mamãe está do seu lado." } },
+	arraia = { abre = "colcha", frases = { "Apagaram a fogueira do arraial.", "As lanterninhas acenderam sozinhas.", "Um pedaço do céu mexeu." } },
+	boifitas = { abre = "fitas", frases = { "Matraca batendo na rua vazia.", "As fitas mexeram. Não tem vento.", "Levanta, meu boi." } },
 	mula = { abre = "fogo", frases = { "Cheiro de cana queimada.", "Um galope, e cavalo nenhum.", "A noite clareou." } },
 	boitata = { abre = "cinema", frases = { "Apagaram a luz da sala.", "Tem alguém na última fila.", "Ele também tem medo do escuro." } },
 	mapinguari = { abre = "garra", frases = { "A mata ficou quieta.", "Um olho. Só um.", "A boca não fica no rosto." } },

@@ -5,7 +5,7 @@ from sculpt import V, frame, d_ell, d_cap, hexc
 import base4
 I = json.load(open('../render/olhos/info.json'))
 # pálpebra: quando em volta do olho há máscara, chapéu ou bico, a amostra erra; aqui vai a cor certa da cara
-PALPEBRA = dict(barata='a85a2a', chinelo='fff2dc', frevo='e8a04c', galinha='fff2de', lua='fbeeb8', maritaca='a4e860', pintolixo='ffd02e', potefeijao='8a3620', tatubola='c4895e', quati='7a4224', sagui='6e5f56', tanajura='a8432e', coxinha='f0923a', ursoisopor='eef3f8', tucano='38a8d8', rasgamortalha='c9bdc4', boiuna='1d4a4e')
+PALPEBRA = dict(siri='e8502e', coruja='2f5fb8', ourico='c98a52', barata='a85a2a', chinelo='fff2dc', frevo='e8a04c', galinha='fff2de', lua='fbeeb8', maritaca='a4e860', pintolixo='ffd02e', potefeijao='8a3620', tatubola='c4895e', quati='7a4224', sagui='6e5f56', tanajura='a8432e', coxinha='f0923a', ursoisopor='eef3f8', tucano='38a8d8', rasgamortalha='c9bdc4', boiuna='1d4a4e')
 import re as _re
 _c2 = dict(_re.findall(r"^\s*(\w+): \{.*?c2: '#(\w{6})'", open('../render/olhos/lista.js').read(), _re.M))
 def dono_id(S): return getattr(S, 'olho_id', None) or S.name.split('__')[0]

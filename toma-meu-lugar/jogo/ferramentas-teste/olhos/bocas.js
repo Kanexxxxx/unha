@@ -45,6 +45,13 @@ const B = {
   sapo: () => aberta('M44 226Q150 176 256 190Q362 176 468 226Q446 352 256 364Q66 352 44 226Z', lingua(256, 360, 132, 72) + `<path d="M232 190Q256 226 280 190Z" fill="#c23a5a"/>`, { fora: canto(34, 226, -1) + canto(478, 226, 1) }),
   sanfona: () => aberta(RISO, [0, 1, 2, 3, 4, 5, 6, 7].map(i => dente(100 + i * 39, 190, 38, 86, 4) + ([1, 2, 4, 5, 6].includes(i) ? `<rect x="${92 + i * 39}" y="190" width="18" height="46" fill="${T}"/>` : '')).join('') + lingua(256, 396, 90, 60)),
   frevo: () => aberta(RISO, `<path d="M90 190Q256 250 422 190V256Q256 306 90 256Z" fill="${DE}"/>` + lingua(256, 390, 96, 62), { fora: canto(82, 196, -1) + canto(430, 196, 1) }),
+  // ---- leva 7
+  ourico: () => linha('M160 214Q208 292 256 220Q304 292 352 214', 24) + aberta('M214 268Q256 286 298 268Q300 348 256 352Q212 348 214 268Z', dente(232, 262, 24, 36, 6) + dente(257, 262, 24, 36, 6) + lingua(256, 350, 34, 26)),
+  jabuti: () => aberta('M256 120Q372 132 366 256Q360 388 256 392Q152 388 146 256Q140 132 256 120Z', lingua(256, 384, 84, 66) + `<path d="M190 126Q256 190 322 126L322 100H190Z" fill="${DE}"/>`),
+  arraia: () => aberta('M92 210Q256 262 420 210Q414 356 256 372Q98 356 92 210Z', dente(206, 214, 48, 40, 10) + dente(258, 214, 48, 40, 10) + lingua(256, 370, 92, 54), { fora: canto(80, 206, -1) + canto(432, 206, 1) }),
+  siri: () => aberta(BRAVA, dente(140, 158, 54, 74) + presa(222, 158, 52, 88) + presa(290, 158, 52, 88) + dente(318, 158, 54, 74) + lingua(256, 346, 90, 40), { fora: canto(86, 338, -1) + canto(426, 338, 1) }),
+  peixeboi: () => linha('M120 216Q188 316 256 226Q324 316 392 216', 24) + `<path d="M222 274Q226 350 256 352Q288 350 290 274Q256 262 222 274Z" fill="${LI}" stroke="${T}" stroke-width="13"/>` + canto(108, 210, -1) + canto(404, 210, 1),
+  boifitas: () => linha('M112 226Q256 356 400 226', 24, '#5a1a2a') + canto(98, 222, -1) + canto(414, 222, 1),
 };
 module.exports = B;
 if (require.main === module) (async () => { const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(B); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 512, height: 512 } });

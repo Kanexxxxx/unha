@@ -51,6 +51,7 @@ local JEITO: { [string]: Jeito } = {
 	ipe = { chao = "nevoa", gira = "liso", vel = 0.45, chama = 0.5, sobe = 1, po = 12, cai = -0.8, pulso = 1.6 },
 	luz = { chao = "nevoa", gira = "liso", vel = 0.28, chama = 0.7, sobe = 1.6, po = 18, cai = 1, pulso = 1.8 },
 	sabao = { chao = "nevoa", gira = "balanca", vel = 0.8, chama = 0.4, sobe = 0.8, po = 10, cai = 0.9, pulso = 2.4 },
+	fitas = { chao = "nevoa", gira = "balanca", vel = 0.9, chama = 0.4, sobe = 1.2, po = 14, cai = -1.6, pulso = 6.6 },
 	pauta = { chao = "nevoa", gira = "ponteiro", vel = 1.1, chama = 0.6, sobe = 1.6, po = 10, cai = 1.4, pulso = 12 },
 }
 local function angulo(j: Jeito, t: number, k: number): number

@@ -716,6 +716,120 @@ F.gruta = function(p: Frame, c1: Color3, _c2: Color3)
 	end
 end
 
+-- Arraia do Arraial: o céu de São João é uma colcha de retalhos. As lanterninhas acendem uma a uma, as estrelas da colcha
+-- se costuram numa arraia, ela bate asa duas vezes e sobe levando o céu inteiro pela barra de bandeirinhas
+local P_CEU, P_COSTURA = "rbxassetid://127977775493853", "rbxassetid://88966009854607"
+local P_LANT = { "rbxassetid://89474001273658", "rbxassetid://117158192822036", "rbxassetid://105674278423163" } -- duas acesas e uma apagada
+F.colcha = function(p: Frame, _c1: Color3, _c2: Color3)
+	local N = 32
+	local tiras: { ImageLabel } = {}
+	for k = 1, N do -- em tiras, para o pano ondular de verdade
+		local f = pintura(p, P_CEU, 2, 0, 0)
+		f.ImageRectOffset, f.ImageRectSize = Vector2.new((k - 1) * 1024 / N, 0), Vector2.new(1024 / N, 800)
+		f.Size = UDim2.new(1 / N, 1, 1.05, 0)
+		tiras[k] = f
+	end
+	local ONDE = { { 0.12, 0.2 }, { 0.88, 0.16 }, { 0.27, 0.34 }, { 0.73, 0.3 }, { 0.07, 0.5 }, { 0.93, 0.47 }, { 0.36, 0.1 }, { 0.62, 0.08 }, { 0.2, 0.62 }, { 0.8, 0.62 } }
+	local lant: { { apaga: ImageLabel, acesa: ImageLabel } } = {}
+	for k in ONDE do
+		local q = { apaga = pintura(p, P_LANT[3], 3, 0.5, 0), acesa = pintura(p, P_LANT[1 + k % 2], 4, 0.5, 0) }
+		for _, f in { q.apaga, q.acesa } do
+			f.SizeConstraint = Enum.SizeConstraint.RelativeYY
+			f.Size = UDim2.fromScale(0.17, 0.216)
+		end
+		lant[k] = q
+	end
+	local bicho = pintura(p, P_COSTURA, 5)
+	bicho.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	return function(u: number, t: number)
+		local sobe = c01((u - 0.64) / 0.36) ^ 1.8
+		local puxa = suave((u - 0.6) / 0.06) * (1 - sobe) -- o tranco antes de ir
+		for k, f in tiras do
+			local x = (k - 0.5) / N
+			local onda = math.sin(t * 1.9 + x * 6) * 0.006 + math.sin(t * 7 + x * 11) * 0.02 * (puxa + sobe)
+			local meio = 1 - math.abs(x - 0.5) * 2 -- o meio sobe primeiro: é por ali que ela puxa
+			f.Position = UDim2.fromScale((k - 1) / N, -0.03 + onda - 0.03 * puxa * meio - sobe * (1.16 + 0.42 * meio))
+		end
+		for k, q in lant do
+			local o = ONDE[k]
+			local hora = 0.05 + 0.032 * k
+			local v = c01((u - hora) / 0.04)
+			local treme = if v > 0 and v < 1 then math.sin(u * 900) * 0.35 else 0 -- a chama pega falhando
+			local meio = 1 - math.abs(o[1] - 0.5) * 2
+			local pos = UDim2.fromScale(o[1], o[2] - 0.08 - sobe * (1.2 + 0.4 * meio))
+			local giro = math.sin(t * 1.6 + k * 1.9) * (4 + 14 * sobe)
+			q.apaga.Position, q.acesa.Position = pos, pos
+			q.apaga.Rotation, q.acesa.Rotation = giro, giro
+			q.acesa.ImageTransparency = c01(1 - v - treme)
+			local incha = 1 + 0.12 * math.sin(c01((u - hora) / 0.09) * math.pi)
+			q.acesa.Size = UDim2.fromScale(0.17 * incha, 0.216 * incha)
+		end
+		local surge = suave((u - 0.38) / 0.12)
+		local asa = math.sin(c01((u - 0.5) / 0.16) * math.pi * 4) -- duas batidas
+		local lado = 0.5 * (0.7 + 0.3 * surge) * (1 + sobe * 1.3)
+		bicho.Size = UDim2.fromScale(lado * (1 - 0.16 * math.abs(asa)), lado * (1 + 0.05 * asa))
+		bicho.Position = UDim2.fromScale(0.5 + math.sin(t * 1.1) * 0.006, 0.5 - 0.025 * asa - sobe * 1.6)
+		bicho.ImageTransparency = 1 - surge
+		bicho.Rotation = math.sin(t * 1.4) * 2.5
+	end
+end
+-- Boi de Fitas: cortina de fitas bordadas. Cada batida de matraca dá um tranco nelas; na fresta aparece uma estrela,
+-- dois olhos, dois chifres… ele abaixa a cabeça e vem, e as fitas voam para os lados
+local P_FITA = { "rbxassetid://85448881276392", "rbxassetid://110454909038900", "rbxassetid://128626654459703", "rbxassetid://130694982944154" }
+local P_BOI = "rbxassetid://133129418824315"
+F.fitas = function(p: Frame, _c1: Color3, _c2: Color3)
+	local fundo = bloco(p, BREU, 1, 0, 0)
+	fundo.Size = UDim2.fromScale(1, 1)
+	local boi = pintura(p, P_BOI, 2)
+	boi.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	local fitas: { { f: ImageLabel, x: number, tras: boolean, n: number } } = {}
+	for camada = 1, 2 do
+		local n = if camada == 1 then 10 else 11
+		for k = 1, n do
+			table.insert(fitas, { f = pintura(p, P_FITA[1 + (k * (if camada == 1 then 3 else 1) + camada) % 4], 2 + camada), x = (k - 0.5) / n, tras = camada == 1, n = k })
+		end
+	end
+	local BATE = { 0.07, 0.15, 0.23, 0.27, 0.35, 0.43 }
+	return function(u: number, t: number)
+		local tranco, acende = 0, 0
+		for i, h in BATE do
+			local v = (u - h) / 0.075
+			if v > 0 and v < 1 then
+				tranco += math.sin(v * math.pi * 2) * (1 - v) * (if i % 2 == 0 then -1 else 1)
+				acende = math.max(acende, 1 - v)
+			end
+		end
+		local tam = p.AbsoluteSize
+		local asp = if tam.X > 0 and tam.Y > 0 then tam.X / tam.Y else 1.8
+		local fresta = suave((u - 0.37) / 0.12) * 0.5
+		local vem = c01((u - 0.66) / 0.34) ^ 1.6
+		for _, q in fitas do
+			local d = if q.x < 0.5 then -1 else 1
+			local perto = 1 - math.abs(q.x - 0.5) * 2 -- as do meio abrem mais
+			local larg = (if q.tras then 0.13 else 0.122) * (1 - 0.35 * vem)
+			local ang = math.sin(t * 1.5 + q.n * 1.7 + (if q.tras then 2 else 0)) * 1.3 + tranco * (3.2 + perto * 2) * (if q.tras then -0.7 else 1)
+			ang -= d * (fresta * (10 + 36 * perto ^ 2) + vem * (58 + 34 * perto)) -- na tela, giro negativo joga a ponta para a direita
+			local comp = 1.24 + (if q.tras then 0.1 else 0) + 0.05 * acaso(q.n * 3)
+			local r = math.rad(ang)
+			local alto = -0.1 - vem * 0.42
+			q.f.Size = UDim2.fromScale(larg, comp)
+			q.f.Rotation = ang
+			q.f.Position = UDim2.fromScale(q.x - math.sin(r) * comp / 2 / asp, alto + math.cos(r) * comp / 2)
+			local claro = (if q.tras then 0.34 else 0.62) + acende * 0.38 + vem * 0.2
+			q.f.ImageColor3 = Color3.new(math.min(claro, 1), math.min(claro, 1), math.min(claro * 1.04, 1))
+		end
+		-- ele: primeiro só respira no escuro, depois baixa a cabeça e vem
+		local ve = suave((u - 0.4) / 0.08)
+		local baixa = suave((u - 0.56) / 0.09)
+		local lado = 0.62 + math.sin(t * 2.6) * 0.008 - baixa * 0.05 + vem * 3.4
+		boi.Size = UDim2.fromScale(lado, lado * (1 - baixa * 0.1 * (1 - vem)))
+		boi.Position = UDim2.fromScale(0.5 + tranco * 0.004, 0.5 + baixa * 0.05 + vem * 0.35)
+		boi.Rotation = math.sin(t * 1.3) * 1.6 * (1 - vem)
+		boi.ImageTransparency = math.max(1 - ve, c01((u - 0.78) / 0.14))
+		fundo.BackgroundTransparency = c01((u - 0.76) / 0.12)
+	end
+end
+
 function Abertura.nova(pai: Instance, jeito: string, c1: Color3, c2: Color3, z: number): (Frame, Draw)
 	local p: Frame = Ui.new("Frame", { Name = "Abertura", AnchorPoint = MEIO, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 200, 1, 200), BackgroundTransparency = 1, ZIndex = z, Parent = pai })
 	local faz = F[jeito] or F.mare
@@ -724,5 +838,11 @@ function Abertura.nova(pai: Instance, jeito: string, c1: Color3, c2: Color3, z: 
 	return p, draw
 end
 Abertura._jeitos = F
+
+-- quanto cada uma dura: as que contam uma historinha precisam de mais tempo que um simples rasgo
+local DURA: { [string]: number } = { colcha = 2.4, fitas = 2.2, porta = 1.9, gruta = 1.9 }
+function Abertura.dura(jeito: string?): number
+	return if jeito then DURA[jeito] or 1.15 else 1.15
+end
 
 return Abertura

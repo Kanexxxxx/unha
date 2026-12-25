@@ -6,9 +6,9 @@ from scipy import ndimage as nd
 from scipy.spatial import Delaunay
 from skimage import measure
 D = '../render/aura3/out/'; I = json.load(open(D + 'info.json')); SIG = dict(fora='f', meio='m', miolo='c', olho='o', tinta='t')
-GROSSO = dict(resplendor=.03, cetro=.03, aro=.03, floco=.035, mortalha=.02, folhona=.03, bananeira=.03, asaborbo=.02, flamula1=.015, flamula2=.015, flamula3=.015, flamula4=.015, pipa1=.02, pipa2=.02, pipa3=.02, morcego=.03, galho=.045, soprador=.035, luacheia=.07, petala=.03)
+GROSSO = dict(fitona1=.022, fitona2=.022, fitona3=.022, fitona4=.022, mastro=.035, fuxico1=.09, fuxico2=.09, fuxico3=.09, resplendor=.03, cetro=.03, aro=.03, floco=.035, mortalha=.02, folhona=.03, bananeira=.03, asaborbo=.02, flamula1=.015, flamula2=.015, flamula3=.015, flamula4=.015, pipa1=.02, pipa2=.02, pipa3=.02, morcego=.03, galho=.045, soprador=.035, luacheia=.07, petala=.03)
 CURVA = dict(soprador=.0, mortalha=.5, vulto=.55, garra=.3, folhona=.35, bananeira=.3, lingua1=.18, lingua2=.18, onda=.2, galho=.3)  # quanto se dobra para a frente nas beiras (abraça o corpo)
-FINO = dict(bananeira=13, galho=13, resplendor=9, cetro=9, aro=10, floco=10, clave=10)  # desenho de traço fino pede ponto mais junto
+FINO = dict(mastro=13, bananeira=13, galho=13, resplendor=9, cetro=9, aro=10, floco=10, clave=10)  # desenho de traço fino pede ponto mais junto
 def alfa(n, k): return np.asarray(Image.open(D + '%s__%s.png' % (n, k)).convert('RGBA')).astype(float)[..., 3] / 255
 def malha(n, k):
     A = np.pad(alfa(n, k), 2); base = np.pad(alfa(n, 'fora' if 'fora' in I[n]['camadas'] else k), 2); passo = FINO.get(n, 17)

@@ -67,4 +67,12 @@ return {
 	quati = { top = Vector3.new(0.00, 4.97, 0.47), r = 1.06, eye = Vector3.new(0.00, 3.55, -1.13), gap = 0.55 },
 	cabriola = { top = Vector3.new(0.00, 5.64, -0.71), r = 1.35, eye = Vector3.new(0.00, 4.42, -1.31), gap = 0.50 },
 	teju = { top = Vector3.new(0.00, 5.71, -0.13), r = 1.28, eye = Vector3.new(0.00, 4.58, -2.33), gap = 0.44 },
+	ourico = { top = Vector3.new(0.00, 4.26, -0.05), r = 1.12, eye = Vector3.new(0.00, 3.08, -1.25), gap = 0.55 },
+	siri = { top = Vector3.new(0.00, 4.65, -0.80), r = 1.13, eye = Vector3.new(0.00, 4.10, -1.00), gap = 0.60 },
+	anta = { top = Vector3.new(0.00, 4.69, -0.84), r = 0.50, eye = Vector3.new(0.00, 3.40, -1.84), gap = 0.60 },
+	coruja = { top = Vector3.new(0.00, 4.22, -0.94), r = 1.05, eye = Vector3.new(0.00, 3.30, -1.14), gap = 0.54 },
+	jabuti = { top = Vector3.new(0.00, 4.19, -2.46), r = 0.84, eye = Vector3.new(0.00, 3.36, -2.66), gap = 0.56 },
+	peixeboi = { top = Vector3.new(0.00, 5.08, -0.28), r = 1.15, eye = Vector3.new(0.00, 3.74, -1.08), gap = 0.50 },
+	arraia = { top = Vector3.new(0.00, 4.02, -0.86), r = 1.35, eye = Vector3.new(0.00, 3.25, -1.67), gap = 0.70 },
+	boifitas = { top = Vector3.new(0.00, 4.64, -2.10), r = 0.99, eye = Vector3.new(0.00, 3.68, -2.30), gap = 0.60 },
 } :: { [string]: { top: Vector3, r: number, eye: Vector3, gap: number } }

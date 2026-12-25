@@ -10,15 +10,15 @@ local rgb = Color3.fromRGB
 
 local LIST: { Pagina } = {
 	{ id = "terreiro", nome = "O Terreiro", cor = rgb(201, 101, 63), claro = true, bichos = { "chinelo", "calango", "coxinha", "joaninha", "sapo", "caramelo", "sagui", "brigadeiro" } },
-	{ id = "varanda", nome = "Varanda", cor = rgb(38, 88, 156), claro = true, bichos = { "ventilador", "panela", "orelhao", "tatubola", "tamandua", "urubu", "preguica" } },
-	{ id = "feira", nome = "Feira de Domingo", cor = rgb(226, 70, 44), claro = true, bichos = { "galinha", "melancia", "maritaca", "pastel", "calhambeque", "pintolixo", "polvo" } },
-	{ id = "igarape", nome = "Igarapé do Boto", cor = rgb(30, 122, 94), claro = false, bichos = { "capivara", "piranha", "tartaruga", "jacare", "boto", "boiuna" } },
+	{ id = "varanda", nome = "Varanda", cor = rgb(38, 88, 156), claro = true, bichos = { "ventilador", "panela", "orelhao", "tatubola", "tamandua", "urubu", "preguica", "jabuti" } },
+	{ id = "feira", nome = "Feira de Domingo", cor = rgb(226, 70, 44), claro = true, bichos = { "galinha", "melancia", "maritaca", "pastel", "calhambeque", "pintolixo", "polvo", "ourico" } },
+	{ id = "igarape", nome = "Igarapé do Boto", cor = rgb(30, 122, 94), claro = false, bichos = { "capivara", "piranha", "tartaruga", "jacare", "anta", "boto", "boiuna" } },
 	{ id = "freezer", nome = "Freezer Esquecido", cor = rgb(92, 172, 222), claro = true, bichos = { "picole", "potefeijao", "ursoisopor", "morsa", "caixadagua" } },
-	{ id = "sertao", nome = "Sertão e Milharal", cor = rgb(230, 160, 60), claro = true, bichos = { "loboguara", "mandacaru", "queroquero", "porcoespiga", "jegue", "sanfona", "cabriola" } },
+	{ id = "sertao", nome = "Sertão e Milharal", cor = rgb(230, 160, 60), claro = true, bichos = { "loboguara", "mandacaru", "queroquero", "porcoespiga", "jegue", "sanfona", "cabriola", "boifitas" } },
 	{ id = "mata", nome = "Mata e Serra", cor = rgb(38, 104, 58), claro = false, bichos = { "tucano", "arara", "quati", "saci", "oncapreta", "curupira", "mapinguari", "teju" } },
-	{ id = "panelao", nome = "Panelão", cor = rgb(120, 34, 26), claro = false, bichos = { "paodequeijo", "barata", "feijoada", "tanajura", "mula", "boitata" } },
-	{ id = "noite", nome = "Bichos da Noite", cor = rgb(32, 44, 108), claro = false, bichos = { "vagalume", "mariposa", "morcego", "rasgamortalha", "lua", "lobisomem" } },
-	{ id = "chuva", nome = "Chuva e Trovoada", cor = rgb(78, 104, 130), claro = false, bichos = { "galocha", "frevo", "gatochoque", "nuvem", "galotempo" } },
+	{ id = "panelao", nome = "Panelão", cor = rgb(120, 34, 26), claro = false, bichos = { "paodequeijo", "barata", "feijoada", "tanajura", "siri", "mula", "boitata" } },
+	{ id = "noite", nome = "Bichos da Noite", cor = rgb(32, 44, 108), claro = false, bichos = { "vagalume", "coruja", "mariposa", "morcego", "rasgamortalha", "lua", "arraia", "lobisomem" } },
+	{ id = "chuva", nome = "Chuva e Trovoada", cor = rgb(78, 104, 130), claro = false, bichos = { "galocha", "frevo", "peixeboi", "gatochoque", "nuvem", "galotempo" } },
 }
 
 local Paginas = {}

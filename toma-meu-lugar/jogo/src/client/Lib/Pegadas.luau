@@ -35,6 +35,7 @@ Pegadas.BICHO = {
 	saci = { d = 8, meio = true, k = 0.7 }, curupira = { d = 8, tras = true }, sagui = { d = 8 }, frevo = { d = 1 }, calango = LAGARTO, teju = MONSTRO,
 	jacare = LAGARTO, tartaruga = { d = 10 }, sapo = { d = 10 }, joaninha = INSETO, barata = INSETO, tanajura = INSETO, vagalume = INSETO, mariposa = INSETO,
 	morcego = PATA, polvo = { d = 18, meio = true }, morsa = { d = 10 }, boitata = COBRA, boiuna = COBRA,
+	ourico = { d = 6, k = 0.7 }, siri = INSETO, anta = { d = 6, k = 1.2 }, coruja = AVE, jabuti = { d = 10 }, peixeboi = AGUA, arraia = { d = 18, meio = true, k = 1.1 }, boifitas = CASCO,
 } :: { [string]: Pe }
 
 type Placa = { p: Part, gui: SurfaceGui, img: ImageLabel, gone: number, stay: number, alfa: number }

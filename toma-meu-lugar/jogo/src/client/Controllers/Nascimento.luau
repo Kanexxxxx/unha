@@ -54,7 +54,7 @@ local BATIDAS: { [number]: { Batida } } = {
 local ESTOURO = { 0, 0, 0, 3.75, 5.2 } -- depois que a luz do ovo apaga (superiores)
 local ALTO = 172 -- altura do ovo
 
-export type Cena = { draw: (t: number) -> (), burst: number, total: number, root: Frame, carta: number, batidas: { number }, abre: string?, engole: number, sons: { Parto.Som } }
+export type Cena = { draw: (t: number) -> (), burst: number, total: number, root: Frame, carta: number, batidas: { number }, abre: string?, engole: number, sons: { Parto.Som }, real: (b: number) -> number, nome: number }
 
 local tela: Ui.Screen -- a cena, de borda a borda do celular
 
@@ -101,8 +101,12 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 	local plano = Parto.plano(id, rank, curto)
 	local PRO = if superior then plano.abre else 0 -- o ovo no breu, antes do filme
 	local burst = if superior then ESTOURO[rank] else plano.abre
-	local carta = burst + CARTA[rank]
-	local total = burst + STAY[if first then 1 elseif curto then 3 else 2][rank]
+	local jeitoAbre = if superior then (Suspenses.get(id) or { abre = "mare" }).abre else nil
+	local freio = if superior then Abertura.dura(jeitoAbre) / ABRE else 1 -- abertura mais longa: o relógio da cena anda devagar só durante ela
+	local extra = ABRE * (freio - 1)
+	local HN = if freio > 1 then 1.28 else 1 -- nas longas o nome espera a cena abrir, para não tampar quem está chegando
+	local carta = burst + CARTA[rank] + extra
+	local total = burst + STAY[if first then 1 elseif curto then 3 else 2][rank] + extra
 	local lado = plano.lado
 	local batidas = BATIDAS[rank] or {}
 	local susp = if superior then Suspenses.get(id) else nil
@@ -256,6 +260,9 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		vp.Visible = true
 		mole.Visible = false
 		local b = t - burst
+		if b > 0.15 then
+			b = if b < 0.15 + ABRE * freio then 0.15 + (b - 0.15) / freio else b - extra
+		end
 		local sai = clamp01((t - (total - 0.4)) / 0.4)
 		local cai = sai * sai
 		local noEscuro = superior and b < 0
@@ -438,13 +445,13 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 			end
 			-- apresentação: o nome entra batendo e sai quando o documento vem
 			if nome and nomeS and faixa then
-				local e = clamp01((b - 1.0) / 0.16)
+				local e = clamp01((b - HN) / 0.16)
 				local vai = clamp01((t - (carta - 0.25)) / 0.25)
 				nome.Visible = e > 0 and vai < 1
-				nomeS.Scale = (2.1 - 1.1 * e) + (if b > 1.16 then 0.05 * math.exp(-(b - 1.16) * 9) * math.sin((b - 1.16) * 50) else 0)
+				nomeS.Scale = (2.1 - 1.1 * e) + (if b > HN + 0.16 then 0.05 * math.exp(-(b - HN - 0.16) * 9) * math.sin((b - HN - 0.16) * 50) else 0)
 				nome.Position = UDim2.new(0.5, 0, 1, -84 + vai * vai * 190)
-				faixa.Visible = b > 1.28 and vai < 1
-				faixa.Position = UDim2.new(0.5, (1 - outBack((b - 1.28) / 0.25)) * 300, 1, -32 + vai * vai * 190)
+				faixa.Visible = b > HN + 0.28 and vai < 1
+				faixa.Position = UDim2.new(0.5, (1 - outBack((b - HN - 0.28) / 0.25)) * 300, 1, -32 + vai * vai * 190)
 			end
 		elseif b >= 0 and b < 0.3 then
 			flash.BackgroundTransparency = 0.72 - rank * 0.05 + b
@@ -487,7 +494,9 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 	for i, q in batidas do
 		quando[i] = PRO + q.t
 	end
-	return { draw = draw, burst = PRO + burst, total = PRO + total, root = root, carta = PRO + carta, batidas = quando, sons = plano.sons, abre = if superior then (if susp then susp.abre else "mare") else nil, engole = PRO + burst - 0.5 }
+	return { draw = draw, burst = PRO + burst, total = PRO + total, root = root, carta = PRO + carta, batidas = quando, sons = plano.sons, abre = if superior then (if susp then susp.abre else "mare") else nil, engole = PRO + burst - 0.5, real = function(b: number): number
+		return PRO + burst + (if b <= 0.15 then b elseif b < 0.15 + ABRE then 0.15 + (b - 0.15) * freio else b + extra)
+	end, nome = HN + 0.08 }
 end
 
 ------------------------------------------------------------------ fila
@@ -524,8 +533,8 @@ local function play(p: Pedido, curto: boolean)
 		em(cena.burst, "sus_impacto", 0.95)
 		em(cena.burst + 0.02, "ov_abre", 0.6)
 		em(cena.burst + 0.15, `ab_{cena.abre}`, 0.8)
-		em(cena.burst + 0.75, `v_{p.id}2`, 0.85)
-		em(cena.burst + 1.08, "sus_nome", 0.8)
+		em(cena.real(0.8), `v_{p.id}2`, 0.85)
+		em(cena.real(cena.nome), "sus_nome", 0.8)
 	else
 		em(0.02, "livro_abre", 0.55)
 		em(cena.burst + 0.1, "nasce_" .. p.rarity, 0.75)

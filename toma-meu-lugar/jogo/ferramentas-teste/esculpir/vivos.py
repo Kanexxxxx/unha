@@ -27,6 +27,7 @@ def copia(S, nome, idx):
 def junta(P, hub, raio, eixo):
     q = P - V(*hub)
     if eixo == 'x': q = q[:, 1:]
+    if eixo == 'z': q = q[:, :2]
     return np.linalg.norm(q, axis=1) - raio
 def caixa(S):
     g = np.stack(np.meshgrid(*[np.arange(a, b, .25) for a, b in ((-6, 6), (-1, 9), (-6, 6))], indexing='ij'), -1).reshape(-1, 3)
@@ -95,6 +96,7 @@ def faz(id, so=None):  # so = refaz só estas peças ('rosto' = a que tem a cara
         if so and nome not in so: continue
         a, b = caixa(p); tam = float(np.linalg.norm(b - a)) / float(np.linalg.norm(hi - lo)); rosto = nome in face
         fc = 4400 if rosto and nome != 'Corpo' else 3400 if nome.startswith('Fole') else 5200 if nome == 'Corpo' and len(P) < 5 else 3800 if nome == 'Corpo' else 2200 if p.__dict__.get('vinco') else int(np.clip(4600 * tam ** 1.4, 260, 1500)); tx = 1024 if rosto else 512 if nome == 'Corpo' or nome.startswith('Fole') or tam > .55 else 256 if tam > .22 else 128
+        fc = getattr(S, 'tris', {}).get(nome, fc)
         fc, tx = (2100, 512) if rosto and len(set(face)) > 2 else (fc, tx); rap = bool(os.environ.get('RAP')); k = p.build(D + 'tmp_%s_%s' % (id, nome), step=(.045 if tam > .3 else .032) * (1.7 if rap else 1), faces=fc // (2 if rap else 1), tex=tx // (2 if rap else 1)); info[nome] = dict(min=k['min'], max=k['max'], tris=k['tris'])
         m = trimesh.load(D + 'tmp_%s_%s.glb' % (id, nome), force='mesh', process=False); m = lisa(m, nome); m.export(D + 'p/%s.glb' % (id if nome == 'Corpo' else id + '__' + nome), include_normals=True); sc.add_geometry(m, node_name=nome, geom_name=nome)
         for e in ('glb', 'png'): os.remove(D + 'tmp_%s_%s.%s' % (id, nome, e))

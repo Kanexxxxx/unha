@@ -6,7 +6,7 @@ import base4
 g = np.stack(np.meshgrid(np.arange(-5,5,.14),np.arange(-.6,8.6,.14),np.arange(-5,6,.14),indexing='ij'),-1).reshape(-1,3)
 def todos():
     R={}
-    for m in ('chars','chars2','chars3','chars4','chars5','chars6','chars7'):
+    for m in ('chars','chars2','chars3','chars4','chars5','chars6','chars7','chars8'):
         M=importlib.import_module(m); R.update(M.C)
     return R
 def formas(S):

@@ -4,6 +4,7 @@ local F: { [string]: { c1: string, c2: string, e1: string, e2: string } } = {
 	agua = { c1 = "rbxassetid://139506246214180", c2 = "rbxassetid://126114072894720", e1 = "rbxassetid://81512583395369", e2 = "rbxassetid://107250906233274" },
 	encanto = { c1 = "rbxassetid://88956829773848", c2 = "rbxassetid://129825560500248", e1 = "rbxassetid://131673129438585", e2 = "rbxassetid://103676437240643" },
 	fatuo = { c1 = "rbxassetid://84741038620288", c2 = "rbxassetid://128267315835856", e1 = "rbxassetid://82024553630209", e2 = "rbxassetid://120032226438900" },
+	fitas = { c1 = "rbxassetid://103732868857955", c2 = "rbxassetid://91314877944113", e1 = "rbxassetid://140635329551235", e2 = "rbxassetid://101570826996210" },
 	fogo = { c1 = "rbxassetid://127154978645509", c2 = "rbxassetid://120673512347435", e1 = "rbxassetid://110220805225483", e2 = "rbxassetid://95830607662123" },
 	gelo = { c1 = "rbxassetid://82231238856979", c2 = "rbxassetid://93394497275662", e1 = "rbxassetid://92240650363218", e2 = "rbxassetid://127665712141254" },
 	ipe = { c1 = "rbxassetid://83197420464849", c2 = "rbxassetid://102804296413528", e1 = "rbxassetid://70455341383333", e2 = "rbxassetid://78284797864780" },

@@ -27,3 +27,4 @@ for k in sorted(eyes):
     for _ in range(25): j = np.argmax(D * w); s.append(I[j]); D = np.minimum(D, np.linalg.norm(P[I] - P[I[j]], axis=1))
     D0[k] = [round(float(x), 2) for i in s for x in (*((P[i] - c) / sz * G), *(N[i] * G))]
 json.dump(D0, open('poros_velho.json', 'w')); print(len(D0), 'bichos')
+# Atenção: depois de gen_juntas.py, os bichos antigos devem manter a linha que já estava no jogo (só entram os novos).

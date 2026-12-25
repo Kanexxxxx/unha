@@ -3,7 +3,7 @@
 import sys,json,os
 from PIL import Image,ImageFilter
 sys.path.insert(0,'.'); import base4,lista
-ids=sorted(lista.T); T=168; N=6; V=os.environ.get('V','2'); nome=lambda f:'album%s_%d'%(V,f+1)
+ids=sorted(lista.T); T=168; N=6; V=os.environ.get('V','3'); nome=lambda f:'album%s_%d'%(V,f+1)
 if sys.argv[1]=='folhas':
     for f in range(-(-len(ids)//36)):
         W=Image.new('RGBA',(1024,1024))

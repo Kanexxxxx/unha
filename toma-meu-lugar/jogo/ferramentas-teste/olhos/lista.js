@@ -70,4 +70,13 @@ module.exports = {
   boiuna: { forma: 'fino', c1: '#5a6a00', c2: '#d8f03a', c3: '#ffffd0', tema: 'escamas', pupila: 'fenda', rp: 42, brilho: 'fino', fundo: '#0a1a14' },
   cabriola: { forma: 'fino', c1: '#a02a00', c2: '#ffb81e', c3: '#ffffa0', tema: 'brasas', pupila: 'barra', rp: 34, brilho: 'fino', fundo: '#2a0a10' },
   teju: { forma: 'fino', c1: '#a04a00', c2: '#ffd21e', c3: '#ffffd0', tema: 'favo', pupila: 'fenda', rp: 42, brilho: 'fino', fundo: '#0a2016' },
+  // ---- leva 7
+  ourico: { forma: 'gordo', c1: '#1a4a1a', c2: '#5ab03a', c3: '#e8ffb0', tema: 'gomos', brilho: 'duplo', cil: 2 },
+  siri: { forma: 'bravo', c1: '#0a4a7a', c2: '#2ab0d8', c3: '#d0ffff', tema: 'ondas', brilho: 'fino' },
+  anta: { forma: 'amendoa', c1: '#7a2a0a', c2: '#e8782a', c3: '#ffe0a0', tema: 'petala', brilho: 'duplo', cil: 3 },
+  coruja: { forma: 'bola', c1: '#6a2a04', c2: '#e8961e', c3: '#ffe9a8', tema: 'anel', pupila: 'bola', brilho: 'janela' },
+  jabuti: { forma: 'caido', c1: '#3a1a7a', c2: '#9a5ae0', c3: '#f0d0ff', tema: 'linhas', brilho: 'coracao' },
+  peixeboi: { forma: 'redondo', c1: '#0a3a7a', c2: '#3a9ae8', c3: '#d8f8ff', tema: 'chuva', brilho: 'duplo' },
+  arraia: { forma: 'gordo', c1: '#8a2a00', c2: '#ff8a2a', c3: '#fff0a0', tema: 'brasas', pupila: 'estrela', brilho: 'estrela' },
+  boifitas: { forma: 'amendoa', c1: '#5a1a08', c2: '#c8641e', c3: '#ffd88a', tema: 'estrelas', brilho: 'duplo', cil: 3 },
 };

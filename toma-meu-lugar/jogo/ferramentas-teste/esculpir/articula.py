@@ -106,3 +106,4 @@ def reparte(id, S):
 # ---- reesculpidos (chars7): a peça já vem marcada na escultura; P(...) monta a ficha
 def P7(id, *ps): F[id] = tuple((n, a.pop('sel', "p=='%s'" % n), j, a) if not a.get('pronta') else (n, '', j, a) for n, j, a in ps)
 import fichas7; fichas7.poe(P7)
+import fichas8; fichas8.poe(P7)

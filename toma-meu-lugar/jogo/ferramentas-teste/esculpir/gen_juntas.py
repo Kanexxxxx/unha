@@ -39,5 +39,9 @@ for id, d in I.items():
         pb = d['pecas'][n]; mn, mx = np.array(pb['min']), np.array(pb['max']); r = (at - (mn + mx) / 2) / (mx - mn) * G; nums += [idx(n), *(round(float(x), 2) + 0 for x in r), *(round(float(x), 2) + 0 for x in w[3:])]
     if nums: P.append('\t%s = { %s },' % (id, ', '.join('%g' % x for x in nums)))
 L += ['return J', '']; P += ['}', 'return P', '']
-open(src + 'shared/Juntas.luau', 'w').write('\n'.join(L)); open(src + 'shared/Poros.luau', 'w').write('\n'.join(P))
+# o verificador de tipos não aguenta uma tabela só com todos: divide em folhas de 30
+cab, corpo = L[:next(k for k, x in enumerate(L) if x.startswith('J.'))], [x for x in L if x.startswith('J.')]
+nf = -(-len(corpo) // 30); tipo = [x for x in cab if x.startswith('export type')]; com = [x for x in cab if x.startswith('--')]
+for f in range(nf): open(src + 'shared/Juntas%d.luau' % (f + 1), 'w').write('\n'.join(['--!strict', '-- GERADO por ferramentas-teste/esculpir/gen_juntas.py. Folha %d de %d; quem junta é o Juntas.luau.' % (f + 1, nf)] + tipo + ['local J: { [string]: Bicho } = {}'] + corpo[f * 30:f * 30 + 30] + ['return J', '']))
+open(src + 'shared/Juntas.luau', 'w').write('\n'.join(com + tipo + ['local J: { [string]: Bicho } = {}', 'for _, folha in { %s } do' % ', '.join('require(script.Parent.Juntas%d)' % (f + 1) for f in range(nf)), '\tfor id, b in folha do', '\t\tJ[id] = b', '\tend', 'end', 'return J', ''])); open(src + 'shared/Poros.luau', 'w').write('\n'.join(P))
 print(len(I), 'bichos', sum(len(o) for o in ordem.values()), 'peças')
