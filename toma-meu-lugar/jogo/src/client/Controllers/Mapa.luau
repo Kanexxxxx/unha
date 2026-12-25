@@ -15,6 +15,10 @@ local Ceu = require(ReplicatedStorage.Shared.Ceu)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Continente = require(ReplicatedStorage.Shared.Continente)
 local Marcos = require(ReplicatedStorage.Shared.Marcos)
+local Gente = require(ReplicatedStorage.Shared.Moradores)
+local Rotina = require(ReplicatedStorage.Shared.Rotina)
+local Mexe = require(ReplicatedStorage.Shared.Mexe)
+local Arte = require(ReplicatedStorage.Shared.Arte)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Recados = require(script.Parent.Parent.Lib.Recados)
 local Ui = require(script.Parent.Parent.Lib.Ui)
@@ -413,6 +417,153 @@ function Mapa.marcos()
 	end
 end
 
+-- gente e quermesse no mapa grande. Quem a pessoa ainda não conheceu aparece só como sombra; quem já conhece anda
+-- no papel junto com o passeio de verdade, e pula com um "!" quando a mochila já tem o que ele pediu
+type Rosto = { def: Gente.Morador, holder: Frame, img: ImageLabel, aviso: Frame, modelo: Model?, rota: { Vector3 }?, total: number, folga: Vector2? }
+local rostos: { Rosto } = {}
+local barraca: Frame? = nil
+local ORDEM_ROSTO: { [string]: number } = { chica = 0, toninho = 1, dirce = 2, assobio = 3, lume = 4, zefa = 5, tiao = 6, astro = 7, nevinha = 8, caldo = 9, severino = 10, genaro = 11 }
+
+-- O mapa é pequeno e as portas moram perto das pessoas: cada carinha vai para o vão livre mais perto do lugar
+-- verdadeiro e guarda essa folga, então continua andando junto com o passeio. `cheio` = o que já ocupa o papel
+local LADO_MAPA = 376
+local cheio: { { p: Vector2, r: number, w: number? } } = {}
+local function ocupa(n: Vector2, r: number, w: number?)
+	table.insert(cheio, { p = n * LADO_MAPA, r = r, w = w })
+end
+local function vao(n: Vector2, r: number): Vector2
+	local aqui = n * LADO_MAPA
+	for d = 0, 96, 3 do
+		local voltas = if d == 0 then 1 else 24
+		for i = 1, voltas do
+			local a = i / voltas * math.pi * 2
+			local p = aqui + Vector2.new(math.cos(a), math.sin(a)) * d
+			local livre = (p - Vector2.one * LADO_MAPA / 2).Magnitude < LADO_MAPA / 2 - 32
+			for _, c in cheio do
+				local v = p - c.p
+				if c.w then -- letreiro: retângulo
+					livre = livre and not (math.abs(v.X) < c.w + r and math.abs(v.Y) < c.r + r)
+				else
+					livre = livre and v.Magnitude >= c.r + r
+				end
+				if not livre then
+					break
+				end
+			end
+			if livre then
+				ocupa(p / LADO_MAPA, r)
+				return (p - aqui) / LADO_MAPA
+			end
+		end
+	end
+	return Vector2.zero
+end
+Mapa._vao = vao
+Mapa._cheio = cheio
+
+-- onde a pessoa está agora: em casa ou no ponto do passeio
+function Mapa.ondeAnda(m: Model, rota: { Vector3 }?, total: number, id: string): Vector3?
+	local jeito = Rotina.JEITO[id]
+	local a = m:GetAttribute("Andar")
+	local andar = if typeof(a) == "string" then Rotina.leAndar(a) else nil
+	if rota and #rota > 1 and jeito and andar then
+		return (Rotina.ponto(rota, Rotina.quanto(andar, jeito.vel, total, Workspace:GetServerTimeNow())))
+	end
+	local base = m:GetAttribute("Base")
+	return if typeof(base) == "CFrame" then base.Position else nil
+end
+
+-- o recado do toque: quem é, o que quer e quanto falta
+function Mapa.recadoDe(def: Gente.Morador): (string, boolean)
+	local p = State.profile
+	local favores = p and p.moradores and p.moradores[def.id]
+	if not p or not favores then
+		return `Tem alguém que você não conhece por aqui, {if def.regiao == "quintal" then "pertinho da geladeira" else "em " .. Mapa.placeName(def.regiao)}. Vai lá dar oi!`, false
+	end
+	local achado, n = Gente.pedido(def, favores)
+	local tem = p.achados and p.achados[achado] or 0
+	local a = Mexe.Achados[achado]
+	local nome = if n > 1 then Gente.PLURAL[achado] or a.nome else a.nome
+	if tem >= n then
+		return `{def.nome}: "Você já tem {n} {string.lower(nome)}! Traz pra cá!"`, true
+	end
+	return `{def.nome} quer {n} {string.lower(nome)}. Você tem {tem}.`, false
+end
+
+local function buildGente(map: ImageLabel)
+	for _, def in Gente.List do
+		local k = ORDEM_ROSTO[def.id] or 0
+		local h: Frame = Ui.new("Frame", { Name = "Gente_" .. def.id, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(32, 32), BackgroundTransparency = 1, Visible = false, ZIndex = 12, Parent = map })
+		local img: ImageLabel = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Arte.gente_mapa, ImageRectOffset = Vector2.new(k % 4 * 256, math.floor(k / 4) * 256), ImageRectSize = Vector2.new(256, 256), ZIndex = 12, Parent = h })
+		local aviso: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.86, 0.14), Size = UDim2.fromOffset(15, 15), BackgroundColor3 = C.Egg, BorderSizePixel = 0, Visible = false, ZIndex = 13, Parent = h })
+		Ui.corner(aviso, 8)
+		Ui.stroke(aviso, C.Ink, 1.5)
+		Ui.label(aviso, { Size = UDim2.fromScale(1, 1), Text = "!", Font = Ui.Display, TextSize = 13, TextColor3 = C.Ink, ZIndex = 14 })
+		local toque: TextButton = Ui.new("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1, Text = "", ZIndex = 15, Parent = h })
+		toque.Activated:Connect(function()
+			local texto, pronto = Mapa.recadoDe(def)
+			Hud.toast(texto, if pronto then C.Egg else C.Cream)
+		end)
+		table.insert(rostos, { def = def, holder = h, img = img, aviso = aviso, modelo = nil, rota = nil, total = 0, folga = nil })
+	end
+	local q = Workspace:FindFirstChild("Quermesse", true)
+	if q and q:IsA("Model") then
+		local n = norm(q:GetPivot().Position)
+		n += vao(n, 12)
+		local h: Frame = Ui.new("Frame", { Name = "Quermesse", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(n.X, n.Y), Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, ZIndex = 13, Parent = map })
+		Ui.new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Arte.ui_rodaboi, ZIndex = 13, Parent = h })
+		local toque: TextButton = Ui.new("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(36, 36), BackgroundTransparency = 1, Text = "", ZIndex = 15, Parent = h })
+		toque.Activated:Connect(function()
+			Hud.toast("Quermesse: Carroça do Ovo, as duas roletas e as moringas que dão prêmio.", C.Egg)
+		end)
+		barraca = h
+	end
+end
+
+local function refreshGente(t: number)
+	local pasta = Workspace:FindFirstChild("Moradores")
+	local p = State.profile
+	for _, r in rostos do
+		if not r.modelo and pasta then
+			for _, m in pasta:GetChildren() do
+				if m:IsA("Model") and m:GetAttribute("Morador") == r.def.id then
+					r.modelo = m
+				end
+			end
+		end
+		local m = r.modelo
+		if m and not r.rota then
+			local texto = m:GetAttribute("Rota")
+			if typeof(texto) == "string" then
+				local l = Rotina.le(texto)
+				r.rota = l
+				r.total = Rotina.comprimento(l)
+			end
+		end
+		local at = if m then Mapa.ondeAnda(m, r.rota, r.total, r.def.id) else nil
+		r.holder.Visible = at ~= nil and travelFrom == nil -- viajando, o dedo só procura porta
+		if at then
+			local n = norm(at)
+			local folga = r.folga
+			if not folga and m then
+				local base = m:GetAttribute("Base")
+				folga = vao(if typeof(base) == "CFrame" then norm(base.Position) else n, 12)
+				r.folga = folga
+			end
+			local f = folga or Vector2.zero
+			r.holder.Position = UDim2.fromScale(n.X + f.X, n.Y + f.Y)
+		end
+		local conhece = p ~= nil and p.moradores ~= nil and p.moradores[r.def.id] ~= nil
+		r.img.ImageColor3 = if conhece then Color3.new(1, 1, 1) else Color3.fromRGB(58, 50, 72)
+		local _, pronto = Mapa.recadoDe(r.def)
+		r.aviso.Visible = pronto
+		Ui.scaleOf(r.aviso).Scale = if pronto then 1 + 0.18 * math.abs(math.sin(t * 4)) else 1
+	end
+	if barraca then
+		barraca.Visible = travelFrom == nil
+	end
+end
+
 local panel: Ui.Panel?
 local bigMap: ImageLabel
 local bigArrow: Frame
@@ -460,6 +611,19 @@ local function buildPanel()
 	end
 	buildMarcos(bigMap)
 	buildDoors(bigMap)
+	table.clear(cheio)
+	for _, d in doorPins do
+		local n = d.holder.Position
+		ocupa(Vector2.new(n.X.Scale, n.Y.Scale), 12)
+	end
+	for _, m in Marcos.List do
+		ocupa(norm(Vector3.new(m.x, 0, m.z)), 14)
+	end
+	for i, r in Continente.List do
+		local a = math.rad((i - 1) * 45 + 22.5)
+		ocupa(NOME_EM[r.id] or Vector2.new(0.5 + math.cos(a) * 0.33, 0.5 + math.sin(a) * 0.33), if #r.name > 10 then 14 else 8, 32)
+	end
+	buildGente(bigMap)
 	bigArrow = buildArrow(bigMap, 1.2)
 	bigArrow.ZIndex = 14
 	-- coluna da direita: agora, depois e o que o céu traz
@@ -513,6 +677,7 @@ end
 local slowRows = 0
 local function refreshBig(t: number, dt: number)
 	refreshDoors(t)
+	refreshGente(t)
 	local _, _, root = State.character()
 	if root then
 		local n = norm(root.Position)

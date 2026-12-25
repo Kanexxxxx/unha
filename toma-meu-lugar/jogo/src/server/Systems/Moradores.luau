@@ -28,6 +28,13 @@ local descanso: { [Player]: { [string]: number } } = {}
 local ultima: { [Player]: number } = {}
 local PECAS = { "Head", "ArmL", "ArmR", "Extra", "Pet" }
 Moradores.postos = postos
+-- quem passeia não está sempre em casa: o Passeio preenche os dois
+Moradores.onde = nil :: ((id: string) -> Vector3?)?
+Moradores.conversou = nil :: ((id: string) -> ())?
+local function lugar(posto: Posto): Vector3
+	local f = Moradores.onde
+	return if f then f(posto.def.id) or posto.frame.Position else posto.frame.Position
+end
 
 ------------------------------------------------------------------ colocar no mundo
 local function solido(m: Model, nome: string, size: Vector3, cf: CFrame): Part
@@ -138,7 +145,7 @@ Moradores.melhorOvo = melhorOvo
 
 local function agrada(player: Player, posto: Posto, favores: number): { [string]: any }
 	local def = posto.def
-	local at = posto.frame.Position
+	local at = lugar(posto)
 	local d: { [string]: any } = {}
 	local a = def.agrado
 	if a == "choca" then
@@ -190,7 +197,7 @@ function Moradores.conversa(player: Player, id: string): string?
 	local posto = postos[id]
 	local p = PlayerData.get(player)
 	local at = pontoDo(player)
-	if not posto or not p or not at or (at - posto.frame.Position).Magnitude > 22 then
+	if not posto or not p or not at or (at - lugar(posto)).Magnitude > 22 then
 		return nil
 	end
 	local t = os.clock()
@@ -198,6 +205,9 @@ function Moradores.conversa(player: Player, id: string): string?
 		return nil
 	end
 	ultima[player] = t
+	if Moradores.conversou then
+		Moradores.conversou(id) -- ninguém vai embora no meio da conversa
+	end
 	local def = posto.def
 	local favores = p.moradores[id] or 0
 	local achado, n = Gente.pedido(def, favores)

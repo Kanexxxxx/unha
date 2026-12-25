@@ -13,6 +13,7 @@ local Continente = require(ReplicatedStorage.Shared.Continente)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Gente = require(ReplicatedStorage.Shared.Moradores)
 local OlhosGente = require(ReplicatedStorage.Shared.OlhosGente)
+local Rotina = require(ReplicatedStorage.Shared.Rotina)
 local Balao = require(script.Parent.Parent.Lib.Balao)
 local Audio = require(script.Parent.Audio)
 local Fx = require(script.Parent.Fx)
@@ -29,10 +30,12 @@ export type Pose = {
 	extra: CFrame, extraS: Vector3, -- solto = em volta do pivô da peça
 	pet: CFrame, petS: Vector3,
 }
-export type Quadro = { t: number, fala: number, festa: number, susto: number, perto: number, noite: number, vento: number }
+export type Quadro = { t: number, fala: number, festa: number, susto: number, perto: number, noite: number, vento: number, anda: number, la: number, sono: number }
 type Olho = { pele: Part, risco: Part, base: CFrame, w: number, h: number }
 type Vivo = {
 	def: Gente.Morador, m: Model, base: CFrame, k: number,
+	lar: CFrame, fim: CFrame, rota: { Vector3 }?, total: number, andar: Rotina.Andar, -- casa, destino e onde vai
+	anda: number, la: number, sono: number, chegou: boolean, pe: number,
 	pecas: { [string]: { p: BasePart, solto: CFrame, size: Vector3 } },
 	olhos: { Olho }, piscaEm: number, palpebra: number,
 	giro: number, olha: Vector2, -- quanto virou o corpo e a cabeça
@@ -58,6 +61,108 @@ end
 local function arco(u: number): number
 	return if u <= 0 or u >= 1 then 0 else 4 * u * (1 - u)
 end
+
+------------------------------------------------------------------ o que cada um faz quando chega onde queria
+-- por cima do ofício: `p` já vem limpa e é misturada com a do trabalho conforme `q.la`
+local LA: { [string]: (q: Quadro, p: Pose) -> () } = {
+	chica = function(q, p) -- aponta a vassoura para a geladeira e dá sermão
+		local b = max(0, sin(q.t * 2.6)) ^ 2
+		p.corpo = A(-0.08 - 0.06 * b, 0.1 * sin(q.t * 1.3), 0)
+		p.bracoD = A(1.15 + 0.3 * b, 0, 0.1 * sin(q.t * 5.2))
+		p.cabeca = A(0.18 - 0.2 * b, 0.12 * sin(q.t * 2.6), 0.05)
+		p.pet = A(-0.5 * b, 0.3 * sin(q.t), 0)
+	end,
+	toninho = function(q, p) -- pula de alegria, a pipa dá volta inteira
+		local h = abs(sin(q.t * 3.4))
+		p.corpo = CFrame.new(0, 0.7 * h, 0) * A(0, 0.5 * sin(q.t * 1.7), 0)
+		p.estica = V(1 - 0.06 * h, 1 + 0.09 * h, 1 - 0.06 * h)
+		p.bracoD, p.bracoE = A(1.5, 0, 0.3 * sin(q.t * 6.8)), A(1.1 + 0.3 * h, 0, 0)
+		p.cabeca = A(0.5, 0, 0.1 * sin(q.t * 3.4))
+		p.extra = CFrame.new(7 * cos(q.t * 1.5), 17 + 5 * sin(q.t * 1.5), 6) * A(-0.5, 0, q.t * 1.5)
+		p.extraS = UM * 1.5
+	end,
+	dirce = function(q, p) -- mão na boca, grita para a rua
+		local g = janela((q.t / 3.2) % 1, 0.1, 0.6, 0.08)
+		p.corpo = A(0.1 * g, 0.35 * sin(q.t * 0.9), 0.05 * sin(q.t * 2.7))
+		p.bracoE = A(1.9 * g, 0, 0.55 * g)
+		p.bracoD = A(0.6 + 0.5 * max(0, sin(q.t * 5.4)), 0, 0)
+		p.cabeca = A(0.22 * g, 0.2 * sin(q.t * 0.9), 0)
+		p.queixo = 0.07 * g * abs(sin(q.t * 9))
+		p.pet = CFrame.new(0, 0.3 * g, 0) * A(0, q.t * 1.2, 0)
+	end,
+	assobio = function(q, p) -- abaixa até o chão e conversa com o broto
+		local r = sin(q.t * 0.6)
+		p.corpo = A(-0.34 + 0.03 * r, 0, 0.03 * r)
+		p.bracoE = A(0.75 + 0.1 * sin(q.t * 1.4), 0, 0.12)
+		p.cabeca = A(-0.2, 0.15 * r, 0.06)
+	end,
+	lume = function(q, p) -- sobe em parafuso até pegar a estrela
+		local u = (q.t / 6) % 1
+		local s = sobe(u * 2) * (1 - sobe((u - 0.7) / 0.3))
+		p.corpo = CFrame.new(0.9 * sin(q.t * 2) * s, 0.8 + 4.2 * s, 0.9 * cos(q.t * 2) * s) * A(0.2 * s, -q.t * 2 * s, 0)
+		p.bracoD = A(1.6 * s, 0, 0.1 * sin(q.t * 6))
+		local z = abs(sin(q.t * 30))
+		p.extra, p.extraS = A(0.12 * sin(q.t * 30), 0, 0), V(0.6 + 0.5 * z, 1, 1)
+		p.pet = CFrame.new(1.3 + 1.2 * cos(q.t * 2), 1.5 * s, 0.4 + 1.2 * sin(q.t * 2)) * A(0, -q.t * 2, 0.25)
+	end,
+	zefa = function(q, p) -- mão na testa, vigia a nuvem e ameaça com o punho
+		local u = (q.t / 5) % 1
+		local briga = janela(u, 0.62, 0.95, 0.06)
+		p.corpo = A(0.1, 0.35 * sin(q.t * 0.8) * (1 - briga), 0)
+		p.bracoE = A(2.05, 0, 0.62)
+		p.bracoD = A(0.3 + 1.7 * briga, 0, 0.16 * sin(q.t * 15) * briga)
+		p.cabeca = A(0.32, 0.2 * sin(q.t * 0.8), 0.04)
+	end,
+	tiao = function(q, p) -- boia: só o chapéu, os olhos e o siri mandando
+		p.corpo = CFrame.new(0.5 * sin(q.t * 0.5), 0.12 * sin(q.t * 1.3), 0.5 * cos(q.t * 0.5)) * A(0, 0.7 * sin(q.t * 0.3), 0.04 * sin(q.t * 1.1))
+		p.cabeca = A(0.05 * sin(q.t * 1.3), 0.5 * sin(q.t * 0.45), 0)
+		p.pet = CFrame.new(0.2 * sin(q.t * 1.6), 0.05 * abs(sin(q.t * 9)), 0) * A(0, q.t * 0.6, 0)
+		p.extra = CFrame.new(0, -9, 0)
+	end,
+	astro = function(q, p) -- dedo para o céu, muda de ideia, dedo para outro lado
+		local lado = if (q.t / 2.4) % 2 < 1 then 1 else -1
+		local v = sobe(((q.t / 2.4) % 1) * 5)
+		local g = lado * (2 * v - 1)
+		p.corpo = A(0.06, 0.6 * g, 0.05 * sin(q.t * 11))
+		p.bracoE = A(2.4, 0.3 * g, 0.1 * sin(q.t * 17))
+		p.bracoD = A(0.4 + 0.2 * sin(q.t * 7), 0, 0)
+		p.cabeca = A(0.45, 0.4 * g, 0)
+		p.extra = A(0, q.t * 4, 0)
+		p.pet = A(0, 0.6 * g, 0) + V(0, 0.2 * abs(sin(q.t * 6)), 0)
+	end,
+	nevinha = function(q, p) -- chama freguês com o corpo todo
+		local b = sin(q.t * 4.2)
+		p.corpo = CFrame.new(0, 0.18 * abs(b), 0) * A(0, 0.22 * sin(q.t * 1.05), 0.08 * b)
+		p.bracoE = A(2.3, 0, -0.4 + 0.5 * sin(q.t * 9))
+		p.bracoD = A(0.3 * max(0, b), 0, 0)
+		p.cabeca = A(0.1, 0.2 * sin(q.t * 1.05), 0.12 * b)
+		p.pet = CFrame.new(0, 0.35 * abs(b), 0) * A(0, q.t * 1.4, 0)
+	end,
+	caldo = function(q, p) -- fareja o chão feito cachorro e coça a barriga
+		local u = (q.t / 5) % 1
+		local f = janela(u, 0.05, 0.6, 0.1)
+		p.corpo = A(-0.42 * f, 0.25 * sin(q.t * 1.2) * f, 0.04 * sin(q.t * 3) * (1 - f))
+		p.cabeca = A(-0.15 * f + 0.05 * f * sin(q.t * 16), 0, 0.08 * sin(q.t * 2))
+		p.bracoE = A(0.7, 0, 0.35 + 0.18 * sin(q.t * 8) * (1 - f))
+		p.pet = CFrame.new(0, 0.2 * f, 0) * A(-0.3 * f, 0, 0)
+	end,
+	severino = function(q, p) -- verso com a mão no peito e reverência no fim
+		local u = (q.t / 7.25) % 1
+		local rev = janela(u, 0.78, 0.98, 0.05)
+		p.corpo = A(-0.55 * rev, 0.16 * sin(q.t * 1.3) * (1 - rev), 0.04 * sin(q.t * 2.6))
+		p.bracoE = A(0.9 * (1 - rev) + 0.25 * sin(q.t * 1.7), 0, -0.55 * (1 - rev))
+		p.bracoD = A(0.13 * sin(q.t * 10.4) * (1 - rev), 0, 0)
+		p.cabeca = A(0.2 * (1 - rev) - 0.2 * rev, 0.2 * sin(q.t * 1.3), 0.08)
+		p.pet = CFrame.new(0, 0.3 * rev, 0) * A(-0.4 * rev, q.t * 0.8 * (1 - rev), 0)
+	end,
+	genaro = function(q, p) -- procura o corvo em todo canto, menos no próprio braço
+		local g = sin(q.t * 1.8)
+		p.corpo = A(0, 0.9 * g, 0.03 * sin(q.t * 23))
+		p.cabeca = A(0.1 * sin(q.t * 3.6), 0.7 * g, 0.05 * sin(q.t * 27))
+		p.bracoD = A(0, 0, 0.25 + 0.06 * sin(q.t * 25))
+		p.pet = CFrame.new(0, 0.1 * abs(sin(q.t * 5)), 0) * A(0, -1.6 * g, 0.15)
+	end,
+}
 
 ------------------------------------------------------------------ ofícios
 local OFICIO: { [string]: (q: Quadro, p: Pose) -> () } = {}
@@ -262,6 +367,17 @@ local function limpa(p: Pose)
 	p.bracoE, p.bracoD, p.extra, p.extraS, p.pet, p.petS = CFrame.identity, CFrame.identity, CFrame.identity, UM, CFrame.identity, UM
 end
 
+local function mistura(a: Pose, b: Pose, u: number)
+	a.corpo, a.cabeca = a.corpo:Lerp(b.corpo, u), a.cabeca:Lerp(b.cabeca, u)
+	a.bracoE, a.bracoD = a.bracoE:Lerp(b.bracoE, u), a.bracoD:Lerp(b.bracoD, u)
+	a.extra, a.pet = a.extra:Lerp(b.extra, u), a.pet:Lerp(b.pet, u)
+	a.estica, a.extraS, a.petS = a.estica:Lerp(b.estica, u), a.extraS:Lerp(b.extraS, u), a.petS:Lerp(b.petS, u)
+	a.queixo += (b.queixo - a.queixo) * u
+end
+local outra = novaPose()
+-- o carro, a tina e o tacho são do lugar; a pipa e o carrinho de picolé vão junto
+local DO_LAR: { [string]: boolean } = { zefa = true, caldo = true, tiao = true }
+
 -- peças que não acompanham o corpo: ficam no chão ou no céu
 local FIXA: { [string]: boolean } = { zefa = true, nevinha = true, caldo = true, tiao = true, toninho = true }
 -- em que o bichinho está montado (padrão: no corpo)
@@ -274,15 +390,53 @@ local function quadro(v: Vivo, t: number, perto: number): Quadro
 		t = t + #v.def.nome * 1.37, -- ninguém mexe junto com ninguém
 		fala = if Balao.falando(v.m.PrimaryPart :: BasePart) then 1 else 0,
 		festa = max(0, v.festaAte - agora), susto = max(0, v.sustoAte - agora),
-		perto = perto, noite = Ceu.dark(Ceu.now()), vento = mix.vento,
+		perto = perto, noite = Ceu.dark(Ceu.now()), vento = mix.vento, anda = v.anda, la = v.la, sono = v.sono,
 	}
 end
 
 -- calcula onde vai cada peça. Puro: não encosta no mundo (os testes usam direto).
-function Moradores.resolve(def: Gente.Morador, base: CFrame, giro: number, olha: Vector2, q: Quadro, p: Pose): { [string]: { cf: CFrame, s: Vector3 } }
+function Moradores.resolve(def: Gente.Morador, base: CFrame, giro: number, olha: Vector2, q: Quadro, p: Pose, lar: CFrame?): { [string]: { cf: CFrame, s: Vector3 } }
 	limpa(p)
 	OFICIO[def.id](q, p)
 	local k = def.tam
+	local j = Rotina.JEITO[def.id]
+	if q.la > 0.01 then
+		limpa(outra)
+		LA[def.id](q, outra)
+		mistura(p, outra, q.la)
+	end
+	if q.anda > 0.01 and j then
+		-- andando o serviço fica pela metade: o corpo é do passo (a fruta e a viola continuam)
+		local guarda = if def.id == "dirce" or def.id == "severino" or def.id == "toninho" or def.id == "lume" then 0.25 else 0.8
+		limpa(outra)
+		outra.extra, outra.extraS, outra.pet, outra.petS = p.extra, p.extraS, p.pet, p.petS
+		mistura(p, outra, q.anda * guarda)
+		local f = q.t * j.passo * math.pi
+		local h = abs(sin(f))
+		local torto = if def.id == "astro" then 0.35 * sin(q.t * 2.3) else 0 -- não sabe andar reto
+		p.corpo = CFrame.new(torto * q.anda, j.pulo * h * q.anda, 0) * p.corpo * A(-j.inclina * q.anda, (0.09 * cos(f) + torto) * q.anda, j.rola * sin(f) * q.anda)
+		local pousa = (1 - h) ^ 3 * math.min(0.09, j.pulo * 0.3) * q.anda
+		p.estica *= V(1 + pousa, 1 - pousa, 1 + pousa)
+		if def.id ~= "nevinha" and def.id ~= "dirce" and def.id ~= "severino" then
+			p.bracoE *= A(0.32 * cos(f) * q.anda, 0, 0)
+			p.bracoD *= A(-0.22 * cos(f) * q.anda, 0, 0)
+		end
+	end
+	if q.sono > 0.01 then
+		limpa(outra)
+		local r = sin(q.t * 1.05)
+		outra.corpo = A(0.05, 0, 0.05 * sin(q.t * 0.35))
+		outra.estica = V(1 + 0.02 * r, 1 - 0.03 + 0.025 * r, 1 + 0.02 * r)
+		outra.cabeca = A(-0.34 + 0.05 * r, 0.1, 0.16) -- queixo no peito, tombada
+		outra.pet = A(-0.3, 0, 0.06 * r)
+		outra.petS = V(1 + 0.03 * r, 0.94 - 0.03 * r, 1 + 0.03 * r)
+		if def.id == "toninho" then
+			outra.extra, outra.extraS = CFrame.new(-1.4, 2.2 + 0.2 * r, 2.4) * A(-0.9, 0.3, 0.05 * r), UM * 1.5 -- a pipa dorme baixinho
+		elseif def.id == "tiao" then
+			outra.extra = CFrame.new(0, -9, 0)
+		end
+		mistura(p, outra, q.sono)
+	end
 	-- conversar por cima do trabalho: a cabeça marca as sílabas e uma mão acompanha
 	if q.fala > 0 then
 		p.queixo = 0.045 * abs(sin(q.t * 13))
@@ -321,7 +475,7 @@ function Moradores.resolve(def: Gente.Morador, base: CFrame, giro: number, olha:
 	out.ArmR = { cf = junta(corpo, def.ombro, CFrame.new(alto) * p.bracoD), s = UM }
 	out.ArmL = { cf = junta(corpo, def.ombro * V(-1, 1, 1), CFrame.new(alto) * p.bracoE), s = UM }
 	if def.extra then
-		out.Extra = { cf = junta(if FIXA[def.id] then base elseif def.id == "astro" then out.Head.cf else corpo, def.extra, p.extra), s = p.extraS }
+		out.Extra = { cf = junta(if FIXA[def.id] then (if DO_LAR[def.id] and lar then lar else base) elseif def.id == "astro" then out.Head.cf else corpo, def.extra, p.extra), s = p.extraS }
 	end
 	local monta = MONTA[def.id]
 	local em = if monta == "chao" then base elseif monta then out[monta].cf else corpo
@@ -503,7 +657,7 @@ local niveis: { [string]: number } = {}
 local function nivel(v: Vivo): number
 	local n = niveis[v.def.id]
 	if not n then
-		local at = v.base * V(1.4, 0, -9.5)
+		local at = v.lar * V(1.4, 0, -9.5)
 		local h = Continente.height(at.X, at.Z)
 		n = Continente.water(at.X, at.Z, h) or h + 0.3
 		niveis[v.def.id] = n
@@ -512,7 +666,7 @@ local function nivel(v: Vivo): number
 end
 
 local function brinca(v: Vivo, q: Quadro, r: { [string]: { cf: CFrame, s: Vector3 } })
-	local id, b, k, base = v.def.id, v.brinquedos, v.k, v.base
+	local id, b, k, base = v.def.id, v.brinquedos, v.k, if DO_LAR[v.def.id] then v.lar else v.base
 	if id == "dirce" then
 		-- cascata: cada fruta sobe de uma mão, cruza e cai na outra
 		for i, p in b do
@@ -521,7 +675,9 @@ local function brinca(v: Vivo, q: Quadro, r: { [string]: { cf: CFrame, s: Vector
 			local u = c % 1
 			local x = lado * (0.95 - 1.9 * u)
 			local at = V(x * k, (2.45 + 3.6 * arco(u)) * k, (-1.25 - 0.25 * sin(u * 3.14)) * k)
-			p.CFrame = r.Corpo.cf * CFrame.new(at) * A(q.t * 6 + i, q.t * 4, 0)
+			local noAr = r.Corpo.cf * CFrame.new(at) * A(q.t * 6 + i, q.t * 4, 0)
+			-- dormiu: as três ficam juntinhas no pé dela
+			p.CFrame = if q.sono > 0.01 then noAr:Lerp(base * CFrame.new((i - 2) * 0.75 * k, 0.42 * k, -1.7 * k) * A(0, i, 0.4), q.sono) else noAr
 		end
 	elseif id == "tiao" then
 		local u = (q.t / PESCA) % 1
@@ -888,7 +1044,8 @@ function Moradores.liga(m: Model)
 		return
 	end
 	local v: Vivo = {
-		def = def, m = m, base = base, k = def.tam, pecas = {}, olhos = {}, piscaEm = os.clock() + math.random() * 4, palpebra = 0, giro = 0, olha = Vector2.zero,
+		def = def, m = m, base = base, lar = base, fim = if typeof(m:GetAttribute("Fim")) == "CFrame" then m:GetAttribute("Fim") :: any else base, rota = nil, total = 0,
+		andar = { s = 0, t = 0, dir = 0 }, anda = 0, la = 0, sono = 0, chegou = false, pe = 0, k = def.tam, pecas = {}, olhos = {}, piscaEm = os.clock() + math.random() * 4, palpebra = 0, giro = 0, olha = Vector2.zero,
 		festaAte = 0, sustoAte = 0, passo = 0, marco = -1, cumprimentou = 0, frase = {}, brinquedos = {}, tem = nil, pose = novaPose(),
 	}
 	for _, c in m:GetChildren() do
@@ -906,6 +1063,61 @@ function Moradores.liga(m: Model)
 	end
 	equipa(v)
 	vivos[def.id] = v
+	local function leRota()
+		local rota, fim = m:GetAttribute("Rota"), m:GetAttribute("Fim")
+		if typeof(rota) == "string" and typeof(fim) == "CFrame" then
+			local l = Rotina.le(rota)
+			if #l > 1 then
+				v.rota, v.total, v.fim = l, Rotina.comprimento(l), fim
+			end
+		end
+	end
+	local function leAndar()
+		local a = m:GetAttribute("Andar")
+		local x = if typeof(a) == "string" then Rotina.leAndar(a) else nil
+		if x then
+			v.andar = x
+		end
+	end
+	leRota()
+	leAndar()
+	m:GetAttributeChangedSignal("Rota"):Connect(leRota)
+	m:GetAttributeChangedSignal("Fim"):Connect(leRota)
+	m:GetAttributeChangedSignal("Andar"):Connect(leAndar)
+end
+
+-- o pé no chão: quem tem peso levanta poeira, quem voa deixa brilho, quem nada faz bolha
+local function pisada(v: Vivo)
+	local id = v.def.id
+	local at = v.base.Position + V(0, 0.3, 0)
+	if id == "lume" then
+		Fx.shapes(at + V(0, 2, 0), "brilho", Color3.fromRGB(255, 236, 140), 2)
+	elseif id == "tiao" then
+		Fx.shapes(at + V(0, 1.6, 0), "gota", Color3.fromRGB(170, 224, 255), 4)
+	elseif id == "assobio" then
+		Fx.shapes(at, "folha", Color3.fromRGB(134, 190, 82), 2)
+	elseif id == "nevinha" then
+		Fx.shapes(at, "floco", Color3.fromRGB(226, 246, 255), 2)
+	elseif id == "genaro" then
+		Fx.shapes(at, "folha", Color3.fromRGB(240, 204, 98), 3)
+	elseif id == "caldo" then
+		Fx.shapes(at, "fumaca", Color3.fromRGB(210, 190, 160), 4)
+	elseif id == "severino" then
+		if v.pe % 2 == 0 then
+			Fx.shapes(v.base * (V(0.4, 3, -1.2) * v.k), "nota", v.def.cor, 1)
+		end
+	else
+		Fx.shapes(at, "fumaca", Color3.fromRGB(222, 200, 160), 1)
+	end
+end
+
+-- dorme de verdade: um ronco pintado a cada respiração
+local function ronca(v: Vivo, t: number)
+	local n = math.floor(t * 1.05 / 6.283)
+	if n ~= v.pe then
+		v.pe = n
+		Fx.comic(v.base * ((v.def.cabeca + V(0.5, 2, 0)) * v.k), if n % 3 == 0 then "ZZZ…" else "ronc", v.def.cor, 0.5, 1.4)
+	end
 end
 
 local function vira(v: Vivo, alvo: Vector3?, dt: number)
@@ -924,10 +1136,59 @@ local function vira(v: Vivo, alvo: Vector3?, dt: number)
 	v.olha += (Vector2.new(cx, cy) - v.olha) * min(1, dt * 7)
 end
 
+-- onde ele está agora: no serviço, no caminho ou no passeio
+local dormem = Rotina.JEITO
+local function anda(v: Vivo, agora: number, dt: number, perto: number)
+	local j = dormem[v.def.id]
+	local indo, la = 0, 0
+	if v.rota and j then
+		local s = Rotina.quanto(v.andar, j.vel, v.total, agora)
+		if s <= 0.01 then
+			v.base = v.lar:Lerp(v.base, math.exp(-dt * 6)).Rotation + v.lar.Position
+		elseif s >= v.total - 0.01 then
+			v.base = v.fim:Lerp(v.base, math.exp(-dt * 5)).Rotation + v.fim.Position
+			la = 1
+		else
+			local p, d = Rotina.ponto(v.rota, s)
+			indo = if v.andar.dir ~= 0 then 1 else 0
+			local sentido = if v.andar.dir ~= 0 then v.andar.dir else 0
+			local rumo = if sentido ~= 0 then CFrame.lookAt(Vector3.zero, V(d.X, 0, d.Z) * sentido) else v.base.Rotation
+			v.base = rumo:Lerp(v.base.Rotation, math.exp(-dt * 7)) + p
+		end
+		-- a caixa da conversa vem do servidor aos saltos; aqui ela cola no corpo (o balão mora nela)
+		local caixa = v.m.PrimaryPart
+		if caixa and (indo > 0 or v.anda > 0.05) then
+			local c = v.def.corpo * v.k
+			local frente = if c.Z > 3 then -(c.Z / 2 - 1.1) else 0
+			caixa.CFrame = v.base * CFrame.new(0, c.Y / 2, frente)
+		end
+		if la == 1 and not v.chegou and perto < 45 then
+			v.chegou = true
+			if not Balao.falando(caixa :: BasePart) then
+				diz(v, frase(v, "passeio", j.diz))
+			end
+		elseif la == 0 then
+			v.chegou = false
+		end
+		if indo > 0 and perto < 70 then
+			local pe = math.floor((agora % 7200 + #v.def.nome * 1.37) * j.passo)
+			if pe ~= v.pe then
+				v.pe = pe
+				pisada(v)
+			end
+		end
+	end
+	local sono = if j and j.dorme and Ceu.isNight(Ceu.now()) and indo == 0 and la == 0 and perto > 9 and not Balao.falando(v.m.PrimaryPart :: BasePart) and v.sustoAte < os.clock() then 1 else 0
+	v.anda += (indo - v.anda) * min(1, dt * 5)
+	v.la += (la - v.la) * min(1, dt * 3)
+	v.sono += (sono - v.sono) * min(1, dt * (if sono > v.sono then 1.2 else 6)) -- cochila devagar, acorda de um pulo
+end
+Moradores._anda = anda
+
 function Moradores.desenha(v: Vivo, t: number, dt: number, olhar: Vector3?)
-	vira(v, olhar, dt)
+	vira(v, if v.anda > 0.5 or v.sono > 0.5 then nil else olhar, dt)
 	local q = quadro(v, t, if olhar then 1 else 0)
-	local r = Moradores.resolve(v.def, v.base, v.giro, v.olha, q, v.pose)
+	local r = Moradores.resolve(v.def, v.base, v.giro, v.olha, q, v.pose, v.lar)
 	for nome, e in v.pecas do
 		local x = r[nome]
 		if x then
@@ -938,9 +1199,13 @@ function Moradores.desenha(v: Vivo, t: number, dt: number, olhar: Vector3?)
 			end
 		end
 	end
-	pisca(v, r.Head.cf, os.clock(), dt, if q.susto > 0 then 1 elseif q.festa > 0 then 0.55 elseif v.def.id == "assobio" then 0.22 else 0)
+	pisca(v, r.Head.cf, os.clock(), dt, if q.susto > 0 then 1 elseif q.sono > 0.4 then 1 elseif q.festa > 0 then 0.55 elseif v.def.id == "assobio" then 0.22 else 0)
 	brinca(v, q, r)
-	marcos(v, q.t)
+	if q.anda < 0.5 and q.la < 0.5 and q.sono < 0.5 then
+		marcos(v, q.t)
+	elseif q.sono > 0.6 then
+		ronca(v, q.t)
+	end
 end
 
 -- quem já tem o que o morador quer vê a encomenda flutuando em cima dele
@@ -997,6 +1262,7 @@ function Moradores.step(dt: number)
 			continue -- longe demais para notar
 		end
 		local perto = if eu then (v.base.Position - eu).Magnitude else 999
+		anda(v, Workspace:GetServerTimeNow(), dt, perto)
 		Moradores.desenha(v, t, dt, if perto < 24 and eu then eu + V(0, 1.2, 0) else nil)
 		if v.tem then
 			local s = 1 + 0.08 * sin(t * 4)
