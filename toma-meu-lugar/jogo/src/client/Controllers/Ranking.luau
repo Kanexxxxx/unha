@@ -309,9 +309,9 @@ local function chegou(mudou: { [string]: { Linha } }, noticia: { id: string, u: 
 	end
 	if noticia.u == eu() then
 		Audio.play("topo", { volume = 0.9, vary = 0 })
-		Fx.banner(if noticia.id == "mundo" then "XODÓ DO MUNDO!" elseif noticia.id == "brasil" then "XODÓ DO BRASIL!" else `VOCÊ {l.manda}!`, "Seu retrato foi para a moldura dourada", C.Egg, 3)
+		Fx.banner(if noticia.id == "mundo" then "XODÓ DO MUNDO!" elseif noticia.id == "brasil" then "XODÓ DO BRASIL!" else `VOCÊ {l.manda}!`, "Seu retrato foi para a moldura dourada", C.Egg, 3, "retrato")
 	else
-		Fx.banner(`{noticia.n} {string.lower(l.manda)}`, "Dá para tomar o lugar: é só fazer mais fama ali", C.Lilac, 2)
+		Fx.banner(`{noticia.n} {string.lower(l.manda)}`, "Dá para tomar o lugar: é só fazer mais fama ali", C.Lilac, 2, "retrato")
 	end
 end
 Ranking._chegou = chegou

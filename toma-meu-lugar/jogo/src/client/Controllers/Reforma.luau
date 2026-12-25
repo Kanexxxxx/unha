@@ -159,7 +159,7 @@ local function mostraPlaca(c: Cena)
 	placa.Rotation = -9
 	placa.Position = UDim2.new(0.5, 0, 0, -120)
 	Ui.tween(placa, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 0, 82), Rotation = -1.5 })
-	Audio.play(if c.nivel >= 6 then "rd_premio" else "topo", { volume = 0.9 })
+	Audio.play(if c.nivel >= 6 then "reforma_fim" else "topo", { volume = 0.9 })
 	Shake.add(0.12)
 end
 

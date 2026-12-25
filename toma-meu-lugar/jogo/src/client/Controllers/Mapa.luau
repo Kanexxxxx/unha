@@ -378,7 +378,7 @@ local function refreshDoors(t: number)
 		local k = if travelFrom and on and not here then 1.12 + 0.14 * math.max(0, math.sin(t * 5 + d.holder.Position.X.Scale * 9)) else 1
 		Ui.scaleOf(d.holder).Scale = k
 	end
-	doorHint.Text = if travelFrom then "Para onde? Toque numa porta acesa" else `Portas: {n} de {math.max(0, #doorPins - 1)}  ·  Lugares estranhos: {marcosVistos()} de {#Marcos.List}`
+	doorHint.Text = if travelFrom then "Para onde? Toque numa porta acesa" else `Portas {n}/{math.max(0, #doorPins - 1)}  ·  Lugares estranhos {marcosVistos()}/{#Marcos.List}`
 end
 
 -- os marcos no mapa: descoberto vira selo; por descobrir é um selo em branco, para dar vontade de ir ver
@@ -559,7 +559,7 @@ local function refreshBig(t: number, dt: number)
 	bigIcon.Image = skyIcon(t)
 	bigHour.Text = hourText(t)
 	bigSky.Text = if Ceu.wedding(t) then "Casamento de viúva!" else `{WEATHER[w]} · {if Ceu.isNight(t) then "amanhece" else "anoitece"} em {Ui.clock(Ceu.untilTurn(t))}`
-	bigNext.Text = `Depois: {string.lower(WEATHER[nxt])}, em {Ui.clock(left)}`
+	bigNext.Text = `Vem aí: {string.lower(WEATHER[nxt])}, {Ui.clock(left)}`
 	local on = Ceu.eventsNow(t)
 	for _, r in rows do
 		local active = on[r.id] == true

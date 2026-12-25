@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Arte = require(ReplicatedStorage.Shared.Arte)
 
 local Ui = {}
 
@@ -571,82 +572,40 @@ end
 
 ------------------------------------------------------------------ ícones desenhados (sem imagem externa)
 -- Moeda: disco dourado com borda e um "$" de bolinha
+local function pintado(nome: string, parent: Instance, w: number, h: number, props: { [string]: any }?, imagem: string, cx: number, cy: number, cor: Color3?): Frame
+	local f: Frame = Ui.new("Frame", { Name = nome, Size = UDim2.fromOffset(w, h), BackgroundTransparency = 1, Parent = parent })
+	if props then
+		for k, v in props do
+			(f :: any)[k] = v
+		end
+	end
+	Ui.new("ImageLabel", {
+		Name = "Rosto", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.12 * h / w, 1.12), BackgroundTransparency = 1, Image = imagem,
+		ImageRectOffset = Vector2.new(cx * 256, cy * 256), ImageRectSize = Vector2.new(256, 256), ImageColor3 = cor or Color3.new(1, 1, 1), ZIndex = f.ZIndex, Parent = f,
+	})
+	return f
+end
+-- a moeda da Chocadeira, com o pintinho gravado (a folha tem os 16 quadros do giro)
 function Ui.coin(parent: Instance, size: number, props: { [string]: any }?): Frame
-	local f: Frame = Ui.new("Frame", { Name = "Moeda", Size = UDim2.fromOffset(size, size), BackgroundColor3 = C.Gold, Parent = parent })
-	if props then
-		for k, v in props do
-			(f :: any)[k] = v
-		end
-	end
-	Ui.round(f)
-	Ui.stroke(f, C.Ink, math.max(1, size / 26), 0.35)
-	Ui.gradient(f, Color3.fromRGB(255, 240, 160), C.EggDeep, 35)
-	local inner: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), BackgroundTransparency = 1, Parent = f })
-	Ui.round(inner)
-	Ui.stroke(inner, Color3.fromRGB(255, 250, 220), math.max(1, size / 18), 0.2)
-	local t = Ui.label(f, { Size = UDim2.fromScale(1, 1), Text = "$", Font = Ui.Display, TextColor3 = C.EggDeep, ZIndex = f.ZIndex + 1 })
-	Ui.fit(t, size * 0.7)
-	return f
+	return pintado("Moeda", parent, size, size, props, Arte.ef_moeda, 0, 0)
 end
 
--- Punho: luva redonda vermelha (Força)
-function Ui.fist(parent: Instance, size: number, color: Color3?, props: { [string]: any }?): Frame
-	local f: Frame = Ui.new("Frame", { Name = "Punho", Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Parent = parent })
-	if props then
-		for k, v in props do
-			(f :: any)[k] = v
-		end
-	end
-	local col = color or C.Tomato
-	local ball: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.86, 0.72), Position = UDim2.fromScale(0.07, 0.02), BackgroundColor3 = col, ZIndex = f.ZIndex, Parent = f })
-	Ui.corner(ball, math.floor(size * 0.3))
-	Ui.stroke(ball, C.Ink, math.max(1, size / 26), 0.35)
-	local cuff: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.6, 0.26), Position = UDim2.fromScale(0.2, 0.72), BackgroundColor3 = C.Cream, ZIndex = f.ZIndex, Parent = f })
-	Ui.corner(cuff, math.floor(size * 0.08))
-	Ui.stroke(cuff, C.Ink, math.max(1, size / 26), 0.35)
-	local thumb: Frame = Ui.new("Frame", { Size = UDim2.fromScale(0.3, 0.36), Position = UDim2.fromScale(0.0, 0.3), BackgroundColor3 = darker(col, 0.85), ZIndex = f.ZIndex + 1, Parent = f })
-	Ui.round(thumb)
-	Ui.stroke(thumb, C.Ink, math.max(1, size / 26), 0.35)
-	Ui.new("Frame", { Size = UDim2.fromScale(0.28, 0.12), Position = UDim2.fromScale(0.5, 0.12), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.4, ZIndex = f.ZIndex + 1, Parent = ball })
-	return f
+-- Força: a luva valente
+function Ui.fist(parent: Instance, size: number, props: { [string]: any }?): Frame
+	return pintado("Punho", parent, size, size, props, Arte.ef_placar, 0, 0)
 end
-
--- Raio: Pique (tênis)
-function Ui.bolt(parent: Instance, size: number, color: Color3?, props: { [string]: any }?): Frame
-	local f: Frame = Ui.new("Frame", { Name = "Raio", Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Parent = parent })
-	if props then
-		for k, v in props do
-			(f :: any)[k] = v
-		end
-	end
-	local col = color or C.Sky
-	for i, spec in { { 0.52, 0.0, 0.22, 0.6, 18 }, { 0.3, 0.42, 0.22, 0.6, 18 } } do
-		local seg: Frame = Ui.new("Frame", {
-			Position = UDim2.fromScale(spec[1], spec[2]),
-			Size = UDim2.fromScale(spec[3], spec[4]),
-			Rotation = spec[5],
-			BackgroundColor3 = col,
-			ZIndex = f.ZIndex + i,
-			Parent = f,
-		})
-		Ui.corner(seg, 3)
-		Ui.stroke(seg, C.Ink, math.max(1, size / 26), 0.35)
-	end
-	return f
+-- desenhos dos botões: "soco", "loja", "album"
+local BOTAO: { [string]: { number } } = { soco = { 0, 0 }, loja = { 1, 0 }, album = { 0, 1 } }
+function Ui.icone(parent: Instance, qual: string, size: number, props: { [string]: any }?): Frame
+	return pintado("Icone_" .. qual, parent, size, size, props, Arte.ef_botoes, BOTAO[qual][1], BOTAO[qual][2])
 end
-
--- Ovo pequeno (raridade)
+-- Pique: o tênis de asa
+function Ui.bolt(parent: Instance, size: number, props: { [string]: any }?): Frame
+	return pintado("Tenis", parent, size, size, props, Arte.ef_placar, 1, 0)
+end
+-- Ovo pequeno (raridade): claro na folha, tingido aqui
 function Ui.egg(parent: Instance, size: number, color: Color3, props: { [string]: any }?): Frame
-	local f: Frame = Ui.new("Frame", { Name = "Ovo", Size = UDim2.fromOffset(size * 0.8, size), BackgroundColor3 = color, Parent = parent })
-	if props then
-		for k, v in props do
-			(f :: any)[k] = v
-		end
-	end
-	Ui.corner(f, math.floor(size * 0.42))
-	Ui.stroke(f, C.Ink, math.max(1, size / 26), 0.35)
-	Ui.new("Frame", { Size = UDim2.fromScale(0.22, 0.18), Position = UDim2.fromScale(0.22, 0.18), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.3, ZIndex = f.ZIndex + 1, Parent = f })
-	return f
+	return pintado("Ovo", parent, size * 0.8, size, props, Arte.ef_placar, 0, 1, color)
 end
 
 ------------------------------------------------------------------ janelas

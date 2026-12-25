@@ -440,7 +440,7 @@ local function onCata(d: { [string]: any })
 		if d.festa then
 			Fx.banner("CADERNO DE FRUTAS COMPLETO", `Você provou as {#Cfg.Pomar} do mapa: +{Cfg.POMAR_FICHAS} fichas e +{Cfg.POMAR_MOEDAS} moedas`, Color3.fromRGB(120, 176, 60), 5)
 		elseif (d.provou or 0) > 0 and def then
-			Fx.banner("FRUTA NOVA: " .. Ui.upper(def.nome), `{d.provou} de {#Cfg.Pomar} no caderno de frutas`, def.cor, 3)
+			Fx.banner("FRUTA NOVA: " .. Ui.upper(def.nome), `{d.provou} de {#Cfg.Pomar} no caderno de frutas`, def.cor, 3, "fruta")
 		end
 	end
 	-- fruta de comer: mastiga na hora, com farelo voando da boca

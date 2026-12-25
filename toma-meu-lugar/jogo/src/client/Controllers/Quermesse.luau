@@ -498,7 +498,7 @@ local function conta(prize: Regra.Prize)
 		porContar = prize
 		return
 	end
-	Fx.banner(Ui.upper(prize.text), where(prize), C.Egg, 2.8)
+	Fx.banner(Ui.upper(prize.text), where(prize), C.Egg, 2.8, "premio")
 end
 
 function Quermesse.init()
@@ -522,7 +522,7 @@ function Quermesse.init()
 			local o = Ovos.get(tostring(d.egg))
 			Audio.play("gasta", { volume = 0.9 })
 			Audio.play("ninho", { volume = 0.7 })
-			Fx.banner(`{Ui.upper(if o then o.name else "Ovo")} É SEU!`, ONDE[tostring(d.onde)], C.Grass, 2.8)
+			Fx.banner(`{Ui.upper(if o then o.name else "Ovo")} É SEU!`, ONDE[tostring(d.onde)], C.Grass, 2.8, "premio")
 			if d.onde == "mochila" then
 				Hud.badge("bag", true)
 			end
@@ -539,7 +539,7 @@ function Quermesse.init()
 				-- giro que terminou com a pessoa fora (caiu a internet, saiu, ninho cheio): o prêmio guardado chegou agora
 				local o = Ovos.get(tostring(d.egg))
 				local nome = if o then o.name elseif d.kind == "coins" then `{Formula.short(tonumber(d.n) or 0)} moedas` elseif d.kind == "force" then `+{tostring(d.n)} de Força` else `{tostring(d.n)} ficha(s)`
-				Fx.banner(Ui.upper(nome), if o then ONDE[ondeFicou] else "Prêmio da roda que estava guardado.", C.Egg, 2.8)
+				Fx.banner(Ui.upper(nome), if o then ONDE[ondeFicou] else "Prêmio da roda que estava guardado.", C.Egg, 2.8, "premio")
 			end
 			moringaDeve = false
 		elseif kind == "moringa" then

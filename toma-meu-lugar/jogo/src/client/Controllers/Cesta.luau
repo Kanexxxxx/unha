@@ -317,7 +317,7 @@ local function montaJanela()
 		b.Activated:Connect(function()
 			vendo = nil
 			escolhido = u.id
-			Ui.sfx("passaro")
+			Ui.sfx("bate_palha")
 			Ui.pop(ic, 1.18)
 			Ui.pop(saco.arte, 1.12)
 			desenhaVagas()
@@ -373,7 +373,7 @@ local function montaJanela()
 		prontas[c.key] = b
 		b.Activated:Connect(function()
 			vendo = c
-			Ui.sfx("passaro")
+			Ui.sfx("saco")
 			Ui.pop(saco.arte, 1.12)
 			desenhaVagas()
 			desenhaSaco()

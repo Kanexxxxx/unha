@@ -62,6 +62,6 @@ _G.pr=pr
 
 
 local function shot(name) task.wait(0.8) out[name] = guiRoot(sg) end
-R.abre() R.pose(0.02,-1,0.4) shot("r_pode") R.pose(0.8,-1,0.4) shot("r_racha") Ui.closeModal(true) task.wait(0.3)
-pr.coins = 12840 pr.rebirthCost = 30000 pr.rebirths = 0 pr.force = 340 pr.pique = 86 R.abre() R.pose(0,-1,1) shot("r_falta") Ui.closeModal(true) task.wait(0.3)
+R.abre() for i=1,120 do R.rodar(1/30,i/30) end R.pose(0.02,-1,0.4) shot("r_pode") R.pose(0.8,-1,0.4) shot("r_racha") Ui.closeModal(true) task.wait(0.3)
+pr.coins = 12840 pr.rebirthCost = 30000 pr.rebirths = 0 pr.force = 340 pr.pique = 86 R.abre() for i=1,120 do R.rodar(1/30,i/30) end R.pose(0,-1,1) shot("r_falta") Ui.closeModal(true) task.wait(0.3)
 return game:GetService("HttpService"):JSONEncode(out)

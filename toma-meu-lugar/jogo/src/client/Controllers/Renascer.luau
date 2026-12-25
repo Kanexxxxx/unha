@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Arte = require(ReplicatedStorage.Shared.Arte)
 local Formas = require(ReplicatedStorage.Shared.Formas)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -18,7 +19,7 @@ local State = require(script.Parent.State)
 
 local C = Config.Colors
 local NOITE = Color3.fromRGB(44, 34, 74)
-local PAPEL = Color3.fromRGB(255, 249, 232)
+local PAPEL = Color3.fromRGB(38, 61, 120)
 
 local Renascer = {}
 Renascer.SEGURA = 1.9 -- segundos segurando até a casca abrir
@@ -30,7 +31,10 @@ local palco: Frame
 local ovo: Parto.Ovo? = nil
 local dica: TextLabel
 local aviso: TextLabel
-local barra: Frame
+local estrada: Frame
+local onibus: ImageLabel
+local viagem = 0 -- onde o ônibus está na estrada, 0 a 1
+local destino = 0
 local barraTexto: TextLabel
 local perde: { [string]: Linha } = {}
 local ganha: { [string]: Linha } = {}
@@ -86,7 +90,7 @@ local function render(v: Types.ProfileView)
 	pode = v.coins >= v.rebirthCost and v.rebirths < Config.Rebirth.MaxRebirths
 	aviso.TextColor3 = if pode then C.TomatoDeep else C.InkSoft
 	local x = math.clamp(v.coins / math.max(1, v.rebirthCost), 0, 1)
-	barra.Size = UDim2.fromScale(math.max(x, 0.03), 1)
+	destino = x
 	barraTexto.Text = `{Formula.short(math.min(v.coins, v.rebirthCost))} / {Formula.short(v.rebirthCost)}`
 	dica.Text = if pode then "SEGURE O OVO" else "AINDA NÃO"
 end
@@ -129,6 +133,16 @@ function Renascer.pose(u: number, b: number, t: number)
 	} :: any, b, 105, 236, 150)
 end
 
+-- o ônibus sai do ninho quando a tela abre e para onde as moedas alcançam; se o ovo abre, ele chega na lua e some
+function Renascer.rodar(dt: number, t: number)
+	viagem += (destino - viagem) * math.min(1, dt * 2.2)
+	local anda = math.abs(destino - viagem) > 0.01 or k > 0
+	local passa = if aberto >= 0 then aberto * 0.5 else 0
+	onibus.Position = UDim2.new(0.085 + viagem * 0.83 + passa, 0, 0.9, -math.abs(math.sin(t * (if anda then 16 else 5))) * (if anda then 2.5 else 0.8))
+	onibus.Rotation = math.sin(t * 13) * (if anda then 2.5 else 0.6) - passa * 30
+	onibus.ImageTransparency = math.clamp(passa * 4 - 0.6, 0, 1)
+end
+
 local function passo(dt: number)
 	if not Ui.isOpen(panel) then
 		if k > 0 or aberto >= 0 then
@@ -138,6 +152,7 @@ local function passo(dt: number)
 	end
 	local t = os.clock()
 	pulo = math.max(0, pulo - dt * 2.5)
+	Renascer.rodar(dt, t)
 	if aberto >= 0 then
 		aberto += dt
 	else
@@ -167,7 +182,7 @@ local NOME: { [string]: string } = { forca = "Força", pique = "Pique", moedas =
 local ICONE: { [string]: string } = { forca = "luva", moedas = "moedas" }
 local function icone(parent: Instance, id: string, y: number)
 	if id == "pique" then
-		Ui.bolt(parent, 22, C.Sky, { Position = UDim2.fromOffset(10, y + 2), ZIndex = 9 })
+		Ui.bolt(parent, 22, { Position = UDim2.fromOffset(10, y + 2), ZIndex = 9 })
 	elseif id == "vagas" then
 		Ui.egg(parent, 20, C.Lilac, { Position = UDim2.fromOffset(12, y), ZIndex = 9 })
 	else
@@ -209,21 +224,20 @@ function Renascer.monta()
 	end)
 	toque.MouseLeave:Connect(larga)
 
-	Ui.label(body, { Position = UDim2.fromOffset(234, 10), Size = UDim2.new(1, -300, 0, 34), Text = "VOLTAR PRO OVO", Font = Ui.Display, TextSize = 30, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
-	local function coluna(x: number, w: number, titulo: string, cor: Color3, ids: { string }, onde: { [string]: Linha }, risca: boolean, corte: number)
+	-- a passagem da Viação Lua de Queijo: um canhoto do que fica para trás, um do que se traz na volta
+	Ui.new("ImageLabel", { Name = "Bilhete", Position = UDim2.fromOffset(224, 8), Size = UDim2.fromOffset(468, 320), BackgroundTransparency = 1, Image = Arte.rn_bilhete, ZIndex = 7, Parent = body })
+	Ui.label(body, { Position = UDim2.fromOffset(238, 9), Size = UDim2.fromOffset(182, 34), Text = "VOLTAR PRO OVO", Font = Ui.Display, TextSize = 25, TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
+	local function coluna(x: number, w: number, titulo: string, ids: { string }, onde: { [string]: Linha }, risca: boolean, corte: number)
 		local h = 32 + #ids * 29
-		local f: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(x, 50), Size = UDim2.fromOffset(w, 150), BackgroundColor3 = cor:Lerp(C.White, 0.72), ZIndex = 7, Parent = body })
-		Ui.corner(f, 9)
-		local top: Frame = Ui.new("Frame", { Size = UDim2.new(1, 0, 0, 27), BackgroundColor3 = cor, ZIndex = 8, Parent = f })
-		Ui.corner(top, 9)
-		Ui.label(top, { Size = UDim2.fromScale(1, 1), Text = titulo, Font = Ui.Display, TextSize = 17, TextColor3 = if Ui.luminance(cor) > 0.55 then C.Ink else C.Cream, ZIndex = 9 })
+		local f: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(x, 54), Size = UDim2.fromOffset(w, 150), BackgroundTransparency = 1, ZIndex = 7, Parent = body })
+		Ui.label(f, { Position = UDim2.fromOffset(18, 3), Size = UDim2.new(1, -30, 0, 26), Text = titulo, Font = Ui.Display, TextSize = 17, TextColor3 = C.Cream, ZIndex = 9 })
 		local pula = (150 - h) / (#ids + 1)
 		for i, id in ids do
 			local y = 32 + pula * i + (i - 1) * 29
 			icone(f, id, y)
 			local meio = math.floor(w * corte)
 			Ui.label(f, { Position = UDim2.fromOffset(37, y), Size = UDim2.fromOffset(52, 25), Text = NOME[id], Font = Ui.BodyBold, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 9 })
-			local a = Ui.label(f, { Position = UDim2.fromOffset(90, y), Size = UDim2.fromOffset(meio - 90 - 12, 25), Text = "", Font = Ui.Display, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = C.InkSoft, ZIndex = 9 })
+			local a = Ui.label(f, { Position = UDim2.fromOffset(93, y), Size = UDim2.fromOffset(meio - 93 - 12, 25), Text = "", Font = Ui.Display, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = C.InkSoft, ZIndex = 9 })
 			Ui.fit(a, 19, 11)
 			Ui.label(f, { Position = UDim2.fromOffset(meio - 12, y), Size = UDim2.fromOffset(24, 25), Text = "→", Font = Ui.BodyBold, TextSize = 18, ZIndex = 9 })
 			local b = Ui.label(f, { Position = UDim2.fromOffset(meio + 13, y), Size = UDim2.fromOffset(w - meio - 17, 25), Text = "", Font = Ui.Display, TextSize = 23, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if risca then C.TomatoDeep else C.GrassDeep, ZIndex = 9 })
@@ -231,15 +245,15 @@ function Renascer.monta()
 			onde[id] = { valor = a, depois = b }
 		end
 	end
-	coluna(230, 232, "VAI EMBORA", C.Tomato, { "forca", "pique", "moedas" }, perde, true, 0.8)
-	coluna(470, 220, "RENDE MAIS, PRA SEMPRE", C.Grass, { "forca", "pique", "moedas", "vagas" }, ganha, false, 0.67)
-	fica = Ui.label(body, { Position = UDim2.fromOffset(236, 206), Size = UDim2.new(1, -252, 0, 38), Text = "", Font = Ui.BodyBold, TextSize = 15, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.GrassDeep, ZIndex = 8 })
-	local trilho: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(236, 252), Size = UDim2.new(1, -252, 0, 26), BackgroundColor3 = Color3.fromRGB(226, 214, 184), ZIndex = 7, Parent = body })
-	Ui.corner(trilho, 8)
-	barra = Ui.new("Frame", { Size = UDim2.fromScale(0.1, 1), BackgroundColor3 = C.Gold, ZIndex = 8, Parent = trilho })
-	Ui.corner(barra, 8)
-	barraTexto = Ui.label(trilho, { Size = UDim2.fromScale(1, 1), Text = "", Font = Ui.Display, TextSize = 17, ZIndex = 9 })
-	aviso = Ui.label(body, { Position = UDim2.fromOffset(236, 282), Size = UDim2.new(1, -252, 0, 42), Text = "", Font = Ui.BodyBold, TextSize = 15, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
+	coluna(230, 230, "FICA PARA TRÁS", { "forca", "pique", "moedas" }, perde, true, 0.8)
+	coluna(470, 214, "RENDE MAIS, PRA SEMPRE", { "forca", "pique", "moedas", "vagas" }, ganha, false, 0.67)
+	fica = Ui.label(body, { Position = UDim2.fromOffset(236, 206), Size = UDim2.new(1, -252, 0, 34), Text = "", Font = Ui.BodyBold, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.GrassDeep, ZIndex = 8 })
+	-- a estrada até a lua: o que já juntou é o quanto o ônibus-ovo andou
+	estrada = Ui.new("Frame", { Name = "Estrada", Position = UDim2.fromOffset(328, 255), Size = UDim2.fromOffset(330, 22), BackgroundTransparency = 1, ZIndex = 8, Parent = body })
+	onibus = Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.085, 0.9), Size = UDim2.fromOffset(56, 41), BackgroundTransparency = 1, Image = Arte.rn_onibus, ZIndex = 10, Parent = estrada })
+	barraTexto = Ui.label(body, { Position = UDim2.fromOffset(233, 253), Size = UDim2.fromOffset(82, 21), Text = "", Font = Ui.Display, TextSize = 16, TextColor3 = C.White, ZIndex = 9 })
+	Ui.fit(barraTexto, 16, 10)
+	aviso = Ui.label(body, { Position = UDim2.fromOffset(236, 286), Size = UDim2.new(1, -252, 0, 38), Text = "", Font = Ui.BodyBold, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
 end
 
 function Renascer.abre()
@@ -247,7 +261,7 @@ function Renascer.abre()
 	if v then
 		render(v)
 	end
-	k, aberto, racha, segurando = 0, -1, 0, false
+	k, aberto, racha, segurando, viagem = 0, -1, 0, false, 0
 	temOvo()
 	Renascer.pose(0, -1, os.clock())
 	Ui.openModal(panel)

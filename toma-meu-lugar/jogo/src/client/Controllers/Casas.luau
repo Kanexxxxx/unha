@@ -188,7 +188,7 @@ function Casas.step(me: Vector3, dt: number, crowd: ((Vector3) -> boolean)?)
 		local h = if inId then houses[inId] else nil
 		if h and not h.seen then
 			h.seen = true
-			Fx.banner(h.def.name, h.def.line, C.Egg, 2.2)
+			Fx.banner(h.def.name, h.def.line, C.Egg, 2.2, "casa")
 		end
 	end
 end

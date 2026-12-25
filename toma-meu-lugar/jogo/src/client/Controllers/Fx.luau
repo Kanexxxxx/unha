@@ -55,8 +55,9 @@ local folder: Folder
 local overlay: Ui.Screen
 local rng = Random.new()
 
-local SMOKE = Formas.get("fumaca")
-local SPARK = Formas.get("brilho")
+-- Folhas pintadas (ferramentas-teste/album/efeitos.js): cada partícula sorteia um dos desenhos da folha
+local SMOKE = Arte.ef_l_poeira
+local SPARK = Arte.ef_l_brilho
 
 local function rarityColor(r: unknown): Color3
 	local c = if typeof(r) == "string" then (Config.RarityColor :: any)[r] else nil
@@ -158,7 +159,29 @@ local function flash(at: Vector3, color: Color3, from: number, to: number, life:
 	Debris:AddItem(p, life + 0.05)
 end
 
+-- a pancada pintada da luva (ou do que apanhou), de frente para a câmera: estala grande e some
+local PANCADA: { [string]: number } = { la = 0, panodeprato = 1, remendada = 2, panela = 3, feira = 4, trovao = 5, cruzado = 6, espantalho = 7, bag = 8 }
+local function golpe(at: Vector3, qual: string, lado: number, life: number)
+	local n = PANCADA[qual] or 0
+	local p = fxPart(Vector3.one * 0.1, CFrame.new(at), C.White)
+	p.Transparency = 1
+	local gui: BillboardGui = Ui.new("BillboardGui", { Size = UDim2.fromScale(lado * 0.3, lado * 0.3), LightInfluence = 0, MaxDistance = 160, Parent = p })
+	local giro = rng:NextNumber(-24, 24)
+	local im: ImageLabel = Ui.new("ImageLabel", {
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Arte.ef_pancada, Rotation = giro - 30,
+		ImageRectOffset = Vector2.new(n % 3 * 340, n // 3 * 340), ImageRectSize = Vector2.new(340, 340), Parent = gui,
+	})
+	tween(gui, life * 0.45, { Size = UDim2.fromScale(lado, lado) }, Enum.EasingStyle.Back)
+	tween(im, life * 0.45, { Rotation = giro }, Enum.EasingStyle.Back)
+	tween(im, life, { ImageTransparency = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+	Debris:AddItem(p, life + 0.05)
+end
+
 -- Emissor de partículas descartável
+local PINTADA: { [string]: boolean } = {}
+for _, id in { SMOKE, SPARK, Arte.ef_l_la, Arte.ef_l_pano, Arte.ef_l_remendo, Arte.ef_l_panela, Arte.ef_l_feira, Arte.ef_l_trovao, Arte.ef_l_tonto } do
+	PINTADA[id] = true
+end
 local function burst(at: Vector3, opts: {
 	texture: string?,
 	color: Color3?,
@@ -174,6 +197,8 @@ local function burst(at: Vector3, opts: {
 	rot: NumberRange?,
 	dir: Enum.NormalId?,
 	transparency: NumberSequence?,
+	grade: number?, -- 4 = folha de dezesseis; nada = folha de quatro (as pintadas) ou desenho solto
+	gira: NumberRange?, -- quadros por segundo; sem isto o desenho sorteado fica parado
 })
 	local holder = fxPart(Vector3.one * 0.2, CFrame.new(at), C.White)
 	holder.Transparency = 1
@@ -181,6 +206,12 @@ local function burst(at: Vector3, opts: {
 	att.Parent = holder
 	local e = Instance.new("ParticleEmitter")
 	e.Texture = opts.texture or SPARK
+	if opts.grade or PINTADA[e.Texture] then
+		e.FlipbookLayout = if opts.grade == 4 then Enum.ParticleFlipbookLayout.Grid4x4 else Enum.ParticleFlipbookLayout.Grid2x2
+		e.FlipbookMode = Enum.ParticleFlipbookMode.Loop
+		e.FlipbookFramerate = opts.gira or NumberRange.new(0)
+		e.FlipbookStartRandom = true
+	end
 	e.Color = ColorSequence.new(opts.color or C.White, opts.color2 or opts.color or C.White)
 	e.Size = opts.size
 	e.Speed = opts.speed
@@ -256,6 +287,34 @@ local function chunks(at: Vector3, count: number, colors: { Color3 }, size: Vect
 		end)
 		Debris:AddItem(p, life)
 	end
+end
+
+-- peças pintadas que saltam e caem girando
+local SALTO = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.85, 0), NumberSequenceKeypoint.new(1, 1) })
+local function pula(at: Vector3, folha: string, count: number, lado: number, speed: number, grade: number?, gira: NumberRange?)
+	burst(at, {
+		texture = folha,
+		count = count,
+		speed = NumberRange.new(speed * 0.55, speed),
+		size = NumberSequence.new({ NumberSequenceKeypoint.new(0, lado * 0.5), NumberSequenceKeypoint.new(0.12, lado), NumberSequenceKeypoint.new(0.8, lado), NumberSequenceKeypoint.new(1, lado * 0.4) }),
+		life = NumberRange.new(0.8, 1.5),
+		spread = 62,
+		accel = Vector3.new(0, -speed * 1.7, 0),
+		drag = 0.6,
+		light = 0,
+		rot = if gira then NumberRange.new(-40, 40) else NumberRange.new(-260, 260),
+		transparency = SALTO,
+		grade = grade,
+		gira = gira,
+	})
+end
+-- festa de São João: bandeirinhas, fitas, balão, pipoca, milho, cata-vento
+local function festa(at: Vector3, count: number)
+	pula(at, Arte.ef_l_festa, count, 1.3, 24, 4)
+end
+-- a moeda da Chocadeira girando de verdade: pintinho de um lado, ovo do outro
+local function moedas(at: Vector3, count: number)
+	pula(at, Arte.ef_moeda, count, 1.05, 22, 4, NumberRange.new(14, 28))
 end
 
 local CONFETTI = { C.Tomato, C.Egg, C.Turquoise, C.Sky, C.Pink, C.Grass, C.Lilac }
@@ -401,6 +460,8 @@ local function coinsToCounter(fromScreen: Vector2, count: number)
 	for i = 1, count do
 		task.delay(i * 0.045, function()
 			local c = Ui.coin(layer, 22, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y), ZIndex = 60 })
+			local rosto = c:FindFirstChild("Rosto") :: ImageLabel
+			local quadro = rng:NextInteger(0, 31)
 			local mid = from:Lerp(to, 0.45) + Vector2.new(rng:NextNumber(-90, 90), rng:NextNumber(-140, -40))
 			local t0 = os.clock()
 			local dur = 0.55 + rng:NextNumber(0, 0.2)
@@ -412,7 +473,8 @@ local function coinsToCounter(fromScreen: Vector2, count: number)
 				local b = mid:Lerp(to, e)
 				local p = a:Lerp(b, e)
 				c.Position = UDim2.fromOffset(p.X, p.Y)
-				c.Rotation = u * 360
+				quadro = (quadro + 1) % 32
+				rosto.ImageRectOffset = Vector2.new(quadro // 2 % 4 * 256, quadro // 8 * 256)
 				c.Size = UDim2.fromOffset(22 - 12 * e, 22 - 12 * e) -- chega miúda, dentro do ícone
 				if u >= 1 then
 					conn:Disconnect()
@@ -431,7 +493,7 @@ end
 -- as formas próprias (coração, nota, folha…) saltando de um ponto
 function Fx.shapes(at: Vector3, forma: string, color: Color3, count: number, color2: Color3?)
 	burst(at, {
-		texture = Formas.get(forma),
+		texture = if forma == "fumaca" then SMOKE elseif forma == "brilho" then SPARK else Formas.get(forma),
 		color = color,
 		color2 = color2 or color,
 		count = count,
@@ -462,7 +524,7 @@ function Fx.boom(at: Vector3, color: Color3)
 	ring(at - Vector3.new(0, 1.4, 0), C.Cream, 3, 15, 0.9, "racha", 0)
 	dust(at, 8)
 	Fx.shapes(at, "chama", color, 6, Color3.fromRGB(255, 220, 110))
-	Audio.at("bate_borracha", at, { volume = 0.9 }, 130)
+	Audio.at("espana", at, { volume = 0.9, vary = 0.06 }, 130)
 	if k > 0 then
 		Shake.add(0.16 * k)
 	end
@@ -475,8 +537,32 @@ local PESO: { [string]: number } = {
 	["VOCÊ É A CAÇA!"] = 3,
 	["TOMARAM SEU OVO!"] = 3,
 }
-function Fx.banner(text: string, sub: string?, color: Color3, seconds: number?)
-	Recados.faixa(text, sub, color, seconds, PESO[text])
+-- quem segura a faixa: cada notícia tem a sua figura; a que não tem nome certo sai com o pombo do megafone
+local FIGURA: { [string]: string } = {
+	["LADRÃO NO SEU NINHO!"] = "gamba",
+	["VOCÊ É A CAÇA!"] = "corre",
+	["INTERCEPTE!"] = "disputa",
+	["INTERCEPTADO!"] = "disputa",
+	["TOMARAM SEU OVO!"] = "vazio",
+	["ESCAPOU!"] = "folga",
+	["NEM PISCOU!"] = "folga",
+	["A PORTA ACORDOU!"] = "porta",
+	["CAMINHO ABERTO!"] = "porta",
+	["NINHO REFORMADO!"] = "obra",
+	["RENASCEU!"] = "renasce",
+	["TOCOU O SINO!"] = "sino",
+	["PÁGINA COMPLETA!"] = "album",
+	["OVO DE CHITA!"] = "premio",
+	["PRÊMIO DA SEMANA!"] = "premio",
+	["CADERNO DE FRUTAS COMPLETO"] = "fruta",
+	["DESMONTOU!"] = "caixa",
+	["CHUVA DE OVOS!"] = "chuva",
+	["ATRAVESSOU O ARCO-ÍRIS!"] = "arco",
+	["O OVO DE PEDRA CANTOU!"] = "pedra",
+	["O GALINHOSSAURO DANÇOU!"] = "pedra",
+}
+function Fx.banner(text: string, sub: string?, color: Color3, seconds: number?, figura: string?)
+	Recados.faixa(text, sub, color, seconds, PESO[text], Recados.FIG[figura or FIGURA[text] or "pombo"])
 end
 
 ------------------------------------------------------------------ borda vermelha (alarme)
@@ -701,31 +787,40 @@ end
 
 ------------------------------------------------------------------ soco
 local WORDS = { "PÁ!", "TUM!", "POF!", "PLAU!", "BUF!", "TÓIM!" }
-local GLOVE_WORD: { [string]: string } = { panela = "PLÉM!", trovao = "CABRUM!", feira = "BLING!" }
+local GLOVE_WORD: { [string]: string } = { panodeprato = "PLAFT!", remendada = "CRÉC!", panela = "PLÉM!", trovao = "CABRUM!", feira = "BLING!" }
+-- o que cada luva deixa cair no soco: novelo, retalho, mola, parafuso, strass, raio
+local LASCA: { [string]: string } = {
+	la = Arte.ef_l_la, panodeprato = Arte.ef_l_pano, remendada = Arte.ef_l_remendo, panela = Arte.ef_l_panela, feira = Arte.ef_l_feira, trovao = Arte.ef_l_trovao,
+}
 
+-- quem voa risca o ar com três traços de gibi e vai perdendo passarinho, estrela, caracol e chinelo pelo caminho
 local function trailOn(model: Model, color: Color3, seconds: number)
 	local root = rootOf(model)
 	if not root then
 		return
 	end
-	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, 1.4, 0)
-	a0.Parent = root
-	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -1.4, 0)
-	a1.Parent = root
-	local trail = Instance.new("Trail")
-	trail.Attachment0 = a0
-	trail.Attachment1 = a1
-	trail.Color = ColorSequence.new(C.White, color)
-	trail.Transparency = NumberSequence.new(0.2, 1)
-	trail.Lifetime = 0.4
-	trail.LightEmission = 0.5
-	trail.FaceCamera = true
-	trail.Parent = root
-	Debris:AddItem(a0, seconds)
-	Debris:AddItem(a1, seconds)
-	Debris:AddItem(trail, seconds)
+	for i, y in { 1.2, 0.1, -1.1 } do
+		local meia = if i == 2 then 0.2 else 0.11
+		local a0: Attachment = Ui.new("Attachment", { Position = Vector3.new(0, y + meia, 0), Parent = root })
+		local a1: Attachment = Ui.new("Attachment", { Position = Vector3.new(0, y - meia, 0), Parent = root })
+		local trail: Trail = Ui.new("Trail", {
+			Attachment0 = a0, Attachment1 = a1, Color = ColorSequence.new(if i == 2 then color else C.White, C.White), FaceCamera = true, LightEmission = 0.3,
+			Transparency = NumberSequence.new(0.1, 0.8), WidthScale = NumberSequence.new(1, 0), Lifetime = 0.26 + i * 0.07, Parent = root,
+		})
+		Debris:AddItem(a0, seconds)
+		Debris:AddItem(a1, seconds)
+		Debris:AddItem(trail, seconds)
+	end
+	local e: ParticleEmitter = Ui.new("ParticleEmitter", {
+		Texture = Arte.ef_l_tonto, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(0), FlipbookStartRandom = true,
+		Rate = 8, Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(1, 4), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -5, 0),
+		Rotation = NumberRange.new(-30, 30), RotSpeed = NumberRange.new(-160, 160), LightEmission = 0, Transparency = SALTO,
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.2, 1.05), NumberSequenceKeypoint.new(1, 0.6) }), Parent = root,
+	})
+	task.delay(seconds, function()
+		e.Enabled = false
+	end)
+	Debris:AddItem(e, seconds + 1)
 end
 
 local function onPunch(d: { [string]: any })
@@ -749,12 +844,17 @@ local function onPunch(d: { [string]: any })
 	local hitPos = at + Vector3.new(0, 1, 0)
 	local color = if cruzado then C.Gold elseif glove == "trovao" then C.Sky else C.Tomato
 	Fx.comic(hitPos + Vector3.new(0, 1.5, 0), word, color, if cruzado then 1.35 else 0.9 + strength * 0.4)
-	flash(hitPos, if cruzado then C.Egg else C.White, 0.9, 4 + strength * 3, 0.2, if glove == "trovao" then "luz" else "pancada")
+	golpe(hitPos, if cruzado then "cruzado" elseif d.kind == "bag" or d.kind == "espantalho" then d.kind elseif PANCADA[glove] then glove else "la", 3.2 + strength * 2.6, if cruzado then 0.42 else 0.32)
+	pula(hitPos, LASCA[glove] or Arte.ef_l_la, if cruzado then 10 else 6, 1.35, 13 + strength * 9)
 	ring(Vector3.new(at.X, at.Y - 1.8, at.Z), if glove == "trovao" then C.Sky else C.Cream, 1.4, 7 + strength * 9, if cruzado then 1 else 0.45, if glove == "trovao" then "faisca" elseif cruzado then "racha" else "giz", if cruzado then 0 else 16)
-	sparkles(hitPos, if cruzado then C.Gold else C.Egg, if cruzado then 26 else 12)
-	Audio.at(if cruzado or strength > 0.6 then "socoforte" else "soco", at, { volume = 1, pitch = 1.12 - strength * 0.2, vary = 0.07 })
+	if cruzado then
+		sparkles(hitPos, C.Gold, 14)
+	end
+	-- cada luva tem a sua voz: lã é fofa, panela faz PLÉM, a de feira promete ouro e entrega lata
+	local voz = (if cruzado or strength > 0.75 then "lvf_" else "lv_") .. (if LASCA[glove] then glove else "la")
+	Audio.at(voz, at, { volume = 1, pitch = 1.08 - strength * 0.12, vary = 0.07 }, if cruzado then 130 else nil)
 	if d.kind == "bag" then
-		Audio.at("bate_borracha", at, { volume = 0.8, vary = 0.08 })
+		Audio.at("saco_bate", at, { volume = 0.8, vary = 0.08 })
 		Audio.at("forca", at, { volume = 0.6 })
 		floatNumber(at + Vector3.new(0, 2, 0), if cruzado then "+2 Força" else "+1 Força", C.Tomato, 0.8)
 	end
@@ -875,7 +975,7 @@ local function onHatch(d: { [string]: any })
 	if traje then
 		task.delay(0.45, Fx.shapes, at + Vector3.new(0, 3, 0), traje.forma, traje.cor, 8 + rank * 3, traje.cor2)
 	end
-	chunks(at + Vector3.new(0, 3, 0), 10 + rank * 6, CONFETTI, Vector3.new(0.35, 0.05, 0.25), 26, 2.2)
+	festa(at + Vector3.new(0, 3, 0), 8 + rank * 5)
 	sparkles(at + Vector3.new(0, 2.5, 0), color, 10 + rank * 6)
 end
 
@@ -930,7 +1030,7 @@ local function onCollect(d: { [string]: any })
 	end
 	local at = piggy.Position + Vector3.new(0, 3, 0)
 	Audio.at("saco", at, { volume = 1 })
-	chunks(at, math.clamp(math.floor((d.amount or 0) / 40), 4, 18), { C.Gold, C.Egg }, Vector3.new(0.9, 0.9, 0.2), 20, 1.4, Enum.PartType.Cylinder)
+	moedas(at, math.clamp(math.floor((d.amount or 0) / 40), 4, 18))
 	sparkles(at, C.Gold, 10)
 	if typeof(d.nest) == "number" then
 		Vida.cheerNest(d.nest)
@@ -996,7 +1096,7 @@ local function onSell(d: { [string]: any })
 	end
 	Audio.at("vende", at, { volume = 1 })
 	dust(at, 14, C.Cream)
-	chunks(at + Vector3.new(0, 1, 0), 10, { C.Gold, C.Egg }, Vector3.new(0.8, 0.8, 0.2), 18, 1.3, Enum.PartType.Cylinder)
+	moedas(at + Vector3.new(0, 1, 0), 10)
 	Fx.comic(at + Vector3.new(0, 4, 0), "VENDIDO!", C.GrassDeep, 1, 1)
 end
 
@@ -1016,7 +1116,7 @@ local function onReturned(d: { [string]: any })
 		local gui: BillboardGui = Ui.new("BillboardGui", { Size = UDim2.fromScale(3, 3), LightInfluence = 0, Parent = orb })
 		tween(carimbo(gui, "estrelas", color, 0), 0.9, { Rotation = 260 })
 	end
-	local e: ParticleEmitter = Ui.new("ParticleEmitter", { Texture = SPARK, Color = ColorSequence.new(color, C.White), Rate = 46, Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(0.5, 2), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.9, 0), LightEmission = 0.8, Parent = orb })
+	local e: ParticleEmitter = Ui.new("ParticleEmitter", { Texture = SPARK, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(0), FlipbookStartRandom = true, Color = ColorSequence.new(color, C.White), Rate = 46, Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(0.5, 2), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.9, 0), LightEmission = 0.8, Parent = orb })
 	local t0 = os.clock()
 	local conn: RBXScriptConnection
 	conn = Ui.renderStep():Connect(function()
@@ -1044,7 +1144,7 @@ end
 local function onRain(d: { [string]: any })
 	local name = if typeof(d.name) == "string" then d.name else "alguém"
 	Fx.banner("CHUVA DE OVOS!", `Presente de {name} para o quintal inteiro`, C.Sky, 3)
-	Audio.play("torcida", { volume = 0.9 })
+	Audio.play("chuva_ovos", { volume = 0.9, vary = 0 })
 end
 
 -- Um ovo de luar brota do chão e fecha em volta da pessoa; treme, racha três vezes e abre. Quem está perto vê igual.
@@ -1420,7 +1520,7 @@ local handlers: { [string]: (d: { [string]: any }) -> () } = {
 		Audio.play("gasta", { volume = 1 })
 		local _, _, root = State.character()
 		if root then
-			chunks(root.Position + Vector3.new(0, 4, 0), 24, CONFETTI, Vector3.new(0.35, 0.05, 0.25), 26, 2)
+			festa(root.Position + Vector3.new(0, 3, 0), 22)
 			local char = State.character()
 			if char then
 				Animate.cheer(char)
@@ -1452,7 +1552,7 @@ handlers.sackSpill = function(d)
 		return
 	end
 	-- o fundo da sacola rasga: papel voa e os ovos rolam
-	Audio.at("saco", d.at, { volume = 1, pitch = 0.75 }, 110)
+	Audio.at("sacola_rasga", d.at, { volume = 1 }, 110)
 	chunks(d.at + Vector3.new(0, 1, 0), 9, { PAPELAO, PAPELAO:Lerp(C.White, 0.3) }, Vector3.new(0.5, 0.05, 0.4), 18, 1.6)
 	Fx.comic(d.at + Vector3.new(0, 2.4, 0), "RASGOU!", C.Tomato, 0.9, 1)
 	if d.userId == myId() then
@@ -1492,7 +1592,7 @@ end
 handlers.intercept = function(d)
 	local r = rootOf(charOf(d.userId))
 	if r then
-		Audio.at("socoforte", r.Position, { volume = 0.9, pitch = 1.1 }, 120)
+		Audio.at("intercepta", r.Position, { volume = 0.9, vary = 0 }, 120)
 		Fx.shapes(r.Position + Vector3.new(0, 1, 0), "raio", C.Egg, 12, C.Tomato)
 		Fx.comic(r.Position + Vector3.new(0, 3, 0), "INTERCEPTOU!", C.Lilac, 1.05, 1.3)
 	end
@@ -1505,19 +1605,19 @@ end
 handlers.escaped = function(d)
 	if d.userId == myId() then
 		Fx.banner("ESCAPOU!", `Ninguém te pegou com {nameOf(d.id)}`, C.Grass, 2.2)
-		Audio.play("torcida", { volume = 0.6 })
+		Audio.play("escapou", { volume = 0.8, vary = 0 })
 	end
 end
 handlers.nestUp = function(d)
 	local pos = nestPos(d.nest)
 	if pos then
-		Audio.at("renasce", pos, { volume = 0.8, vary = 0 }, 160)
+		Audio.at("ninho_sobe", pos, { volume = 0.9, vary = 0 }, 160)
 		for i = 1, 5 do
 			task.delay(i * 0.1, function()
 				ring(pos + Vector3.new(0, 0.5 + i * 0.12, 0), CONFETTI[i], 6, 40 - i * 4, 1, if i % 2 == 1 then "renda" else "estrelas", if i % 2 == 1 then 30 else -50)
 			end)
 		end
-		chunks(pos + Vector3.new(0, 6, 0), 26, CONFETTI, Vector3.new(0.35, 0.05, 0.25), 26, 2.4)
+		festa(pos + Vector3.new(0, 6, 0), 30)
 	end
 	if d.userId == myId() then
 		Fx.banner("NINHO REFORMADO!", `{Config.NestNames[tonumber(d.level) or 1] or "Ninho maior"}: mais um lugar para chocar`, C.Turquoise, 2.8)
@@ -1642,7 +1742,8 @@ handlers.arcoiris = function(d)
 	for i, c in ARCO do
 		task.delay(i * 0.07, function()
 			ring(d.at + Vector3.new(0, 0.3 + i * 0.08, 0), c, 2, 20 - i, 0.9, "estrelas", if i % 2 == 0 then 60 else -60)
-			chunks(d.at + Vector3.new(0, 2, 0), 3, { c, C.Gold }, Vector3.new(0.8, 0.8, 0.2), 24, 1.6, Enum.PartType.Cylinder)
+			moedas(d.at + Vector3.new(0, 2, 0), 2)
+			sparkles(d.at + Vector3.new(0, 2, 0), c, 4)
 		end)
 	end
 	local mine = d.userId == myId()
@@ -1659,6 +1760,13 @@ end
 -- outros controladores (Voo, Mundo) registram o que é deles
 function Fx.on(kind: string, f: (d: { [string]: any }) -> ())
 	handlers[kind] = f
+end
+-- faz acontecer aqui, sem servidor (testes)
+function Fx.dispara(kind: string, d: { [string]: any })
+	local f = handlers[kind]
+	if f then
+		f(d)
+	end
 end
 -- soma uma reação sem tirar a que já existe
 function Fx.also(kind: string, f: (d: { [string]: any }) -> ())

@@ -380,7 +380,7 @@ local function sons(e: Papelao.Estado, s: number, pos: Vector3)
 		for nome, q in QUANDO do
 			if s > q[2] then
 				uma(nome, function()
-					Audio.at(if nome == "cabeca" then "larga" else "bate_madeira", pos, { volume = 0.9, pitch = 0.8 + 0.1 * #nome / 4 }, 130)
+					Audio.at("px_peca", pos, { volume = 0.9, pitch = if nome == "cabeca" then 1.3 else 1, vary = 0.05 }, 130)
 					Fx.puff(pos + V(0, 2, 0), 4)
 				end)
 			end
@@ -399,7 +399,7 @@ local function sons(e: Papelao.Estado, s: number, pos: Vector3)
 		for i = 1, 4 do
 			if s > (e.t1 - e.t0) * i / 4 then
 				uma("passo" .. i, function()
-					Audio.at("bate_madeira", pos, { volume = 0.7, pitch = 0.62 + 0.06 * (i % 2) }, 110)
+					Audio.at("px_passo", pos, { volume = 0.8, vary = 0.04 }, 110)
 					Fx.puff(pos + V(if i % 2 == 0 then 3 else -3, 0.4, 0), 3)
 				end)
 			end
@@ -425,13 +425,13 @@ local function sons(e: Papelao.Estado, s: number, pos: Vector3)
 		end
 	elseif e.f == "ri" then
 		uma("ri", function()
-			Audio.at("gamba_ri", pos, { volume = 1, pitch = 0.6 }, 130)
+			Audio.at("px_ri", pos, { volume = 1 }, 130)
 			Fx.comic(pos + V(0, 15, 0), "ERROU!", C.Tomato, 1.2)
 		end)
 	elseif e.f == "desmonta" and s > 1.5 then
 		uma("cai", function()
 			Audio.at("chefe_pisa", pos, { volume = 0.9, pitch = 1.3 }, 170)
-			Audio.at("cai", pos, { volume = 1 }, 170)
+			Audio.at("px_desmonta", pos, { volume = 1 }, 170)
 			Fx.puff(pos + V(0, 4, 0), 20)
 			Fx.shapes(pos + V(0, 7, 0), "papelao", PARDO, 22, C.Cream)
 		end)
@@ -443,7 +443,7 @@ local function sons(e: Papelao.Estado, s: number, pos: Vector3)
 	elseif e.f == "foge" then
 		uma("tchau", function()
 			Fx.comic(pos + V(0, 15, 0), "MUDEI!", C.Sky, 1.2)
-			Audio.at("gamba_ri", pos, { volume = 0.9, pitch = 0.7 }, 130)
+			Audio.at("px_ri", pos, { volume = 0.9, pitch = 1.15 }, 130)
 		end)
 	end
 end
@@ -546,7 +546,7 @@ function Chefe.desenha(t: number, dt: number)
 		else
 			if not q.bateu then
 				q.bateu = true
-				Audio.at("bate_madeira", chao, { volume = 1, pitch = 0.7 }, 120)
+				Audio.at("px_peca", chao, { volume = 1, pitch = 0.85 }, 120)
 				Fx.puff(chao, 7)
 			end
 			local r = t - q.cai
@@ -593,7 +593,7 @@ function Chefe.desenha(t: number, dt: number)
 			col.CanCollide = cai >= 1
 			if cai >= 1 and e.f == "esconde" then
 				uma("copo" .. i, function()
-					Audio.at("bate_madeira", at, { volume = 1, pitch = 0.55 }, 130)
+					Audio.at("px_peca", at, { volume = 1, pitch = 0.7 }, 130)
 					Fx.puff(at, 7)
 				end)
 			end

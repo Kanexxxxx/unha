@@ -218,7 +218,7 @@ Ceu.Eventos = {
 	noite = { id = "noite", name = "NOITE DE LAMPIÃO", dica = "Ovo Lampião aceso no mato", antes = "Anoitece em 40 s" },
 	luar = { id = "luar", name = "LUA DE QUEIJO", dica = "Ovo Lunar nos lugares altos", antes = "Em 40 s: suba num morro" },
 	chuva = { id = "chuva", name = "PÉ-D'ÁGUA", dica = "Ovo Poça brota na chuva", antes = "Chove em 40 s" },
-	arcoiris = { id = "arcoiris", name = "PONTA DO ARCO-ÍRIS", dica = "Corra até onde ele encosta no chão", antes = "Em 40 s: esvazie as mãos" },
+	arcoiris = { id = "arcoiris", name = "PONTA DO ARCO-ÍRIS", dica = "Corra até a ponta dele!", antes = "Em 40 s: esvazie as mãos" },
 	tempestade = { id = "tempestade", name = "TEMPORAL", dica = "Corra para onde o raio cair!", antes = "Em 40 s: olho nos círculos" },
 } :: { [string]: Evento }
 function Ceu.eventsNow(t: number): { [string]: boolean }

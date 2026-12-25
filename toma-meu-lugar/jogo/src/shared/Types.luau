@@ -77,6 +77,7 @@ export type ProfileView = {
 	stats: { [string]: number },
 	dailyStreak: number,
 	dailyReady: boolean,
+	dailyNext: number?, -- o dia da sequência que abre agora (quebrou, volta para 1)
 	dailyNextReward: number,
 	tutorialDone: boolean,
 	passes: { [string]: boolean },

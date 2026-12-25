@@ -189,6 +189,7 @@ function PlayerData.view(player: Player): Types.ProfileView?
 		stats = p.stats,
 		dailyStreak = p.dailyStreak,
 		dailyReady = ready,
+		dailyNext = nextStreak,
 		dailyNextReward = Levels.dailyReward(nextStreak),
 		tutorialDone = p.tutorialDone,
 		passes = passes,

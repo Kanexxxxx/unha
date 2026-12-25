@@ -14,6 +14,7 @@ local Trecos = require(ReplicatedStorage.Shared.Trecos)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 local Audio = require(script.Parent.Audio)
 local Fx = require(script.Parent.Fx)
+local Passos = require(script.Parent.Passos)
 local Vestir = require(script.Parent.Vestir)
 local Vida = require(script.Parent.Vida)
 
@@ -45,6 +46,10 @@ type Mate = {
 	raio: number, -- meia largura do bicho
 	parede: number, -- até quando anda colado nas costas da pessoa (corredor estreito)
 	shown: number,
+	pe: Passos.Pe?, -- lama, neve ou água grudada na pata
+	pisou: Vector3, -- onde ficou a última pegada
+	pata: number, -- qual das duas patas é a próxima
+	piso: RaycastResult?,
 }
 
 local mates: { [Player]: Mate } = {}
@@ -145,7 +150,7 @@ function Companheiro.make(id: string, at: Vector3, player: Player?): Mate?
 	return {
 		player = player, id = id, being = b, pos = at, vel = Vector3.zero, yaw = 0, air = air, floor = at.Y, floorAt = 0, water = false,
 		hop = 0, up = 0, wasAir = false, still = 0, spot = nil, spotAt = 0, sniffAt = os.clock() + rng:NextNumber(3, 7), egg = nil, eggUntil = 0,
-		side = if rng:NextNumber() < 0.5 then -1 else 1, turn = rng:NextNumber(0, 6.28), ghost = 0, shown = 0, parede = 0, raio = math.clamp(math.max(tam.X, tam.Z) / 2, 0.8, 4),
+		side = if rng:NextNumber() < 0.5 then -1 else 1, turn = rng:NextNumber(0, 6.28), ghost = 0, shown = 0, pe = nil, pisou = at, pata = 1, piso = nil, parede = 0, raio = math.clamp(math.max(tam.X, tam.Z) / 2, 0.8, 4),
 	}
 end
 
@@ -208,7 +213,7 @@ land.FilterDescendantsInstances = { Workspace.Terrain }
 land.IgnoreWater = false
 -- chão de verdade: o terreno, ou uma peça baixa onde a pessoa também conseguiria subir. Sem isso o
 -- bicho escalava parede, árvore e a Chocadeira só por encostar nelas.
-local function floorAt(p: Vector3, feet: number): (number?, boolean)
+local function floorAt(p: Vector3, feet: number): (number?, boolean, RaycastResult?)
 	-- debaixo de teto (gruta, ponte de pedra) procura a partir do teto: de cima ele iria parar no alto da serra
 	local teto = Workspace:Raycast(Vector3.new(p.X, feet + 3, p.Z), Vector3.new(0, 19, 0), land)
 	local de = if teto then teto.Position.Y - 0.4 else feet + 22
@@ -216,12 +221,12 @@ local function floorAt(p: Vector3, feet: number): (number?, boolean)
 	local gy = if g then g.Position.Y else -math.huge
 	local hit = Workspace:Raycast(Vector3.new(p.X, feet + 3.2, p.Z), Vector3.new(0, -22, 0), ray)
 	if hit and hit.Position.Y > gy + 0.05 then
-		return hit.Position.Y, false
+		return hit.Position.Y, false, hit
 	end
 	if not g then
-		return nil, false
+		return nil, false, nil
 	end
-	return gy, g.Material == Enum.Material.Water
+	return gy, g.Material == Enum.Material.Water, g
 end
 
 -- `root` = corpo da pessoa. Separado do laço para dar para testar sem gente.
@@ -308,7 +313,8 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 	-- chão
 	if t > m.floorAt then
 		m.floorAt = t + 0.06
-		local y, wet = floorAt(flatPos, feet.Y)
+		local y, wet, piso = floorAt(flatPos, feet.Y)
+		m.piso = piso
 		if y and y > feet.Y + 8 then
 			-- isso não é chão, é parede: encosta de um lado, segue por trás
 			m.parede = t + 1.2
@@ -352,6 +358,13 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 	end
 	m.wasAir = jumping
 	m.pos = Vector3.new(flatPos.X, y + m.up, flatPos.Z)
+	-- cada passo deixa a marca da pata dele
+	local piso = m.piso
+	if not m.air and moving and m.up <= 0.01 and piso and ((m.pos - m.pisou) * Vector3.new(1, 0, 1)).Magnitude > m.raio * 0.95 then
+		m.pisou = m.pos
+		m.pata = -m.pata
+		m.pe = Passos.bicho(m.id, piso.Material, piso.Position, piso.Normal, m.vel, m.pata, math.clamp(m.raio * 0.75, 0.6, 2.2), m.pe)
+	end
 
 	local look: Vector3? = if moving and not (egg and t > m.eggUntil - 1.6) then m.vel elseif face then (face :: Vector3) - m.pos else me - m.pos
 	if look and Vector2.new(look.X, look.Z).Magnitude > 0.2 then

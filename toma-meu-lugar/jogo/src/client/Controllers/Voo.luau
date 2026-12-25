@@ -12,7 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Continente = require(ReplicatedStorage.Shared.Continente)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
-local Formas = require(ReplicatedStorage.Shared.Formas)
+local Arte = require(ReplicatedStorage.Shared.Arte)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Shake = require(script.Parent.Parent.Lib.Shake)
 local Audio = require(script.Parent.Audio)
@@ -54,7 +54,7 @@ function Voo.glove(ilha: string, back: boolean)
 	local dir = (Ilhas.frame(Ilhas.get(ilha) :: Ilhas.Ilha)).LookVector * (if back then 1 else -1)
 	local axis = (dir + Vector3.new(0, 0.42, 0)).Unit
 	local t0 = os.clock()
-	Audio.at("balanca", plate.Position, { volume = 1, pitch = 0.55 }, 120)
+	Audio.at("cata_arma", plate.Position, { volume = 1 }, 120)
 	local conn: RBXScriptConnection
 	conn = RunService.PreRender:Connect(function()
 		local t = os.clock() - t0
@@ -77,7 +77,7 @@ function Voo.glove(ilha: string, back: boolean)
 	end)
 	task.delay(WINDUP, function()
 		local at = plate.Position + Vector3.new(0, 3, 0)
-		Audio.at("bate_borracha", at, { volume = 1, pitch = 0.6 }, 240)
+		Audio.at("cata_solta", at, { volume = 1 }, 240)
 		Fx.comic(at + Vector3.new(0, 4, 0), "TÓIIIM!", Color3.fromRGB(250, 200, 50), 1.6, 1.1)
 		Fx.puff(at, 14)
 	end)
@@ -88,7 +88,10 @@ local function wind(root: BasePart, seconds: number)
 	local att = Instance.new("Attachment")
 	att.Parent = root
 	local e = Instance.new("ParticleEmitter")
-	e.Texture = Formas.get("fumaca")
+	e.Texture = Arte.ef_l_poeira
+	e.FlipbookLayout, e.FlipbookMode = Enum.ParticleFlipbookLayout.Grid2x2, Enum.ParticleFlipbookMode.Loop
+	e.FlipbookFramerate, e.FlipbookStartRandom = NumberRange.new(0), true
+	e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-60, 60)
 	e.Color = ColorSequence.new(Color3.new(1, 1, 1))
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 3.4) })
 	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })

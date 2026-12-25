@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 6 · 🟨 meio: 14 · 🟦 falta conferir: 119 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 6 · 🟨 meio: 12 · 🟦 falta conferir: 121 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -119,7 +119,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **G02** aura de raridade de ovos. Deve ficar: Testar perto/longe, noite/dia, sem radar _v190: palha, estrelas, renda, sol e pétalas no chão, ritmo e selo próprios; some a 62 studs para todas; o losango antigo entregava o lendário a 110; teste marca_ovo_
 - 🙋 **G03** radar Robux. Deve ficar: Grátis continua encontrando ovos; compra só após aprovação _Entitlement servidor, sinal de proximidade/direção, sem coordenada global_
 - 🟦 **G04** roletas 4h/2h, C45/46/53. Deve ficar: Testar reconexão, relógio manipulado, giro concorrente e prêmio único _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
-- 🟨 **G05** pegadas e clima. Deve ficar: Sem partículas obstruindo avatar, custo medido _Rastros temporários por material, chuva e frio no mundo/corpo_
+- 🟦 **G05** pegadas e clima. Deve ficar: Sem partículas obstruindo avatar, custo medido _v273: 20 pegadas desenhadas (5 solas + 15 famílias de bicho; Curupira ao contrário), pé sujo de lama/neve/água marca o chão limpo por 8 passos; 44 placas que se revezam. Falta ver no celular_
 - 🟨 **G06** NPCs vivos. Deve ficar: NPC não atravessa sólido, não bloqueia rota e diálogo acessível _Rotinas, pathfinding, idle e gestos; loja localizável_
 - 🙋 **G07** direção artística. Deve ficar: Aprovação de Kanex antes de replicar _Bíblia visual derivada de álbum/cordel/feira; amostra vertical_
 - 🟦 **G08** árvore cai. Deve ficar: Aproximação repetida, multiplayer, sem queda involuntária _Separar árvore estática/interativa; testar Anchored, assemblies, ownership, scripts_
@@ -167,4 +167,4 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **P32** Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um. Deve ficar: Comparar lado a lado antes e depois; conferir foto de perto de cada um _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
 - 🟦 **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
 - 🟦 **P34** Animação dos bichos mais viva depois da remodelagem. Deve ficar: Olho que olha, pisca e muda com o humor _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
-- 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _v256: bichos, auras, documentos, álbum, aberturas, ninhos, geladeira, quintal, luvas de voo, placas, casas e árvores passaram; faltam telas, efeitos e sons_
+- 🟦 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _v270: telas, efeitos e sons também passaram (voz por luva, catapulta, papelão do chefe, ninho que sobe). Falta a pessoa ver e ouvir no celular; repetir a régua em tudo que for novo_

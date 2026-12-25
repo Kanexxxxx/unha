@@ -65,7 +65,7 @@ ve(vivos() == 0, "aviso apareceu no meio da cena")
 Palco.sai("t")
 task.wait(0.4)
 ve(vivos() == 1, "aviso sumiu depois da cena")
-for c, v in Cor do if typeof(v) == "Color3" then ve(Ui.luminance(Recados.fundo(v)) <= 0.2, "fundo claro demais: " .. c) end end
+for c, v in Cor do if typeof(v) == "Color3" then ve(Recados.contraste(Recados.fundo(v)) >= 4.5, "fundo claro demais: " .. c) end end
 -- conversa: 1o toque completa, 2o anda; tocar em conversar de novo nao recomeca
 local p = Instance.new("Part") p.Anchored = true p.Parent = workspace
 Balao.fala(p, "Primeira frase bem comprida para dar tempo de tocar no meio dela. Segunda parte que tem que vir em outra pagina, sem perder nada do que foi dito aqui.", { nome = "Teste" })

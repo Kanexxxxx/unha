@@ -1,12 +1,12 @@
 --!strict
--- A luva de mola fechada: chegou perto, o botão CONHECER abre este cartaz, que diz sem rodeio o que a compra faz
+-- A luva de mola fechada: chegou perto, o botão CONHECER abre um cartão-postal do lugar, que diz sem rodeio o que a compra faz
 -- (a pé a região já é livre; o que se compra é o arremesso, para sempre), quanto custa, quanto você tem e quanto falta.
 
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
 
+local Arte = require(ReplicatedStorage.Shared.Arte)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Ilhas = require(ReplicatedStorage.Shared.Ilhas)
@@ -23,26 +23,24 @@ local painel: Ui.Panel
 local corpo: Frame
 local aberta: Ilhas.Ilha? = nil
 
--- a luva de verdade, sem a placa, dentro do cartaz
-local function mostruario(parent: Instance, id: string)
-	local ilhas = Workspace:FindFirstChild("Ilhas")
-	local pad = ilhas and ilhas:FindFirstChild("Ida_" .. id)
-	if not pad then
-		return
-	end
-	local m = Instance.new("Model")
-	for _, d in pad:GetChildren() do
-		if d:IsA("BasePart") and (d.Name == "Luva" or d.Name == "Mola") then
-			d:Clone().Parent = m
-		end
-	end
-	Ui.viewport(parent, m, { ZIndex = 8, Size = UDim2.new(1, 0, 1, -34) }, false)
-	m:Destroy()
+-- recado de quem mora lá, escrito no verso do cartão-postal
+local RECADO: { [string]: { texto: string, quem: string } } = {
+	igarape = { texto = "Venha logo! O rio subiu e levou meu varal. Pise só na vitória-régia, que o resto molha.", quem = "Zefa Lavadeira" },
+	freezer = { texto = "Aqui tá um calor... mentira! Traga cobertor e uma colher: a parede é de lamber.", quem = "Nevinha" },
+	sertao = { texto = "O boi engoliu a lua de novo. Se ouvir mugido brilhante, corra que dá verso.", quem = "Severino Goiva" },
+	panelao = { texto = "Falta só o louro! Cuidado com a cabeça, que chove feijão quente.", quem = "Mestre Caldo" },
+}
+local CORTE = 338 -- onde a pintura acaba e o verso começa (cartão de 656 x 338)
+
+local function texto(props: { [string]: any }): TextLabel
+	props.ZIndex = 8
+	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
+	return Ui.label(corpo, props)
 end
 
 local function linha(y: number, titulo: string, valor: string, cor: Color3)
-	Ui.label(corpo, { Position = UDim2.fromOffset(206, y), Size = UDim2.fromOffset(120, 24), Text = titulo, Font = Ui.BodyBold, TextSize = 15, TextColor3 = C.InkSoft, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 8 })
-	local v = Ui.label(corpo, { Position = UDim2.fromOffset(326, y - 2), Size = UDim2.new(1, -330, 0, 27), Text = valor, Font = Ui.Display, TextSize = 21, TextColor3 = cor, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 8 })
+	texto({ Position = UDim2.fromOffset(CORTE + 14, y), Size = UDim2.fromOffset(90, 24), Text = titulo, Font = Ui.BodyBold, TextSize = 14, TextColor3 = C.InkSoft })
+	local v = texto({ Position = UDim2.fromOffset(CORTE + 100, y - 2), Size = UDim2.fromOffset(196, 27), Text = valor, Font = Ui.Display, TextSize = 21, TextColor3 = cor, TextXAlignment = Enum.TextXAlignment.Right })
 	Ui.fit(v, 21, 13)
 end
 
@@ -52,29 +50,30 @@ local function desenha()
 	if not i or not v then
 		return
 	end
-	painel.title.Text = i.name
 	corpo:ClearAllChildren()
-	local tela: Frame = Ui.new("Frame", { Size = UDim2.new(0, 190, 1, 0), BackgroundColor3 = i.color:Lerp(C.White, 0.55), ZIndex = 7, Parent = corpo })
-	Ui.corner(tela, 10)
-	mostruario(tela, i.id)
-	Ui.label(tela, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 6, 1, -6), Size = UDim2.new(1, -12, 0, 30), Text = i.blurb, Font = Ui.BodyBold, TextSize = 14, TextWrapped = true, TextColor3 = C.Ink, ZIndex = 9 })
-	Ui.label(corpo, { Position = UDim2.fromOffset(206, 0), Size = UDim2.new(1, -210, 0, 60), Text = "A pé o caminho é livre. Com a luva paga uma vez, ela te arremessa até lá em segundos, sempre que quiser.", Font = Ui.BodyBold, TextSize = 15, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.Ink, ZIndex = 8 })
+	Ui.new("ImageLabel", { Name = "Postal", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = (Arte :: any)["cp_" .. i.id] or "", ZIndex = 7, Parent = corpo })
+	local r = RECADO[i.id]
+	if r then
+		texto({ Position = UDim2.fromOffset(CORTE + 14, 18), Size = UDim2.fromOffset(180, 82), Text = r.texto, Font = Ui.Hand, TextSize = 14, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.Ink })
+		texto({ Position = UDim2.fromOffset(CORTE + 14, 102), Size = UDim2.fromOffset(170, 20), Text = r.quem, Font = Ui.Display, TextSize = 15, TextColor3 = C.TomatoDeep })
+	end
+	Ui.new("Frame", { Position = UDim2.fromOffset(CORTE + 14, 132), Size = UDim2.fromOffset(282, 2), BackgroundColor3 = C.InkSoft, BackgroundTransparency = 0.6, BorderSizePixel = 0, ZIndex = 8, Parent = corpo })
 	local nomes = {}
 	for _, o in Ovos.List do
 		if o.ilha == i.id and #nomes < 2 then
 			table.insert(nomes, o.name)
 		end
 	end
-	Ui.label(corpo, { Position = UDim2.fromOffset(206, 64), Size = UDim2.new(1, -210, 0, 38), Text = `Só brota lá: {table.concat(nomes, " e ")}. Cuidado: {i.danger}.`, Font = Ui.BodyBold, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.InkSoft, ZIndex = 8 })
+	texto({ Position = UDim2.fromOffset(CORTE + 14, 140), Size = UDim2.fromOffset(282, 58), Text = `Só brota lá: {table.concat(nomes, " e ")}. A pé é de graça; pagou a luva uma vez, ela te arremessa sempre.`, Font = Ui.BodyBold, TextSize = 14, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.Ink })
 	local falta = i.price - math.floor(v.coins)
-	linha(118, "Preço", `{Formula.pontos(i.price)} moedas`, C.Ink)
-	linha(146, "Você tem", `{Formula.pontos(v.coins)} moedas`, if falta > 0 then C.TomatoDeep else C.Ink)
+	linha(204, "Passagem", `{Formula.pontos(i.price)} moedas`, C.Ink)
+	linha(230, "Você tem", `{Formula.pontos(v.coins)} moedas`, if falta > 0 then C.TomatoDeep else C.Ink)
 	local pode = falta <= 0
 	Ui.button(corpo, {
 		text = if pode then "PAGAR E VOAR" else `Faltam {Formula.pontos(falta)} moedas`,
 		color = if pode then C.Grass else C.Nao,
-		size = UDim2.new(1, -210, 0, 52),
-		position = UDim2.new(0, 206, 1, -56),
+		size = UDim2.fromOffset(282, 50),
+		position = UDim2.fromOffset(CORTE + 14, 266),
 		textSize = if pode then 24 else 20,
 		zindex = 9,
 		onClick = function()
@@ -99,7 +98,7 @@ function Luva.abre(id: string)
 end
 
 function Luva.init()
-	painel = Ui.panel("LUVA", Vector2.new(560, 300), C.Turquoise)
+	painel = Ui.quadro("Luva", Vector2.new(656, 338))
 	corpo = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = painel.body })
 	State.ProfileChanged:connect(function()
 		if aberta and Ui.isOpen(painel) then

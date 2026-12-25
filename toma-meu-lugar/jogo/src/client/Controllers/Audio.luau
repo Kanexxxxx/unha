@@ -27,7 +27,8 @@ local Fita8 = require(ReplicatedStorage.Shared.Fita8) -- o ovo antes de abrir e 
 local Fita9 = require(ReplicatedStorage.Shared.Fita9) -- os marcos do mapa
 local Fita10 = require(ReplicatedStorage.Shared.Fita10) -- a Gruta do Eco
 local Fita11 = require(ReplicatedStorage.Shared.Fita11) -- a voz dos doze novos
-local FITAS = { Fita, Fita2, Fita3, Fita4, Fita5, Fita6, Fita7, Fita8, Fita9, Fita10, Fita11 }
+local Fita12 = require(ReplicatedStorage.Shared.Fita12) -- a voz de cada luva, a catapulta, o papelão do chefe
+local FITAS = { Fita, Fita2, Fita3, Fita4, Fita5, Fita6, Fita7, Fita8, Fita9, Fita10, Fita11, Fita12 }
 local Sounds = require(ReplicatedStorage.Shared.Sounds)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 
@@ -56,11 +57,15 @@ local rng = Random.new()
 -- "p_grama" → { "p_grama1", … }
 local variants: { [string]: { string } } = {}
 local lastPick: { [string]: number } = {}
-for name in Fita.marks do
-	local base = string.match(name, "^(.-)%d+$")
-	if base then
-		variants[base] = variants[base] or {}
-		table.insert(variants[base], name)
+local dono: { [string]: { id: string, marks: { [string]: { number } } } } = {} -- em que fita mora cada versão
+for i, f in FITAS do
+	for name in f.marks do
+		local base = string.match(name, "^(.-)%d+$")
+		if base and base ~= "" and not (dono[name] and i > 1) then
+			variants[base] = variants[base] or {}
+			table.insert(variants[base], name)
+			dono[name] = f
+		end
 	end
 end
 for _, list in variants do
@@ -81,26 +86,21 @@ end
 
 -- devolve o áudio e, se for da nossa fita, o trecho
 local function find(name: string): (string?, { number }?)
-	local mark = Fita.marks[name]
-	if not mark then
-		local list = variants[name]
-		if list then
-			local k = rng:NextInteger(1, #list)
-			if k == lastPick[name] then
-				k = k % #list + 1
-			end
-			lastPick[name] = k
-			mark = Fita.marks[list[k]]
-		end
-	end
-	if mark then
-		return Fita.id, mark
-	end
 	for _, f in FITAS do
 		local m = f.marks[name]
 		if m then
 			return f.id, m
 		end
+	end
+	local list = variants[name]
+	if list then
+		local k = rng:NextInteger(1, #list)
+		if k == lastPick[name] then
+			k = k % #list + 1
+		end
+		lastPick[name] = k
+		local f = dono[list[k]]
+		return f.id, f.marks[list[k]]
 	end
 	local id = (Sounds :: any)[name]
 	return if typeof(id) == "string" then id else nil, nil

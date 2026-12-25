@@ -10,7 +10,7 @@ local function t(n, ok, x) T += 1 if not ok then F += 1 print("FALHOU", n, x) en
 local K = C.Controllers
 local State = require(K.State)
 local todos: any = {}
-for _, n in { "Hud", "Shop", "Daily", "Fx", "Tutorial", "Mapa", "Ring", "Cards", "Ficha", "Mochila", "Album", "Renascer", "Ranking", "Cesta", "Quermesse" } do
+for _, n in { "Hud", "Shop", "Daily", "Fx", "Tutorial", "Mapa", "Ring", "Cards", "Ficha", "Mochila", "Album", "Renascer", "Ranking", "Cesta", "Quermesse", "Luva" } do
 	todos[n] = require(K[n]) local ok, e = pcall(todos[n].init) if not ok then print("init", n, e) end
 end
 local TM = require(game.ServerScriptService.Server.World.TrecoModels) TM.loadMeshes()
@@ -36,6 +36,11 @@ end
 task.wait(0.3) confere("placar", sg.Hud or sg)
 local evt = Net.event Net.event = function() return { FireServer = function() end } end
 for _, w in {
+	{ "presente de hoje", function() v.dailyReady = true v.dailyNext = 7 v.dailyStreak = 6 todos.Hud.menu.daily() end },
+	{ "presente quebrado", function() v.dailyNext = 1 v.dailyStreak = 6 todos.Hud.menu.daily() t("sequencia quebrada volta ao dia 1", todos.Daily.dia(v) == 1) end },
+	{ "presente aberto", function() v.dailyReady = false v.dailyStreak = 12 todos.Hud.menu.daily() t("depois do setimo fica no setimo", todos.Daily.dia(v) == 7) end },
+	{ "postal igarape", function() todos.Luva.abre("igarape") end }, { "postal freezer", function() todos.Luva.abre("freezer") end },
+	{ "postal sertao", function() todos.Luva.abre("sertao") end }, { "postal panelao", function() todos.Luva.abre("panelao") end },
 	{ "mapa", function() todos.Mapa.open() end }, { "album", function() todos.Album.open() end }, { "mochila", function() todos.Mochila.open() end },
 	{ "ficha", function() todos.Ficha.open("coxinha") end }, { "renascer", function() todos.Renascer.abre() end }, { "loja", function() todos.Shop.open("glove") end },
 	{ "loja casa", function() todos.Shop.open("casa", "pombo") end }, { "loja aura", function() todos.Shop.open("aura") end }, { "cesta", function() todos.Cesta.open() end },
@@ -69,6 +74,7 @@ t("etiqueta na frente", menorNome > maiorFig, menorNome .. " " .. maiorFig)
 local Pag = require(RS.Shared.Paginas)
 for i, pg in Pag.List do todos.Album.abrir(i, false) task.wait(0.7) local n = 0 for _, d in cola:GetChildren() do if string.sub(d.Name, 1, 5) == "Nome_" then n += 1 t("album " .. pg.id .. " nome cabe", d:FindFirstChildOfClass("TextLabel").TextFits, d.Name) end end t("album " .. pg.id .. " completa", n == #pg.bichos, n .. " de " .. #pg.bichos) end
 Ui.closeModal(true)
+for id, e in require(RS.Shared.Ceu).Eventos do t("dica do céu cabe no mapa: " .. id, (utf8.len(e.dica) or 99) <= 28, e.dica) end
 -- lista curta não rola, lista comprida rola
 local l = Instance.new("ScrollingFrame") l.Size = UDim2.fromOffset(200, 200) l.CanvasSize = UDim2.new() l.Parent = sg Ui.rola(l) task.wait() t("lista vazia parada", not l.ScrollingEnabled)
 l.CanvasSize = UDim2.fromOffset(0, 600) task.wait(0.4) t("lista cheia rola", l.ScrollingEnabled, l.AbsoluteCanvasSize) l:Destroy()

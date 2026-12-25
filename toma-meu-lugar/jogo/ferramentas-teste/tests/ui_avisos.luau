@@ -33,4 +33,12 @@ Cham.mostra(nil)
 Balao.fala(p, "Eu tava aqui na feira desde cedo e não vi nenhuma pipoca azul. Se você achar três, eu te dou uma coisa boa. Mas tem que ser azul de verdade!", { nome = "Severino do Caldo", cor = Cor.Tomato, item = "pipoca", conta = "1/3" })
 task.wait(0.4) Balao.toca()
 foto("av3")
+Balao.toca() Balao.toca()
+local R = require(game:GetService("StarterPlayer").StarterPlayerScripts.Client.Lib.Recados)
+for k, x in { {"LADRÃO NO SEU NINHO!","Um gambá está levando seu ovo! Soca ele!",Cor.Tomato}, {"ESCAPOU!","Ninguém te pegou com Ovo de Trovão",Cor.Grass}, {"CHUVA DE OVOS!","Presente de Ana_Lua para o quintal inteiro",Cor.Sky}, {"PÁGINA COMPLETA!","Quintal: 4 fichas e o ninho rende +5% para sempre",Cor.Egg} } do
+	repeat task.wait(0.1) until not R._vivo()
+	Fx.banner(x[1], x[2], x[3], 3) task.wait(1.2) foto("av"..(k+3))
+end
+repeat task.wait(0.1) until not R._vivo()
+Hud.toast("Faltam 340 moedas.", Cor.Tomato) task.wait(1) foto("av8")
 return game:GetService("HttpService"):JSONEncode(out)

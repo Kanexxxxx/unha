@@ -6,7 +6,9 @@
 -- envelheceu na fila é jogado fora: ninguém precisa saber de um perigo que já passou.
 -- A letra é sempre branca com contorno, em no máximo duas linhas; a cor do assunto fica na placa.
 
-local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Arte = require(Shared.Arte)
+local Config = require(Shared.Config)
 local Palco = require(script.Parent.Palco)
 local Ui = require(script.Parent.Ui)
 
@@ -15,7 +17,7 @@ local BRANCO = Color3.new(1, 1, 1)
 
 local Recados = {}
 
-type Aviso = { tipo: string, texto: string, sub: string?, cor: Color3, segs: number, peso: number, vale: number, nasceu: number, n: number }
+type Aviso = { tipo: string, texto: string, sub: string?, cor: Color3, fig: number?, segs: number, peso: number, vale: number, nasceu: number, n: number }
 type Vivo = { a: Aviso, holder: Frame, titulo: TextLabel, fim: number }
 
 Recados.VALE = { faixa = 14, recado = 9 } -- segundos que um aviso aguenta na fila
@@ -48,13 +50,53 @@ function Recados.monta(root: Frame)
 	host = root
 end
 
--- placa escura do bastante para a letra branca: a cor do assunto continua sendo a cor do assunto
+-- quantas vezes o branco é mais claro que esta cor, em luz de verdade (4,5 já se lê bem; a letra ainda tem contorno)
+function Recados.contraste(c: Color3): number
+	local function luz(x: number): number
+		return if x <= 0.04045 then x / 12.92 else ((x + 0.055) / 1.055) ^ 2.4
+	end
+	return 1.05 / (0.2126 * luz(c.R) + 0.7152 * luz(c.G) + 0.0722 * luz(c.B) + 0.05)
+end
+
+-- tinta do pano: a mesma cor do assunto, só que cheia e escura o bastante para a letra branca (sem virar barro)
 function Recados.fundo(c: Color3): Color3
-	local k = 0
-	local out = c
-	while Ui.luminance(out) > 0.2 and k < 30 do
-		out = out:Lerp(Color3.fromRGB(30, 18, 34), 0.12)
-		k += 1
+	local h, sat, v = c:ToHSV()
+	sat = if sat < 0.12 then sat else math.clamp(sat * 1.15, 0.62, 0.92) -- cinza e creme continuam neutros
+	if h > 0.09 and h < 0.17 and sat > 0.12 then
+		h = 0.075 -- amarelo escurecido vira lama: puxa para o laranja queimado
+	end
+	local out = Color3.fromHSV(h, sat, v)
+	while Recados.contraste(out) < 4.8 and v > 0.05 do
+		v -= 0.02
+		out = Color3.fromHSV(h, sat, v)
+	end
+	return out
+end
+
+-- a figura de cada notícia (folha av_figuras, 5 por linha)
+Recados.FIG = {
+	gamba = 0, corre = 1, disputa = 2, vazio = 3, folga = 4, porta = 5, obra = 6, rei = 7, renasce = 8, sino = 9,
+	premio = 10, album = 11, fruta = 12, retrato = 13, caixa = 14, arco = 15, chuva = 16, casa = 17, pedra = 18, pombo = 19,
+} :: { [string]: number }
+function Recados.figura(pai: Instance, n: number, lado: number, em: UDim2, z: number): ImageLabel
+	return Ui.new("ImageLabel", {
+		Name = "Figura", AnchorPoint = Vector2.new(0.5, 0.5), Position = em, Size = UDim2.fromOffset(lado, lado), BackgroundTransparency = 1, Image = Arte.av_figuras,
+		ImageRectOffset = Vector2.new(n % 5 * 200, n // 5 * 200), ImageRectSize = Vector2.new(200, 200), ZIndex = z, Parent = pai,
+	})
+end
+
+-- pano ou fita em três pedaços: as pontas (corda, ilhós, picote) não esticam, só o meio
+function Recados.tira(pai: Instance, imagem: string, w: number, h: number, ponta: number, alt: number, cor: Color3, z: number): { ImageLabel }
+	local px = ponta * alt / h
+	local out = {}
+	local pedacos = { { 0, ponta }, { ponta, w - 2 * ponta }, { w - ponta, ponta } }
+	for i, p in pedacos do
+		local l: ImageLabel = Ui.new("ImageLabel", {
+			Name = "Pano", Position = if i == 1 then UDim2.new() elseif i == 2 then UDim2.new(0, px - 1.5, 0, 0) else UDim2.new(1, -px, 0, 0),
+			Size = if i == 2 then UDim2.new(1, 3 - 2 * px, 1, 0) else UDim2.new(0, px, 1, 0), BackgroundTransparency = 1, Image = imagem, ImageColor3 = cor,
+			ImageRectOffset = Vector2.new(p[1], 0), ImageRectSize = Vector2.new(p[2], h), ZIndex = z, Parent = pai,
+		})
+		table.insert(out, l)
 	end
 	return out
 end
@@ -67,18 +109,22 @@ local function desenha(a: Aviso): Vivo
 	local grande = a.tipo == "faixa"
 	local letras = utf8.len(texto(a)) or #a.texto
 	local sub = if a.sub then utf8.len(a.sub) or #a.sub else 0
-	-- a placa cresce com o que está escrito: título e linha de baixo nunca disputam o mesmo espaço
-	local larg = if grande then math.clamp(44 + math.max(letras * 13.5, sub * 8), 210, 400) else math.clamp(40 + letras * 7.6, 130, 340)
+	-- a faixa cresce com o que está escrito: título e linha de baixo nunca disputam o mesmo espaço
+	local fig = if grande then 58 else 0 -- lugar da figura, na ponta esquerda
+	local larg = if grande then math.clamp(56 + fig + math.max(letras * 13.5, sub * 8), 250, 420) else math.clamp(40 + letras * 7.6, 130, 340)
 	local duas = not grande and letras > 40
-	local alt = if grande then (if a.sub then 52 else 36) elseif duas then 44 else 28
+	local alt = if grande then (if a.sub then 60 else 46) elseif duas then 48 else 32
 	local holder: Frame = Ui.new("Frame", { Name = "Aviso", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, topo()), Size = UDim2.fromOffset(larg, alt), BackgroundTransparency = 1, ZIndex = 40, Parent = host })
-	local placa = Ui.sticker(holder, { size = UDim2.fromScale(1, 1), color = Recados.fundo(a.cor), radius = 9, shadow = 4, zindex = 40 })
-	-- a ponta colorida de um retalho, para reconhecer o assunto de longe
-	local ponta: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(6, 6), Size = UDim2.new(0, 5, 1, -12), BackgroundColor3 = a.cor, BorderSizePixel = 0, ZIndex = 43, Parent = placa })
-	Ui.corner(ponta, 3)
+	local placa: Frame = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 40, Parent = holder })
+	if grande then -- faixa de rua, amarrada na corda
+		Recados.tira(placa, Arte.av_pano, 640, 116, 100, alt, Recados.fundo(a.cor), 40)
+		Recados.figura(holder, a.fig or Recados.FIG.pombo, 72, UDim2.new(0, 42, 0.5, -2), 45).Rotation = -5
+	else -- fita picotada
+		Recados.tira(placa, Arte.av_fita, 400, 64, 24, alt, Recados.fundo(a.cor), 40)
+	end
 	local titulo = Ui.label(placa, {
-		Position = UDim2.fromOffset(18, if grande then 4 else 2),
-		Size = UDim2.new(1, -30, 0, if grande then 27 else alt - 4),
+		Position = UDim2.fromOffset(if grande then 24 + fig else 16, if grande then (if a.sub then 8 else 9) else 2),
+		Size = UDim2.new(1, if grande then -52 - fig else -32, 0, if grande then 27 else alt - 5),
 		Text = texto(a),
 		Font = if grande then Ui.Comic else Ui.Display,
 		TextSize = if grande then 23 else 16,
@@ -88,7 +134,7 @@ local function desenha(a: Aviso): Vivo
 	Ui.fit(titulo, if grande then 23 else 16, 13)
 	Ui.textStroke(titulo, C.Ink, 2)
 	if grande and a.sub then
-		local s = Ui.label(placa, { Position = UDim2.fromOffset(18, 30), Size = UDim2.new(1, -30, 0, 18), Text = a.sub, Font = Ui.Display, TextSize = 14, TextColor3 = BRANCO, ZIndex = 44 })
+		local s = Ui.label(placa, { Position = UDim2.fromOffset(24 + fig, 33), Size = UDim2.new(1, -52 - fig, 0, 18), Text = a.sub, Font = Ui.Display, TextSize = 14, TextColor3 = BRANCO, ZIndex = 44 })
 		Ui.fit(s, 14, 11)
 		Ui.textStroke(s, C.Ink, 1.6)
 	end
@@ -198,8 +244,8 @@ local function entra(a: Aviso)
 end
 
 -- peso: 1 comum · 2 prêmio ou aviso do jogo · 3 perigo · 5 renascimento
-function Recados.faixa(titulo: string, sub: string?, cor: Color3, segs: number?, peso: number?)
-	entra({ tipo = "faixa", texto = titulo, sub = sub, cor = cor, segs = segs or 2.4, peso = peso or 2, vale = Recados.VALE.faixa, nasceu = os.clock(), n = 1 })
+function Recados.faixa(titulo: string, sub: string?, cor: Color3, segs: number?, peso: number?, fig: number?)
+	entra({ tipo = "faixa", texto = titulo, sub = sub, cor = cor, fig = fig, segs = segs or 2.4, peso = peso or 2, vale = Recados.VALE.faixa, nasceu = os.clock(), n = 1 })
 end
 function Recados.recado(frase: string, cor: Color3?)
 	entra({ tipo = "recado", texto = frase, cor = cor or C.Egg, segs = math.clamp(1.4 + #frase * 0.035, 2, 4), peso = 1, vale = Recados.VALE.recado, nasceu = os.clock(), n = 1 })

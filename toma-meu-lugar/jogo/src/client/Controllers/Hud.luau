@@ -14,7 +14,6 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Formas = require(ReplicatedStorage.Shared.Formas)
 local Arte = require(ReplicatedStorage.Shared.Arte)
 local Formula = require(ReplicatedStorage.Shared.Formula)
 local Missions = require(ReplicatedStorage.Shared.Missions)
@@ -131,10 +130,10 @@ local function buildScore(root: Frame)
 		Ui.coin(p, 26, { Position = UDim2.fromOffset(3, 4), ZIndex = 4 })
 	end, 22)
 	pill(row, "force", 100, 2, function(p)
-		Ui.fist(p, 24, C.Tomato, { Position = UDim2.fromOffset(4, 5), ZIndex = 4 })
+		Ui.fist(p, 24, { Position = UDim2.fromOffset(4, 5), ZIndex = 4 })
 	end, 20)
 	pill(row, "pique", 90, 3, function(p)
-		Ui.bolt(p, 24, C.Sky, { Position = UDim2.fromOffset(4, 5), ZIndex = 4 })
+		Ui.bolt(p, 24, { Position = UDim2.fromOffset(4, 5), ZIndex = 4 })
 	end, 20)
 end
 
@@ -253,41 +252,10 @@ end
 
 ------------------------------------------------------------------ menu (canto direito)
 type MenuButton = { button: Ui.Button, badge: Frame, holder: Frame }
+type Ima = { img: ImageButton, texto: TextLabel, badge: Frame, holder: Frame, escala: UIScale }
 local menuButtons: { [string]: MenuButton } = {}
+local imas: { [string]: Ima } = {}
 local rebirthMultText: TextLabel
-
-local function giftIcon(parent: Instance, size: number)
-	local box: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.58), Size = UDim2.fromOffset(size, size * 0.72), BackgroundColor3 = C.Tomato, ZIndex = 6, Parent = parent })
-	Ui.corner(box, 3)
-	Ui.stroke(box, C.Ink, 1.5, 0.3)
-	Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, size * 0.2, 1, 0), BackgroundColor3 = C.Egg, BorderSizePixel = 0, ZIndex = 7, Parent = box })
-	for _, r in { -35, 35 } do
-		local bow: Frame = Ui.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, r * 0.12, 0, 2),
-			Size = UDim2.fromOffset(size * 0.32, size * 0.3),
-			Rotation = r,
-			BackgroundColor3 = C.Egg,
-			ZIndex = 7,
-			Parent = box,
-		})
-		Ui.corner(bow, 6)
-		Ui.stroke(bow, C.Ink, 1.5, 0.3)
-	end
-end
-
-local function noteIcon(parent: Instance, size: number): Frame
-	local f: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, ZIndex = 6, Parent = parent })
-	local head: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.08, 0.62), Size = UDim2.fromScale(0.42, 0.32), Rotation = -20, BackgroundColor3 = C.White, ZIndex = 7, Parent = f })
-	Ui.round(head)
-	Ui.stroke(head, C.Ink, 1.5, 0.3)
-	local stem: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.42, 0.08), Size = UDim2.fromScale(0.1, 0.68), BackgroundColor3 = C.White, ZIndex = 6, Parent = f })
-	Ui.stroke(stem, C.Ink, 1.5, 0.3)
-	local flag: Frame = Ui.new("Frame", { Position = UDim2.fromScale(0.48, 0.06), Size = UDim2.fromScale(0.36, 0.2), Rotation = 25, BackgroundColor3 = C.White, ZIndex = 6, Parent = f })
-	Ui.corner(flag, 4)
-	Ui.stroke(flag, C.Ink, 1.5, 0.3)
-	return f
-end
 
 -- sacola de feira: corpo listrado e duas alças
 function Hud.sackIcon(parent: Instance, size: number, props: { [string]: any }): Frame
@@ -309,14 +277,21 @@ function Hud.sackIcon(parent: Instance, size: number, props: { [string]: any }):
 	return f
 end
 
--- cada botão é pequeno e só com o desenho; o nome aparece nos que ficam dentro do "+"
-local function menuButton(parent: Frame, key: string, text: string?, order: number, color: Color3?): MenuButton
-	local wide = text ~= nil
-	local holder: Frame = Ui.new("Frame", { Name = "Menu_" .. key, BackgroundTransparency = 1, Size = UDim2.fromOffset(if wide then 138 else 44, 46), LayoutOrder = order, Parent = parent })
+local function alerta(holder: Frame, at: UDim2): Frame
+	local badge: Frame = Ui.new("Frame", { Name = "Badge", AnchorPoint = Vector2.new(0.5, 0.5), Position = at, Size = UDim2.fromOffset(18, 18), BackgroundColor3 = C.Tomato, Visible = false, ZIndex = 30, Parent = holder })
+	Ui.round(badge)
+	Ui.stroke(badge, C.White, 1.5)
+	Ui.label(badge, { Size = UDim2.fromScale(1, 1), Text = "!", Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 31 })
+	return badge
+end
+
+-- cada botão é pequeno e só com o desenho; os que têm nome são os ímãs da portinha do "+"
+local function menuButton(parent: Frame, key: string, order: number, color: Color3?): MenuButton
+	local holder: Frame = Ui.new("Frame", { Name = "Menu_" .. key, BackgroundTransparency = 1, Size = UDim2.fromOffset(44, 46), LayoutOrder = order, Parent = parent })
 	local b = Ui.button(holder, {
 		text = "",
 		color = color or C.Sky,
-		size = UDim2.fromOffset(if wide then 138 else 44, 44),
+		size = UDim2.fromOffset(44, 44),
 		radius = 10,
 		depth = 4,
 		onClick = function()
@@ -324,22 +299,49 @@ local function menuButton(parent: Frame, key: string, text: string?, order: numb
 			if fn then
 				fn()
 			end
-			if text and Hud.closeDrawer then
-				Hud.closeDrawer()
-			end
 		end,
 	})
-	if text then
-		local caption = Ui.label(b.face, { Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -48, 1, 0), Text = text, Font = Ui.Display, TextSize = 17, TextColor3 = C.White, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
-		Ui.fit(caption, 17, 11)
-	end
-	local badge: Frame = Ui.new("Frame", { Name = "Badge", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 0, 4), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = C.Tomato, Visible = false, ZIndex = 10, Parent = holder })
-	Ui.round(badge)
-	Ui.stroke(badge, C.White, 1.5)
-	Ui.label(badge, { Size = UDim2.fromScale(1, 1), Text = "!", Font = Ui.Display, TextSize = 14, TextColor3 = C.White, ZIndex = 11 })
+	local badge = alerta(holder, UDim2.new(1, -4, 0, 4))
 	local mb: MenuButton = { button = b, badge = badge, holder = holder }
 	menuButtons[key] = mb
 	return mb
+end
+
+-- um ímã da portinha: o desenho e o recado são uma peça só, o nome vai escrito no papel
+local function ima(parent: Frame, key: string, text: string, x: number, y: number, w: number, h: number, papel: UDim2, lugar: UDim2): Ima
+	local holder: Frame = Ui.new("Frame", { Name = "Ima_" .. key, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w / 2, y + h / 2), Size = UDim2.fromOffset(w, h), BackgroundTransparency = 1, ZIndex = 22, Parent = parent })
+	local img: ImageButton = Ui.new("ImageButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, AutoButtonColor = false, Image = (Arte :: any)["gl_" .. key], ZIndex = 22, Parent = holder })
+	local texto = Ui.label(img, { Position = lugar, Size = papel, Text = text, Font = Ui.Display, TextSize = 14, TextColor3 = C.Ink, ZIndex = 23 })
+	Ui.fit(texto, 14, 10)
+	local m: Ima = { img = img, texto = texto, badge = alerta(holder, UDim2.new(1, -6, 0, 8)), holder = holder, escala = Ui.scaleOf(holder) }
+	img.MouseButton1Down:Connect(function()
+		Ui.tween(m.escala, TweenInfo.new(0.07), { Scale = 0.9 })
+	end)
+	img.Activated:Connect(function()
+		if key ~= "sound" then -- o liga-desliga da música já faz o clique dele
+			Ui.sfx("clique")
+		end
+		Ui.tween(m.escala, Ui.BOUNCY, { Scale = 1 })
+		Ui.wiggle(holder, 6)
+		local fn = Hud.menu[key]
+		if fn then
+			fn()
+		end
+		if key ~= "sound" and Hud.closeDrawer then -- o rádio fica: dá para ver ligar e desligar
+			Hud.closeDrawer()
+		end
+	end)
+	imas[key] = m
+	return m
+end
+
+-- o rádio dorme cinza quando a música está desligada
+function Hud.setMusica(on: boolean)
+	local m = imas.sound
+	if m then
+		m.img.ImageColor3 = if on then C.White else Color3.fromRGB(150, 150, 160)
+		m.texto.Text = if on then "MÚSICA" else "SEM MÚSICA"
+	end
 end
 
 local drawer: Frame
@@ -364,6 +366,18 @@ local function setDrawer(on: boolean)
 		drawer.Visible = true
 		s.Scale = 0.6
 		Ui.tween(s, Ui.BOUNCY, { Scale = 1 })
+		-- os ímãs grudam um por um, cada um com um tranco
+		for i, key in { "rebirth", "daily", "sound", "film", "tops" } do
+			local m = imas[key]
+			m.escala.Scale = 1.5
+			m.img.ImageTransparency, m.texto.TextTransparency = 1, 1
+			task.delay(0.05 + i * 0.045, function()
+				m.img.ImageTransparency, m.texto.TextTransparency = 0, 0
+				Ui.tween(m.escala, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+				task.wait(0.12)
+				Ui.wiggle(m.holder, 4)
+			end)
+		end
 	else
 		Ui.tween(s, TweenInfo.new(0.12), { Scale = 0 })
 		task.delay(0.13, function()
@@ -375,7 +389,6 @@ local function setDrawer(on: boolean)
 end
 
 local MID = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 6 }
-local SIDE = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 22, 0.5, 0), ZIndex = 6 }
 local function buildMenu(root: Frame)
 	local row: Frame = Ui.new("Frame", { Name = "Menu", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -122, 0, 6), Size = UDim2.fromOffset(200, 48), BackgroundTransparency = 1, Parent = root })
 	Ui.list(row, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Right)
@@ -384,39 +397,38 @@ local function buildMenu(root: Frame)
 			setDrawer(false)
 		end
 	end
-	local shop = menuButton(row, "shop", nil, 1)
-	Ui.fist(shop.button.face, 26, C.Tomato, MID)
-	local album = menuButton(row, "album", nil, 2)
-	Ui.egg(album.button.face, 26, C.Cream, MID)
-	local bag = menuButton(row, "bag", nil, 3, C.Turquoise)
+	local shop = menuButton(row, "shop", 1)
+	Ui.icone(shop.button.face, "loja", 28, MID)
+	local album = menuButton(row, "album", 2)
+	Ui.icone(album.button.face, "album", 29, MID)
+	local bag = menuButton(row, "bag", 3, C.Turquoise)
 	Hud.sackIcon(bag.button.face, 24, MID)
-	local more = menuButton(row, "more", nil, 4, C.Ink)
-	Ui.label(more.button.face, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, -2), Text = "+", Font = Ui.Display, TextSize = 32, TextColor3 = C.Cream, ZIndex = 7 })
+	local more = menuButton(row, "more", 4, Color3.fromRGB(95, 179, 162))
+	Ui.label(more.button.face, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, -2), Text = "+", Font = Ui.Display, TextSize = 32, TextColor3 = C.White, ZIndex = 7 })
+	local puxador: Frame = Ui.new("Frame", { Position = UDim2.fromOffset(5, 8), Size = UDim2.fromOffset(5, 15), BackgroundColor3 = C.Cream, ZIndex = 7, Parent = more.button.face })
+	Ui.round(puxador)
+	Ui.stroke(puxador, C.Ink, 1.2, 0.2)
 	Hud.menu.more = function()
 		setDrawer(not drawerOpen)
 	end
-	drawer = Ui.new("Frame", { Name = "Gaveta", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -122, 0, 58), Size = UDim2.fromOffset(138, 253), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = root })
-	Ui.list(drawer, Enum.FillDirection.Vertical, 5, Enum.HorizontalAlignment.Right)
-	local reb = menuButton(drawer, "rebirth", "RENASCER", 1, C.Tomato)
-	rebirthMultText = Ui.label(reb.button.face, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 22, 0.5, 0), Size = UDim2.fromOffset(36, 24), Text = "×1.5", Font = Ui.Display, TextSize = 16, TextColor3 = C.Egg, ZIndex = 7 })
-	local gift = menuButton(drawer, "daily", "PRESENTE", 2)
-	local gi: Frame = Ui.new("Frame", { Size = UDim2.fromOffset(42, 42), BackgroundTransparency = 1, ZIndex = 6, Parent = gift.button.face })
-	giftIcon(gi, 22)
-	local sound = menuButton(drawer, "sound", "MÚSICA", 3)
-	local ni: Frame = Ui.new("Frame", { AnchorPoint = SIDE.AnchorPoint, Position = SIDE.Position, Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, ZIndex = 6, Parent = sound.button.face })
-	noteIcon(ni, 24)
-	-- o filminho de abertura, para ver de novo: um cordel pendurado
-	local film = menuButton(drawer, "film", "FILMINHO", 4)
-	local cd: Frame = Ui.new("Frame", { AnchorPoint = SIDE.AnchorPoint, Position = SIDE.Position, Size = UDim2.fromOffset(22, 26), Rotation = -6, BackgroundColor3 = Color3.fromHex("f3d27e"), ZIndex = 6, Parent = film.button.face })
-	Ui.stroke(cd, C.Ink, 2)
-	Ui.new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54), Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1, Image = Formas.filme.bicho1, ZIndex = 7, Parent = cd })
-	-- os rankings: a moldura dourada da parede de retratos
-	local tops = menuButton(drawer, "tops", "OS TOPS", 5, C.Lilac)
-	Ui.new("ImageLabel", { AnchorPoint = SIDE.AnchorPoint, Position = SIDE.Position, Size = UDim2.fromOffset(30, 38), BackgroundTransparency = 1, Image = Arte.rk_ouro, ZIndex = 7, Parent = tops.button.face })
+	-- a portinha da geladeira: o recado de cada coisa preso com ímã (até 286 de altura: abaixo disso moram os botões de ação)
+	drawer = Ui.new("Frame", { Name = "Gaveta", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -120, 0, 57), Size = UDim2.fromOffset(200, 228), BackgroundTransparency = 1, Active = true, Visible = false, ZIndex = 20, Parent = root })
+	Ui.new("ImageLabel", { Name = "Porta", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Arte.gl_porta, ZIndex = 20, Parent = drawer })
+	local reb = ima(drawer, "rebirth", "RENASCER", 15, 40, 172, 60, UDim2.fromScale(0.42, 0.46), UDim2.fromScale(0.41, 0.32))
+	reb.texto.TextXAlignment = Enum.TextXAlignment.Left
+	reb.texto.TextSize = 18
+	Ui.fit(reb.texto, 18, 13)
+	rebirthMultText = Ui.label(reb.img, { Position = UDim2.fromScale(0.82, 0.34), Size = UDim2.fromScale(0.14, 0.42), Text = "×1.5", Font = Ui.Display, TextSize = 17, TextColor3 = C.Tomato, ZIndex = 23 })
+	Ui.fit(rebirthMultText, 17, 11)
+	local PAPEL, ONDE = UDim2.fromScale(0.8, 0.27), UDim2.fromScale(0.08, 0.67)
+	ima(drawer, "daily", "PRESENTE", 15, 101, 84, 62, PAPEL, ONDE)
+	ima(drawer, "sound", "MÚSICA", 103, 101, 84, 62, PAPEL, ONDE)
+	ima(drawer, "film", "FILMINHO", 15, 161, 84, 62, PAPEL, ONDE)
+	ima(drawer, "tops", "OS TOPS", 103, 161, 84, 62, PAPEL, ONDE)
 end
 
 function Hud.badge(key: string, on: boolean)
-	local mb = menuButtons[key]
+	local mb: { badge: Frame }? = (imas[key] or menuButtons[key]) :: any
 	if not mb then
 		return
 	end
@@ -428,13 +440,14 @@ function Hud.badge(key: string, on: boolean)
 	end
 	-- o "+" avisa quando há algo esperando dentro dele
 	if key ~= "more" then
-		Hud.badge("more", menuButtons.rebirth.badge.Visible or menuButtons.daily.badge.Visible)
+		Hud.badge("more", imas.rebirth.badge.Visible or imas.daily.badge.Visible)
 	end
 end
 
 function Hud.menuButton(key: string): GuiObject?
+	local m = imas[key]
 	local mb = menuButtons[key]
-	return if mb then mb.holder else nil
+	return if m then m.holder elseif mb then mb.holder else nil
 end
 
 ------------------------------------------------------------------ botões de ação
@@ -503,7 +516,7 @@ local function buildActions(root: Frame)
 			end
 		end,
 	})
-	Ui.fist(punchButton.face, 44, C.Cream, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Rotation = -18, ZIndex = 6 })
+	Ui.icone(punchButton.face, "soco", 52, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.47, 0.36), ZIndex = 6 })
 	local word = Ui.label(punchButton.face, { Position = UDim2.fromScale(0, 0.62), Size = UDim2.fromScale(1, 0.32), Text = "SOCO", Font = Ui.Comic, TextSize = 20, TextColor3 = C.White, ZIndex = 7 })
 	Ui.textStroke(word, C.Ink, 2.5)
 	-- três bolinhas do combo: na terceira, sai o Cruzado

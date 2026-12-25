@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Arte = require(ReplicatedStorage.Shared.Arte)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Recados = require(script.Parent.Parent.Lib.Recados)
@@ -23,6 +24,7 @@ local Ring = {}
 
 local plateHolder: Frame
 local plate: Frame
+local pano: { ImageLabel } = {}
 local title: TextLabel
 local sub: TextLabel
 local joinButton: Ui.Button
@@ -49,15 +51,17 @@ local function buildPlate(root: Frame)
 		Name = "ReiDaBacia",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.fromOffset(276, 54),
+		Size = UDim2.fromOffset(312, 60),
 		BackgroundTransparency = 1,
 		Visible = false, -- só depois que o servidor disser a hora da rodada
 		Parent = root,
 	})
-	plate = Ui.sticker(plateHolder, { size = UDim2.new(1, 0, 1, 0), color = C.SkyDeep, radius = 8, shadow = 3 })
+	plate = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = plateHolder })
+	pano = Recados.tira(plate, Arte.av_pano, 640, 116, 100, 60, Recados.fundo(C.SkyDeep), 2)
+	Recados.figura(plate, Recados.FIG.rei, 78, UDim2.new(0, 44, 0.5, -1), 5).Rotation = -4
 	title = Ui.label(plate, {
-		Position = UDim2.fromOffset(12, 4),
-		Size = UDim2.new(1, -24, 0, 24),
+		Position = UDim2.fromOffset(86, 9),
+		Size = UDim2.new(1, -110, 0, 24),
 		Text = "REI DA BACIA",
 		Font = Ui.Display,
 		TextSize = 20,
@@ -66,8 +70,8 @@ local function buildPlate(root: Frame)
 		ZIndex = 4,
 	})
 	sub = Ui.label(plate, {
-		Position = UDim2.fromOffset(12, 29),
-		Size = UDim2.new(1, -24, 0, 18),
+		Position = UDim2.fromOffset(86, 33),
+		Size = UDim2.new(1, -110, 0, 18),
 		Text = "",
 		Font = Ui.Body,
 		TextSize = 12,
@@ -95,7 +99,9 @@ local function buildPlate(root: Frame)
 end
 
 local function setLook(color: Color3)
-	plate.BackgroundColor3 = Recados.fundo(color)
+	for _, p in pano do
+		p.ImageColor3 = Recados.fundo(color)
+	end
 	title.TextColor3 = Color3.new(1, 1, 1)
 	sub.TextColor3 = Color3.new(1, 1, 1)
 end
@@ -138,7 +144,7 @@ local function kingBanner(name: string, knocks: number, coins: number, mine: boo
 	if mine and coins > 0 then
 		line ..= `: +{coins} moedas`
 	end
-	Fx.banner(`{Ui.upper(name)} É O REI!`, `Rei da Bacia, {line}`, C.Gold, 4)
+	Fx.banner(`{Ui.upper(name)} É O REI!`, `Rei da Bacia, {line}`, C.Gold, 4, "rei")
 end
 
 ------------------------------------------------------------------ efeitos que vêm do servidor
@@ -250,7 +256,7 @@ local function update()
 		joinButton.root.Visible = false
 		plateScale.Scale = 1
 	end
-	Recados.reserva("bacia", if plateHolder.Visible then 66 else nil)
+	Recados.reserva("bacia", if plateHolder.Visible then 70 else nil)
 	local sign = padSign
 	local anchor = padAnchor
 	if sign and anchor then

@@ -13,14 +13,16 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Formas = require(ReplicatedStorage.Shared.Formas)
+local Arte = require(ReplicatedStorage.Shared.Arte)
 local Animate = require(script.Parent.Animate)
 local Audio = require(script.Parent.Audio)
 local Clima = require(script.Parent.Clima)
+local Pegadas = require(script.Parent.Parent.Lib.Pegadas)
 local Shake = require(script.Parent.Parent.Lib.Shake)
 
 local Passos = {}
 
-local SMOKE = Formas.get("fumaca")
+local SMOKE = Arte.ef_l_poeira -- quatro rolinhos de poeira desenhados; cada partícula sorteia um
 local rgb = Color3.fromRGB
 
 type Chao = {
@@ -41,9 +43,9 @@ local CHAO: { [string]: Chao } = {
 	grama = { som = "p_grama", vol = 0.5, f = "folha", c1 = rgb(120, 190, 70), c2 = rgb(196, 214, 90), size = 0.3, n = 2, up = 8, fall = -22, life = 0.6 },
 	folha = { som = "p_folha", vol = 0.55, f = "folha", c1 = rgb(196, 140, 60), c2 = rgb(90, 140, 60), size = 0.5, n = 3, up = 7, fall = -9, life = 1 },
 	palha = { som = "p_palha", vol = 0.5, f = "folha", c1 = rgb(240, 206, 110), c2 = rgb(214, 170, 80), size = 0.35, n = 3, up = 8, fall = -14, life = 0.8 },
-	terra = { som = "p_terra", vol = 0.5, f = "", c1 = rgb(196, 140, 96), c2 = rgb(170, 116, 80), size = 1, n = 3, up = 3, fall = 1, life = 0.6 },
+	terra = { som = "p_terra", vol = 0.5, f = "", c1 = rgb(196, 140, 96), c2 = rgb(170, 116, 80), size = 1, n = 3, up = 3, fall = 1, life = 0.6, stay = 6, mark = rgb(120, 78, 52) },
 	areia = { som = "p_areia", vol = 0.45, f = "", c1 = rgb(244, 218, 160), c2 = rgb(226, 190, 130), size = 1.2, n = 4, up = 4, fall = -3, life = 0.7, stay = 9, mark = rgb(190, 156, 104) },
-	neve = { som = "p_neve", vol = 0.55, f = "floco", c1 = rgb(255, 255, 255), c2 = rgb(206, 234, 255), size = 0.35, n = 4, up = 7, fall = -12, life = 0.8, stay = 14, mark = rgb(176, 206, 236) },
+	neve = { som = "p_neve", vol = 0.55, f = "floco", c1 = rgb(255, 255, 255), c2 = rgb(206, 234, 255), size = 0.35, n = 4, up = 7, fall = -12, life = 0.8, stay = 14, mark = rgb(148, 186, 226) },
 	gelo = { som = "p_gelo", vol = 0.45, f = "brilho", c1 = rgb(220, 246, 255), c2 = rgb(150, 214, 255), size = 0.35, n = 2, up = 6, fall = -16, life = 0.5 },
 	pedra = { som = "p_pedra", vol = 0.45, f = "", c1 = rgb(206, 200, 190), c2 = rgb(170, 166, 160), size = 0.7, n = 1, up = 2, fall = 1, life = 0.45 },
 	madeira = { som = "p_madeira", vol = 0.5, f = "", c1 = rgb(230, 206, 166), c2 = rgb(200, 170, 130), size = 0.6, n = 1, up = 2, fall = 1, life = 0.4 },
@@ -91,6 +93,7 @@ local function buildEmitters()
 		e.Rotation = NumberRange.new(0, 360)
 		e.Drag = 2
 		e.LightInfluence = 1
+		e.FlipbookMode, e.FlipbookFramerate, e.FlipbookStartRandom = Enum.ParticleFlipbookMode.Loop, NumberRange.new(0), true
 		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.7, 0.35), NumberSequenceKeypoint.new(1, 1) })
 		e.Parent = at
 		emitters[i] = { at = at, e = e, kind = "" }
@@ -106,6 +109,7 @@ local function kick(kind: string, at: Vector3, back: Vector3, k: number)
 	if m.kind ~= kind then
 		m.kind = kind
 		e.Texture = if c.f == "" then SMOKE else Formas.get(c.f)
+		e.FlipbookLayout = if c.f == "" then Enum.ParticleFlipbookLayout.Grid2x2 else Enum.ParticleFlipbookLayout.None
 		e.Color = ColorSequence.new(c.c1, c.c2)
 		e.Lifetime = NumberRange.new(c.life * 0.7, c.life * 1.2)
 		e.Acceleration = Vector3.new(0, c.fall, 0)
@@ -122,43 +126,39 @@ local function kick(kind: string, at: Vector3, back: Vector3, k: number)
 	e:Emit(math.ceil(c.n * k))
 end
 
------------------------------------------------------------------- pegadas na neve, na areia e na lama
-type Pegada = { p: Part, gone: number, stay: number }
-local prints: { Pegada } = {}
-local pTurn = 0
-local function buildPrints()
-	for i = 1, 28 do
-		local p = Instance.new("Part")
-		p.Name = "Pegada"
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.CastShadow = false
-		p.Shape = Enum.PartType.Cylinder
-		p.Material = Enum.Material.SmoothPlastic
-		p.Transparency = 1
-		p.Size = Vector3.new(0.05, 0.44, 0.74)
-		p.Parent = Workspace.Terrain
-		prints[i] = { p = p, gone = 0, stay = 1 }
+------------------------------------------------------------------ pegadas: quem pisa na lama leva a lama no pé
+export type Pe = { cor: Color3, resta: number }
+local LEVA = 8 -- passos que o pé continua sujo ou molhado
+local MOLHADO = rgb(58, 64, 78)
+-- devolve a cor e a força da marca neste chão, e o que fica grudado no pé
+local function marca(kind: string, pe: Pe?): (Color3?, number, number, Pe?)
+	local c = CHAO[kind]
+	if kind == "agua" then
+		return nil, 0, 0, { cor = MOLHADO, resta = LEVA }
 	end
+	if c.stay and c.mark then
+		return c.mark, if kind == "terra" then 0.6 else 1, c.stay, if kind == "terra" then nil else { cor = c.mark, resta = LEVA }
+	end
+	if pe and pe.resta > 0 and kind ~= "grama" and kind ~= "folha" then
+		pe.resta -= 1
+		return pe.cor, 0.85 * (pe.resta + 1) / LEVA, 7, pe
+	end
+	return nil, 0, 0, if kind == "grama" or kind == "folha" then nil else pe
 end
-local function stamp(c: Chao, at: Vector3, normal: Vector3, dir: Vector3, side: number)
-	if not c.stay or not c.mark then
-		return
+Passos._marca = marca
+
+-- o rastro do companheiro (e de quem mais andar sem ser gente)
+function Passos.bicho(id: string, material: Enum.Material, at: Vector3, normal: Vector3, rumo: Vector3, lado: number, tam: number, pe: Pe?): Pe?
+	local d = Pegadas.BICHO[id]
+	if not d then
+		return pe
 	end
-	pTurn = pTurn % #prints + 1
-	local q = prints[pTurn]
-	local flat = (dir - normal * dir:Dot(normal))
-	if flat.Magnitude < 0.1 then
-		return
+	local cor, forca, dura, novo = marca(Passos.kind(material, at), pe)
+	if cor then
+		local t = tam * (d.k or 1)
+		Pegadas.deixa(d.d, cor, forca, at, normal, if d.tras then -rumo else rumo, if d.meio then 0 else lado * t * 0.42, t, dura)
 	end
-	local cf = CFrame.lookAlong(at + normal * 0.03, flat.Unit, normal)
-	q.p.CFrame = cf * CFrame.new(0.3 * side, 0, 0) * CFrame.Angles(0, 0, math.rad(90))
-	q.p.Color = c.mark
-	q.p.Transparency = 0.45
-	q.stay = c.stay
-	q.gone = os.clock() + c.stay
+	return novo
 end
 
 ------------------------------------------------------------------ o corpo
@@ -166,7 +166,7 @@ local down = RaycastParams.new()
 down.FilterType = Enum.RaycastFilterType.Exclude
 down.IgnoreWater = false
 
-type Corpo = { char: Model, hum: Humanoid, root: BasePart, high: number, wasAir: boolean, dir: Vector3, skidAt: number }
+type Corpo = { char: Model, hum: Humanoid, root: BasePart, high: number, wasAir: boolean, dir: Vector3, skidAt: number, pe: Pe? }
 local bodies: { [Model]: Corpo } = {}
 
 local function floorOf(b: Corpo, reach: number): RaycastResult?
@@ -195,7 +195,12 @@ function Passos.step(model: Model, side: number, speed: number)
 	if run > 0.15 or kind == "agua" or kind == "neve" then
 		kick(kind, hit.Position, -v, 0.5 + run * 0.8)
 	end
-	stamp(c, hit.Position, hit.Normal, v, side)
+	local cor, forca, dura, pe = marca(kind, b.pe)
+	b.pe = pe
+	if cor then
+		local shoe = model:GetAttribute("Shoe")
+		Pegadas.deixa(Pegadas.SOLA[if typeof(shoe) == "string" then shoe else "dedo"] or 0, cor, forca, hit.Position, hit.Normal, v, 0.3 * side, 0.95, dura)
+	end
 end
 
 local function jumped(b: Corpo)
@@ -287,7 +292,7 @@ end
 
 function Passos.init()
 	buildEmitters()
-	buildPrints()
+	Pegadas.init()
 	Animate.onStep = Passos.step
 end
 
@@ -314,15 +319,7 @@ function Passos.start()
 		slow += dt
 		if slow > 0.2 then
 			slow = 0
-			for _, q in prints do
-				if q.gone > 0 then
-					local left = (q.gone - now) / q.stay
-					q.p.Transparency = if left <= 0 then 1 else 1 - 0.55 * math.min(1, left * 2)
-					if left <= 0 then
-						q.gone = 0
-					end
-				end
-			end
+			Pegadas.passa(now)
 		end
 	end)
 end
