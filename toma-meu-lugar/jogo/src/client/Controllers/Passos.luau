@@ -148,7 +148,7 @@ end
 Passos._marca = marca
 
 -- o rastro do companheiro (e de quem mais andar sem ser gente)
-function Passos.bicho(id: string, material: Enum.Material, at: Vector3, normal: Vector3, rumo: Vector3, lado: number, tam: number, pe: Pe?): Pe?
+function Passos.bicho(id: string, material: Enum.Material, at: Vector3, normal: Vector3, rumo: Vector3, lado: number, tam: number, pe: Pe?, chao: RaycastParams?): Pe?
 	local d = Pegadas.BICHO[id]
 	if not d then
 		return pe
@@ -156,7 +156,7 @@ function Passos.bicho(id: string, material: Enum.Material, at: Vector3, normal: 
 	local cor, forca, dura, novo = marca(Passos.kind(material, at), pe)
 	if cor then
 		local t = tam * (d.k or 1)
-		Pegadas.deixa(d.d, cor, forca, at, normal, if d.tras then -rumo else rumo, if d.meio then 0 else lado * t * 0.42, t, dura)
+		Pegadas.deixa(d.d, cor, forca, at, normal, if d.tras then -rumo else rumo, if d.meio then 0 else lado * t * 0.42, t, dura, chao)
 	end
 	return novo
 end
@@ -199,7 +199,7 @@ function Passos.step(model: Model, side: number, speed: number)
 	b.pe = pe
 	if cor then
 		local shoe = model:GetAttribute("Shoe")
-		Pegadas.deixa(Pegadas.SOLA[if typeof(shoe) == "string" then shoe else "dedo"] or 0, cor, forca, hit.Position, hit.Normal, v, 0.3 * side, 0.95, dura)
+		Pegadas.deixa(Pegadas.SOLA[if typeof(shoe) == "string" then shoe else "dedo"] or 0, cor, forca, hit.Position, hit.Normal, v, 0.3 * side, 0.95, dura, down)
 	end
 end
 

@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 6 · 🟨 meio: 12 · 🟦 falta conferir: 121 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 5 · 🟨 meio: 12 · 🟦 falta conferir: 122 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -133,7 +133,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **P01** Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar _v256: 23 espécies e 141 inquilinos pendurados (2 por região) que balançam e respondem ao soco; conferir no celular tronco com raiz (24, 78)_
 - 🟦 **P02** Casas maiores, mais casas, cada uma com história _v254: 14 casas com frente e costas próprias, 3 novas no sertão, donos que respondem ao soco; conferir no celular_
 - 🟦 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _v252: praça, ninhos, geladeira (frente e costas) e os oito vãos do quintal refeitos; falta a pessoa ver no celular_
-- 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje _65 no ar (v247); meta 250_
+- 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje _65 no ar; leva 7 com 8 bichos esculpidos e aprovados na foto (ourico, anta, jabuti, arraia, siri, coruja, peixeboi, boifitas) em chars8.py: falta articular, documento, album, voz, fundo, ovos e testes_
 - 🟦 **P05** Chefões _Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes._
 - 🟦 **P06** Caverna na serra e subsolos _Gruta do Eco pronta no rascunho: boca do gigante bocejando na serra, corredor escuro, salão com ovo de pedra, três túneis; soco acende as paredes e as pinturas, eco responde de um túnel, barulho acorda os morcegos que levam embora. Regras, luzes e voo testados; falta sentir no celular_
 - 🟨 **P07** Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo
@@ -147,7 +147,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **P15** Interagir com tudo do mapa e soltar recompensa _v252: mais 8 coisas do quintal reagem a soco; bola de meia dá gol_
 - ⬜ **P16** Lembrar a pessoa de dizer o que não gostou nos cards _lembrado uma vez_
 - ⬜ **P17** Guardar cópia no Drive da versão nova
-- ⬜ **P18** Rodar todos os testes e conferir permissões antes de cada publicação
+- 🟦 **P18** Rodar todos os testes e conferir permissões antes de cada publicação _v274 (25/12): bateria inteira + permissoes limpas antes de publicar; repetir a cada versao_
 - 🟨 **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas _enviadas lugares, chefe, quintal, luvas de voo, auras, bichos e casas; faltam roletas, ninhos, árvores, mapa grande_
 - ✅ **P20** Contar do meu erro das ~110 figuras repetidas na conta _contado a pessoa_
 - ⬜ **P21** Avisar que o documento 02 do Xinka não veio no ZIP

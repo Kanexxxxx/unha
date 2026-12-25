@@ -558,7 +558,7 @@ local function refreshBig(t: number, dt: number)
 	local w, left, nxt = Ceu.weather(t)
 	bigIcon.Image = skyIcon(t)
 	bigHour.Text = hourText(t)
-	bigSky.Text = if Ceu.wedding(t) then "Casamento de viúva!" else `{WEATHER[w]} · {if Ceu.isNight(t) then "amanhece" else "anoitece"} em {Ui.clock(Ceu.untilTurn(t))}`
+	bigSky.Text = if Ceu.wedding(t) then "Casamento de viúva!" else `{WEATHER[w]} · {if Ceu.isNight(t) then "sol" else "noite"} em {Ui.clock(Ceu.untilTurn(t))}`
 	bigNext.Text = `Vem aí: {string.lower(WEATHER[nxt])}, {Ui.clock(left)}`
 	local on = Ceu.eventsNow(t)
 	for _, r in rows do

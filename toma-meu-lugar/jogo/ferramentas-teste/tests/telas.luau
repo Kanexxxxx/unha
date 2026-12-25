@@ -32,6 +32,20 @@ local function confere(nome, raiz)
 		end
 	end
 	t(nome .. " tem texto", n > 0)
+	-- o céu muda com a hora: prova as frases mais compridas, não só a que calhou de estar na tela
+	if nome == "mapa" then
+		local viu = 0
+		for _, d in raiz:GetDescendants() do
+			if d:IsA("TextLabel") and mostra(d) then
+				local l = if string.find(d.Text, "Vem aí") then { "Vem aí: céu limpo, 9:59", "Vem aí: ventania, 9:59", "Vem aí: temporal, 9:59" } elseif string.find(d.Text, " · ") and string.find(d.Text, " em %d") or d.Text == "Casamento de viúva!" then { "Céu limpo · noite em 9:59", "Temporal · noite em 9:59", "Casamento de viúva!" } else {}
+				if #l > 0 then viu += 1 end
+				local antes = d.Text
+				for _, x in l do d.Text = x task.wait() t("mapa, pior caso: cabe", d.TextFits, x) end
+				d.Text = antes
+			end
+		end
+		t("mapa: achou as duas frases do céu", viu == 2, viu)
+	end
 end
 task.wait(0.3) confere("placar", sg.Hud or sg)
 local evt = Net.event Net.event = function() return { FireServer = function() end } end

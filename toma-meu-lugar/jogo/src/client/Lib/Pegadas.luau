@@ -77,18 +77,27 @@ function Pegadas.init()
 end
 
 -- `rumo` = para onde anda; `lado` = -1 esquerdo, 1 direito, 0 no centro; `forca` 0..1 = quanto marca
-function Pegadas.deixa(desenho: number, cor: Color3, forca: number, at: Vector3, normal: Vector3, rumo: Vector3, lado: number, tam: number, dura: number)
+function Pegadas.deixa(desenho: number, cor: Color3, forca: number, at: Vector3, normal: Vector3, rumo: Vector3, lado: number, tam: number, dura: number, chao: RaycastParams?)
 	local reto = rumo - normal * rumo:Dot(normal)
 	if reto.Magnitude < 0.1 or #placas == 0 then
 		return
 	end
 	reto = reto.Unit
+	at += reto:Cross(normal) * lado
+	-- o pé pode cair fora da beira de um tronco ou de uma pedra: a marca só fica onde há chão embaixo dela
+	if chao then
+		local h = Workspace:Raycast(at + normal * 0.5, normal * -0.8, chao)
+		if not h or h.Normal:Dot(normal) < 0.85 then
+			return
+		end
+		at = h.Position
+	end
 	vez = vez % #placas + 1
 	local q = placas[vez]
 	-- a placa deita com a frente para o céu; o topo dela aponta para onde a pessoa vai
 	local cf = CFrame.lookAlong(at + normal * (0.045 + 0.0006 * vez), normal, reto)
 	q.p.Size = Vector3.new(tam, tam, 0.05)
-	q.p.CFrame = cf + reto:Cross(normal) * lado
+	q.p.CFrame = cf
 	q.img.ImageRectOffset = Vector2.new((desenho % 5) * LADO, (desenho // 5) * LADO)
 	-- pé esquerdo é o direito espelhado
 	if lado < 0 then

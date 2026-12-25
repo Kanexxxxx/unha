@@ -363,7 +363,7 @@ function Companheiro.step(m: Mate, root: CFrame, speed: number, jumping: boolean
 	if not m.air and moving and m.up <= 0.01 and piso and ((m.pos - m.pisou) * Vector3.new(1, 0, 1)).Magnitude > m.raio * 0.95 then
 		m.pisou = m.pos
 		m.pata = -m.pata
-		m.pe = Passos.bicho(m.id, piso.Material, piso.Position, piso.Normal, m.vel, m.pata, math.clamp(m.raio * 0.75, 0.6, 2.2), m.pe)
+		m.pe = Passos.bicho(m.id, piso.Material, piso.Position, piso.Normal, m.vel, m.pata, math.clamp(m.raio * 0.75, 0.6, 2.2), m.pe, ray)
 	end
 
 	local look: Vector3? = if moving and not (egg and t > m.eggUntil - 1.6) then m.vel elseif face then (face :: Vector3) - m.pos else me - m.pos
