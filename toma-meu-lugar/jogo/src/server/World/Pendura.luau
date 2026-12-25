@@ -130,14 +130,64 @@ local function swing(parent: Instance, base: CFrame, k: number, corda: number)
 	table.insert(swings, { hub = hub :: BasePart, seat = seat })
 end
 
+-- Quem mora pendurado: dois inquilinos por região, um nome de cada vez para vizinho não repetir.
+-- O ponto é a barriga da copa, medida na malha da árvore (tamanho 1), do lado de fora do tronco.
+local INQUILINOS: { [string]: { string } } = {
+	feira = { "inqpipa", "inqsacola" }, mata = { "inqonca", "inqjatai" }, igarape = { "inqmartim", "inqjabuti" }, serra = { "inqgralha", "inqmorcego" },
+	freezer = { "inqmeia", "inqsino" }, panelao = { "inqtalher", "inqescorredor" }, sertao = { "inqjoao", "inqcalango" }, milharal = { "inqcorvo", "inqbalao" },
+}
+local BARRIGA: { [string]: Vector3 } = {
+	mangueira = Vector3.new(-2.17, 5.2, -1.26), cajueiro = Vector3.new(2.57, 4.3, -1.48), jaqueira = Vector3.new(1.88, 6.2, -1.08), cacaueiro = Vector3.new(0, 4.5, 2.28),
+	iperoxo = Vector3.new(1.14, 6, -1.97), pessegueiro = Vector3.new(0, 4.8, 2.34), ipeamarelo = Vector3.new(0, 6.1, -2.28), geladinheira = Vector3.new(0, 6.2, 2.62),
+	coxinheira = Vector3.new(0, 5.1, 2.11), umbuzeiro = Vector3.new(3.01, 3.9, -1.74), abacateiro = Vector3.new(-2.15, 5.9, -1.24), pipoqueira = Vector3.new(2.13, 4.7, 0),
+}
+local FIO = 5 -- do nó lá em cima até o pé da peça, na medida da escultura
+local vez: { [string]: number } = {}
+
+local function inquilino(region: string, key: string, parent: Instance, base: CFrame, k: number, luck: number, ground: (number, number) -> Vector3): (BasePart?, number)
+	local lista, p = INQUILINOS[region], BARRIGA[key]
+	if not lista or not p or luck < 0.45 then -- abaixo disso a mangueira já ganhou o pneu
+		return nil, 0
+	end
+	local topo = (base * CFrame.new(p * k)).Position
+	local alto = topo.Y - ground(topo.X, topo.Z).Y
+	local s = math.clamp((alto - 5) / FIO, 1.25, 2.8)
+	if alto - FIO * s < 4.4 or alto - FIO * s > 10 then
+		return nil, 0 -- baixo demais bate na cabeça, alto demais ninguém vê
+	end
+	local nome = lista[(vez[region] or 0) % #lista + 1]
+	local mp, cf = TrecoModels.meshClone("ilha_" .. nome)
+	if not mp or not cf then
+		return nil, 0
+	end
+	vez[region] = (vez[region] or 0) + 1
+	local fora = base:VectorToWorldSpace(Vector3.new(p.X, 0, p.Z)).Unit
+	mp.Size *= s
+	mp.CFrame = CFrame.lookAt(topo, topo + fora) * CFrame.new(0, -FIO * s, 0) * CFrame.new(cf.Position * s) * cf.Rotation
+	mp.CanCollide = false
+	mp.CanTouch = false
+	mp.CanQuery = false
+	mp.Name = nome
+	mp:SetAttribute("Pende", "inquilino")
+	mp:SetAttribute("Preso", topo)
+	mp:SetAttribute("Soco", true)
+	mp.Parent = parent
+	return mp, s
+end
+
 -- veste uma árvore recém-plantada; base = pé da árvore, k = tamanho dela
-function Pendura.dress(key: string, parent: Instance, base: CFrame, k: number, luck: number, ground: (number, number) -> Vector3)
+function Pendura.dress(region: string, key: string, parent: Instance, base: CFrame, k: number, luck: number, ground: (number, number) -> Vector3): (BasePart?, number)
+	local mora, s = inquilino(region, key, parent, base, k, luck, ground)
 	local pomar = Pontos[key]
 	if pomar then
 		for i, p in pomar.pontos do
 			local at = (base * CFrame.new(p * k)).Position
 			if at.Y < ground(at.X, at.Z).Y + 3.6 then
 				continue -- na ladeira, o galho baixo do lado de cima já encostou no barranco
+			end
+			local preso = mora and mora:GetAttribute("Preso")
+			if typeof(preso) == "Vector3" and ((at - preso) * Vector3.new(1, 0, 1)).Magnitude < 1.7 * s then
+				continue -- a fruta nasceria dentro do inquilino
 			end
 			hang(parent, "solta_" .. pomar.fruta, base * CFrame.new(p * k) * CFrame.Angles(0, i * 2.4, 0), k * (0.92 + (i % 3) * 0.12), "fruta")
 		end
@@ -163,6 +213,7 @@ function Pendura.dress(key: string, parent: Instance, base: CFrame, k: number, l
 			end
 		end
 	end
+	return mora, s
 end
 
 function Pendura.start()

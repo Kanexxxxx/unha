@@ -466,11 +466,12 @@ local function waterTower(parent: Instance, base: Vector3)
 	Peca.corpo(m, Vector3.new(8, 16, 8), cf * CFrame.new(0, 8, 0))
 end
 
-local function laje(parent: Instance, base: Vector3)
+local function laje(parent: Instance, onde: Vector3?): BasePart
+	local base = onde or Vector3.zero
 	local m = Kit.model(parent, "Laje")
 	local cf = CFrame.lookAt(base, Vector3.new(0, base.Y, 0))
-	Peca.poe(m, "lajefesta", cf, 2.9, "Casa")
 	Peca.corpo(m, Vector3.new(20, 9.5, 14), cf * CFrame.new(0, 4.75, 0))
+	return Peca.casa(m, "lajefesta", cf, 2.9)
 end
 
 local function veggieGarden(parent: Instance, base: Vector3)
@@ -617,12 +618,12 @@ end
 -- Casa da Dona Chica: frente de reboco ocre, janelas de madeira azul, telhado de barro,
 -- varanda com cadeira de plástico, tanque de lavar roupa e o número 47 esmaltado.
 ------------------------------------------------------------------------------------------
-local function house(parent: Instance)
+local function house(parent: Instance): BasePart
 	local m = Kit.model(parent, "CasaDaDonaChica")
 	local a = 5.5 * math.pi * 2 / Config.Nest.Count
 	local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * 150
 	local cf = CFrame.lookAt(pos, Vector3.new(0, 0, 0)) -- frente (-Z) para o centro
-	Peca.poe(m, "casachica", cf, 3.1, "Casa")
+	local casa = Peca.casa(m, "casachica", cf, 3.1)
 	-- piso da varanda, a casa e os degraus
 	Peca.corpo(m, Vector3.new(32, 1.9, 21.6), cf * CFrame.new(0, 0.95, -1.2))
 	Peca.corpo(m, Vector3.new(27.4, 13, 13), cf * CFrame.new(0, 8, 2.2))
@@ -630,6 +631,7 @@ local function house(parent: Instance)
 	for _, x in { -13.6, -5.9, 5.9, 13.6 } do
 		Peca.corpo(m, Vector3.new(1.2, 10, 1.2), cf * CFrame.new(x, 6, -10.9))
 	end
+	return casa
 end
 
 local function decorate(name: string, fn: (...any) -> any, ...: any)
@@ -681,11 +683,16 @@ function Yard.build(): Layout
 	decorate("luz", lighting)
 	patio(root)
 	decorate("muro", wall, root)
-	decorate("casa", house, root)
 
 	local nestFrames: { CFrame } = {}
 	local coisas: { BasePart } = {}
 	local gol: CFrame? = nil
+	local function morada(faz: (Instance, Vector3?) -> BasePart, onde: Instance, base: Vector3?) -- casa também responde ao soco
+		local casa = faz(onde, base)
+		casa:SetAttribute("Soco", true)
+		table.insert(coisas, casa)
+	end
+	decorate("casa", morada, house, root)
 	local decor = Kit.model(root, "Decoracao")
 	local n = Config.Nest.Count
 	for k = 0, n - 1 do
@@ -724,7 +731,7 @@ function Yard.build(): Layout
 		elseif k == 2 then
 			decorate("waterTower", waterTower, decor, dir * 100)
 		else
-			decorate("laje", laje, decor, dir * 92)
+			decorate("laje", morada, laje, decor, dir * 92)
 		end
 		-- um segundo detalhe mais perto do pátio, alternado
 		if pequeno then

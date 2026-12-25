@@ -115,8 +115,8 @@ falta conferir|G10|história e intro|Novato entende objetivo; skip não quebra e
 falta conferir|G11|áudio|Nenhuma música com voz; spam de ações sem fadiga|v191: 23 faixas passadas no detector de voz, todas APM, volume medido; sons iguais não se amontoam (telas); falta ouvido humano
 a fazer|G12|desempenho e segurança|Metas acordadas, testes de carga, rede ruim, reentrada e rollback|Baseline em dispositivos reais, streaming/LOD, memória, servidor autoritativo
 # Pedidos da pessoa
-meio|P01|Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar||falta tronco com raiz (24, 78) e conferir no celular
-meio|P02|Casas maiores, mais casas, cada uma com história||11 casas novas esculpidas; árvore e barco ainda pesadas demais
+falta conferir|P01|Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar||v256: 23 espécies e 141 inquilinos pendurados (2 por região) que balançam e respondem ao soco; conferir no celular tronco com raiz (24, 78)
+falta conferir|P02|Casas maiores, mais casas, cada uma com história||v254: 14 casas com frente e costas próprias, 3 novas no sertão, donos que respondem ao soco; conferir no celular
 falta conferir|P03|Centro refeito: praça, geladeira, ninhos, porquinho|Nada genérico|v252: praça, ninhos, geladeira (frente e costas) e os oito vãos do quintal refeitos; falta a pessoa ver no celular
 meio|P04|250 bichos, do fofo ao sombrio|53 hoje|65 no ar (v247); meta 250
 falta conferir|P05|Chefões||Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes.
@@ -133,7 +133,7 @@ meio|P15|Interagir com tudo do mapa e soltar recompensa||v252: mais 8 coisas do 
 a fazer|P16|Lembrar a pessoa de dizer o que não gostou nos cards||lembrado uma vez
 a fazer|P17|Guardar cópia no Drive da versão nova||
 a fazer|P18|Rodar todos os testes e conferir permissões antes de cada publicação||
-meio|P19|Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas||enviadas v222_lugares e v222_chefe; faltam roletas, ninhos, casas, árvores, luva
+meio|P19|Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas||enviadas lugares, chefe, quintal, luvas de voo, auras, bichos e casas; faltam roletas, ninhos, árvores, mapa grande
 pronto|P20|Contar do meu erro das ~110 figuras repetidas na conta||contado a pessoa
 a fazer|P21|Avisar que o documento 02 do Xinka não veio no ZIP||
 falta conferir|P22|Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto||v229: geladeira, fio e tomada, bandeirinha amarrada, quadro de recordes, embaúba, escadas dos porões e 8 documentos com carimbo em cima do texto
@@ -150,4 +150,4 @@ falta conferir|P31|Olhos de todos os bichos refeitos: bonitos, vivos, com brilho
 falta conferir|P32|Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um|Comparar lado a lado antes e depois; conferir foto de perto de cada um|v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa
 falta conferir|P33|Aura refeita comparando com jogos conhecidos|Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada|v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa
 falta conferir|P34|Animação dos bichos mais viva depois da remodelagem|Olho que olha, pisca e muda com o humor|v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa
-meio|P35|Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes|Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um|v252: bichos, auras, documentos, álbum, aberturas, ninhos, geladeira, quintal inteiro, luvas de voo e placas passaram; faltam casas, árvores, telas, efeitos e sons
+meio|P35|Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes|Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um|v256: bichos, auras, documentos, álbum, aberturas, ninhos, geladeira, quintal, luvas de voo, placas, casas e árvores passaram; faltam telas, efeitos e sons

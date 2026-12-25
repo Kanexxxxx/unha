@@ -61,6 +61,25 @@ local ATOS: { [string]: Ato } = {
 		local k = math.sin(u * 95) * 0.1 * math.min(1, u * 3) * (1 - u)
 		return lean(d, k), S(1 - 0.08 * arco(u), 1 + 0.14 * arco(u))
 	end },
+	-- pendurado na árvore: o pé da conta é o nó lá em cima. Vai longe, volta, e quem mora nele se segura
+	pendulo = { dur = 3.2, solta = 0.22, f = function(u, d)
+		local a = 0.95 * math.sin(u * 19) * (1 - u) ^ 1.6
+		local k = math.abs(math.cos(u * 19)) * (1 - u) ^ 2
+		return lean(d, -a) * CFrame.Angles(0, 0.5 * math.sin(u * 11) * (1 - u), 0), S(1 - 0.05 * k, 1 + 0.07 * k)
+	end },
+	-- a casa leva um susto: encolhe, estica o pescoço, olha para os lados e senta de novo
+	casa = { dur = 1.5, solta = 0.2, f = function(u, d)
+		if u < 0.12 then
+			local k = out(u / 0.12)
+			return lean(d, 0.02 * k), S(1 + 0.05 * k, 1 - 0.09 * k)
+		elseif u < 0.55 then
+			local v = (u - 0.12) / 0.43
+			local k = math.sin(v * math.pi)
+			return CFrame.Angles(0, 0.07 * math.sin(v * 9.4) * k, 0), S(1 + 0.05 * (1 - v) ^ 3 - 0.05 * k, 1 - 0.09 * (1 - v) ^ 3 + 0.1 * k)
+		end
+		local v = (u - 0.55) / 0.45
+		return lean(d, 0.012 * bate(v, 3)), S(1 + 0.03 * bate(v, 2), 1 - 0.05 * bate(v, 2))
+	end },
 	-- verga até quase encostar no chão, segura, e chicoteia de volta
 	estilingue = { dur = 1.7, solta = 0.42, f = function(u, d)
 		if u < 0.26 then
@@ -230,7 +249,8 @@ local function fim(v: Vivo)
 	Mundo.presos[v.part] = nil
 end
 
-local function comeca(m: BasePart, ato: string, dir: Vector3): Vivo
+local comeca: (m: BasePart, ato: string, dir: Vector3) -> Vivo
+function comeca(m: BasePart, ato: string, dir: Vector3): Vivo
 	local ja = vivos[m]
 	-- se a planta estava balançando, o lugar dela é o de antes do vento
 	local base = Mundo.baseDe(m) or m.CFrame
@@ -242,6 +262,15 @@ local function comeca(m: BasePart, ato: string, dir: Vector3): Vivo
 	Mundo.presos[m] = true
 	local a = ATOS[ato] or ATOS.sacode
 	v.ato, v.nome, v.t0, v.dir, v.soltou, v.aoSoltar = a, ato, os.clock(), dir, false, nil
+	local preso = m:GetAttribute("Preso")
+	if typeof(preso) == "Vector3" then
+		v.ato, v.nome, v.foot = ATOS.pendulo, "pendulo", CFrame.new(preso) -- pendurado balança por cima, seja qual for o ato
+	end
+	-- a parede de trás é outra peça: acompanha a casa, com o pé no mesmo lugar
+	local costas = if ato == "casa" and m.Parent and m.Name ~= "Costas" then m.Parent:FindFirstChild("Costas") else nil
+	if costas and costas:IsA("BasePart") then
+		comeca(costas, ato, dir).foot = v.foot
+	end
 	return v
 end
 
@@ -469,6 +498,10 @@ end
 ------------------------------------------------------------------ a pancada
 local CACO: { [string]: { string } } = {
 	-- o que voa quando estoura: desenho e cor
+	casachica = { "coracao", "ffd65a" }, lajefesta = { "nota", "ff6fa8" }, barbearia = { "pena", "6a4a6a" }, casamelancia = { "semente", "2a1c20" }, casaarvore = { "folha", "5aa846" }, casabarco = { "gota", "8ad4f4" }, casaqueijo = { "estrela", "ffd65a" },
+	casapicole = { "gota", "ff9ac8" }, casacuscuz = { "fumaca", "ffffff" }, casacordel = { "estrela", "e2432f" }, casaespiga = { "semente", "fff3cf" }, casatatu = { "nota", "9ab4f0" }, casamoringa = { "gota", "6ac8f0" }, casalampiao = { "brasa", "ffb040" },
+	inqpipa = { "estrela", "2f86d8" }, inqsacola = { "folha", "e8483a" }, inqonca = { "estrela", "f4b03c" }, inqjatai = { "gota", "ffb020" }, inqmartim = { "gota", "6ac8f0" }, inqjabuti = { "folha", "46b06a" }, inqgralha = { "pena", "3f74e8" }, inqmorcego = { "estrela", "a898c8" },
+	inqmeia = { "estrela", "ffffff" }, inqsino = { "nota", "8adcf0" }, inqtalher = { "nota", "c8d4e0" }, inqescorredor = { "gota", "ffdc70" }, inqjoao = { "pena", "b86a34" }, inqcalango = { "gota", "9ad84a" }, inqcorvo = { "pena", "3a3a54" }, inqbalao = { "estrela", "ff9a30" },
 	caixote = { "folha", "b9834c" }, potebarro = { "semente", "c9693c" }, abobora = { "semente", "f08a24" }, alho = { "pena", "fbf3e4" }, cebola = { "pena", "d58ab4" },
 	ervilhas = { "bolha", "86d84a" }, cubogelo = { "floco", "c8f2ff" }, picolezao = { "gota", "ff8fc0" }, fardofeno = { "folha", "f0ca72" }, milho = { "semente", "fff3cf" },
 	bananeira = { "folha", "6fb84a" }, embauba = { "folha", "8fc46a" }, acaizeiro = { "gota", "5c2470" }, samambaiacu = { "folha", "4f9a3c" }, araucaria = { "folha", "3f6b3a" },
@@ -484,7 +517,7 @@ local CACO: { [string]: { string } } = {
 }
 
 -- quem fala com a própria voz
-local VOZ: { [string]: string } = { bode = "v_capivara3", gatomotor = "v_gatochoque1", galinheiro = "v_galinha2", pocosapo = "v_sapo2" }
+local VOZ: { [string]: string } = { bode = "v_capivara3", gatomotor = "v_gatochoque1", galinheiro = "v_galinha2", pocosapo = "v_sapo2", casachica = "v_galinha1", casaarvore = "v_sagui1", casabarco = "v_boto1", casamelancia = "v_melancia1", casapicole = "v_picole1", casacuscuz = "v_panela1", casatatu = "v_tatubola1", casamoringa = "v_sapo1", casalampiao = "v_mariposa1", casaespiga = "v_vagalume1", inqpipa = "v_mariposa2", inqsacola = "v_gatochoque1", inqonca = "v_gatochoque2", inqjatai = "v_vagalume2", inqmartim = "v_galotempo1", inqjabuti = "v_tatubola2", inqgralha = "v_galinha2", inqmorcego = "v_mariposa3", inqmeia = "v_picole2", inqsino = "v_vagalume3", inqtalher = "v_panela2", inqescorredor = "v_sagui2", inqjoao = "v_galinha3", inqcalango = "v_sapo3", inqcorvo = "v_galotempo2", inqbalao = "v_melancia2" }
 
 local function bolaDeNeve(de: Vector3, userId: number)
 	local pl = Players:GetPlayerByUserId(userId)

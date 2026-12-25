@@ -359,6 +359,9 @@ local function swingPendants(t: number, dt: number, eye: Vector3)
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local me = if root and root:IsA("BasePart") then root else nil
 	for i, p in nearPend do
+		if Mundo.presos[p.part] then
+			continue -- levou soco: quem balança agora é o Mexe
+		end
 		if p.fall > 0 then
 			-- já caiu (quem desenha a queda é o Mexe): espera e nasce outra no lugar
 			p.fall += h
@@ -374,7 +377,7 @@ local function swingPendants(t: number, dt: number, eye: Vector3)
 			continue
 		end
 		local late = math.clamp(((p.pivot - eye):Dot(windward) + 90) / 55, 0, 5.9)
-		local blow = gustAt(late) * (if p.kind == "cipo" then 5 else 7) + 1.7 * math.sin(t * 1.3 + i * 1.7)
+		local blow = gustAt(late) * (if p.kind == "cipo" then 5 elseif p.kind == "inquilino" then 3 else 7) + 1.7 * math.sin(t * 1.3 + i * 1.7)
 		if me then
 			local d = p.pivot - Vector3.new(0, p.len * 0.7, 0) - me.Position
 			if d.Magnitude < 3.4 then

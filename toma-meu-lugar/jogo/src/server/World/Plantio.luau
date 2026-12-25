@@ -213,7 +213,12 @@ local function place(region: string, it: Item, x: number, z: number, k: number, 
 		table.insert(Plantio.props, { at = g + Vector3.new(0, 3, 0), r = it.trunk[1] * k, model = mp, ready = 0, tree = true })
 	end
 	take(x, z, it.r * k)
-	Pendura.dress(it.key, parent, base, k, rng:NextNumber(), ground)
+	local mora, ms = Pendura.dress(region, it.key, parent, base, k, rng:NextNumber(), ground)
+	if mora then
+		local preso = mora:GetAttribute("Preso") :: Vector3
+		table.insert(Plantio.props, { at = Vector3.new(preso.X, g.Y + 3, preso.Z), r = 1.1 * ms, model = mora, ready = 0 })
+		take(preso.X, preso.Z, 1.3 * ms) -- nada nasce embaixo dele
+	end
 	return mp
 end
 
@@ -913,11 +918,11 @@ local CASARIO: { { regiao: string, raio: number, lado: number, key: string, dono
 	{ regiao = "feira", raio = 560, lado = -1, key = "barbearia", dono = "Seu Tesoura", k = 3.4, base = 4.2, corpo = { { 3.3, 6, 2.5, 0, 0 } }, luz = Vector3.new(0, 2.6, -3.2) },
 	{ regiao = "mata", raio = 440, lado = 1, key = "casaarvore", dono = "os três irmãos macacos", k = 4.2, base = 2.2, corpo = { { 1.3, 9, 1.3, 0, 0.25 } }, luz = Vector3.new(-2.4, 3.6, -2.6) },
 	{ regiao = "igarape", raio = 430, lado = -1, key = "casabarco", dono = "Mestre Boto Teimoso", k = 3.6, base = 4.4, corpo = { { 4.4, 7, 1.9, 0, 0 } }, luz = Vector3.new(0.9, 3.6, -2.2) },
-	{ regiao = "serra", raio = 430, lado = 1, key = "casaqueijo", dono = "a família Canastra", k = 3.6, base = 4, corpo = { { 2.6, 7, 2.6, -0.8, 0.8 }, { 1.6, 7, 1.6, 1.4, 1.6 } }, luz = Vector3.new(-1.4, 2.4, -3.8) },
+	{ regiao = "serra", raio = 430, lado = 1, key = "casaqueijo", dono = "a família Canastra", k = 3.6, base = 4.8, corpo = { { 2.6, 7, 2.6, -0.8, 0.8 }, { 1.6, 7, 1.6, 1.4, 1.6 } }, luz = Vector3.new(-1.4, 2.4, -3.8) },
 	{ regiao = "freezer", raio = 440, lado = -1, key = "casapicole", dono = "Seu Pinguço Picolé", k = 3.6, base = 4.6, corpo = { { 3.4, 6, 1.7, 0, 0 }, { 1.2, 8, 1.2, 4.2, 0.9 } }, luz = Vector3.new(0, 2.7, -2.8) },
 	{ regiao = "panelao", raio = 430, lado = 1, key = "casacuscuz", dono = "Tia Cuscuz", k = 3.6, base = 4.2, corpo = { { 2.7, 7, 2.7, 0, 0 } }, luz = Vector3.new(-0.7, 3.4, -3.8) },
 	{ regiao = "sertao", raio = 440, lado = -1, key = "casacordel", dono = "o poeta Zé da Rima", k = 3.7, base = 4.4, corpo = { { 3.6, 6, 2.2, 0, 0 } }, luz = Vector3.new(-0.9, 2.6, -3) },
-	{ regiao = "milharal", raio = 430, lado = 1, key = "casaespiga", dono = "o Vigia da Pamonha", k = 3.8, base = 3.6, corpo = { { 2.4, 8, 2.4, 0, 0 }, { 1.1, 0.95, 1.1, 0, -2.75 } }, luz = Vector3.new(0, 2.5, -3.8) },
+	{ regiao = "milharal", raio = 430, lado = 1, key = "casaespiga", dono = "o Vigia da Pamonha", k = 3.8, base = 4.8, corpo = { { 2.4, 8, 2.4, 0, 0 }, { 1.1, 0.95, 1.1, 0, -2.75 } }, luz = Vector3.new(0, 2.5, -3.8) },
 }
 -- o chão batido de cada quintal
 -- a luz da porta tem a cor da casa: lampião, gelo, brasa, vaga-lume…
@@ -979,7 +984,11 @@ local function casario()
 		local m = Kit.model(folder(c.regiao), "Casa_" .. c.key)
 		m:SetAttribute("Dono", c.dono)
 		Terreno.terreiro(melhor.X, melhor.Z, y, r0 + 1, 13, PISO[c.regiao])
-		Peca.poe(m, c.key, cf, c.k, "Casa").CanQuery = true
+		local casa = Peca.casa(m, c.key, cf, c.k)
+		if Mexe.Coisas[c.key] then
+			casa:SetAttribute("Soco", true)
+			table.insert(Plantio.props, { at = cf.Position + Vector3.new(0, 3, 0), r = c.corpo[1][1] * c.k, model = casa, ready = 0 })
+		end
 		for _, b in c.corpo do
 			Peca.corpo(m, Vector3.new(b[1] * 2, b[2], b[3] * 2) * c.k, cf * CFrame.new(b[4] * c.k, b[2] * c.k / 2, b[5] * c.k))
 		end

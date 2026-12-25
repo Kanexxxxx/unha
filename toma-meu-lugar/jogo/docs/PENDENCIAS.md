@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 6 · 🟨 meio: 16 · 🟦 falta conferir: 117 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 6 · 🟨 meio: 14 · 🟦 falta conferir: 119 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -130,8 +130,8 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 
 ## Pedidos da pessoa
 
-- 🟨 **P01** Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar _falta tronco com raiz (24, 78) e conferir no celular_
-- 🟨 **P02** Casas maiores, mais casas, cada uma com história _11 casas novas esculpidas; árvore e barco ainda pesadas demais_
+- 🟦 **P01** Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar _v256: 23 espécies e 141 inquilinos pendurados (2 por região) que balançam e respondem ao soco; conferir no celular tronco com raiz (24, 78)_
+- 🟦 **P02** Casas maiores, mais casas, cada uma com história _v254: 14 casas com frente e costas próprias, 3 novas no sertão, donos que respondem ao soco; conferir no celular_
 - 🟦 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _v252: praça, ninhos, geladeira (frente e costas) e os oito vãos do quintal refeitos; falta a pessoa ver no celular_
 - 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje _65 no ar (v247); meta 250_
 - 🟦 **P05** Chefões _Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes._
@@ -148,7 +148,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - ⬜ **P16** Lembrar a pessoa de dizer o que não gostou nos cards _lembrado uma vez_
 - ⬜ **P17** Guardar cópia no Drive da versão nova
 - ⬜ **P18** Rodar todos os testes e conferir permissões antes de cada publicação
-- 🟨 **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas _enviadas v222_lugares e v222_chefe; faltam roletas, ninhos, casas, árvores, luva_
+- 🟨 **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas _enviadas lugares, chefe, quintal, luvas de voo, auras, bichos e casas; faltam roletas, ninhos, árvores, mapa grande_
 - ✅ **P20** Contar do meu erro das ~110 figuras repetidas na conta _contado a pessoa_
 - ⬜ **P21** Avisar que o documento 02 do Xinka não veio no ZIP
 - 🟦 **P22** Defeitos meus conhecidos: texto do Mapinguari encosta no carimbo; frestas na parede do porão do ninho; tinta vazada no quadro de recordes; folha lilás da embaúba; bandeirinha rente à cabeça da galinha; vão da porta da geladeira falhado; fio laranja reto _v229: geladeira, fio e tomada, bandeirinha amarrada, quadro de recordes, embaúba, escadas dos porões e 8 documentos com carimbo em cima do texto_
@@ -167,4 +167,4 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **P32** Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um. Deve ficar: Comparar lado a lado antes e depois; conferir foto de perto de cada um _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
 - 🟦 **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
 - 🟦 **P34** Animação dos bichos mais viva depois da remodelagem. Deve ficar: Olho que olha, pisca e muda com o humor _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
-- 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _v252: bichos, auras, documentos, álbum, aberturas, ninhos, geladeira, quintal inteiro, luvas de voo e placas passaram; faltam casas, árvores, telas, efeitos e sons_
+- 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _v256: bichos, auras, documentos, álbum, aberturas, ninhos, geladeira, quintal, luvas de voo, placas, casas e árvores passaram; faltam telas, efeitos e sons_

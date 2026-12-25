@@ -324,9 +324,9 @@ function BUILD.sertao(info)
 	put(info, "sanfonona", 24, 0, 3, { yaw = 180 + 30, dy = -0.4 })
 	put(info, "boicaveira", -14, -84, 2.5, { yaw = 14, soco = true })
 	put(info, "boicaveira", 15, -78, 2.1, { yaw = -14, soco = true })
-	put(info, "casataipa", -52, 8, 3.1, { yaw = -20 })
-	put(info, "casataipa", 50, 40, 3.1, { yaw = 40 })
-	put(info, "casataipa", 62, -42, 2.4, { yaw = 110 })
+	put(info, "casatatu", -56, 8, 2.4, { yaw = -20 }) -- cada morador do sertão com a sua casa
+	put(info, "casamoringa", 50, 40, 2.5, { yaw = 40 })
+	put(info, "casalampiao", 62, -42, 2.4, { yaw = 110 })
 	for _, p in { { -28, -56 }, { 30, -60 }, { -78, -30 }, { -72, 28 }, { 24, 40 }, { 68, 20 }, { 84, -8 }, { -30, 38 }, { -40, 84 }, { 30, 88 }, { -94, 4 }, { 4, -36 }, { 92, 44 } } do
 		put(info, "cactao", p[1], p[2], rng:NextNumber(1.4, 2.7), { yaw = rng:NextNumber(0, 360), dy = -0.8 })
 	end
@@ -401,7 +401,7 @@ local function signOn(parent: Instance, chao: CFrame, color: Color3, lines: { { 
 		sg.PixelsPerStud = 30
 		sg.LightInfluence = 0.4
 		sg.Parent = board
-		local y = 0.09
+		local y = 0.12
 		for _, l in lines do
 			local t = Instance.new("TextLabel")
 			t.BackgroundTransparency = 1
@@ -413,7 +413,7 @@ local function signOn(parent: Instance, chao: CFrame, color: Color3, lines: { { 
 			t.Text = l.text
 			t.Parent = sg
 			local folga = Instance.new("UIPadding")
-			folga.PaddingTop = UDim.new(0.14, 0)
+			folga.PaddingTop = UDim.new(0.2, 0)
 			folga.Parent = t
 			y += l.size
 		end
@@ -452,10 +452,10 @@ local function pad(parent: Instance, name: string, cf: CFrame, color: Color3, ba
 	end
 	-- placa: nome, o que tem lá e o preço
 	if back then
-		signOn(m, cf * CFrame.new(-13, 0, 5) * CFrame.Angles(0, math.rad(-24), 0), Color3.fromRGB(24, 118, 116), { { text = "VOLTAR PRO", size = 0.34 }, { text = "QUINTAL", size = 0.5 } })
+		signOn(m, cf * CFrame.new(-13, 0, 5) * CFrame.Angles(0, math.rad(-24), 0), Color3.fromRGB(24, 118, 116), { { text = "VOLTAR PRO", size = 0.34 }, { text = "QUINTAL", size = 0.44 } })
 	else
 		signOn(m, cf * CFrame.new(-13, 0, 5) * CFrame.Angles(0, math.rad(-24), 0), color, {
-			{ text = ilha.name, size = 0.4 },
+			{ text = ilha.name, size = 0.38 },
 			{ text = ilha.blurb, size = 0.18 },
 			{ text = if ilha.price == 0 then "PISE NO ALVO E VOE" else `LUVA: {Formula.pontos(ilha.price)} MOEDAS`, size = 0.24 },
 		})

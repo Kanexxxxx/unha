@@ -148,7 +148,7 @@ def n4cofre():  # jacaré gordo de boca aberta, com passarinho palitando o dente
 if __name__ == '__main__':
     import importlib
     FC = {}
-    for m in ('centro2', 'centro3', 'centro4', 'centro8', 'quintal9', 'casario'):
+    for m in ('centro2', 'centro3', 'centro4', 'centro8', 'quintal9', 'casario', 'casario2','inquilinos'):
         if os.path.exists(m + '.py'): q = importlib.import_module(m); C_.update(q.C_); FC.update(getattr(q, 'FACES', {}))
     for n in sys.argv[1:]:
         o = C_[n]()
