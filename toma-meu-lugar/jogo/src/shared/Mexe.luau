@@ -24,6 +24,7 @@ export type Coisa = {
 	moedas: number?, -- troco que vem junto
 	some: boolean?, -- desaparece e brota de novo
 	anda: number?, -- quantos passos o soco empurra
+	livre: boolean?, -- só anda; quem termina a jogada é o gol
 	grito: string,
 	som: string,
 	falas: { string }?,
@@ -157,7 +158,17 @@ Mexe.Coisas = {
 	potebarro = { ato = "estoura", golpes = 1, espera = 90, solta = "caco", moedas = 5, some = true, grito = "CATAPLOFT!", som = "bate_pedra" },
 	bode = { ato = "chifra", golpes = 3, espera = 50, moedas = 18, grito = "BÉÉÉÉ!", som = "bate_borracha", falas = { "Béé. (Isso foi um aviso.)", "Béééé! (Conta até três.)" } },
 	boicaveira = { ato = "resmungo", golpes = 1, espera = 40, moedas = 5, grito = "MUUU…", som = "bate_pedra", falas = { "Já fui bonito. Tinha até franja.", "Vai chover? Meu osso está doendo.", "Se achar minha língua, me avisa." } },
-	-- Centro: a tomada da Chocadeira
+	-- Centro: o gato do motor e a tomada da Chocadeira
+	gatomotor = { ato = "susto", golpes = 1, espera = 50, moedas = 4, grito = "MIAAAU!", som = "bate_palha", falas = { "Cinco minutinhos…", "Aqui é quentinho. Não conta pra ninguém.", "Eu não durmo. Eu vigio de olho fechado.", "A meia azul? Nunca vi. (Tô deitado nela.)" } },
+	-- Quintal
+	galinheiro = { ato = "treme", golpes = 2, espera = 70, moedas = 7, grito = "CÓ-CÓ-RICÓ!", som = "bate_madeira", falas = { "Aluga-se vaga. Só pra quem bota.", "Bate antes de entrar! Tem gente se trocando.", "Isto já foi guarda-roupa de madame.", "A preta não bota. Ela administra." } },
+	fornobarro = { ato = "treme", golpes = 1, espera = 60, moedas = 6, grito = "TÁ QUENTE!", som = "bate_pedra", falas = { "Pão saindo! Quem sopra, queima.", "O segredo é lenha de goiabeira.", "Abriu o forno, murchou o bolo. A culpa é sua." } },
+	pocosapo = { ato = "resmungo", golpes = 1, espera = 40, moedas = 4, grito = "CROAC!", som = "bate_pedra", falas = { "Ocupado! Volta depois do enxágue.", "Joga moeda não. Joga sabonete.", "Falei que era poço dos desejos? Falei que era banho." } },
+	banheiraflor = { ato = "treme", golpes = 1, espera = 60, moedas = 5, grito = "SPLOSH!", som = "bate_metal", falas = { "Quem pisou no meu gerânio?", "Aqui se rega de chuveiro. É chique.", "O patinho é o salva-vidas." } },
+	pneugalinha = { ato = "equilibra", golpes = 2, espera = 60, moedas = 5, grito = "BOING!", som = "bate_borracha", falas = { "Rodei muito antes de criar raiz.", "Eu sou tucano. Ela diz que é galinha. Deixa." } },
+	rocamelancia = { ato = "treme", golpes = 2, espera = 70, moedas = 7, grito = "TOC, TOC!", som = "bate_fruta", falas = { "Shhh… o corvo pegou meu turno.", "Melancia não se bate. Se escuta.", "Assusta você, que eu tô no intervalo." } },
+	campinho = { ato = "sacode", golpes = 1, espera = 20, moedas = 1, grito = "NA TRAVE!", som = "bate_madeira", falas = { "Vale dois passos sem quicar.", "Quem fura o gol busca a bola na vizinha.", "A bola é de meia. A meia é de quem?" } },
+	bolameia = { ato = "rola", golpes = 99, espera = 3, anda = 9, livre = true, grito = "GOOOL!", som = "bate_borracha" },
 	tomadao = { ato = "treme", golpes = 1, espera = 45, moedas = 4, grito = "ZZZZT!", som = "bate_metal", falas = { "UI! Avisa antes!", "Eu já tomo susto a cada ovo…", "110 ou 220? Depende do meu humor.", "Quem me desligar fica sem ovo!" } },
 	-- Milharal
 	abobora = { ato = "estoura", golpes = 2, espera = 90, solta = "semente", some = true, grito = "RACHOU!", som = "bate_fruta" },

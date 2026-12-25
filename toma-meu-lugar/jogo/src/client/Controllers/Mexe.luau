@@ -161,6 +161,20 @@ local ATOS: { [string]: Ato } = {
 		local x = if u < 0.38 then 2.6 * out(u / 0.38) elseif u < 0.52 then 2.6 - 8.2 * ((u - 0.38) / 0.14) ^ 2 else -5.6 * (1 - out((u - 0.52) / 0.48))
 		return CFrame.new(d * x + Vector3.new(0, if u > 0.38 and u < 0.6 then 0.6 else 0, 0)) * lean(d, if u < 0.38 then 0.22 * u / 0.38 else 0.22 - math.min(1, (u - 0.38) / 0.09) * (0.57 - 0.35 * (u - 0.38) / 0.62)), S(1, if u < 0.38 then 0.86 else 1.04)
 	end },
+	-- acorda num pulo reto, arqueado e tremendo, e escorre de volta para a mesma almofada
+	susto = { dur = 1.7, solta = 0.12, f = function(u)
+		if u < 0.08 then
+			local k = u / 0.08
+			return CFrame.identity, S(1 + 0.16 * k, 1 - 0.3 * k)
+		elseif u < 0.42 then
+			local v = (u - 0.08) / 0.34
+			local treme = math.sin(v * 70) * 0.05 * (1 - v)
+			local estica = math.sin(v * math.pi)
+			return CFrame.new(treme, 3.4 * arco(v), 0) * CFrame.Angles(0, treme, 0), S(1 + 0.16 * (1 - v) ^ 3 - 0.2 * estica, 1 - 0.3 * (1 - v) ^ 6 + 0.42 * estica)
+		end
+		local v = (u - 0.42) / 0.58
+		return CFrame.identity, S(1 + 0.2 * bate(v, 2), 1 - 0.26 * bate(v, 2))
+	end },
 	-- não sai do toco: abaixa, incha o papo e estica num coaxo de corpo inteiro
 	sapo = { dur = 1.5, solta = 0.55, f = function(u, d)
 		if u < 0.2 then
@@ -459,7 +473,7 @@ local CACO: { [string]: { string } } = {
 	ervilhas = { "bolha", "86d84a" }, cubogelo = { "floco", "c8f2ff" }, picolezao = { "gota", "ff8fc0" }, fardofeno = { "folha", "f0ca72" }, milho = { "semente", "fff3cf" },
 	bananeira = { "folha", "6fb84a" }, embauba = { "folha", "8fc46a" }, acaizeiro = { "gota", "5c2470" }, samambaiacu = { "folha", "4f9a3c" }, araucaria = { "folha", "3f6b3a" },
 	iperoxo = { "coracao", "c86ae0" }, ipeamarelo = { "estrela", "ffcf26" }, loureiro = { "folha", "5f8f4a" }, couve = { "folha", "7fcf6a" }, sempreviva = { "estrela", "fff0d0" },
-	tomadao = { "raio", "ffe066" }, cactao = { "raio", "e8ffb0" }, palma = { "raio", "e2476a" }, pimenta = { "chama", "ff5a20" }, garapa = { "gota", "c8e05a" }, sacofeijao = { "semente", "7a2f22" },
+	tomadao = { "raio", "ffe066" }, galinheiro = { "pena", "fff6ea" }, fornobarro = { "brasa", "ff9a30" }, pocosapo = { "bolha", "9adcf0" }, banheiraflor = { "gota", "8ad4f4" }, pneugalinha = { "folha", "6fbf4a" }, rocamelancia = { "semente", "2a1c20" }, campinho = { "estrela", "f4f0e4" }, bolameia = { "estrela", "ffd23a" }, gatomotor = { "pena", "f0963a" }, cactao = { "raio", "e8ffb0" }, palma = { "raio", "e2476a" }, pimenta = { "chama", "ff5a20" }, garapa = { "gota", "c8e05a" }, sacofeijao = { "semente", "7a2f22" },
 	jaqueira = { "folha", "3c8f44" }, cajueiro = { "folha", "b2cf58" }, laranjeira = { "folha", "48a23c" }, coqueiro = { "folha", "86bc42" }, cacaueiro = { "folha", "d88a5a" }, jabuticabeira = { "folha", "5aa846" },
 	buriti = { "folha", "6cb448" }, pessegueiro = { "coracao", "ff9ec4" }, geladinheira = { "floco", "d8f0fc" }, coxinheira = { "brasa", "ffc060" }, umbuzeiro = { "folha", "a4cc4c" }, abacateiro = { "folha", "5aa846" }, pipoqueira = { "semente", "fff3cf" },
 	tapacaixote = { "folha", "c08a4c" }, tapabalaio = { "pena", "e6c07a" }, bambuzal = { "folha", "9ac84c" }, raizama = { "folha", "4a8a38" }, aningal = { "folha", "5ab058" }, canoasempe = { "gota", "6ac0e0" }, pedraria = { "fumaca", "b8a894" }, orgaos = { "nota", "b88ae8" },
@@ -468,6 +482,9 @@ local CACO: { [string]: { string } } = {
 	boicaveira = { "pena", "f0e8d4" }, pedracara = { "fumaca", "a8a49c" }, pedraequilibrio = { "fumaca", "b8a890" }, bonecodeneve = { "floco", "ffffff" }, abacaxizao = { "estrela", "f2a92c" },
 	troncocogumelo = { "bolha", "ff7a60" }, colherpau = { "nota", "e8b070" }, formagelo = { "floco", "a8e0ff" }, frutas = { "semente", "ff8a40" }, mangueira = { "folha", "5f9a3c" }, jatobao = { "folha", "3f7a34" },
 }
+
+-- quem fala com a própria voz
+local VOZ: { [string]: string } = { bode = "v_capivara3", gatomotor = "v_gatochoque1", galinheiro = "v_galinha2", pocosapo = "v_sapo2" }
 
 local function bolaDeNeve(de: Vector3, userId: number)
 	local pl = Players:GetPlayerByUserId(userId)
@@ -591,13 +608,27 @@ local function onProp(d: any)
 		Mundo.arvore(m, at)
 	end
 	if d.fala and typeof(d.fala) == "string" then
-		Balao.fala(m, d.fala, { voz = if m.Name == "bode" then "v_capivara3" else "bate_pedra", tom = if m.Name == "pedracara" then 0.55 else 0.8 })
+		Balao.fala(m, d.fala, { voz = VOZ[m.Name] or "bate_pedra", tom = if m.Name == "pedracara" then 0.55 else 0.8 })
 	end
 	if typeof(d.alvo) == "Vector3" and d.userId == (Players.LocalPlayer and Players.LocalPlayer.UserId) then
 		trilha(at - Vector3.new(0, 3, 0), d.alvo)
 	end
+	if d.gol then
+		-- a bola ainda está rolando: o grito sai quando ela chega na rede
+		task.delay(0.75, function()
+			Fx.comic(alto + dir * 6 + Vector3.new(0, 7, 0), c.grito, Color3.fromRGB(255, 214, 50), 1.9, 1.7)
+			for _, h in { "e2432f", "3a8ac8", "ffd23a", "5fbf4a" } do
+				Fx.shapes(alto + dir * 6 + Vector3.new(0, 4, 0), "estrela", Color3.fromHex(h), 9, Color3.new(1, 1, 1))
+			end
+			Audio.at("torcida", at, { volume = 0.8 }, 110)
+		end)
+	elseif d.fora then
+		task.delay(0.8, function()
+			Fx.comic(alto + dir * 8 + Vector3.new(0, 3, 0), "FOI PRA VIZINHA!", Color3.fromRGB(200, 210, 225), 0.9, 1.5)
+		end)
+	end
 	if d.vazio or not d.fim then
-		if d.golpe and c.golpes > 1 and not d.fala then
+		if d.golpe and c.golpes > 1 and not d.fala and not c.livre then
 			Fx.comic(alto + Vector3.new(0, 2, 0), `{d.golpe} de {c.golpes}`, cor, 0.7, 0.6)
 		end
 		return
@@ -615,6 +646,8 @@ local function onProp(d: any)
 			bolaDeNeve(alto + Vector3.new(0, 1, 0), d.userId)
 		elseif c.ato == "chifra" then
 			Audio.at("v_capivara3", at, { volume = 1, pitch = 0.7 })
+		elseif c.ato == "susto" then
+			Audio.at("v_gatochoque3", at, { volume = 0.9, pitch = 1.15 })
 		end
 		if typeof(d.caem) == "table" then
 			for _, k in d.caem do
@@ -755,6 +788,42 @@ local function ligaPulo(char: Model)
 	end)
 end
 
+-- o gato do motor: o corpo sobe e desce devagar e de tempo em tempo escapa um "z". Só para quem está perto
+local gato: BasePart? = nil
+local gatoSize, gatoCF = UM, CFrame.identity
+local gatoZ, gatoPasso = 0, 0
+local function dorme(agora: number)
+	if agora < gatoPasso then
+		return
+	end
+	gatoPasso = agora + 0.05
+	local g = gato
+	if not g or not g.Parent then
+		gatoPasso = agora + 2
+		local q = Workspace:FindFirstChild("Quintal")
+		local achou = q and q:FindFirstChild("gatomotor")
+		if achou and achou:IsA("BasePart") then
+			gato, gatoSize, gatoCF = achou, achou.Size, achou.CFrame
+		end
+		return
+	end
+	if vivos[g] then
+		gatoZ = agora + 5 -- acabou de acordar: demora a roncar de novo
+		return
+	end
+	local cam = Workspace.CurrentCamera
+	if not cam or (cam.CFrame.Position - gatoCF.Position).Magnitude > 90 then
+		return
+	end
+	local r = 0.035 * math.sin(agora * 1.9)
+	g.Size = gatoSize * Vector3.new(1 + r * 0.4, 1 + r, 1 + r * 0.6)
+	g.CFrame = gatoCF + Vector3.new(0, gatoSize.Y * r * 0.5, 0)
+	if agora > gatoZ then
+		gatoZ = agora + 2.6
+		Fx.zzz(gatoCF.Position + gatoCF.RightVector * -2 + Vector3.new(0, 2.4, 0))
+	end
+end
+
 function Mexe.init()
 	folder = Instance.new("Folder")
 	folder.Name = "Achados"
@@ -777,12 +846,14 @@ function Mexe.start()
 		local t = os.clock()
 		anima(t)
 		desenha(t)
+		dorme(t)
 	end)
 end
 
 Mexe._prop = onProp
 Mexe._efeito = onEfeito
 Mexe._anima = anima
+Mexe._dorme = dorme
 Mexe._desenha = desenha
 Mexe._cai = cai
 Mexe.trilha = trilha

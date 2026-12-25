@@ -18,7 +18,7 @@ def geladeira():  # 1 unidade = 2,5 studs (antes da escala da Chocadeira). Gelad
     S = Sculpt('geladeira'); EN, E2, CR = 'a4d8c4', '86bca8', 'dfe4e8'; g = rg(5)
     for x in (-2.2, 2.2):
         for z in (-1.5, 1.5): S.rbox((x, .34, z), (.72, .34, .46), .04, 'c8583a', k=0); S.rbox((x + .06, 1.0, z), (.72, .32, .46), .04, 'b84c30', k=0)
-    [S.paint(lambda P, x=x, y=y, z=z: np.maximum(np.maximum(np.abs(P[:, 0] - x) - .13, np.abs(P[:, 1] - y) - .09), np.abs(P[:, 2] - z) - .06), '5a2214') for x in np.arange(-2.75, 2.9, .37) for y in (.22, .46, .88, 1.12) for z in (-1.96,)]
+    [S.paint(lambda P, x=x, y=y, z=z: np.maximum(np.maximum(np.abs(P[:, 0] - x) - .13, np.abs(P[:, 1] - y) - .09), np.abs(P[:, 2] - z) - .06), '5a2214') for x in np.arange(-2.75, 2.9, .37) for y in (.22, .46, .88, 1.12) for z in (-1.96, 1.96)]
     S.rbox((0, 5.7, 0), (3.0, 4.4, 2.25), .95, EN, k=0); S.paint(lambda P: np.maximum(np.abs(P[:, 0]) - 9, np.maximum(P[:, 1] - 1.95, 1.3 - P[:, 1])), E2); so(S, -1); S.rbox((0, 5.95, -2.28), (2.72, 3.85, .22), .5, 'b0e2d0', k=.02); i1 = len(S.shapes); S.paint(lambda P: np.maximum(np.abs(d_rbox(P * V(1, 1, 0), V(0, 5.95, 0), V(2.8, 3.93, 1), .5)) - .07, P[:, 2] + 1.55), '4a6a60'); so(S, i1 - 2)
     # visor: a barriga que choca (a lâmpada e o vidro são do jogo)
     S.carve(lambda P: d_rbox(P, V(0, 6.6, -2.7), V(1.75, 1.35, .9), .4), '5a3218', .03)
@@ -30,9 +30,7 @@ def geladeira():  # 1 unidade = 2,5 studs (antes da escala da Chocadeira). Gelad
         for j, (y, L, c) in enumerate(((7.9, 1.0, 'fff8ee'), (7.1, 1.35, 'f4c83a'), (6.2, 1.6, 'e8485a'), (5.2, 1.7, '3a8ac8'))):
             for i in range(4 - j // 2): z = -1.1 + i * .82 + j * .14; S.ell((s * (3.12 + .1 * (3 - j)), y - .35, z), (.17, L * .62, .5), c, k=.02, R=rotm(rx=-.28) @ rotm(rz=s * .13)); S.paint(lambda P, s=s, y=y, z=z, j=j: np.maximum(np.maximum(np.minimum(np.abs(((P[:, 1] + .3 * P[:, 2]) % .3) - .15), np.abs(((P[:, 2] - .3 * P[:, 1] + 9) % .3) - .15)) - .03, 3.12 - np.abs(P[:, 0])), np.maximum(np.abs(P[:, 1] - y + .35) - .7, np.abs(P[:, 2] - z) - .5) + (0 if j == 0 else 9)), 'e8485a')
         S.ell((s * 2.98, 8.4, -.3), (.36, .55, 1.0), EN, k=.15)
-    # rabo: leque de espanadores
-    for i, a in enumerate(np.linspace(-1.15, 1.15, 9)):
-        d = V(np.sin(a), np.cos(a) * .95 + .1, .55); d /= np.linalg.norm(d); b = V(np.sin(a) * .6, 6.6, 2.2); S.cap(tuple(b), tuple(b + d * 1.7), .1, 'c08a4c', k=.03); c = ['e8485a', 'f4b82a', '3a8ac8', '4aa85a', 'fff6e4'][i % 5]; [S.ell(tuple(b + d * (1.9 + j * .5)), (.42 - .05 * j, .42 - .05 * j, .3), c, k=.08) for j in range(4)]
+    # o rabo de espanadores é peça à parte (centro8.rabochoca): abana quando o ovo sai
     # pescoço sanfonado
     [S.torus((0, 10.12 + j * .2, 0), 1.0 - .03 * j, .16, ['c8ccd2', 'e4e8ec'][j % 2], k=.03) for j in range(3)]; S.cyl((0, 10.3, 0), .95, .5, 'a8acb4', rad=.05, k=.02)
     # botijão com touca, e o recado da Dona Chica

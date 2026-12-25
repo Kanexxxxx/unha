@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 6 · 🟨 meio: 17 · 🟦 falta conferir: 116 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 6 · 🟨 meio: 16 · 🟦 falta conferir: 117 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -132,7 +132,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 
 - 🟨 **P01** Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar _falta tronco com raiz (24, 78) e conferir no celular_
 - 🟨 **P02** Casas maiores, mais casas, cada uma com história _11 casas novas esculpidas; árvore e barco ainda pesadas demais_
-- 🟨 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _peças novas enviadas; falta foto de cada ninho_
+- 🟦 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _v252: praça, ninhos, geladeira (frente e costas) e os oito vãos do quintal refeitos; falta a pessoa ver no celular_
 - 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje _65 no ar (v247); meta 250_
 - 🟦 **P05** Chefões _Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes._
 - 🟦 **P06** Caverna na serra e subsolos _Gruta do Eco pronta no rascunho: boca do gigante bocejando na serra, corredor escuro, salão com ovo de pedra, três túneis; soco acende as paredes e as pinturas, eco responde de um túnel, barulho acorda os morcegos que levam embora. Regras, luzes e voo testados; falta sentir no celular_
@@ -144,7 +144,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🙋 **P12** Loja com Robux e assinatura barata _montar tudo; criar produto só com o sim da pessoa_
 - 🟨 **P13** 20 achados úteis e compráveis
 - 🟨 **P14** Aura faz parte do corpo do bicho _gostou; estender a todos_
-- 🟨 **P15** Interagir com tudo do mapa e soltar recompensa
+- 🟨 **P15** Interagir com tudo do mapa e soltar recompensa _v252: mais 8 coisas do quintal reagem a soco; bola de meia dá gol_
 - ⬜ **P16** Lembrar a pessoa de dizer o que não gostou nos cards _lembrado uma vez_
 - ⬜ **P17** Guardar cópia no Drive da versão nova
 - ⬜ **P18** Rodar todos os testes e conferir permissões antes de cada publicação
@@ -167,4 +167,4 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **P32** Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um. Deve ficar: Comparar lado a lado antes e depois; conferir foto de perto de cada um _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
 - 🟦 **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
 - 🟦 **P34** Animação dos bichos mais viva depois da remodelagem. Deve ficar: Olho que olha, pisca e muda com o humor _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
-- 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _bichos, auras, documentos, álbum e 2 aberturas passaram; faltam casas, árvores, ninhos, telas, efeitos e sons_
+- 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _v252: bichos, auras, documentos, álbum, aberturas, ninhos, geladeira, quintal inteiro, luvas de voo e placas passaram; faltam casas, árvores, telas, efeitos e sons_

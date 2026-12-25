@@ -20,7 +20,7 @@ for k,c in X.Coisas do if c.solta and not X.Achados[c.solta] then t("achado de "
 local ruins={} local semCair={} local Players=game:GetService("Players")
 local eventos={}
 for k,c in X.Coisas do local p=um[k] if p then
- if c.ato=="nota" then continue end
+ if c.ato=="nota" or c.livre then continue end
  local dir=Vector3.new(0,0,1) local from=p.at-dir*(p.r+3)
  -- isola: só esta coisa na lista
  local g1,g2=Pl.props,Ar.props
@@ -36,6 +36,17 @@ end end
 t("cada coisa solta no golpe certo e não paga duas vezes",#ruins==0,table.concat(ruins,", ")) t("quem solta achado solta mesmo",#semCair==0,table.concat(semCair," "))
 t("missão de mexer no mundo anda",P.missions[1].progress>30,P.missions[1].progress)
 local vivos=0 for _ in Ac._caidos do vivos+=1 end t("achado velho some",vivos==0,vivos)
+-- futebol de meia
+do local bola for _,p in Ar.props do if p.model.Name=="bolameia" then bola=p end end
+ t("bola e trave existem",bola~=nil and bola.gol~=nil) local s1,s2=table.clone(Pl.props),table.clone(Ar.props) table.clear(Pl.props) table.clear(Ar.props) table.insert(Ar.props,bola)
+ local g=bola.gol local casa,cf0=bola.at,bola.model.CFrame local para=g.LookVector*-1 local function chuta(dir) bola.ready=0 local s=Ac.soco(A,bola.at-dir*(bola.r+2),dir) return s and last("prop") end
+ local p0=g:PointToObjectSpace(bola.at) t("bola nasce na frente da trave",p0.Z<-5 and math.abs(p0.X)<1,tostring(p0))
+ local c0=P.coins local d1=chuta(para) local n=1 while d1 and not d1.gol and not d1.fora and n<6 do d1=chuta(para) n+=1 end t("chute reto dá gol em até dois socos",d1 and d1.gol and n<=2,n) t("gol paga",P.coins>c0,P.coins-c0)
+ task.wait(3) t("bola volta para a marca",(bola.at-casa).Magnitude<.01 and (bola.model.Position-cf0.Position).Magnitude<.01,tostring(bola.model.Position-cf0.Position))
+ local c1=P.coins d1=chuta(para) n=1 while not d1.gol and n<6 do d1=chuta(para) n+=1 end t("segundo gol seguido vale, mas não paga de novo",d1.gol and P.coins==c1,P.coins-c1) task.wait(3)
+ local lado=g.RightVector chuta(lado) local d2=chuta(lado) task.wait(1.3) t("dois socos seguidos: a peça para onde a conta diz",(Vector3.new(bola.model.Position.X-cf0.X,0,bola.model.Position.Z-cf0.Z)-Vector3.new(bola.at.X-casa.X,0,bola.at.Z-casa.Z)).Magnitude<.05)
+ n=0 while not d2.fora and n<8 do d2=chuta(lado) n+=1 end t("longe demais volta sozinha",d2.fora and not d2.gol,n) task.wait(3) t("voltou",(bola.at-casa).Magnitude<.01)
+ table.clear(Pl.props) table.clear(Ar.props) table.move(s1,1,#s1,1,Pl.props) table.move(s2,1,#s2,1,Ar.props) end
 -- melodia: três cristais não bastam, repetir não conta, o quarto solta
 local cr={} for _,p in Pl.props do if p.model.Name=="cristalraio" then table.insert(cr,p) end end
 local save=table.clone(Pl.props) local function toca(p) table.clear(Pl.props) table.insert(Pl.props,p) Ac.soco(A,p.at-Vector3.zAxis*(p.r+3),Vector3.zAxis) return last("prop") end

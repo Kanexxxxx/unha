@@ -154,18 +154,21 @@ def color(self, P):
     if not hasattr(self, 'lst'): return _color0(self, P)
     col = np.full((len(P), 3), .5); nit = getattr(self, 'nitido', False)  # nítido: cor não escorre de uma peça para a outra
     if nit: nomes = {n: i for i, n in enumerate(dict.fromkeys(self.marcas))}; mk = np.array([nomes[m] for m in self.marcas]); quem = np.zeros(len(P), int)
+    cam = getattr(self, 'camadas', False) and not nit  # camadas: tinta não pega em peça posta depois dela, e a cor não escorre
+    if cam: dona = np.zeros(len(P), int)
     for c, g in _grupos(P):
         Q = P[g]; num = np.zeros((len(Q), 3)); den = np.full(len(Q), 1e-30); perto = np.full(len(Q), 9.)
         for i in self.lst[c]:
             fn, cc, k, sub = self.shapes[i]; d = np.abs(fn(Q))
             if nit: m = d < perto; perto[m] = d[m]; q = quem[g]; q[m] = mk[i]; quem[g] = q
-            w = np.exp(-d / (min(.012 + k * .11, .05) if nit else .035)); num += w[:, None] * cc; den += w
+            if cam: m = d < perto; perto[m] = d[m]; q = dona[g]; q[m] = i; dona[g] = q
+            w = np.exp(-d / (min(.012 + k * .11, .05) if nit or cam else .035)); num += w[:, None] * cc; den += w
         col[g] = num / den[:, None]
     for j, (fn, pc, soft) in enumerate(self.paints):
-        so = (quem == nomes.get(self.depeca[j], 0)) if nit else None
+        so = (quem == nomes.get(self.depeca[j], 0)) if nit else (dona < self.quando[j]) if cam else None
         if soft == 'adesivo':
-            c, a = fn(P); a = a * so if nit else a; m = a > 0; col[m] = col[m] * (1 - a[m, None]) + c[m] * a[m, None]; continue
-        a = np.clip(.5 - fn(P) / (max(soft, .004) if soft > 0 else .006), 0, 1); a = a * so if nit else a; m = a > 0
+            c, a = fn(P); a = a * so if so is not None else a; m = a > 0; col[m] = col[m] * (1 - a[m, None]) + c[m] * a[m, None]; continue
+        a = np.clip(.5 - fn(P) / (max(soft, .004) if soft > 0 else .006), 0, 1); a = a * so if so is not None else a; m = a > 0
         if m.any(): col[m] = col[m] * (1 - a[m, None]) + pc * a[m, None]
     return col
 Sculpt.sdf = sdf; Sculpt.color = color; _b0 = build

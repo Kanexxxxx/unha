@@ -24,7 +24,7 @@ export type Info = { ilha: Ilhas.Ilha, frame: CFrame, spots: { Vector3 }, model:
 
 local Arquipelago = {}
 Arquipelago.list = {} :: { [string]: Info }
-Arquipelago.props = {} :: { { at: Vector3, r: number, model: BasePart, ready: number, tree: boolean? } } -- coisas que reagem a soco
+Arquipelago.props = {} :: { { at: Vector3, r: number, model: BasePart, ready: number, tree: boolean?, gol: CFrame? } } -- coisas que reagem a soco
 
 ------------------------------------------------------------------ objetos
 local ray = RaycastParams.new()
@@ -386,62 +386,64 @@ function BUILD.panelao(info)
 end
 
 ------------------------------------------------------------------ luva de mola
-local function signOn(parent: Instance, cf: CFrame, w: number, h: number, color: Color3, lines: { { text: string, size: number } })
-	local board = Kit.part(parent, Vector3.new(w, h, 0.5), cf, color, M.SmoothPlastic, { CanCollide = false })
-	local sg = Instance.new("SurfaceGui")
-	sg.Face = Enum.NormalId.Back
-	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	sg.PixelsPerStud = 30
-	sg.LightInfluence = 0.4
-	sg.Parent = board
-	local frame = Instance.new("Frame")
-	frame.Size = UDim2.new(1, -16, 1, -16)
-	frame.Position = UDim2.fromOffset(8, 8)
-	frame.BackgroundTransparency = 1
-	frame.Parent = sg
-	local st = Instance.new("UIStroke")
-	st.Color = C.Cream
-	st.Thickness = 4
-	st.Parent = frame
-	local y = 0.04
-	for _, l in lines do
-		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency = 1
-		t.Position = UDim2.new(0.04, 0, y, 0)
-		t.Size = UDim2.new(0.92, 0, l.size, 0)
-		t.Font = Enum.Font.Oswald
-		t.TextScaled = true
-		t.TextColor3 = C.Cream
-		t.Text = l.text
-		t.Parent = frame
-		y += l.size
+-- A placa é um quadro de parque (malha) com a tábua pintada dentro; o texto deixa folga em cima para o til não ser cortado.
+local function signOn(parent: Instance, chao: CFrame, color: Color3, lines: { { text: string, size: number } })
+	local cf = chao * CFrame.new(0, 11, 0)
+	Peca.poe(parent, "quadroluva", chao, 2, "Moldura")
+	for _, x in { -7.3, 7.3 } do
+		Peca.poste(parent, chao * CFrame.new(x, 0, 0.2), 0.45, 7)
 	end
-	for _, x in { -w / 2 + 0.6, w / 2 - 0.6 } do
-		Kit.tube(parent, (cf * CFrame.new(x, -h / 2, 0)).Position, (cf * CFrame.new(x, -h / 2 - 7, 0)).Position, 0.5, Color3.fromRGB(110, 80, 56), M.Wood)
+	local board = Kit.part(parent, Vector3.new(16, 9, 0.35), cf, color, M.SmoothPlastic, { CanCollide = false, Name = "Placa" })
+	for _, face in { Enum.NormalId.Back, Enum.NormalId.Front } do
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = face
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		sg.PixelsPerStud = 30
+		sg.LightInfluence = 0.4
+		sg.Parent = board
+		local y = 0.09
+		for _, l in lines do
+			local t = Instance.new("TextLabel")
+			t.BackgroundTransparency = 1
+			t.Position = UDim2.fromScale(0.1, y)
+			t.Size = UDim2.fromScale(0.8, l.size)
+			t.Font = Enum.Font.Oswald
+			t.TextScaled = true
+			t.TextColor3 = C.Cream
+			t.Text = l.text
+			t.Parent = sg
+			local folga = Instance.new("UIPadding")
+			folga.PaddingTop = UDim.new(0.14, 0)
+			folga.Parent = t
+			y += l.size
+		end
 	end
 end
+
+-- de onde a luva sai: uma coisa do lugar para onde ela joga (na volta, a casinha do caramelo)
+local LANCA: { [string]: string } = { feira = "lfeira", igarape = "ligarape", freezer = "lfreezer", sertao = "lsertao", panelao = "lpanelao" }
 
 local function pad(parent: Instance, name: string, cf: CFrame, color: Color3, back: boolean, ilha: Ilhas.Ilha)
 	local m = Kit.model(parent, name)
 	m:SetAttribute("Ilha", ilha.id)
 	m:SetAttribute("Volta", back)
 	-- alvo no chão: é aqui que se pisa
-	Kit.cyl(m, 0.5, 13, cf * CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.rad(90)), C.Cream, M.SmoothPlastic)
-	Kit.cyl(m, 0.6, 9.6, cf * CFrame.new(0, 0.12, 0) * CFrame.Angles(0, 0, math.rad(90)), color, M.SmoothPlastic)
-	local plate = Kit.cyl(m, 0.7, 5.4, cf * CFrame.new(0, 0.14, 0) * CFrame.Angles(0, 0, math.rad(90)), C.Egg, M.SmoothPlastic, { Name = "Alvo" })
+	Peca.poe(m, "alvochao", cf, 2, "AlvoPintado")
+	local plate = Kit.cyl(m, 0.7, 5.4, cf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, 0, math.rad(90)), C.Egg, M.SmoothPlastic, { Name = "Alvo", Transparency = 1, CastShadow = false })
 	m.PrimaryPart = plate
-	-- caixa da mola, atrás, inclinada para cima na direção do voo
-	local box = cf * CFrame.new(0, 2.2, 10.5) * CFrame.Angles(math.rad(26), 0, 0)
-	Kit.pillBox(m, Vector3.new(7, 7, 4), box, 0.8, color, M.SmoothPlastic)
-	Kit.part(m, Vector3.new(5.4, 5.4, 0.4), box * CFrame.new(0, 0, -2.05), C.Ink, M.SmoothPlastic, { CanCollide = false })
+	-- a boca fica atrás do alvo, inclinada para cima na direção do voo
+	local chao = cf * CFrame.new(0, 0, 10.5)
+	Peca.poe(m, if back then "lvolta" else (LANCA[ilha.id] or "lvolta"), chao, 2, "Lancador")
+	Peca.corpo(m, Vector3.new(6.6, 6, 5.2), chao * CFrame.new(0, 3, 0.6))
+	local box = chao * CFrame.new(0, 2.7, 0) * CFrame.Angles(math.rad(26), 0, 0)
 	for k = 0, 5 do
-		local coil = Kit.cyl(m, 0.45, 3.6 - k * 0.12, box * CFrame.new(0, 0, -2.4 - k * 0.55) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(190, 196, 206), M.Metal, { CanCollide = false, Name = "Mola" })
+		local coil = Kit.cyl(m, 0.45, 3.4 - k * 0.1, box * CFrame.new(0, 0, -0.2 - k * 0.92) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(190, 196, 206), M.Metal, { CanCollide = false, Name = "Mola" })
 		coil:SetAttribute("K", k)
 	end
 	local glove, gcf = TrecoModels.meshClone("ilha_luvona")
 	if glove and gcf then
-		glove.Size *= 1.5
-		glove.CFrame = box * CFrame.new(0, 0, -6.4) * CFrame.new(gcf.Position * 1.5) * gcf.Rotation
+		glove.Size *= 1.35
+		glove.CFrame = box * CFrame.new(0, 0, -6.4) * CFrame.new(gcf.Position * 1.35) * gcf.Rotation
 		glove.Name = "Luva"
 		glove.CastShadow = true
 		glove.Parent = m
@@ -450,12 +452,12 @@ local function pad(parent: Instance, name: string, cf: CFrame, color: Color3, ba
 	end
 	-- placa: nome, o que tem lá e o preço
 	if back then
-		signOn(m, cf * CFrame.new(-11, 9, 5) * CFrame.Angles(0, math.rad(-24), 0), 13, 5, C.Turquoise, { { text = "VOLTAR PRO QUINTAL", size = 0.9 } })
+		signOn(m, cf * CFrame.new(-13, 0, 5) * CFrame.Angles(0, math.rad(-24), 0), Color3.fromRGB(24, 118, 116), { { text = "VOLTAR PRO", size = 0.34 }, { text = "QUINTAL", size = 0.5 } })
 	else
-		signOn(m, cf * CFrame.new(-12.5, 11, 5) * CFrame.Angles(0, math.rad(-24), 0), 16, 9, color, {
-			{ text = ilha.name, size = 0.42 },
-			{ text = ilha.blurb, size = 0.2 },
-			{ text = if ilha.price == 0 then "PISE NO ALVO E VOE" else `LUVA: {Formula.pontos(ilha.price)} MOEDAS`, size = 0.28 },
+		signOn(m, cf * CFrame.new(-13, 0, 5) * CFrame.Angles(0, math.rad(-24), 0), color, {
+			{ text = ilha.name, size = 0.4 },
+			{ text = ilha.blurb, size = 0.18 },
+			{ text = if ilha.price == 0 then "PISE NO ALVO E VOE" else `LUVA: {Formula.pontos(ilha.price)} MOEDAS`, size = 0.24 },
 		})
 	end
 	return m, plate

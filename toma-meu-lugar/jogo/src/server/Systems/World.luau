@@ -42,6 +42,17 @@ function World.init()
 	tomada.CanCollide, tomada.CanQuery = true, true
 	tomada:SetAttribute("Soco", true)
 	table.insert(Arquipelago.props, { at = tomada.Position, r = 2.4, model = tomada, ready = 0 })
+	local gato = Chocadeira.gato(layout.root)
+	gato.CanQuery = true
+	gato:SetAttribute("Soco", true)
+	table.insert(Arquipelago.props, { at = gato.Position, r = 3.2, model = gato, ready = 0 })
+	for _, c in layout.coisas do
+		local bola = c.Name == "bolameia"
+		table.insert(Arquipelago.props, {
+			at = Vector3.new(c.Position.X, 3, c.Position.Z), r = if bola then 1.4 else math.min(c.Size.X, c.Size.Z) / 2,
+			model = c, ready = 0, gol = if bola then layout.gol else nil,
+		})
+	end
 	for i, frame in layout.nestFrames do
 		World.nests[i] = NestModel.build(layout.root, i, frame)
 	end

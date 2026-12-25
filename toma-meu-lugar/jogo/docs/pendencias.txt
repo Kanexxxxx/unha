@@ -117,7 +117,7 @@ a fazer|G12|desempenho e segurança|Metas acordadas, testes de carga, rede ruim,
 # Pedidos da pessoa
 meio|P01|Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar||falta tronco com raiz (24, 78) e conferir no celular
 meio|P02|Casas maiores, mais casas, cada uma com história||11 casas novas esculpidas; árvore e barco ainda pesadas demais
-meio|P03|Centro refeito: praça, geladeira, ninhos, porquinho|Nada genérico|peças novas enviadas; falta foto de cada ninho
+falta conferir|P03|Centro refeito: praça, geladeira, ninhos, porquinho|Nada genérico|v252: praça, ninhos, geladeira (frente e costas) e os oito vãos do quintal refeitos; falta a pessoa ver no celular
 meio|P04|250 bichos, do fofo ao sombrio|53 hoje|65 no ar (v247); meta 250
 falta conferir|P05|Chefões||Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes.
 falta conferir|P06|Caverna na serra e subsolos||Gruta do Eco pronta no rascunho: boca do gigante bocejando na serra, corredor escuro, salão com ovo de pedra, três túneis; soco acende as paredes e as pinturas, eco responde de um túnel, barulho acorda os morcegos que levam embora. Regras, luzes e voo testados; falta sentir no celular
@@ -129,7 +129,7 @@ meio|P11|Várias pessoas competindo, interceptar ovo, luta melhor, rankings||
 decisão da pessoa|P12|Loja com Robux e assinatura barata||montar tudo; criar produto só com o sim da pessoa
 meio|P13|20 achados úteis e compráveis||
 meio|P14|Aura faz parte do corpo do bicho||gostou; estender a todos
-meio|P15|Interagir com tudo do mapa e soltar recompensa||
+meio|P15|Interagir com tudo do mapa e soltar recompensa||v252: mais 8 coisas do quintal reagem a soco; bola de meia dá gol
 a fazer|P16|Lembrar a pessoa de dizer o que não gostou nos cards||lembrado uma vez
 a fazer|P17|Guardar cópia no Drive da versão nova||
 a fazer|P18|Rodar todos os testes e conferir permissões antes de cada publicação||
@@ -150,4 +150,4 @@ falta conferir|P31|Olhos de todos os bichos refeitos: bonitos, vivos, com brilho
 falta conferir|P32|Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um|Comparar lado a lado antes e depois; conferir foto de perto de cada um|v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa
 falta conferir|P33|Aura refeita comparando com jogos conhecidos|Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada|v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa
 falta conferir|P34|Animação dos bichos mais viva depois da remodelagem|Olho que olha, pisca e muda com o humor|v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa
-meio|P35|Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes|Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um|bichos, auras, documentos, álbum e 2 aberturas passaram; faltam casas, árvores, ninhos, telas, efeitos e sons
+meio|P35|Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes|Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um|v252: bichos, auras, documentos, álbum, aberturas, ninhos, geladeira, quintal inteiro, luvas de voo e placas passaram; faltam casas, árvores, telas, efeitos e sons

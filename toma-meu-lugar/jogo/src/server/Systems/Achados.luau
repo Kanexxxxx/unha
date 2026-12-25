@@ -18,8 +18,8 @@ local Viagem = require(script.Parent.Viagem)
 local Achados = {}
 local rng = Random.new()
 
-type Alvo = { at: Vector3, r: number, model: BasePart, ready: number, tree: boolean? }
-type Estado = { golpes: number, ultimo: number, casa: CFrame?, chao: Vector3? }
+type Alvo = { at: Vector3, r: number, model: BasePart, ready: number, tree: boolean?, gol: CFrame? }
+type Estado = { golpes: number, ultimo: number, casa: CFrame?, chao: Vector3?, final: CFrame?, pago: number? }
 type Caido = { id: number, achado: string, at: Vector3, dono: Player, nasceu: number }
 
 local estados: { [BasePart]: Estado } = {}
@@ -269,14 +269,47 @@ local function empurra(alvo: Alvo, e: Estado, dir: Vector3, passos: number): Vec
 	e.casa = e.casa or alvo.model.CFrame
 	e.chao = e.chao or alvo.at
 	alvo.at += move
-	local final = alvo.model.CFrame + move
+	-- dois socos seguidos: o segundo parte de onde o primeiro ainda vai parar
+	local final = (e.final or alvo.model.CFrame) + move
+	e.final = final
 	-- o cliente desenha o caminho; o servidor confirma onde parou
 	task.delay(0.95, function()
+		if e.final ~= final then
+			return
+		end
+		e.final = nil
 		if alvo.model.Parent and e.casa then
 			alvo.model.CFrame = final
 		end
 	end)
 	return move
+end
+
+-- Futebol de meia: passou da linha entre as traves é gol; longe demais, a bola volta para a marca do pênalti.
+local TRAVE, FUNDO, LONGE = 7.6, 5, 34
+local function jogada(player: Player, alvo: Alvo, e: Estado, d: { [string]: any }, t: number)
+	local gol, casa, chao = alvo.gol, e.casa, e.chao
+	if not gol or not casa or not chao then
+		return
+	end
+	local p = gol:PointToObjectSpace(alvo.at)
+	d.gol = math.abs(p.X) < TRAVE and p.Z > -1.5 and p.Z < FUNDO
+	d.fora = not d.gol and (alvo.at - chao).Magnitude > LONGE
+	if not d.gol and not d.fora then
+		return
+	end
+	if d.gol and t > (e.pago or 0) then
+		e.pago = t + 45 -- gol vale sempre; moeda, uma vez a cada 45 s
+		d.coins = Economy.addCoins(player, 8 + Economy.feito(player, "soco"), "Gol", alvo.at)
+	end
+	alvo.ready = t + 3
+	task.delay(2.4, function()
+		e.casa, e.chao, e.final = nil, nil, nil
+		if alvo.model.Parent then
+			alvo.model.CFrame = casa
+			alvo.at = chao
+		end
+	end)
 end
 
 function Achados.soco(player: Player, from: Vector3, look: Vector3): boolean
@@ -324,6 +357,10 @@ function Achados.soco(player: Player, from: Vector3, look: Vector3): boolean
 	elseif e.golpes < c.golpes then
 		if c.anda then
 			d.move = empurra(alvo, e, dir, c.anda)
+			if c.livre then
+				e.golpes = 1
+				jogada(player, alvo, e, d, t)
+			end
 		end
 		if c.falas and c.ato ~= "resmungo" then
 			d.fala = c.falas[(e.golpes - 1) % #c.falas + 1]
@@ -369,7 +406,7 @@ function Achados.soco(player: Player, from: Vector3, look: Vector3): boolean
 	local casa, chao = e.casa, e.chao
 	if casa and chao then
 		-- volta para o lugar de origem enquanto está sumido
-		e.casa, e.chao = nil, nil
+		e.casa, e.chao, e.final = nil, nil, nil
 		d.casa = casa
 		task.delay(c.espera * 0.6, function()
 			if m.Parent then

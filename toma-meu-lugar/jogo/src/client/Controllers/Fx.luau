@@ -519,6 +519,39 @@ local function eggModel(id: string): Model?
 	return c
 end
 
+-- o rabo de espanador abana quando a galinha se livra do ovo
+local rabo: BasePart? = nil
+local raboBase = CFrame.identity
+local raboVez = 0
+local function abana(choc: Instance)
+	if not rabo or not rabo.Parent then
+		local r = choc:FindFirstChild("Rabo")
+		if not r or not r:IsA("BasePart") then
+			return
+		end
+		rabo, raboBase = r, r:GetPivot()
+	end
+	local p = rabo :: BasePart
+	raboVez += 1
+	local vez, t0 = raboVez, os.clock()
+	local conn: RBXScriptConnection
+	conn = Ui.renderStep():Connect(function()
+		local u = (os.clock() - t0) / 1.5
+		if vez ~= raboVez or not p.Parent then
+			conn:Disconnect()
+			return
+		end
+		if u >= 1 then
+			conn:Disconnect()
+			p:PivotTo(raboBase)
+			return
+		end
+		local k = (1 - u) ^ 2
+		-- primeiro o leque levanta com o tranco, depois rebola de um lado para o outro
+		p:PivotTo(raboBase * CFrame.Angles(-0.32 * math.exp(-u * 9) * math.min(1, u * 30), 0, 0.2 * k * math.sin(u * 27)))
+	end)
+end
+
 local function recoil()
 	local q = Workspace:FindFirstChild("Quintal")
 	local choc = q and q:FindFirstChild("Chocadeira")
@@ -526,6 +559,7 @@ local function recoil()
 	if not turret or not turret:IsA("Model") then
 		return
 	end
+	abana(choc :: Instance)
 	local base = turret:GetPivot()
 	local t0 = os.clock()
 	local conn: RBXScriptConnection
@@ -1210,11 +1244,11 @@ Vida.onMood = function(b: Vida.Being, mood: string)
 end
 
 -- o "z" sobe balançando e some
-Vida.onDoze = function(_b: Vida.Being, pos: Vector3)
+function Fx.zzz(pos: Vector3)
 	if near(pos, 50) <= 0 then
 		return
 	end
-	local holder = fxPart(Vector3.one * 0.1, CFrame.new(pos + Vector3.new(0.9, 3.6, 0)), C.White)
+	local holder = fxPart(Vector3.one * 0.1, CFrame.new(pos), C.White)
 	holder.Transparency = 1
 	local bb: BillboardGui = Ui.new("BillboardGui", { Size = UDim2.fromScale(0.7, 0.9), LightInfluence = 0, Parent = holder })
 	local l = Ui.label(bb, { Size = UDim2.fromScale(1, 1), Text = "Z", Font = Ui.Comic, TextScaled = true, TextColor3 = Color3.fromRGB(214, 226, 255), Rotation = -14 })
@@ -1222,6 +1256,9 @@ Vida.onDoze = function(_b: Vida.Being, pos: Vector3)
 	Ui.tween(l, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 1, true), { Rotation = 16 })
 	Ui.tween(l, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.4), { TextTransparency = 1 })
 	Debris:AddItem(holder, 2.4)
+end
+Vida.onDoze = function(_b: Vida.Being, pos: Vector3)
+	Fx.zzz(pos + Vector3.new(0.9, 3.6, 0))
 end
 
 ------------------------------------------------------------------ o que o céu manda

@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/139897283381/scratchpad/mesh; export OPENBLAS_NUM_THREADS=1; printf '%s\n' "$@" | xargs -P 4 -I{} sh -c 'timeout 900 python3 centro.py {} > _ce_{}.txt 2>&1; tail -n 2 _ce_{}.txt | cut -c1-200'

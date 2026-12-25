@@ -1,6 +1,7 @@
 --!strict
 -- A Chocadeira: a geladeira de vó da Dona Chica que virou galinha choca. O corpo (com o visor de ovos na
--- barriga, asas de pano de prato, rabo de espanador e o botijão do lado) é uma peça esculpida; a cabeça é
+-- barriga, asas de pano de prato e o botijão do lado) é uma peça esculpida; atrás ficam a grade quente onde a
+-- casa seca meia, o motor com o gato em cima e o rabo de espanador, que abana a cada ovo; a cabeça é
 -- outra, que gira, mira e cospe o ovo pelo bico. Aqui ficam também as partes que o jogo mexe.
 -- O cliente anima: giro da cabeça (atributo AimYaw), coice, ponteiro do termômetro, fumaça, luz do visor.
 
@@ -12,6 +13,7 @@ local P = Kit.P
 local Chocadeira = {}
 
 Chocadeira.Scale = 1.7
+local RABO = Vector3.new(0, 6.45, 2.2) -- pé do leque de espanadores, na medida da escultura
 
 export type Info = { model: Model, turret: Model, muzzle: BasePart, turretPivot: CFrame }
 
@@ -30,9 +32,13 @@ function Chocadeira.build(parent: Instance): Info
 	m:SetAttribute("Chocadeira", true)
 	Peca.poe(m, "geladeira", CFrame.new(), 2.5, "Geladeira")
 	Peca.poe(m, "visorchoca", CFrame.new(), 2.5, "Visor")
+	Peca.poe(m, "costaschoca", CFrame.new(), 2.5, "Costas")
+	local rabo = Peca.poe(m, "rabochoca", CFrame.new(RABO * 2.5), 2.5, "Rabo")
 	-- corpo sólido: tijolos + geladeira, e o botijão
 	Peca.corpo(m, Vector3.new(15.4, 25.6, 11.8), CFrame.new(0, 12.8, 0))
 	Peca.corpo(m, Vector3.new(4.4, 6, 4.4), CFrame.new(10.6, 3, 2.25))
+
+	Peca.corpo(m, Vector3.new(6.2, 3.6, 4.3), CFrame.new(2.9, 1.8, 8.4)) -- o motor no caixote
 
 	-- vidro da barriga, com a lâmpada que choca os ovos
 	local glass = Kit.part(m, Vector3.new(8.7, 6.7, 0.12), CFrame.new(0, 16.5, -6.32), Color3.fromRGB(255, 196, 110), Enum.Material.Glass, nc({ Name = "Window", Transparency = 0.72, Reflectance = 0.12 }))
@@ -73,6 +79,8 @@ function Chocadeira.build(parent: Instance): Info
 	-- a Chocadeira é o marco do quintal: precisa ser vista de qualquer ninho
 	m.WorldPivot = CFrame.new(0, 0, 0)
 	m:ScaleTo(Chocadeira.Scale)
+	-- o leque gira no pé, onde os cabos se juntam
+	rabo.PivotOffset = rabo.CFrame:ToObjectSpace(CFrame.new(RABO * 2.5 * Chocadeira.Scale))
 	return { model = m, turret = turret, muzzle = muzzle, turretPivot = turret:GetPivot() }
 end
 
@@ -82,6 +90,12 @@ function Chocadeira.tomada(parent: Instance): BasePart
 	local k = 1.2 * Chocadeira.Scale
 	local fim = Vector3.new(-5, 0, 13.8) * Chocadeira.Scale
 	return Peca.poe(parent, "tomadao", CFrame.new(fim + Vector3.new(1.72, 0, 1) * k) * CFrame.Angles(0, math.pi, 0), k)
+end
+
+-- O gato que mora em cima do motor, no quentinho: respira, ronca e leva susto (client/Mexe)
+function Chocadeira.gato(parent: Instance): BasePart
+	local k = 2.5 * Chocadeira.Scale
+	return Peca.poe(parent, "gatomotor", CFrame.new(Vector3.new(1.15, 1.44, 3.35) * k) * CFrame.Angles(0, math.pi, 0), 0.7 * k)
 end
 
 -- Para onde a cabeça precisa girar para mirar num ponto do chão

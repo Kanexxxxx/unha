@@ -68,10 +68,33 @@ function Yard.cavaLagoa(terrain: Terrain, pond: Vector3, tang: Vector3)
 	terrain:WriteVoxelChannels(reg, 4, { SolidMaterial = era.SolidMaterial, SolidOccupancy = era.SolidOccupancy, LiquidOccupancy = era.LiquidOccupancy })
 end
 
+-- embaixo de campinho e canteiro o capim não cresce: o mesmo chão, sem as folhas altas atravessando a peça
+local function semCapim(centro: Vector3, raio: number)
+	local terrain = Workspace.Terrain
+	local x0, z0 = math.floor((centro.X - raio) / 4) * 4, math.floor((centro.Z - raio) / 4) * 4
+	local n = math.ceil(raio * 2 / 4) + 1
+	local reg = Region3.new(Vector3.new(x0, -8, z0), Vector3.new(x0 + n * 4, 8, z0 + n * 4))
+	local era = terrain:ReadVoxelChannels(reg, 4, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
+	for i = 1, n do
+		for k = 1, n do
+			if Vector3.new(x0 + i * 4 - 2 - centro.X, 0, z0 + k * 4 - 2 - centro.Z).Magnitude < raio then
+				for j = 1, 4 do
+					if era.SolidMaterial[i][j][k] == Enum.Material.Grass then
+						era.SolidMaterial[i][j][k] = Enum.Material.LeafyGrass
+					end
+				end
+			end
+		end
+	end
+	terrain:WriteVoxelChannels(reg, 4, { SolidMaterial = era.SolidMaterial, SolidOccupancy = era.SolidOccupancy, LiquidOccupancy = era.LiquidOccupancy })
+end
+
 export type Layout = {
 	root: Folder,
-	nestFrames: { CFrame }, -- centro do piso de cada ninho, -Z apontando para o meio do quintal
-	ringPad: CFrame, -- cama elástica que leva ao ringue
+	nestFrames: { CFrame },
+	ringPad: CFrame,
+	coisas: { BasePart }, -- o que reage a soco
+	gol: CFrame?, -- a trave do campinho
 }
 
 local rng = Random.new(20261219)
@@ -616,6 +639,36 @@ local function decorate(name: string, fn: (...any) -> any, ...: any)
 	end
 end
 
+-- O que fica em cada vão do quintal: nenhum se repete (medidas do corpo em unidades da escultura)
+type Vao = { key: string, k: number, d: number, limpa: number?, corpos: { { number } } } -- corpo: largura, altura, fundo, x, y, z
+local GRANDES: { [number]: Vao } = {
+	[4] = { key = "galinheiro", k = 2.7, d = 97, corpos = { { 3.9, 5, 2, 0, 2.5, 0 } } },
+	[5] = { key = "fornobarro", k = 2.5, d = 93, corpos = { { 4.1, 1.4, 3.3, 0, 0.7, 0 }, { 2.9, 1.7, 2.6, 0, 2.1, 0.2 } } },
+	[6] = { key = "pocosapo", k = 2.8, d = 104, corpos = { { 3, 1.5, 3, 0, 0.75, 0 }, { 0.3, 2.4, 0.3, -1.3, 2.4, 0 }, { 0.3, 2.4, 0.3, 1.3, 2.4, 0 } } },
+	[7] = { key = "campinho", k = 3.4, d = 95, limpa = 13, corpos = { { 0.35, 2.9, 0.35, -2.3, 1.45, 0 }, { 0.35, 2.9, 0.35, 2.3, 1.45, 0 }, { 4.6, 1.2, 0.3, 0, 0.6, 1.35 } } },
+}
+local PEQUENOS: { [number]: Vao } = {
+	[2] = { key = "banheiraflor", k = 2.1, d = 57, corpos = { { 4, 1.8, 2, 0, 0.9, 0 } } },
+	[4] = { key = "pneugalinha", k = 2.1, d = 57, limpa = 7, corpos = { { 2.2, 0.8, 2.2, -1.7, 0.4, 0 }, { 2.2, 0.8, 2.2, 1.7, 0.4, 0 }, { 2.4, 1.4, 2.4, 0, 0.7, 1.55 } } },
+	[6] = { key = "rocamelancia", k = 2.1, d = 57, limpa = 8, corpos = { { 2.4, 1.5, 1.6, 0.9, 0.75, 0.1 } } },
+}
+
+local function vao(parent: Instance, v: Vao, dir: Vector3, coisas: { BasePart }): CFrame
+	local base = dir * v.d
+	local cf = CFrame.lookAt(base, Vector3.new(0, base.Y, 0)) -- a frente olha para a praça
+	if v.limpa then
+		semCapim(base, v.limpa)
+	end
+	local mp = Peca.poe(parent, v.key, cf, v.k)
+	mp.CanQuery = true
+	mp:SetAttribute("Soco", true)
+	table.insert(coisas, mp)
+	for _, c in v.corpos do
+		Peca.corpo(parent, Vector3.new(c[1], c[2], c[3]) * v.k, cf * CFrame.new(Vector3.new(c[4], c[5], c[6]) * v.k))
+	end
+	return cf
+end
+
 function Yard.build(): Layout
 	local old = Workspace:FindFirstChild("Quintal")
 	if old then
@@ -631,6 +684,8 @@ function Yard.build(): Layout
 	decorate("casa", house, root)
 
 	local nestFrames: { CFrame } = {}
+	local coisas: { BasePart } = {}
+	local gol: CFrame? = nil
 	local decor = Kit.model(root, "Decoracao")
 	local n = Config.Nest.Count
 	for k = 0, n - 1 do
@@ -647,20 +702,37 @@ function Yard.build(): Layout
 		-- entre um ninho e o próximo, um pedaço do quintal
 		local mid = a + math.pi / n
 		local dir = Vector3.new(math.cos(mid), 0, math.sin(mid))
-		local kind = k % 4
-		if kind == 0 then
+		local grande, pequeno = GRANDES[k], PEQUENOS[k]
+		if grande then
+			decorate(grande.key, function()
+				local cf = vao(decor, grande, dir, coisas)
+				if grande.key == "campinho" then
+					gol = cf
+					local bola = Peca.poe(decor, "bolameia", cf * CFrame.new(0, 0.05, -2.1 * grande.k), 1.35)
+					bola.CanCollide = true
+					bola.CanQuery = true
+					bola:SetAttribute("Soco", true)
+					table.insert(coisas, bola)
+				end
+				return nil
+			end)
+		elseif k == 0 then
 			decorate("mangoTree", mangoTree, decor, dir * 96)
-		elseif kind == 1 then
+		elseif k == 1 then
 			local side = Vector3.new(-dir.Z, 0, dir.X)
 			decorate("clothesline", clothesline, decor, dir * 84 - side * 12, dir * 84 + side * 12)
-		elseif kind == 2 then
+		elseif k == 2 then
 			decorate("waterTower", waterTower, decor, dir * 100)
 		else
 			decorate("laje", laje, decor, dir * 92)
 		end
 		-- um segundo detalhe mais perto do pátio, alternado
-		if k % 2 == 0 then
+		if pequeno then
+			decorate(pequeno.key, vao, decor, pequeno, dir, coisas)
+		elseif k == 0 then
 			decorate("veggieGarden", veggieGarden, decor, dir * 56)
+		elseif k == 5 then
+			decorate("jabuticabeira", meshTree, decor, "jabuticabeira", dir * 62, 3.6, 0.8)
 		elseif k ~= 3 then -- no k = 3 fica o laguinho
 			decorate("ipeTree", ipeTree, decor, dir * 64, k ~= 1, 40 + k)
 		end
@@ -670,7 +742,7 @@ function Yard.build(): Layout
 	recordsBoard(decor, bdir * (Yard.PatioRadius + 10), -bdir)
 	root.Parent = Workspace
 	-- cama elástica do ringue: no pátio, perto da Chocadeira (o ringue fica lá em cima)
-	return { root = root, nestFrames = nestFrames, ringPad = CFrame.new(0, 0, -Yard.PatioRadius + 6) }
+	return { root = root, nestFrames = nestFrames, ringPad = CFrame.new(0, 0, -Yard.PatioRadius + 6), coisas = coisas, gol = gol }
 end
 
 return Yard
