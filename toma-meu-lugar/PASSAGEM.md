@@ -5,7 +5,7 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- v222 (24/12/2026, no ar, privado): chefe Bicho-Papelão toda noite, oito lugares estranhos com brincadeira própria (shared/Marcos) e a Gruta do Eco (shared/Gruta). v186: o Roblox desenha o chão 2 studs acima da ocupação do cubo; `Terreno.MEIA` corrige e `tests/chao.luau` mede (antes tudo ficava enterrado). Terreiro das casas moldado no terreno, raízes, pombo novo, telas revistas (`tests/telas.luau`). v176: conta do Roblox liberada (recurso aceito). Chão novo sem tinta dupla, água e areia na mesma célula (WriteVoxelChannels), lagoa refeita, miudezas, poças, calombos do quintal retirados. Antes de enviar textura: `esculpir/verpele.py` e anotar como revisada.
+- v247 (25/12/2026, no ar, privado): 65 bichos refeitos (rosto pintado que pisca e sorri; ferramentas-teste/esculpir), aura com palco de energia (client/Lib/Fulgor + ferramentas-teste/emblema, foto com palco.sh), 65 documentos, álbum de até 8 por página, aberturas pintadas (ferramentas-teste/abertura). Ordem fixa: poros.py e DEPOIS gen_juntas.py. v222: chefe Bicho-Papelão toda noite, oito lugares estranhos com brincadeira própria (shared/Marcos) e a Gruta do Eco (shared/Gruta). v186: o Roblox desenha o chão 2 studs acima da ocupação do cubo; `Terreno.MEIA` corrige e `tests/chao.luau` mede (antes tudo ficava enterrado). Terreiro das casas moldado no terreno, raízes, pombo novo, telas revistas (`tests/telas.luau`). v176: conta do Roblox liberada (recurso aceito). Chão novo sem tinta dupla, água e areia na mesma célula (WriteVoxelChannels), lagoa refeita, miudezas, poças, calombos do quintal retirados. Antes de enviar textura: `esculpir/verpele.py` e anotar como revisada.
 - Experiência privada: universo 10773597787, lugar 137970458750917. Pendências, uma por uma: `jogo/docs/PENDENCIAS.md`. O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (controladores) e comum.
 - Mundo: continente único de 2.240 studs com 8 regiões em volta do quintal; céu com hora, chuva, temporal, raio, arco-íris
@@ -14,7 +14,7 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
   gambás ladrões, soco com corpo mole e Cruzado, Força e Pique, missões, presente do dia, loja, renascer, álbum.
 - Visual: placas esmaltadas (Oswald + Montserrat), ilha de terreno, muro, casa da Dona Chica, Chocadeira de
   geladeira velha, ninhos de terra batida, mangueira, varal, caixa d'água, laje, horta, ipês amarelo e roxo.
-- Personagens: 53 Trecos esculpidos em 315 pedaços articulados (v133: shared/Juntas + client/Lib/Jeitos; rabo, mandíbula, asa, roda), enviados à conta (refazer: ferramentas-teste/esculpir/LEIA.md).
+- Personagens: 65 Trecos esculpidos em 607 pedaços articulados (v133: shared/Juntas + client/Lib/Jeitos; rabo, mandíbula, asa, roda), enviados à conta (refazer: ferramentas-teste/esculpir/LEIA.md).
 - Rei da Bacia (v48–50): bacia de alumínio gigante flutuando sobre o pátio, fundo de sabão. A cada 5 min o
   sino chama; quem pula na cama elástica (ou aperta ENTRAR perto dela) vai pra bacia. Quem cai está fora;
   o último de pé ganha moedas, Força e a coroa de tampinhas. Faltando gente, entram espantalhos de pano.
@@ -36,5 +36,5 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 `apis.roblox.com/universes/v1/{universo}/places/{lugar}/versions?versionType=Published`.
 A chave fica no ambiente e nunca vai para arquivo nem para o chat.
 ## Próximo passo
-1. Seguir `jogo/docs/PENDENCIAS.md`: telas (55, X17), defeitos P22, mais Trecos (53 de 250), mais chefes.
+1. Seguir `jogo/docs/PENDENCIAS.md`: telas (55, X17), defeitos P22, régua dos três olhares (P35) em casas, árvores, ninhos, telas e sons; mais Trecos (65 de 250), mais chefes.
 2. Etapa 3: alguém de fora joga no celular. Só com autorização: Robux e abrir ao público.

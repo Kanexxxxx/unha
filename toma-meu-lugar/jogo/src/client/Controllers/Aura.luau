@@ -114,12 +114,16 @@ local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: numbe
 		set.fio = f
 	end
 	if rank >= 4 then
+		-- a luz fica na frente e na altura do peito: de noite é o rosto que ela acende, não a sola do pé
+		local foco = Instance.new("Attachment")
+		foco.Position = Vector3.new(0, meio.Y * 0.8, -(meio.Z + 2.2 * k))
+		foco.Parent = host
 		local l = Instance.new("PointLight")
 		l.Color = Veu.tom(traje.aura) or traje.cor
 		l.Range = 9 + rank
 		l.Brightness = 2
 		l.Shadows = false
-		l.Parent = host
+		l.Parent = foco
 	end
 	return set
 end

@@ -1,7 +1,7 @@
 #!/bin/bash
 # palco.sh <rank> <nome> ids… : fotografa a aura inteira no rascunho atual, de dia e de noite -> /tmp/<nome>.png. env ZOOM APERTO TT
 S=/tmp/claude-0/s/139897283381/scratchpad; K=$1; n=$2; shift 2; cd $S/tests
-L=$(printf '"%s",' "$@"); sed "s/ LL / $L /;s/\bRR\b/$K/;s/\bZOOM\b/${ZOOM:-1}/;s/\bAPERTO\b/${APERTO:-nil}/;s/\bTT\b/${TT:-2.3}/" scene_palco.luau | cat lib_export.luau - > _b_$n.luau
+L=$(printf '"%s",' "$@"); sed "s/ LL / $L /;s/\bRR\b/$K/;s/\bZOOM\b/${ZOOM:-1}/;s/\bAPERTO\b/${APERTO:-nil}/;s/\bTT\b/${TT:-2.3}/" ${CENA:-scene_palco}.luau | cat lib_export.luau - > _b_$n.luau
 python3 run_luau.py $(cat $S/rasc.txt) _b_$n.luau 90s > _b_$n.txt 2>&1; grep -v '^{"' _b_$n.txt | head -8 | cut -c1-300
 cd $S/render; python3 - $n "$@" <<'P'
 import json,sys,subprocess

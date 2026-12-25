@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 8 · 🟨 meio: 19 · 🟦 falta conferir: 112 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 6 · 🟨 meio: 17 · 🟦 falta conferir: 116 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -133,7 +133,7 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **P01** Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar _falta tronco com raiz (24, 78) e conferir no celular_
 - 🟨 **P02** Casas maiores, mais casas, cada uma com história _11 casas novas esculpidas; árvore e barco ainda pesadas demais_
 - 🟨 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _peças novas enviadas; falta foto de cada ninho_
-- 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje
+- 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje _65 no ar (v247); meta 250_
 - 🟦 **P05** Chefões _Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes._
 - 🟦 **P06** Caverna na serra e subsolos _Gruta do Eco pronta no rascunho: boca do gigante bocejando na serra, corredor escuro, salão com ovo de pedra, três túneis; soco acende as paredes e as pinturas, eco responde de um túnel, barulho acorda os morcegos que levam embora. Regras, luzes e voo testados; falta sentir no celular_
 - 🟨 **P07** Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo
@@ -163,8 +163,8 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 
 ## Revisão dos bichos (pedido de 24/12, à noite)
 
-- 🟨 **P31** Olhos de todos os bichos refeitos: bonitos, vivos, com brilho e personalidade. Deve ficar: Nenhum olho igual por preguiça; fofo nos comuns, bonito nos raros, assustador nos sombrios _prioridade_
-- ⬜ **P32** Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um. Deve ficar: Comparar lado a lado antes e depois; conferir foto de perto de cada um _prioridade_
-- 🟨 **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _3 vídeos de referência (25/12): aura = palco: círculo aceso no chão + emblema gigante girando atrás + energia do chão + fitas em órbita + poeira + fundo escuro, SOMADO às cenas que já existem_
-- ⬜ **P34** Animação dos bichos mais viva depois da remodelagem. Deve ficar: Olho que olha, pisca e muda com o humor _depende de P31_
-- 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _regra fixa, docs/PROVA_DOS_TRES_OLHARES.md_
+- 🟦 **P31** Olhos de todos os bichos refeitos: bonitos, vivos, com brilho e personalidade. Deve ficar: Nenhum olho igual por preguiça; fofo nos comuns, bonito nos raros, assustador nos sombrios _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
+- 🟦 **P32** Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um. Deve ficar: Comparar lado a lado antes e depois; conferir foto de perto de cada um _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
+- 🟦 **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
+- 🟦 **P34** Animação dos bichos mais viva depois da remodelagem. Deve ficar: Olho que olha, pisca e muda com o humor _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
+- 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _bichos, auras, documentos, álbum e 2 aberturas passaram; faltam casas, árvores, ninhos, telas, efeitos e sons_
