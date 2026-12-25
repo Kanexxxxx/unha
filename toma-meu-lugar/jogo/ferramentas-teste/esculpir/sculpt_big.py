@@ -62,7 +62,7 @@ class Sculpt:
 
     # forma que soma volume; k = quanto ela "derrete" no que já existe
     def add(self, fn, color, k=0.25, sub=False):
-        self.shapes.append((fn, hexc(color) if isinstance(color, str) else np.asarray(color, float), k, sub)); return self
+        self.shapes.append((fn, hexc(color) if isinstance(color, str) else np.asarray(color, float), k, sub)); self.__dict__.setdefault('marcas', []).append(getattr(self, 'peca', '')); return self
 
     def ell(self, c, r, color, k=0.25, R=None): return self.add(lambda P, c=V(*c), r=V(*r), R=R: d_ell(P, c, r, R), color, k)
     def cap(self, a, b, ra, color, rb=None, k=0.2): return self.add(lambda P, a=V(*a), b=V(*b): d_cap(P, a, b, ra, rb), color, k)
@@ -73,7 +73,7 @@ class Sculpt:
 
     # tinta: só muda a cor da superfície dentro do volume
     def paint(self, fn, color, soft=0.0):
-        self.paints.append((fn, hexc(color) if isinstance(color, str) else np.asarray(color, float), soft)); self.quando = getattr(self, 'quando', []) + [len(self.shapes)]; return self
+        self.paints.append((fn, hexc(color) if isinstance(color, str) else np.asarray(color, float), soft)); self.__dict__.setdefault('depeca', []).append(getattr(self, 'peca', '')); self.quando = getattr(self, 'quando', []) + [len(self.shapes)]; return self
 
     def sdf(self, P, with_index=False):
         d = None; idx = None; raw = []
@@ -102,11 +102,24 @@ class Sculpt:
         col = (W @ C) / W.sum(1, keepdims=True)
         dono = np.argmin(np.abs(np.stack(raw, 1)), 1) if getattr(self, 'camadas', False) else None  # tinta não pega em peça posta depois dela
         for j, (fn, pc, soft) in enumerate(self.paints):
+            if soft == 'adesivo':
+                c, a = fn(P); col = col * (1 - a[:, None]) + c * a[:, None]; continue
             di = fn(P)
             a = np.clip(0.5 - di / max(soft, 0.004), 0, 1) if soft > 0 else np.clip(0.5 - di / 0.006, 0, 1)
             if dono is not None: a = a * (dono < self.quando[j])
             col = col * (1 - a[:, None]) + pc[None, :] * a[:, None]
         return col
+
+    def mascara(self, P):  # onde tem adesivo (olho): não leva sombra nem textura de material
+        m = np.zeros(len(P))
+        for fn, pc, soft in self.paints:
+            if soft == 'adesivo': m = np.maximum(m, fn(P)[1])
+        return m
+
+    def caixa_toda(self):
+        if '_cx' not in self.__dict__:
+            g = np.stack(np.meshgrid(np.arange(-7, 7, .25), np.arange(-1, 11, .2), np.arange(-7, 7, .25), indexing='ij'), -1).reshape(-1, 3); q = g[self.sdf(g) < .1]; self._cx = (q[:, 1].min(), q[:, 1].max())
+        return self._cx
 
     def normal(self, P, e=0.01):
         n = np.stack([self.sdf(P + V(e, 0, 0)) - self.sdf(P - V(e, 0, 0)),
@@ -233,10 +246,34 @@ def frame(n, up=V(0, 1, 0)):
     x /= np.linalg.norm(x); y = np.cross(n, x)
     return np.stack([x, y, n], 1)  # colunas: direita, cima, fora
 
+# olho desenhado (render/olhos): cada bicho tem o seu, colado na pele como adesivo
+OLHOS_D = '/tmp/claude-0/s/139897283381/scratchpad/render/olhos/out/'; _IM = {}; SO_BASE = False
+def adesivo(S, p, n, d, sx, id=None, k=None):
+    import os
+    id = id or getattr(S, 'olho_id', None) or S.name.split('__')[0]
+    if id == 'galocha' and p[1] > 4.2: id = 'sapo'
+    f = OLHOS_D + '%s_%s_%s.png' % (id, 'R' if sx > 0 else 'L', 'base' if SO_BASE else 'cheio')
+    if not os.path.exists(f): return False
+    L = 1.5 * d * (k or getattr(S, 'olho_k', 1.1)); p = np.array(p); S.__dict__.setdefault('desenhados', []).append((id + ('_R' if sx > 0 else '_L'), p, np.array(n), L)); return colar(S, f, p, n, L)
+def colar(S, f, p, n, L, fundo=.42):  # cola um desenho (png com transparência) na pele, de frente para n
+    if f not in _IM: _IM[f] = np.asarray(Image.open(f).convert('RGBA').resize((512, 512))).astype(float) / 255
+    im = _IM[f]; R = frame(n); p = np.array(p)
+    def cola(P):
+        q = (P - p) @ R; u = (.5 + q[:, 0] / L) * 512 - .5; v = (.5 - q[:, 1] / L) * 512 - .5; ok = (u > 0) & (v > 0) & (u < 510) & (v < 510) & (np.abs(q[:, 2]) < L * fundo)
+        c = np.zeros((len(P), 3)); a = np.zeros(len(P)); U, W = u[ok], v[ok]; i, j = U.astype(int), W.astype(int); fu, fv = (U - i)[:, None], (W - j)[:, None]
+        r = (im[j, i] * (1 - fu) + im[j, i + 1] * fu) * (1 - fv) + (im[j + 1, i] * (1 - fu) + im[j + 1, i + 1] * fu) * fv
+        c[ok] = r[:, :3]; a[ok] = r[:, 3]; return c, a
+    S.paints.append((cola, None, 'adesivo')); S.__dict__.setdefault('depeca', []).append(getattr(S, 'peca', '')); S.quando = getattr(S, 'quando', []) + [len(S.shapes)]; return True
+
 def eye(S, p, n, d, iris=None, look=(0.0, 0.0), squash=1.0, ink='201826', sx=1, brow=None, browUp=0.0, happy=False):
     R = frame(n)
     x, y = R[:, 0], R[:, 1]
     def at(u, v): return p + x * u + y * v
+    if adesivo(S, p, n, d, sx):
+        if brow is not None:  # sobrancelha afinada na ponta
+            a = at(-sx * d * 0.36, d * (0.78 + browUp) - brow * d * 0.24); b = at(sx * d * 0.4, d * (0.78 + browUp) + brow * d * 0.24)
+            S.paint(lambda P, a=a, b=b: d_cap(P, a, b, d * 0.125, d * 0.05), ink)
+        return
     def disc(c, rx, ry, rot=0.0):
         Rr = R @ rotm(0, 0, rot)
         return lambda P, c=c, Rr=Rr: d_ell(P, c, V(rx, ry, 0.3), Rr)

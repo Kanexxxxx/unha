@@ -2,6 +2,7 @@
 # peça: (nome, escolha, jeito, {ajustes})   nome com * vira L (x>0, direita do bicho) e R
 #   escolha = conta com i (forma), x y z (centro), X Y Z (tamanho), ax=|x|, c (cor, 3 letras), s (escavada)
 #   ajustes: pai, hub, corte=(conta de P, raio[, eixo]) -> corta a pele inteira com junta de bola, sem emenda à vista
+import base4  # troca o escultor antes de todo mundo
 import sys, os, json, numpy as np
 F = {}
 def f(id, *p): F[id] = p
@@ -60,6 +61,20 @@ f('tamandua', ('Tail', '', 'rabo', dict(pronta=1, hub=(0, 2, 2))), ('Focinho', '
 f('arara', ('WingL', '', 'wingL', dict(pronta=1, hub=(.78, 2.85, .1))), ('WingR', '', 'wingR', dict(pronta=1, hub=(-.74, 2.84, .14))), ('Cocar', 'y>5.1 and z<.7 and i>=25 and i<=53', 'crista', dict(pai='Head', hub=(0, 5.0, -.2), a=5)), ('Head', 'i==1 or 8<=i<=30', 'cabeca', dict(hub=(0, 3.4, -.1), a=.9)), ('Leque', '54<=i<=69', 'leque', dict(hub=(0, 3.1, .8), a=7)), ('Tail', '92<=i<=95', 'rabo', dict(a=.6)), ('Saia', '80<=i<=91', 'saia', dict(hub=(0, 1.5, 0), a=9)), ('Perna*', '2<=i<=7', 'perna', dict(a=.8)))
 f('loboguara', ('Tail', '', 'rabo', dict(pronta=1, hub=(0, 3.5, 2.1))), ('Orelha*', 'ax>.4 and y>5.5', 'orelha', dict(pai='Head')), ('Head', 'i in (2,3,4) or (z<-1.05 and y>4)', 'cabeca', dict(hub=(0, 4.5, -.55))), ('CanelaF*', 'ax>.2 and y<1.55 and z<.9', 'canela', dict(pai='PernaF*')), ('CanelaT*', 'ax>.2 and y<1.55 and z>=.9', 'canela', dict(pai='PernaT*', d=1)), ('PernaF*', 'ax>.2 and y<2.95 and z<.9', 'perna', {}), ('PernaT*', 'ax>.2 and y<2.95 and z>=.9', 'perna', dict(d=1)))
 
+# leva 6
+f('pintolixo', ('Tampa', '', 'chapeu', dict(pronta=1, pai='Head', hub=(.12, 4.7, .05), a=8)), ('Head', 'i in (18,19,20,21,28,30)', 'cabeca', dict(hub=(0, 3.05, 0), a=1.1)), ('Asa*', '22<=i<=27', 'asinha', dict(a=1.3)), ('Casca', '31<=i<=55', 'pendulo', dict(hub=(-.92, 2.85, -.98), a=5)), ('Espinha', 'i>=56', 'antena', dict(hub=(1.1, 2.5, .35), a=6)), ('Pe*', '8<=i<=16 and y<.6 and ax<1', 'pe', {}))
+f('barata', ('WingL', '', 'wingL', dict(pronta=1, hub=(.3, 2.9, .85))), ('WingR', '', 'wingR', dict(pronta=1, hub=(-.3, 2.9, .85))), ('Antena*', "y>4.9 and ax>.3 and c=='6a3'", 'antena', dict(pai='Head')), ('Head', '2<=i<=11', 'cabeca', dict(hub=(0, 2.85, -.1))), ('BracoC*', "y>2.4 and ax>.75 and c=='6a3'", 'braco', dict(hub=(.85, 2.75, -.1))), ('BracoB*', "1.2<y<2.2 and ax>.75 and c=='6a3'", 'braco', dict(hub=(.9, 1.95, -.1), a=.6)), ('Perna*', 'y<.8 and ax>.3', 'perna', dict(a=.8)))
+f('ursoisopor', ('Head', '', 'tampa', dict(pronta=1, hub=(0, 3.0, 1.3), a=8)), ('Latas', '21<=i<=28', 'boia', dict(a=.05)), ('Braco*', 'ax>1.2 and .6<y<2.4 and i>=29', 'braco', dict(hub=(1.55, 2.2, -.1), a=.7)), ('Pe*', 'y<.62 and ax>.5', 'pe', {}))
+f('porcoespiga', ('Tail', '', 'rabinho', dict(pronta=1, hub=(0, 1.7, 2.4))), ('Orelha*', "c=='f7e' and y>2.7 and ax>.4", 'orelha', {}), ('Focinho', "c=='e08'", 'mastiga', dict(hub=(0, 1.65, -1.9), a=4)), ('Cabelo', "c in ('b86','d88','e8a') and y>2.9", 'crista', dict(hub=(0, 3.1, -1.2), a=6)), ('Palha*', "c in ('8fc','6fa','a8c')", 'asinha', dict(hub=(.95, .9, .5), a=.4)), ('Pe*', 'y<1.05 and ax>.5', 'pe', {}))
+f('polvo', ('Blades', '', 'spin', dict(pronta=1, pai='BracoL', hub=(2.6, 5.6, -1.05))), ('Tabuleiro', 'z<-1.2 and 1.5<y<3 and ax<1.2', 'pendulo', dict(hub=(.75, 2.3, -.8), a=4)), ('BracoL', 'x>1.15 and y>2.05', 'braco', dict(hub=(1.0, 2.7, -.1), a=.6)), ('BracoE', 'x<-1.05 and y>2.45 and z>.02', 'braco', dict(hub=(-.95, 2.6, .5), a=.6)), ('BracoR', 'x<-1.05 and y>2.0 and z<=.1', 'braco', dict(hub=(-1.0, 2.7, -.1), a=.6)), ('PernaF*', 'y<1.5 and z<-.3 and ax>.5', 'perna', dict(a=.45)), ('PernaT*', 'y<1.5 and z>0 and ax>.7', 'perna', dict(a=.45, d=1)))
+f('jegue', ('Tail', '', 'rabo', dict(pronta=1, hub=(0, 2.9, 2.6))), ('Orelha*', "y>5.15 and ax>.5 and c=='8d8'", 'orelha', dict(pai='Head', a=1.2)), ('Head', 'i in (10,11,49,50,51,52,53,61,62)', 'cabeca', dict(hub=(0, 4.2, -1.0))), ('Caixa*', 'ax>1.4', 'pulsa', dict(a=.035)), ('PernaF*', 'ax>.5 and y<1.6 and z<.9', 'perna', dict(a=.8)), ('PernaT*', 'ax>.5 and y<1.6 and z>.9', 'perna', dict(a=.8, d=1)))
+f('morsa', ('Pompom', "y>5.2 and c=='fff'", 'antena', dict(pai='Head', hub=(0, 5.3, -.45), a=12)), ('Presas', "c in ('e83','8a3','eef','dce')", 'pendulo', dict(pai='Head', hub=(0, 2.6, -2.0), a=3)), ('Head', 'i==2 or (y>2.1 and z<-1.5) or y>4', 'cabeca', dict(hub=(0, 2.7, -.2), a=.8)), ('Braco*', 'ax>1.2 and y<2.2 and z<.5', 'perna', dict(a=.6)), ('Cauda', 'z>3.2', 'bate', dict(hub=(0, .9, 3.2), a=12)))
+f('tanajura', ('WingL', '', 'wingL', dict(pronta=1, hub=(.35, 2.75, .3))), ('WingR', '', 'wingR', dict(pronta=1, hub=(-.35, 2.75, .3))), ('Antena*', 'y>3.4 and z<-1.2 and ax>.35', 'antena', dict(pai='Head')), ('Queixo', 'y<2.4 and z<-1.9 and ax<.9', 'mastiga', dict(pai='Head', hub=(0, 2.1, -2.0), a=6)), ('Head', 'i==1 or (z<.1 and y>2.6)', 'cabeca', dict(hub=(0, 2.2, -.3))), ('Tail', "z>1.2 and c!='5a1'", 'rabinho', dict(hub=(0, 2.1, 1.2), a=6)), ('PataF*', "c=='5a1' and ax>.5 and z<-.2", 'patinha', {}), ('PataM*', "c=='5a1' and ax>.5 and -.2<=z<.45", 'patinha', dict(d=1)), ('PataT*', "c=='5a1' and ax>.5 and z>=.45", 'patinha', {}))
+f('tartaruga', ('Tail', '', 'rabinho', dict(pronta=1, hub=(0, 1.0, 2.4))), ('Head', "z<-1.15 and ax<.6 and y>1.15 and c in ('7fa','a3c')", 'cabeca', dict(hub=(0, 1.6, -1.2), a=.8)), ('Varal', "c in ('e23','ffd','2fa','fff') and z<-.6 and y>2.9 and Z<.2 and Y<.9 and X<.6", 'pendulo', dict(pai='Casa', hub=(0, 3.6, -.75), a=12)), ('Casa', 'i>=33', 'mola', dict(hub=(0, 1.9, .6), a=2.2)), ('PernaF*', 'ax>.9 and y<1.3 and z<.5', 'perna', dict(a=.6)), ('PernaT*', 'ax>.9 and y<1.3 and z>.5', 'perna', dict(a=.6, d=1)))
+f('quati', ('Tail', '', 'rabo', dict(pronta=1, hub=(0, 1.0, 1.0))), ('Orelha*', 'y>3.9 and .7<ax<1.2', 'orelha', dict(pai='Head')), ('Head', 'i==2 or (y>3.0 and z<-.8 and ax<.8) or (y>3.9 and ax<1.2)', 'cabeca', dict(hub=(0, 2.7, -.1))), ('BracoL', "x>.8 and y>.9 and c in ('a86','4a2','9a6','aab') and i>=80", 'braco', dict(hub=(.85, 2.25, -.1), a=.9)), ('BracoR', "x<-.8 and y>1.2 and c in ('a86','4a2') and i>=80", 'braco', dict(hub=(-.85, 2.25, -.1), a=.9)), ('Pe*', 'y<.9 and ax>.4 and ax<1', 'pe', {}))
+f('cabriola', ('Tail', '', 'rabinho', dict(pronta=1, hub=(0, 2.1, 1.45))), ('Orelha*', 'i in (99,143)', 'orelha', dict(pai='Head')), ('Queixo', 'z<-1.3 and 2.2<y<3.52 and ax<.6 and 60<i<75', 'mandibula', dict(pai='Head', hub=(0, 3.6, -1.0), a=7)), ('Head', '(y>3.3 and i>1 and (z<-.2 or y>3.9)) or 75<=i<=98 or 118<=i<=142', 'cabeca', dict(hub=(0, 3.4, -.1), a=.9)), ('BracoL', "109<=i<=117 or c in ('b88','c89')", 'braco', dict(hub=(.9, 3.0, -.1), a=.8)), ('BracoR', '153<=i<=161', 'braco', dict(hub=(-.9, 3.0, -.1), a=.8)), ('PernaL', '100<=i<=108', 'perna', dict(a=.5)), ('PernaR', '144<=i<=152', 'perna', dict(a=.5)))
+f('teju', ('Tail', '', 'rabo', dict(pronta=1, hub=(0, 1.9, 2.8), a=.8)), *[('Cab%d' % (k + 1), '%d<=i<=%d' % (a, b), 'cabeca', dict(hub=(x * .3, 3.0, .15), a=.7, d=k * .9)) for k, (a, b, x) in enumerate(((69, 87, 1.55), (88, 116, -1.55), (117, 139, 2.15), (140, 161, -2.15), (162, 190, .85), (191, 209 - 1, -.85)))], ('Head', 'i>=209', 'cabeca', dict(hub=(0, 3.0, -.7), a=.8)), ('PernaF*', 'ax>1.1 and y<2 and i<62 and z<.8', 'perna', dict(a=.6)), ('PernaT*', 'ax>1.1 and y<2 and i<62 and z>.8', 'perna', dict(a=.6, d=1)))
+
 from lista import T, formas
 from sculpt import *
 import base4
@@ -80,10 +95,14 @@ def reparte(id, S):
                 cod = compile(sel, nome, 'eval')
                 for i, c, p, z, s in FS:
                     if i in dono: continue
-                    d = dict(i=i, c=c[0] + c[2] + c[4] if 0 else c[:3], x=p[0], y=p[1], z=p[2], X=z[0], Y=z[1], Z=z[2], ax=abs(p[0]), s=s)
-                    if s and ' s' not in sel: continue
+                    d = dict(i=i, c=c[0] + c[2] + c[4] if 0 else c[:3], x=p[0], y=p[1], z=p[2], X=z[0], Y=z[1], Z=z[2], ax=abs(p[0]), s=s, p=(S.__dict__.get('marcas') or [''] * 9999)[i] if S.__dict__.get('peca') is not None else '', T=nome)
+                    if s and ' s' not in sel and 'p==' not in sel: continue
                     if lado and p[0] * lado <= 0: continue
                     if eval(cod, d): dono[i] = n; tem += 1
             if sel and not tem: print('  !! vazio', id, n)
             fichas.append((n, jeito, a))
     return FS, dono, fichas
+
+# ---- reesculpidos (chars7): a peça já vem marcada na escultura; P(...) monta a ficha
+def P7(id, *ps): F[id] = tuple((n, a.pop('sel', "p=='%s'" % n), j, a) if not a.get('pronta') else (n, '', j, a) for n, j, a in ps)
+import fichas7; fichas7.poe(P7)

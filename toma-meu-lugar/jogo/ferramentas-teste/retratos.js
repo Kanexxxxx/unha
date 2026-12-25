@@ -6,7 +6,8 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await p.goto('file://' + path.resolve(__dirname, 'vista.html') + '?clear=1'); await p.waitForFunction('window.ready === true');
   const out = '../mesh/out/'; const all = fs.readdirSync(out);
   for (const id of process.argv.slice(2)) {
-    const ks = all.filter(f => f === id + '.glb' || (f.startsWith(id + '__') && f.endsWith('.glb'))).map(f => f.slice(0, -4));
+const vi = '../mesh/vivo/info_' + id + '.json'; // bicho em pedaços: junta todas as peças
+    const cara = process.env.CARA || ''; const ks = fs.existsSync(vi) ? Object.keys(JSON.parse(fs.readFileSync(vi)).pecas).filter(n => !/^(Pisca|Feliz)/.test(n) || (cara && n.startsWith(cara))).map(n => n === 'Corpo' ? id : id + '__' + n) : all.filter(f => f === id + '.glb' || (f.startsWith(id + '__') && f.endsWith('.glb'))).map(f => f.slice(0, -4));
     await p.evaluate(ks => window.retrato(ks), ks); await p.screenshot({ path: 'docs/b/' + id + '.png', omitBackground: true });
   }
   await b.close();

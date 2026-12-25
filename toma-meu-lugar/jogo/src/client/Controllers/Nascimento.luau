@@ -160,7 +160,7 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		faixa = fx
 		local ser = vivo.being
 		if ser then
-			for _, l in ser.lids or {} do
+			for _, l in ser.olhos do
 				local f: Frame = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = c2:Lerp(BRANCO, 0.35), BorderSizePixel = 0, Visible = false, ZIndex = 8, Parent = root })
 				Ui.round(f)
 				table.insert(olhos, { f = f, p = l.base, w = l.w, h = l.h })

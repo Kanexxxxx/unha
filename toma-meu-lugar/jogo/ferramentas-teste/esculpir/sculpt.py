@@ -141,6 +141,10 @@ class Sculpt:
         # projeta de volta na superfície (Taubin encolhe um pouco)
         for _ in range(3):
             P = mesh.vertices; n = self.normal(P); mesh.vertices = P - n * self.sdf(P)[:, None]
+        # tira fiapo: triângulo que atravessa o ar entre duas partes
+        T = mesh.vertices[mesh.faces]
+        far = np.maximum.reduce([self.sdf(T.mean(1))] + [self.sdf((T[:, i] + T[:, (i + 1) % 3]) / 2) for i in range(3)])
+        mesh.update_faces(far < 0.07); mesh.remove_unreferenced_vertices()
         vmap, idx, uvs = xatlas.parametrize(mesh.vertices, mesh.faces)
         V3 = mesh.vertices[vmap]; F = idx
         img = self.bake(V3, F, uvs, tex * 2)

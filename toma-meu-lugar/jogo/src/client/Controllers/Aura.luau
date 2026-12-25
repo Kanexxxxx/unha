@@ -1,10 +1,10 @@
 --!strict
 -- O que a raridade faz aparecer em volta de cada Treco (a lista está em shared/Poderes):
 --   raro      rastro ao andar
---   épico     rastro + aura que BROTA DA PELE dele (client/Lib/Broto): labareda, cristal, cipó, onda…
---             + o VÉU que envolve o corpo inteiro, do chão à cabeça (client/Lib/Veu)
---   lendário  mais brotos e véu mais forte, com luz própria, coroa que estoura e pedrisco que levanta do chão
---   mítico    tudo isso no máximo + a toalhinha de crochê acesa girando no chão
+--   épico     rastro + a CENA da aura dele, atrás e em volta do corpo (client/Lib/Veu): fogueira com bandeirinha,
+--             Cruzeiro do Sul, resplendor, onda que se fecha… No gelo o corpo também brota (client/Lib/Broto)
+--   lendário  a cena cresce, ganha luz própria e um contorno aceso no corpo
+--   mítico    cena no máximo + a toalhinha de crochê acesa girando no chão
 --   da loja   a aura comprada vale como a de um mítico, no bicho ou na pessoa
 -- As formas (coração, nota, pena, floco…) são desenhos nossos, um por personagem.
 
@@ -37,6 +37,7 @@ type Set = {
 	vel: Vector3,
 	quando: number,
 	disc: Part?,
+	fio: Highlight?, -- contorno aceso: liga a aura ao corpo; só nos quatro mais perto
 	rank: number,
 	k: number, -- tamanho de quem veste
 	key: string,
@@ -78,7 +79,7 @@ local function lookOf(b: Vida.Being): (Look?, string)
 	return { aura = traje.aura, tex = Formas.get(traje.forma), cor = traje.cor, cor2 = traje.cor2, rank = rank, k = k }, extra
 end
 
-local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: number, tras: number, meio: Vector3): Set
+local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: number, tras: number, meio: Vector3, corpo: Model?): Set
 	local rank, tex, k = traje.rank, traje.tex, traje.k
 	local host = Instance.new("Part")
 	host.Name = "Aura"
@@ -98,14 +99,25 @@ local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: numbe
 	trail.Rate = 5 + rank * 2
 
 	local set: Set = {
-		host = host, trail = trail, disc = nil, rank = rank, k = k, key = key, seen = 0,
-		broto = if rank >= 3 then Broto.novo(folder, traje.aura, rank, poros, esc, tras) else nil,
+		host = host, trail = trail, disc = nil, fio = nil, rank = rank, k = k, key = key, seen = 0,
+		broto = if rank >= 3 and Veu.brota(traje.aura) then Broto.novo(folder, traje.aura, rank, poros, esc, tras) else nil,
 		veu = if rank >= 3 then Veu.novo(folder, traje.aura, rank, meio.X, meio.Z, meio.Y, traje.cor) else nil,
 		nivel = 0, forca = 0, antes = Vector3.zero, vel = Vector3.zero, quando = 0,
 	}
+	if rank >= 4 and corpo then
+		local f = Instance.new("Highlight")
+		f.FillTransparency = 1
+		f.OutlineColor = Veu.tom(traje.aura) or traje.cor
+		f.OutlineTransparency = 0.25
+		f.DepthMode = Enum.HighlightDepthMode.Occluded -- não atravessa parede
+		f.Enabled = false
+		f.Adornee = corpo
+		f.Parent = host
+		set.fio = f
+	end
 	if rank >= 4 then
 		local l = Instance.new("PointLight")
-		l.Color = traje.cor
+		l.Color = Veu.tom(traje.aura) or traje.cor
 		l.Range = 9 + rank
 		l.Brightness = 1.1
 		l.Shadows = false
@@ -185,6 +197,9 @@ local function place(set: Set, feet: CFrame, moving: boolean, t: number)
 	if set.veu then
 		Veu.mover(set.veu, t, feet, set.vel, set.forca, set.nivel)
 	end
+	if set.fio then
+		set.fio.Enabled = set.nivel >= 1
+	end
 	if set.disc then
 		set.disc.CFrame = CFrame.new(feet.Position + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, t * 0.6, 0)
 	end
@@ -235,7 +250,7 @@ local function pose(b: Vida.Being, feet: CFrame, moving: boolean, t: number)
 		end
 		local poros, esc = Broto.doBicho(b.model, b.id)
 		local rx, rz, h = Vida.medida(b.model)
-		s = build(look, key, poros, esc, 1, Vector3.new(rx, h, rz))
+		s = build(look, key, poros, esc, 1, Vector3.new(rx, h, rz), b.model)
 		sets[b.model] = s
 	end
 	place(s :: Set, feet, moving or b.state == "carried", t)
@@ -259,7 +274,7 @@ local function dressPeople(t: number)
 		if e and root and hum and not far then
 			if not s then
 				local poros, esc = Broto.daPessoa(char :: Model)
-				s = build({ aura = e.aura, tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 4, k = 0.62 }, e.id, poros, esc, -1, Vector3.new(root.Size.X * 0.85, hum.HipHeight + root.Size.Y * 1.5, root.Size.Z * 1.1))
+				s = build({ aura = e.aura, tex = Formas.get(e.forma), cor = e.cor, cor2 = e.cor2, rank = 4, k = 0.62 }, e.id, poros, esc, -1, Vector3.new(root.Size.X * 0.85, hum.HipHeight + root.Size.Y * 1.5, root.Size.Z * 1.1), char)
 				s.char = char
 				people[p] = s
 			end
@@ -311,12 +326,15 @@ function Aura.start()
 				drop(m)
 			elseif now - s.seen > 0.6 then -- longe da câmera: descansa
 				s.trail.Enabled = false
+				if s.fio then
+					s.fio.Enabled = false
+				end
 				if s.broto then
 					Broto.mover(s.broto, now, Vector3.zero, 0, 0)
-					s.forca = 0
 				end
 				if s.veu then
 					Veu.mover(s.veu, now, s.host.CFrame, Vector3.zero, 0, 0)
+					s.forca = 0
 				end
 			end
 		end
@@ -327,7 +345,7 @@ function Aura.start()
 			local fila: { { s: Set, d: number } } = {}
 			for _, grupo in { sets :: any, people :: any } do
 				for _, s: Set in grupo do
-					if s.broto then
+					if s.veu then
 						table.insert(fila, { s = s, d = (s.host.Position - eye).Magnitude - (if s.rank >= 5 then 25 else 0) })
 					end
 				end

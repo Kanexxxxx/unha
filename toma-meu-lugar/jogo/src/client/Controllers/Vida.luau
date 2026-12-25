@@ -68,6 +68,10 @@ export type Being = {
 	foot: number, -- contador de passos
 	petBy: Vector3?, -- quem está fazendo carinho
 	lids: { Lid }?, -- pálpebras (só de quem está perto)
+	olhos: { { base: CFrame, w: number, h: number } }, -- onde ficam os olhos (o suspense do nascimento acende eles)
+	pisca: { BasePart }, -- olho fechado, desenhado e moldado na cara dele
+	feliz: { BasePart }, -- olho sorrindo (^ ^)
+	cara: number, -- 0 aberto, 1 fechado, 2 sorrindo
 	lid: number, -- 0 = olho aberto, 1 = fechado
 	blinkAt: number,
 	asleep: boolean,
@@ -302,6 +306,10 @@ local function nascer(inst: Model, core: BasePart): Being
 		foot = 0,
 		petBy = nil,
 		lids = nil,
+		olhos = {},
+		pisca = {},
+		feliz = {},
+		cara = 0,
 		lid = 0,
 		blinkAt = os.clock() + rng:NextNumber(1, 5),
 		asleep = false,
@@ -487,14 +495,32 @@ local function growLids(b: Being)
 	local list: { Lid } = {}
 	b.lids = list
 	local k = b.model:GetScale() -- companheiro é menor que o do ninho
+	table.clear(b.olhos)
+	table.clear(b.pisca)
+	table.clear(b.feliz)
+	for _, d in b.model:GetChildren() do
+		if d:IsA("BasePart") then
+			if string.sub(d.Name, 1, 5) == "Pisca" then
+				table.insert(b.pisca, d)
+			elseif string.sub(d.Name, 1, 5) == "Feliz" then
+				table.insert(b.feliz, d)
+			end
+		end
+	end
+	b.cara = 0
 	for i, o in Olhos[b.id] or {} do
+		local at = (o.p - o.n * 0.05) * k
+		local base = CFrame.new(-Vector3.new(0, 0.1 * k, 0)) * CFrame.lookAt(at, at + o.n)
+		table.insert(b.olhos, { base = base, w = o.w * k, h = o.h * k })
+		if #b.pisca > 0 and b.id ~= "nuvem" then
+			continue -- o olho fechado dele já vem esculpido; da nuvem ainda precisa sair a lágrima
+		end
 		local skin = Color3.new(o.c.R * 0.9, o.c.G * 0.9, o.c.B * 0.9)
 		local p, w = flesh(b.model, skin)
 		local lash, lw = flesh(b.model, Color3.new(o.c.R * 0.22, o.c.G * 0.2, o.c.B * 0.24))
 		w.Part0 = b.core
 		lw.Part0 = b.core
-		local at = (o.p - o.n * 0.05) * k
-		table.insert(list, { weld = w, part = p, lash = lash, lashWeld = lw, base = CFrame.new(-Vector3.new(0, 0.1 * k, 0)) * CFrame.lookAt(at, at + o.n), w = o.w * k, h = o.h * k, side = math.sign(o.p.X), junta = if b.ficha then b.ficha.olho[i] or 0 else 0 })
+		table.insert(list, { weld = w, part = p, lash = lash, lashWeld = lw, base = base, w = o.w * k, h = o.h * k, side = math.sign(o.p.X), junta = if b.ficha then b.ficha.olho[i] or 0 else 0 })
 		if b.id == "nuvem" then
 			tearDrops(p, b.core)
 		end
@@ -522,9 +548,43 @@ end
 
 local SQUINT: { [string]: number } = { nuzzle = 0.8, melt = 0.9, zen = 0.85, yawn = 0.9, cheer = 0.45, laugh = 0.75, tantrum = 0.42, boil = 0.4, hug = 0.8, sigh = 0.6, proud = 0.55, lick = 0.7, cry = 0.35, purr = 0.95, crow = 0.8, phase = 0.5 }
 local ANGRY: { [string]: boolean } = { tantrum = true, boil = true, arch = true }
+-- manias em que o olho vira risquinho feliz, e em que ele só fecha
+local SORRI: { [string]: boolean } = { nuzzle = true, melt = true, cheer = true, laugh = true, hug = true, purr = true, crow = true, lick = true, dance = true, frevo = true }
+local FECHA: { [string]: boolean } = { zen = true, yawn = true, sigh = true, stretch = true }
+local function stepCara(b: Being, t: number)
+	local quer = 0
+	if b.asleep then
+		quer = 1
+	elseif b.mood == "scared" then
+		quer = 0
+	elseif b.petBy ~= nil or (SORRI[b.mood] and t > b.moodAt + 0.35 and t < b.moodAt + MOOD_TIME - 0.3) then
+		quer = 2
+	elseif FECHA[b.mood] and t > b.moodAt + 0.5 and t < b.moodAt + MOOD_TIME - 0.4 then
+		quer = 1
+	elseif t > b.blinkAt then
+		quer = 1
+		if t > b.blinkAt + 0.11 then
+			b.blinkAt = t + (if rng:NextNumber() < 0.25 then 0.18 else rng:NextNumber(1.8, 5.5)) -- às vezes pisca duas vezes seguidas
+		end
+	end
+	if quer == b.cara then
+		return
+	end
+	b.cara = quer
+	for _, p in b.pisca do
+		p.Transparency = if quer == 1 then 0 else 1
+	end
+	for _, p in b.feliz do
+		p.Transparency = if quer == 2 then 0 else 1
+	end
+end
 local function stepLids(b: Being, t: number, dt: number, off: CFrame, sx: number, sy: number)
+	local desenhado = #b.pisca > 0
+	if desenhado then
+		stepCara(b, t)
+	end
 	local lids = b.lids
-	if not lids then
+	if not lids or #lids == 0 then
 		return
 	end
 	local want = if b.mood ~= "" then SQUINT[b.mood] or 0 else 0
@@ -541,7 +601,7 @@ local function stepLids(b: Being, t: number, dt: number, off: CFrame, sx: number
 	end
 	b.lid += (want - b.lid) * math.min(1, dt * 26)
 	local u = b.lid
-	local shut = u > 0.05
+	local shut = u > 0.05 and not desenhado
 	local tilt = if ANGRY[b.mood] then 0.4 else 0
 	for _, l in lids do
 		local tr = if shut then 0 else 1

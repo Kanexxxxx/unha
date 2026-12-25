@@ -54,13 +54,16 @@ local function vestir(j: Jogo, id: string, m: Model, aura: string, rank: number,
 	if aura == "" or rank < 2 then
 		return
 	end
+	local brota = Veu.brota(aura)
 	if id == "" then
 		local poros, esc = Broto.daPessoa(m)
-		j.broto = Broto.novo(j.vp, aura, math.min(rank, 4), poros, esc, -1)
+		j.broto = if brota then Broto.novo(j.vp, aura, math.min(rank, 4), poros, esc, -1) else nil
 		j.veu = Veu.novo(j.vp, aura, math.min(rank, 4), 1.15 * esc / 0.62, 0.95 * esc / 0.62, j.altura, cor)
 	else
-		local poros, esc = Broto.doBicho(m, id)
-		j.broto = Broto.novo(j.vp, aura, rank, poros, esc)
+		if brota then
+			local poros, esc = Broto.doBicho(m, id)
+			j.broto = Broto.novo(j.vp, aura, rank, poros, esc)
+		end
 		local rx, rz, h = Vida.medida(m)
 		j.veu = Veu.novo(j.vp, aura, rank, rx, rz, h, cor)
 	end

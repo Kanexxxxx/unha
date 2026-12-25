@@ -23,7 +23,9 @@ def olho(S, p, n, d, **o):  # olho de brinquedo; fica anotado para a pálpebra
     S.__dict__.setdefault('olhos', []).append((p, n, d, o.get('squash', 1.0))); eye(S, p, n, d, **o)
 def brasa(S, p, n, d, cor, sx, a=.35, miolo='fff6c0', fenda=True, fundo='0c0812', corte=.12):
     # olho aceso no fundo da órbita: borda escura que some na pele, íris acesa cortada pela pálpebra, fenda
-    S.__dict__.setdefault('olhos', []).append((p, n, d, .8)); R = frame(n) @ rotm(rz=sx * a); q = lambda P: (P - p) @ R
+    S.__dict__.setdefault('olhos', []).append((p, n, d, .8))
+    if adesivo(S, p, n, d, sx): return
+    R = frame(n) @ rotm(rz=sx * a); q = lambda P: (P - p) @ R
     S.paint(lambda P: d_ell(P, p, V(d * .66, d * .5, .5), R), fundo, soft=.12)
     iris = lambda P, s=1.: np.maximum(d_ell(P, p, V(d * .46 * s, d * .36 * s, .5), R), q(P)[:, 1] - d * corte)
     S.paint(lambda P: iris(P), cor); S.paint(lambda P: np.maximum(d_ell(P, p - R[:, 1] * d * .16, V(d * .34, d * .16, .5), R), iris(P)), miolo, soft=.12)
@@ -112,7 +114,11 @@ def _bake(self, V3, F, uv, S):
         st = (l0 >= 0) & (l1 >= 0) & (l2 >= 0); w = np.clip(np.stack([l0[ok], l1[ok], l2[ok]], 1), 0, None); w /= w.sum(1, keepdims=True); PP.append(w @ T[t])
         A.append((w * (2 * w - 1)) @ av[t] + 4 * (w[:, 0] * w[:, 1] * am[t, 0] + w[:, 1] * w[:, 2] * am[t, 1] + w[:, 2] * w[:, 0] * am[t, 2])); pix.append(np.concatenate([q[ok].astype(int), st[ok][:, None].astype(int)], 1))
     P = np.concatenate(PP); pix = np.concatenate(pix); A = np.clip(np.concatenate(A), 0, 1); col = np.empty((len(P), 3))
-    for s in range(0, len(P), 150000): col[s:s + 150000] = self.color(P[s:s + 150000]) * (.62 + .38 * A[s:s + 150000, None])
+    dono = getattr(self, 'full', None) or self; import materiais, pintura; mat = getattr(self, 'mat', None) or getattr(dono, 'mat', None) or materiais.de(dono.name)
+    for s in range(0, len(P), 150000):
+        p = P[s:s + 150000]; c = self.color(p); a = A[s:s + 150000]
+        if mat is None: col[s:s + 150000] = c * (.62 + .38 * a[:, None]); continue
+        k = dono.mascara(p)[:, None]; col[s:s + 150000] = pintura.luz(dono, p, self.normal(p), c, a, getattr(self, 'cx', None) or dono.caixa_toda(), mat, getattr(dono, 'mats', None)) * (1 - k) + c * k
     img = np.zeros((S, S, 3)); mk = np.zeros((S, S), bool)
     for fl in (0, 1): k = pix[:, 2] == fl; img[S - 1 - pix[k, 1], pix[k, 0]] = col[k]; mk[S - 1 - pix[k, 1], pix[k, 0]] = True
     _, (iy, ix) = ndimage.distance_transform_edt(~mk, return_indices=True); return Image.fromarray((np.nan_to_num(np.clip(img[iy, ix], 0, 1)) * 255).astype(np.uint8))
@@ -146,14 +152,20 @@ def sdf(self, P, with_index=False):
     return out
 def color(self, P):
     if not hasattr(self, 'lst'): return _color0(self, P)
-    col = np.full((len(P), 3), .5)
+    col = np.full((len(P), 3), .5); nit = getattr(self, 'nitido', False)  # nítido: cor não escorre de uma peça para a outra
+    if nit: nomes = {n: i for i, n in enumerate(dict.fromkeys(self.marcas))}; mk = np.array([nomes[m] for m in self.marcas]); quem = np.zeros(len(P), int)
     for c, g in _grupos(P):
-        Q = P[g]; num = np.zeros((len(Q), 3)); den = np.full(len(Q), 1e-12)
+        Q = P[g]; num = np.zeros((len(Q), 3)); den = np.full(len(Q), 1e-30); perto = np.full(len(Q), 9.)
         for i in self.lst[c]:
-            fn, cc, k, sub = self.shapes[i]; w = np.exp(-np.abs(fn(Q)) / .035); num += w[:, None] * cc; den += w
+            fn, cc, k, sub = self.shapes[i]; d = np.abs(fn(Q))
+            if nit: m = d < perto; perto[m] = d[m]; q = quem[g]; q[m] = mk[i]; quem[g] = q
+            w = np.exp(-d / (min(.012 + k * .11, .05) if nit else .035)); num += w[:, None] * cc; den += w
         col[g] = num / den[:, None]
-    for fn, pc, soft in self.paints:
-        a = np.clip(.5 - fn(P) / (max(soft, .004) if soft > 0 else .006), 0, 1); m = a > 0
+    for j, (fn, pc, soft) in enumerate(self.paints):
+        so = (quem == nomes.get(self.depeca[j], 0)) if nit else None
+        if soft == 'adesivo':
+            c, a = fn(P); a = a * so if nit else a; m = a > 0; col[m] = col[m] * (1 - a[m, None]) + c[m] * a[m, None]; continue
+        a = np.clip(.5 - fn(P) / (max(soft, .004) if soft > 0 else .006), 0, 1); a = a * so if nit else a; m = a > 0
         if m.any(): col[m] = col[m] * (1 - a[m, None]) + pc * a[m, None]
     return col
 Sculpt.sdf = sdf; Sculpt.color = color; _b0 = build

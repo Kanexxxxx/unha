@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 6 · 🟨 meio: 16 · 🟦 falta conferir: 112 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 9 · 🟨 meio: 18 · 🟦 falta conferir: 112 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -160,3 +160,11 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **P28** Miudeza de chão e poças novas sem teste nem foto no mapa. Deve ficar: Rodar miudeza.luau e todas as provas quando a conta voltar _testado e fotografado_
 - 🟦 **P29** Chão 2 studs mais alto que o planejado: tudo enterrado até o joelho. Deve ficar: Cerca, ninho, porquinho, árvore e casa em cima do chão _achado meu, v186; teste chao.luau mede o mundo inteiro_
 - 🟦 **P30** Carroça do Ovo e Moringa ainda são janela cinza com três cartões iguais. Deve ficar: Cada uma com cara de barraca de verdade _v188: carroça pintada com caixote de palha e carinha de cada bicho; moringa viva no toco; chance em 100 grãos_
+
+## Revisão dos bichos (pedido de 24/12, à noite)
+
+- 🟨 **P31** Olhos de todos os bichos refeitos: bonitos, vivos, com brilho e personalidade. Deve ficar: Nenhum olho igual por preguiça; fofo nos comuns, bonito nos raros, assustador nos sombrios _prioridade_
+- ⬜ **P32** Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um. Deve ficar: Comparar lado a lado antes e depois; conferir foto de perto de cada um _prioridade_
+- ⬜ **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _prioridade_
+- ⬜ **P34** Animação dos bichos mais viva depois da remodelagem. Deve ficar: Olho que olha, pisca e muda com o humor _depende de P31_
+- 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _regra fixa, docs/PROVA_DOS_TRES_OLHARES.md_

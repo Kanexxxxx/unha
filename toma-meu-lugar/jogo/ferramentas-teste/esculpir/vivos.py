@@ -3,7 +3,7 @@
 from articula import *
 import trimesh, time
 from sculpt import Sculpt
-D = 'vivo/'
+D = 'prova/' if os.environ.get('RAP') else 'vivo/'
 class Pedaco(Sculpt):
     full = None; reg = None; escuro = None; vinco = 0.
     def sdf(self, P, with_index=False):
@@ -77,31 +77,56 @@ def alisa(id):  # só refaz as normais do que já está esculpido
     for nome in json.load(open(D + 'info_%s.json' % id))['pecas']:
         f = D + 'p/%s.glb' % (id if nome == 'Corpo' else id + '__' + nome); m = lisa(trimesh.load(f, force='mesh', process=False), nome); m.export(f, include_normals=True); sc.add_geometry(m, node_name=nome, geom_name=nome)
     sc.export(D + id + '.glb', include_normals=True); return id
-def faz(id):
+def faz(id, so=None):  # so = refaz só estas peças ('rosto' = a que tem a cara)
     t = time.time(); S, P, fi, ficha, extra = monta(id); sc = trimesh.Scene(); info = {}
     # olho de cada peça: quem tem o olho leva a textura grande
     ol = []
     for m in __import__('re').finditer(r'\n\t%s = \{ (\{ p = .*) \},' % id, OLHOS): ol = [V(*[float(x) for x in q.split(',')]) for q in __import__('re').findall(r'p = Vector3.new\(([^)]*)\)', m[1])]
     if id == 'boitata': ol = [V(-.62, 4.6, -1.9), V(.62, 4.6, -1.9)]
     if id == 'ventilador': ol = [V(-.62, 2.1, -1.4), V(.62, 2.1, -1.4)]
+    if len(getattr(S, 'desenhados', [])): ol = [V(*q[1]) for q in S.desenhados if '_boca' not in q[0]] or ol
     face = [min(P, key=lambda k: abs(float(P[k].sdf(o[None])[0]))) for o in ol]
+    if not ol and getattr(S, 'olhos', None): ol = [V(*q[0]) for q in S.olhos]
+    if id == 'ursoisopor': face = ['Head', 'Head']  # a cara é a tampa, que já vem pronta
+    if len(getattr(S, 'desenhados', [])): import olhar; olhar.volume(S, P)
     lo, hi = caixa(S); P.update({n: extra[n] for n, _, a in fi if a.get('pronta')})
+    if so and 'rosto' in so: so = set(so) - {'rosto'} | set(face)
     for nome, p in P.items():
+        if so and nome not in so: continue
         a, b = caixa(p); tam = float(np.linalg.norm(b - a)) / float(np.linalg.norm(hi - lo)); rosto = nome in face
-        fc = 4400 if rosto and nome != 'Corpo' else 5200 if nome == 'Corpo' and len(P) < 5 else 3800 if nome == 'Corpo' else 2200 if p.__dict__.get('vinco') else int(np.clip(4600 * tam ** 1.4, 260, 1500)); tx = 1024 if rosto else 512 if nome == 'Corpo' or tam > .55 else 256 if tam > .22 else 128
-        k = p.build(D + 'tmp_%s_%s' % (id, nome), step=.045 if tam > .3 else .032, faces=fc, tex=tx); info[nome] = dict(min=k['min'], max=k['max'], tris=k['tris'])
+        fc = 4400 if rosto and nome != 'Corpo' else 3400 if nome.startswith('Fole') else 5200 if nome == 'Corpo' and len(P) < 5 else 3800 if nome == 'Corpo' else 2200 if p.__dict__.get('vinco') else int(np.clip(4600 * tam ** 1.4, 260, 1500)); tx = 1024 if rosto else 512 if nome == 'Corpo' or nome.startswith('Fole') or tam > .55 else 256 if tam > .22 else 128
+        fc, tx = (2100, 512) if rosto and len(set(face)) > 2 else (fc, tx); rap = bool(os.environ.get('RAP')); k = p.build(D + 'tmp_%s_%s' % (id, nome), step=(.045 if tam > .3 else .032) * (1.7 if rap else 1), faces=fc // (2 if rap else 1), tex=tx // (2 if rap else 1)); info[nome] = dict(min=k['min'], max=k['max'], tris=k['tris'])
         m = trimesh.load(D + 'tmp_%s_%s.glb' % (id, nome), force='mesh', process=False); m = lisa(m, nome); m.export(D + 'p/%s.glb' % (id if nome == 'Corpo' else id + '__' + nome), include_normals=True); sc.add_geometry(m, node_name=nome, geom_name=nome)
         for e in ('glb', 'png'): os.remove(D + 'tmp_%s_%s.%s' % (id, nome, e))
+    import olhar
+    if olhar.olhos_de(S, extra.values()):  # olho fechado e olho feliz: moldados na cara dele, escondidos até a hora
+        for nome, m, pai in olhar.fechados(S, P, extra.values()): m = lisa(m, nome); m.export(D + 'p/%s__%s.glb' % (id, nome), include_normals=True); sc.add_geometry(m, node_name=nome, geom_name=nome); info[nome] = dict(min=m.bounds[0].tolist(), max=m.bounds[1].tolist(), tris=len(m.faces)); ficha[nome] = dict(jeito='rosto', pai=pai, hub=m.bounds.mean(0).tolist(), lado=0)
+    if so:
+        V_ = json.load(open(D + 'info_%s.json' % id)); info = {**{k: v for k, v in V_['pecas'].items() if k[:5] not in ('Pisca', 'Feliz')}, **info}; json.dump(dict(pecas=info, ficha=ficha, face=face), open(D + 'info_%s.json' % id, 'w')); alisa(id); return 'parte %s %s %.0fs' % (id, sorted(so), time.time() - t)
     sc.export(D + id + '.glb', include_normals=True); json.dump(dict(pecas=info, ficha=ficha, face=face), open(D + 'info_%s.json' % id, 'w'))
     return '%s %d peças %d triângulos %.0fs rosto em %s' % (id, len(info), sum(i['tris'] for i in info.values()), time.time() - t, face)
+def sopisca(id):  # refaz só o olho fechado/feliz, sem mexer no resto
+    import olhar; S, P, fi, ficha, extra = monta(id)
+    if len(getattr(S, 'desenhados', [])): olhar.volume(S, P)
+    P.update({n: extra[n] for n, _, a in fi if a.get('pronta')}); I_ = json.load(open(D + 'info_%s.json' % id)); info, fc = I_['pecas'], I_['ficha']
+    for k in [k for k in info if k[:5] in ('Pisca', 'Feliz')]: info.pop(k); fc.pop(k)
+    for nome, m, pai in olhar.fechados(S, P, extra.values()): m = lisa(m, nome); m.export(D + 'p/%s__%s.glb' % (id, nome), include_normals=True); info[nome] = dict(min=m.bounds[0].tolist(), max=m.bounds[1].tolist(), tris=len(m.faces)); fc[nome] = dict(jeito='rosto', pai=pai, hub=m.bounds.mean(0).tolist(), lado=0)
+    json.dump(I_, open(D + 'info_%s.json' % id, 'w')); alisa(id); return 'ok ' + id
+def tenta(id):
+    try: id, *so = id.split(':'); return faz(id, so[0].split(',') if so else None)
+    except Exception as e: return 'ERRO %s %r' % (id, e)
 OLHOS = open('/home/user/unha/toma-meu-lugar/jogo/src/shared/Olhos.luau').read()
 if __name__ == '__main__' and sys.argv[1:2] == ['--alisa']:
     from multiprocessing import Pool
     with Pool(4) as p: print(len(p.map(alisa, list(F))))
+elif __name__ == '__main__' and sys.argv[1:2] == ['--pisca']:
+    from multiprocessing import Pool
+    with Pool(3) as p:
+        for l in p.imap_unordered(sopisca, sys.argv[2:]): print(l, flush=True)
 elif __name__ == '__main__':
     from multiprocessing import Pool
     os.makedirs(D + 'p', exist_ok=True); ns = sys.argv[1:] or list(F)
-    if len(ns) == 1: print(faz(ns[0]))
+    if len(ns) == 1: print(tenta(ns[0]))
     else:
         with Pool(4) as p:
-            for l in p.imap_unordered(faz, ns, chunksize=1): print(l, flush=True)
+            for l in p.imap_unordered(tenta, ns, chunksize=1): print(l, flush=True)

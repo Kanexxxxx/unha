@@ -16,6 +16,19 @@ J.arara = { tam = Vector3.new(6.65, 6.92, 5.04), olho = { 3, 3 }, cab = 3, pecas
 	{ n = "PernaL", j = "perna", pai = 0, hub = Vector3.new(0.47, 1.04, -0.09), lado = 1, a = 0.8 },
 	{ n = "PernaR", j = "perna", pai = 0, hub = Vector3.new(-0.47, 1.04, -0.09), lado = -1, a = 0.8 },
 } }
+J.barata = { tam = Vector3.new(3.89, 6.12, 3.39), olho = { 3, 3 }, cab = 3, pecas = {
+	{ n = "WingL", j = "wingL", pai = 0, hub = Vector3.new(0.30, 2.90, 0.85), lado = 1 },
+	{ n = "WingR", j = "wingR", pai = 0, hub = Vector3.new(-0.30, 2.90, 0.85), lado = -1 },
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 2.85, -0.10), lado = 0 },
+	{ n = "AntenaL", j = "antena", pai = 3, hub = Vector3.new(0.44, 4.94, -0.50), lado = 1 },
+	{ n = "AntenaR", j = "antena", pai = 3, hub = Vector3.new(-0.44, 4.94, -0.51), lado = -1 },
+	{ n = "BracoCL", j = "braco", pai = 0, hub = Vector3.new(0.85, 2.75, -0.10), lado = 1 },
+	{ n = "BracoCR", j = "braco", pai = 0, hub = Vector3.new(-0.85, 2.75, -0.10), lado = -1 },
+	{ n = "BracoBL", j = "braco", pai = 0, hub = Vector3.new(0.90, 1.95, -0.10), lado = 1, a = 0.6 },
+	{ n = "BracoBR", j = "braco", pai = 0, hub = Vector3.new(-0.90, 1.95, -0.10), lado = -1, a = 0.6 },
+	{ n = "PernaL", j = "perna", pai = 0, hub = Vector3.new(0.47, 0.77, 0.05), lado = 1, a = 0.8 },
+	{ n = "PernaR", j = "perna", pai = 0, hub = Vector3.new(-0.48, 0.76, 0.05), lado = -1, a = 0.8 },
+} }
 J.boitata = { tam = Vector3.new(4.16, 5.05, 5.53), olho = { 3, 3 }, cab = 3, pecas = {
 	{ n = "Pescoco1", j = "cobra", pai = 0, hub = Vector3.new(1.23, 2.28, 0.32), lado = 0, a = 5 },
 	{ n = "Pescoco2", j = "cobra", pai = 1, hub = Vector3.new(0.58, 3.57, 0.48), lado = 0, a = 6, d = 0.8 },
@@ -38,6 +51,17 @@ J.boto = { tam = Vector3.new(3.94, 4.49, 4.73), olho = { 0, 0 }, cab = 0, pecas 
 J.brigadeiro = { tam = Vector3.new(3.75, 5.51, 3.68), olho = { 0, 0 }, cab = 0, pecas = {
 	{ n = "Chapeu", j = "antena", pai = 0, hub = Vector3.new(0.10, 3.45, 0.10), lado = 0, a = 10 },
 	{ n = "Saia", j = "saia", pai = 0, hub = Vector3.new(0.00, 1.20, 0.00), lado = 0, a = 7 },
+} }
+J.cabriola = { tam = Vector3.new(4.59, 7.44, 4.36), olho = { 2, 2 }, cab = 2, pecas = {
+	{ n = "Tail", j = "rabinho", pai = 0, hub = Vector3.new(0.00, 2.10, 1.45), lado = 0 },
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 3.40, -0.10), lado = 0, a = 0.9 },
+	{ n = "OrelhaL", j = "orelha", pai = 2, hub = Vector3.new(1.08, 4.45, -0.24), lado = 1 },
+	{ n = "OrelhaR", j = "orelha", pai = 2, hub = Vector3.new(-1.08, 4.45, -0.24), lado = -1 },
+	{ n = "Queixo", j = "mandibula", pai = 2, hub = Vector3.new(0.00, 3.60, -1.00), lado = 0, a = 7 },
+	{ n = "BracoL", j = "braco", pai = 0, hub = Vector3.new(0.90, 3.00, -0.10), lado = 1, a = 0.8 },
+	{ n = "BracoR", j = "braco", pai = 0, hub = Vector3.new(-0.90, 3.00, -0.10), lado = -1, a = 0.8 },
+	{ n = "PernaL", j = "perna", pai = 0, hub = Vector3.new(0.76, 1.00, 0.45), lado = 1, a = 0.5 },
+	{ n = "PernaR", j = "perna", pai = 0, hub = Vector3.new(-0.76, 1.01, 0.47), lado = -1, a = 0.5 },
 } }
 J.caixadagua = { tam = Vector3.new(4.69, 4.37, 4.00), olho = { 0, 0 }, cab = 0, pecas = {
 	{ n = "Pinga1", j = "pinga", pai = 0, hub = Vector3.new(2.50, 2.25, -0.50), lado = 0, a = 1.7 },
@@ -160,6 +184,18 @@ J.jacare = { tam = Vector3.new(5.26, 3.92, 7.14), olho = { 2, 2 }, cab = 2, peca
 	{ n = "PernaTL", j = "perna", pai = 0, hub = Vector3.new(1.20, 1.39, 1.97), lado = 1, a = 0.7, d = 1 },
 	{ n = "PernaTR", j = "perna", pai = 0, hub = Vector3.new(-1.20, 1.39, 1.97), lado = -1, a = 0.7, d = 1 },
 } }
+J.jegue = { tam = Vector3.new(4.59, 7.17, 5.67), olho = { 2, 2 }, cab = 2, pecas = {
+	{ n = "Tail", j = "rabo", pai = 0, hub = Vector3.new(0.00, 2.90, 2.60), lado = 0 },
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 4.20, -1.00), lado = 0 },
+	{ n = "OrelhaL", j = "orelha", pai = 2, hub = Vector3.new(0.55, 5.25, -0.95), lado = 1, a = 1.2 },
+	{ n = "OrelhaR", j = "orelha", pai = 2, hub = Vector3.new(-0.55, 5.25, -0.95), lado = -1, a = 1.2 },
+	{ n = "CaixaL", j = "pulsa", pai = 0, hub = Vector3.new(1.30, 3.13, 1.04), lado = 1, a = 0.035 },
+	{ n = "CaixaR", j = "pulsa", pai = 0, hub = Vector3.new(-1.30, 3.13, 1.04), lado = -1, a = 0.035 },
+	{ n = "PernaFL", j = "perna", pai = 0, hub = Vector3.new(0.56, 1.92, -0.10), lado = 1, a = 0.8 },
+	{ n = "PernaFR", j = "perna", pai = 0, hub = Vector3.new(-0.57, 1.93, -0.10), lado = -1, a = 0.8 },
+	{ n = "PernaTL", j = "perna", pai = 0, hub = Vector3.new(0.58, 1.92, 2.03), lado = 1, a = 0.8, d = 1 },
+	{ n = "PernaTR", j = "perna", pai = 0, hub = Vector3.new(-0.58, 1.91, 2.03), lado = -1, a = 0.8, d = 1 },
+} }
 J.joaninha = { tam = Vector3.new(4.16, 3.94, 4.35), olho = { 3, 3 }, cab = 3, pecas = {
 	{ n = "ElitroL", j = "elitro", pai = 0, hub = Vector3.new(0.12, 3.00, -0.75), lado = 1, a = 26 },
 	{ n = "ElitroR", j = "elitro", pai = 0, hub = Vector3.new(-0.12, 3.00, -0.75), lado = -1, a = 26 },
@@ -249,6 +285,14 @@ J.morcego = { tam = Vector3.new(2.90, 5.17, 4.00), olho = { 0, 0 }, cab = 0, pec
 	{ n = "PeR", j = "balanga", pai = 0, hub = Vector3.new(-0.40, 1.17, -0.15), lado = -1, a = 18 },
 	{ n = "Tail", j = "rabo", pai = 0, hub = Vector3.new(-0.01, 1.53, 0.86), lado = 0, a = 1.2 },
 } }
+J.morsa = { tam = Vector3.new(5.41, 6.00, 6.77), olho = { 1, 1 }, cab = 1, pecas = {
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 2.70, -0.20), lado = 0, a = 0.8 },
+	{ n = "Pompom", j = "antena", pai = 1, hub = Vector3.new(0.00, 5.30, -0.45), lado = 0, a = 12 },
+	{ n = "Presas", j = "pendulo", pai = 1, hub = Vector3.new(0.00, 2.60, -2.00), lado = 0, a = 3 },
+	{ n = "BracoL", j = "perna", pai = 0, hub = Vector3.new(1.23, 1.85, -0.13), lado = 1, a = 0.6 },
+	{ n = "BracoR", j = "perna", pai = 0, hub = Vector3.new(-1.23, 1.84, -0.13), lado = -1, a = 0.6 },
+	{ n = "Cauda", j = "bate", pai = 0, hub = Vector3.new(0.00, 0.90, 3.20), lado = 0, a = 12 },
+} }
 J.mula = { tam = Vector3.new(2.70, 6.86, 5.82), olho = { 1, 1 }, cab = 1, pecas = {
 	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 2.80, -1.00), lado = 0, a = 0.8 },
 	{ n = "ChamaL", j = "chama", pai = 1, hub = Vector3.new(0.49, 5.65, -1.71), lado = 1 },
@@ -308,6 +352,16 @@ J.picole = { tam = Vector3.new(3.00, 5.15, 2.88), olho = { 0, 0 }, cab = 0, peca
 	{ n = "BracoR", j = "abraca", pai = 0, hub = Vector3.new(-1.15, 2.66, -0.31), lado = -1 },
 	{ n = "Ponta", j = "pendulo", pai = 0, hub = Vector3.new(0.73, 1.95, -0.93), lado = 0, a = 20 },
 } }
+J.pintolixo = { tam = Vector3.new(3.86, 4.90, 3.23), olho = { 1, 1 }, cab = 1, pecas = {
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 3.05, 0.00), lado = 0, a = 1.1 },
+	{ n = "Tampa", j = "chapeu", pai = 1, hub = Vector3.new(0.12, 4.70, 0.05), lado = 0, a = 8 },
+	{ n = "AsaL", j = "asinha", pai = 0, hub = Vector3.new(1.09, 2.94, -0.29), lado = 1, a = 1.3 },
+	{ n = "AsaR", j = "asinha", pai = 0, hub = Vector3.new(-1.08, 2.94, -0.29), lado = -1, a = 1.3 },
+	{ n = "Casca", j = "pendulo", pai = 0, hub = Vector3.new(-0.92, 2.85, -0.98), lado = 0, a = 5 },
+	{ n = "Espinha", j = "antena", pai = 0, hub = Vector3.new(1.10, 2.50, 0.35), lado = 0, a = 6 },
+	{ n = "PeL", j = "pe", pai = 0, hub = Vector3.new(0.55, 0.47, -0.10), lado = 1 },
+	{ n = "PeR", j = "pe", pai = 0, hub = Vector3.new(-0.55, 0.46, -0.10), lado = -1 },
+} }
 J.piranha = { tam = Vector3.new(4.24, 4.84, 5.22), olho = { 0, 0 }, cab = 0, pecas = {
 	{ n = "Crista", j = "crista", pai = 0, hub = Vector3.new(0.00, 3.85, 0.19), lado = 0, a = 9 },
 	{ n = "Tail", j = "rabo", pai = 0, hub = Vector3.new(0.01, 2.36, 1.80), lado = 0, a = 1.5 },
@@ -316,6 +370,28 @@ J.piranha = { tam = Vector3.new(4.24, 4.84, 5.22), olho = { 0, 0 }, cab = 0, pec
 	{ n = "PernaL", j = "pe", pai = 0, hub = Vector3.new(0.55, 0.92, -0.01), lado = 1 },
 	{ n = "PernaR", j = "pe", pai = 0, hub = Vector3.new(-0.54, 0.92, 0.00), lado = -1 },
 	{ n = "Queixo", j = "mandibula", pai = 0, hub = Vector3.new(0.00, 1.75, -0.20), lado = 0, a = 11 },
+} }
+J.polvo = { tam = Vector3.new(6.29, 6.75, 4.58), olho = { 0, 0 }, cab = 0, pecas = {
+	{ n = "BracoL", j = "braco", pai = 0, hub = Vector3.new(1.00, 2.70, -0.10), lado = 1, a = 0.6 },
+	{ n = "Blades", j = "spin", pai = 1, hub = Vector3.new(2.60, 5.60, -1.05), lado = 0 },
+	{ n = "Tabuleiro", j = "pendulo", pai = 0, hub = Vector3.new(0.75, 2.30, -0.80), lado = 0, a = 4 },
+	{ n = "BracoE", j = "braco", pai = 0, hub = Vector3.new(-0.95, 2.60, 0.50), lado = 0, a = 0.6 },
+	{ n = "BracoR", j = "braco", pai = 0, hub = Vector3.new(-1.00, 2.70, -0.10), lado = -1, a = 0.6 },
+	{ n = "PernaFL", j = "perna", pai = 0, hub = Vector3.new(0.91, 1.58, -0.64), lado = 1, a = 0.45 },
+	{ n = "PernaFR", j = "perna", pai = 0, hub = Vector3.new(-0.91, 1.58, -0.64), lado = -1, a = 0.45 },
+	{ n = "PernaTL", j = "perna", pai = 0, hub = Vector3.new(1.10, 1.58, 0.69), lado = 1, a = 0.45, d = 1 },
+	{ n = "PernaTR", j = "perna", pai = 0, hub = Vector3.new(-1.11, 1.58, 0.69), lado = -1, a = 0.45, d = 1 },
+} }
+J.porcoespiga = { tam = Vector3.new(5.66, 4.13, 6.76), olho = { 0, 0 }, cab = 0, pecas = {
+	{ n = "Tail", j = "rabinho", pai = 0, hub = Vector3.new(0.00, 1.70, 2.40), lado = 0 },
+	{ n = "OrelhaL", j = "orelha", pai = 0, hub = Vector3.new(0.71, 2.55, -1.07), lado = 1 },
+	{ n = "OrelhaR", j = "orelha", pai = 0, hub = Vector3.new(-0.71, 2.55, -1.07), lado = -1 },
+	{ n = "Focinho", j = "mastiga", pai = 0, hub = Vector3.new(0.00, 1.65, -1.90), lado = 0, a = 4 },
+	{ n = "Cabelo", j = "crista", pai = 0, hub = Vector3.new(0.00, 3.10, -1.20), lado = 0, a = 6 },
+	{ n = "PalhaL", j = "asinha", pai = 0, hub = Vector3.new(0.95, 0.90, 0.50), lado = 1, a = 0.4 },
+	{ n = "PalhaR", j = "asinha", pai = 0, hub = Vector3.new(-0.95, 0.90, 0.50), lado = -1, a = 0.4 },
+	{ n = "PeL", j = "pe", pai = 0, hub = Vector3.new(0.75, 0.96, 0.43), lado = 1 },
+	{ n = "PeR", j = "pe", pai = 0, hub = Vector3.new(-0.75, 0.96, 0.42), lado = -1 },
 } }
 J.potefeijao = { tam = Vector3.new(4.42, 5.54, 3.77), olho = { 0, 0 }, cab = 0, pecas = {
 	{ n = "Tampa", j = "tampa", pai = 0, hub = Vector3.new(0.00, 3.20, 1.45), lado = 0, a = 16 },
@@ -328,6 +404,16 @@ J.preguica = { tam = Vector3.new(4.18, 5.55, 4.00), olho = { 1, 1 }, cab = 1, pe
 	{ n = "Abraco", j = "abraca", pai = 0, hub = Vector3.new(0.00, 2.20, -0.10), lado = 0, a = 1 },
 	{ n = "PeL", j = "pe", pai = 0, hub = Vector3.new(0.71, 0.64, -0.01), lado = 1 },
 	{ n = "PeR", j = "pe", pai = 0, hub = Vector3.new(-0.74, 0.63, 0.01), lado = -1 },
+} }
+J.quati = { tam = Vector3.new(3.70, 4.97, 4.79), olho = { 2, 2 }, cab = 2, pecas = {
+	{ n = "Tail", j = "rabo", pai = 0, hub = Vector3.new(0.00, 1.00, 1.00), lado = 0 },
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 2.70, -0.10), lado = 0 },
+	{ n = "OrelhaL", j = "orelha", pai = 2, hub = Vector3.new(0.91, 4.22, 0.02), lado = 1 },
+	{ n = "OrelhaR", j = "orelha", pai = 2, hub = Vector3.new(-0.90, 4.22, 0.02), lado = -1 },
+	{ n = "BracoL", j = "braco", pai = 0, hub = Vector3.new(0.85, 2.25, -0.10), lado = 1, a = 0.9 },
+	{ n = "BracoR", j = "braco", pai = 0, hub = Vector3.new(-0.85, 2.25, -0.10), lado = -1, a = 0.9 },
+	{ n = "PeL", j = "pe", pai = 0, hub = Vector3.new(0.44, 0.83, 0.10), lado = 1 },
+	{ n = "PeR", j = "pe", pai = 0, hub = Vector3.new(-0.44, 0.83, 0.10), lado = -1 },
 } }
 J.queroquero = { tam = Vector3.new(3.04, 5.95, 4.00), olho = { 3, 3 }, cab = 3, pecas = {
 	{ n = "WingL", j = "wingL", pai = 0, hub = Vector3.new(0.82, 2.77, 0.16), lado = 1 },
@@ -385,6 +471,31 @@ J.tamandua = { tam = Vector3.new(3.00, 3.90, 6.46), olho = { 2, 2 }, cab = 2, pe
 	{ n = "PernaTL", j = "perna", pai = 0, hub = Vector3.new(0.74, 1.31, 1.16), lado = 1, a = 0.7, d = 1 },
 	{ n = "PernaTR", j = "perna", pai = 0, hub = Vector3.new(-0.74, 1.31, 1.17), lado = -1, a = 0.7, d = 1 },
 } }
+J.tanajura = { tam = Vector3.new(5.28, 4.89, 7.06), olho = { 3, 3 }, cab = 3, pecas = {
+	{ n = "WingL", j = "wingL", pai = 0, hub = Vector3.new(0.35, 2.75, 0.30), lado = 1 },
+	{ n = "WingR", j = "wingR", pai = 0, hub = Vector3.new(-0.35, 2.75, 0.30), lado = -1 },
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 2.20, -0.30), lado = 0 },
+	{ n = "AntenaL", j = "antena", pai = 3, hub = Vector3.new(0.44, 3.77, -1.51), lado = 1 },
+	{ n = "AntenaR", j = "antena", pai = 3, hub = Vector3.new(-0.44, 3.78, -1.51), lado = -1 },
+	{ n = "Queixo", j = "mastiga", pai = 3, hub = Vector3.new(0.00, 2.10, -2.00), lado = 0, a = 6 },
+	{ n = "Tail", j = "rabinho", pai = 0, hub = Vector3.new(0.00, 2.10, 1.20), lado = 0, a = 6 },
+	{ n = "PataFL", j = "patinha", pai = 0, hub = Vector3.new(0.57, 1.87, -0.42), lado = 1 },
+	{ n = "PataFR", j = "patinha", pai = 0, hub = Vector3.new(-0.57, 1.88, -0.42), lado = -1 },
+	{ n = "PataML", j = "patinha", pai = 0, hub = Vector3.new(0.65, 1.90, 0.15), lado = 1, d = 1 },
+	{ n = "PataMR", j = "patinha", pai = 0, hub = Vector3.new(-0.65, 1.90, 0.15), lado = -1, d = 1 },
+	{ n = "PataTL", j = "patinha", pai = 0, hub = Vector3.new(0.55, 1.88, 0.67), lado = 1 },
+	{ n = "PataTR", j = "patinha", pai = 0, hub = Vector3.new(-0.55, 1.88, 0.66), lado = -1 },
+} }
+J.tartaruga = { tam = Vector3.new(5.05, 5.38, 6.17), olho = { 2, 2 }, cab = 2, pecas = {
+	{ n = "Tail", j = "rabinho", pai = 0, hub = Vector3.new(0.00, 1.00, 2.40), lado = 0 },
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 1.60, -1.20), lado = 0, a = 0.8 },
+	{ n = "Casa", j = "mola", pai = 0, hub = Vector3.new(0.00, 1.90, 0.60), lado = 0, a = 2.2 },
+	{ n = "Varal", j = "pendulo", pai = 3, hub = Vector3.new(0.00, 3.60, -0.75), lado = 0, a = 12 },
+	{ n = "PernaFL", j = "perna", pai = 0, hub = Vector3.new(1.27, 1.11, -0.64), lado = 1, a = 0.6 },
+	{ n = "PernaFR", j = "perna", pai = 0, hub = Vector3.new(-1.27, 1.11, -0.64), lado = -1, a = 0.6 },
+	{ n = "PernaTL", j = "perna", pai = 0, hub = Vector3.new(1.26, 1.11, 1.67), lado = 1, a = 0.6, d = 1 },
+	{ n = "PernaTR", j = "perna", pai = 0, hub = Vector3.new(-1.26, 1.11, 1.68), lado = -1, a = 0.6, d = 1 },
+} }
 J.tatubola = { tam = Vector3.new(3.30, 3.95, 5.30), olho = { 2, 2 }, cab = 2, pecas = {
 	{ n = "Tail", j = "rabo", pai = 0, hub = Vector3.new(0.00, 1.10, 2.00), lado = 0 },
 	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 2.20, -0.90), lado = 0, a = 0.9 },
@@ -395,6 +506,20 @@ J.tatubola = { tam = Vector3.new(3.30, 3.95, 5.30), olho = { 2, 2 }, cab = 2, pe
 	{ n = "PataTL", j = "pe", pai = 0, hub = Vector3.new(0.76, 0.54, 0.62), lado = 1, d = 1 },
 	{ n = "PataTR", j = "pe", pai = 0, hub = Vector3.new(-0.75, 0.54, 0.66), lado = -1, d = 1 },
 } }
+J.teju = { tam = Vector3.new(5.38, 6.29, 6.44), olho = { 8, 8 }, cab = 8, pecas = {
+	{ n = "Tail", j = "rabo", pai = 0, hub = Vector3.new(0.00, 1.90, 2.80), lado = 0, a = 0.8 },
+	{ n = "Cab1", j = "cabeca", pai = 0, hub = Vector3.new(0.46, 3.00, 0.15), lado = 0, a = 0.7, d = 0 },
+	{ n = "Cab2", j = "cabeca", pai = 0, hub = Vector3.new(-0.46, 3.00, 0.15), lado = 0, a = 0.7, d = 0.9 },
+	{ n = "Cab3", j = "cabeca", pai = 0, hub = Vector3.new(0.64, 3.00, 0.15), lado = 0, a = 0.7, d = 1.8 },
+	{ n = "Cab4", j = "cabeca", pai = 0, hub = Vector3.new(-0.64, 3.00, 0.15), lado = 0, a = 0.7, d = 2.7 },
+	{ n = "Cab5", j = "cabeca", pai = 0, hub = Vector3.new(0.26, 3.00, 0.15), lado = 0, a = 0.7, d = 3.6 },
+	{ n = "Cab6", j = "cabeca", pai = 0, hub = Vector3.new(-0.26, 3.00, 0.15), lado = 0, a = 0.7, d = 4.5 },
+	{ n = "Head", j = "cabeca", pai = 0, hub = Vector3.new(0.00, 3.00, -0.70), lado = 0, a = 0.8 },
+	{ n = "PernaFL", j = "perna", pai = 0, hub = Vector3.new(1.05, 1.85, -0.24), lado = 1, a = 0.6 },
+	{ n = "PernaFR", j = "perna", pai = 0, hub = Vector3.new(-1.05, 1.85, -0.24), lado = -1, a = 0.6 },
+	{ n = "PernaTL", j = "perna", pai = 0, hub = Vector3.new(1.14, 1.83, 1.99), lado = 1, a = 0.6, d = 1 },
+	{ n = "PernaTR", j = "perna", pai = 0, hub = Vector3.new(-1.14, 1.82, 1.98), lado = -1, a = 0.6, d = 1 },
+} }
 J.tucano = { tam = Vector3.new(4.98, 4.62, 5.24), olho = { 0, 0 }, cab = 0, pecas = {
 	{ n = "Blades", j = "spin", pai = 0, hub = Vector3.new(2.30, 0.48, -0.90), lado = 0 },
 	{ n = "AsaL", j = "asinha", pai = 0, hub = Vector3.new(1.49, 2.14, 0.20), lado = 1 },
@@ -402,6 +527,14 @@ J.tucano = { tam = Vector3.new(4.98, 4.62, 5.24), olho = { 0, 0 }, cab = 0, peca
 	{ n = "Bico", j = "bico", pai = 0, hub = Vector3.new(0.00, 2.30, -1.36), lado = 0, a = 9 },
 	{ n = "PeL", j = "pe", pai = 0, hub = Vector3.new(0.43, 0.47, -0.18), lado = 1 },
 	{ n = "PeR", j = "pe", pai = 0, hub = Vector3.new(-0.43, 0.47, -0.18), lado = -1 },
+} }
+J.ursoisopor = { tam = Vector3.new(5.27, 3.46, 2.86), olho = { 1, 1 }, cab = 1, pecas = {
+	{ n = "Head", j = "tampa", pai = 0, hub = Vector3.new(0.00, 3.00, 1.30), lado = 0, a = 8 },
+	{ n = "Latas", j = "boia", pai = 0, hub = Vector3.new(0.52, 2.56, -0.20), lado = 0, a = 0.05 },
+	{ n = "BracoL", j = "braco", pai = 0, hub = Vector3.new(1.55, 2.20, -0.10), lado = 1, a = 0.7 },
+	{ n = "BracoR", j = "braco", pai = 0, hub = Vector3.new(-1.55, 2.20, -0.10), lado = -1, a = 0.7 },
+	{ n = "PeL", j = "pe", pai = 0, hub = Vector3.new(0.85, 0.73, -0.10), lado = 1 },
+	{ n = "PeR", j = "pe", pai = 0, hub = Vector3.new(-0.85, 0.73, -0.10), lado = -1 },
 } }
 J.urubu = { tam = Vector3.new(3.72, 5.90, 4.44), olho = { 2, 2 }, cab = 2, pecas = {
 	{ n = "Pescoco", j = "cobra", pai = 0, hub = Vector3.new(0.00, 3.60, 0.10), lado = 0, a = 6 },

@@ -145,3 +145,9 @@ pronto|P27|Conferir a olho toda textura aberta antes de enviar|Nada redondo e cl
 falta conferir|P28|Miudeza de chão e poças novas sem teste nem foto no mapa|Rodar miudeza.luau e todas as provas quando a conta voltar|testado e fotografado
 falta conferir|P29|Chão 2 studs mais alto que o planejado: tudo enterrado até o joelho|Cerca, ninho, porquinho, árvore e casa em cima do chão|achado meu, v186; teste chao.luau mede o mundo inteiro
 falta conferir|P30|Carroça do Ovo e Moringa ainda são janela cinza com três cartões iguais|Cada uma com cara de barraca de verdade|v188: carroça pintada com caixote de palha e carinha de cada bicho; moringa viva no toco; chance em 100 grãos
+# Revisão dos bichos (pedido de 24/12, à noite)
+meio|P31|Olhos de todos os bichos refeitos: bonitos, vivos, com brilho e personalidade|Nenhum olho igual por preguiça; fofo nos comuns, bonito nos raros, assustador nos sombrios|prioridade
+a fazer|P32|Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um|Comparar lado a lado antes e depois; conferir foto de perto de cada um|prioridade
+a fazer|P33|Aura refeita comparando com jogos conhecidos|Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada|prioridade
+a fazer|P34|Animação dos bichos mais viva depois da remodelagem|Olho que olha, pisca e muda com o humor|depende de P31
+meio|P35|Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes|Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um|regra fixa, docs/PROVA_DOS_TRES_OLHARES.md

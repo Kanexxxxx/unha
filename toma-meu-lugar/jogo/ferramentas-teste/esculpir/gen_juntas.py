@@ -13,7 +13,7 @@ L = ['--!strict', '-- GERADO por ferramentas-teste/esculpir/gen_juntas.py. Os pe
      'export type Bicho = { tam: Vector3, olho: { number }, cab: number, pecas: { Peca } }', 'local J: { [string]: Bicho } = {}']
 P = ['--!strict', '-- GERADO por ferramentas-teste/esculpir/gen_juntas.py. Pontos da pele de onde a aura brota em cada bicho.',
      '-- Sete números por ponto: peça (0 = corpo), posição dividida pelo tamanho da peça (de -0.5 a 0.5) e para onde a pele aponta.', 'local P: { [string]: { number } } = {']
-G = np.array([-1, 1, -1]); NAO = {'roda', 'spin', 'valve', 'swirl', 'pinga', 'tontas', 'parasol', 'lingua', 'espia', 'boia', 'elitro', 'coruja', 'pulsa', 'papo', 'bigode', 'pe'}
+G = np.array([-1, 1, -1]); NAO = {'roda', 'spin', 'valve', 'swirl', 'pinga', 'tontas', 'parasol', 'lingua', 'espia', 'boia', 'elitro', 'coruja', 'pulsa', 'papo', 'bigode', 'pe', 'rosto'}
 velho = json.load(open('poros_velho.json'))
 ordem = {}
 for id, d in I.items():

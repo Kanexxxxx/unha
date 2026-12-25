@@ -877,6 +877,9 @@ local function meshBuild(m: Model, id: string): boolean
 			mp.Parent = m
 			if p.n == "Swirl" then
 				mp.Transparency = 0.35
+			elseif p.j == "rosto" then
+				mp.Transparency = 1 -- olho fechado e olho feliz: escondidos até a hora (Vida.stepCara)
+				mp.CastShadow = false
 			end
 		end
 	end
