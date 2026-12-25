@@ -64,7 +64,7 @@ local Fita2 = require(RS.Shared.Fita2)
 for _, n in { "clique", "p_grama", "soco", "nasce_mitico", "v_galinha", "moeda10", "sinos_casamento", "Chuva" } do t("som " .. n, Audio.has(n)) end
 local Trecos = require(RS.Shared.Trecos)
 local mute = {}
-for _, d in (Trecos.List or Trecos.list or {}) do for k = 1, 3 do if not Fita.marks[`v_{d.id}{k}`] and not Fita2.marks[`v_{d.id}{k}`] then table.insert(mute, d.id .. k) end end end
+for _, d in (Trecos.List or Trecos.list or {}) do for k = 1, 3 do if not Audio.has(`v_{d.id}{k}`) then table.insert(mute, d.id .. k) end end end
 t("todo Treco tem 3 vozes", #mute == 0, table.concat(mute, " "))
 local CP = game:GetService("ContentProvider")
 local s = Instance.new("Sound") s.SoundId = Fita.id s.Parent = workspace

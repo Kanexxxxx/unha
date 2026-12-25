@@ -10,7 +10,7 @@ L=['--!strict','-- GERADO por ferramentas-teste/documentos (gen_docs.py). O docu
 # carimbo que cobria texto (tests/carimbos.luau): quanto cada um anda
 for k,(dx,dy) in {'tamandua':(0,9),'tucano':(0,10),'mandacaru':(0,6),'mariposa':(0,17),'feijoada':(0,13),'lua':(0,8),'mapinguari':(18,0),'picole':(0,-22)}.items(): sl[k]['selo']['x']+=dx; sl[k]['selo']['y']+=dy
 for k in sorted(sl):
-    q=sl[k]; i=ids.get('doc_'+k)
+    q=sl[k]; i=ids.get('doc2_'+k) or ids.get('doc_'+k)
     if not i: print('sem imagem',k); continue
     v=lambda n: '%s = { x = %d, y = %d, w = %d, h = %d, t = %d, f = "%s", c = "%s", r = %g, a = "%s" }'%(n,q[n]['x'],q[n]['y'],q[n]['w'],q[n]['h'],q[n]['t'],R[q[n]['f']],(q[n]['cor'] or q['tinta']).lstrip('#').replace('fff','ffffff') if len((q[n]['cor'] or q['tinta']))==4 else (q[n]['cor'] or q['tinta']).lstrip('#'),q[n]['rot'],q[n]['al'])
     L.append('\t%s = { img = "rbxassetid://%s", tinta = "%s", %s },'%(k,i,q['tinta'].lstrip('#'),', '.join(v(n) for n in ('hora','dono','renda','selo'))))
@@ -19,4 +19,5 @@ open('/home/user/unha/toma-meu-lugar/jogo/src/shared/Documentos.luau','w').write
 P='../render/imgs.json'; m=json.load(open(P))
 for k,v in ids.items():
     if k.startswith('doc_'): m[str(v)]=k+'.png'
+    if k.startswith('doc2_'): m[str(v)]='../../render/docs/out/doc_'+k[5:]+'.png'
 json.dump(m,open(P,'w')); print(len(L)-11)

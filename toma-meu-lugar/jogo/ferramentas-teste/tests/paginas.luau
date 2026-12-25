@@ -35,7 +35,7 @@ t("cada um ganha um ninho",Ne.nestOf(A)>0 and Ne.nestOf(B)>0 and Ne.nestOf(A)~=N
 t("ninho devolve o que estava salvo",P[A].nest["1"]~=nil and P[A].nest["2"]~=nil)
 
 local PG=require(RS.Shared.Paginas) local T=require(RS.Shared.Trecos) local Ov=require(RS.Shared.Ovos) local Arte=require(RS.Shared.Arte) local S=require(Sv.Systems.Paginas)
-local vez={} for _,p in PG.List do for _,id in p.bichos do vez[id]=(vez[id] or 0)+1 end t("pagina "..p.id.." tem pintura",Arte["pg_"..p.id]~=nil) t("pagina "..p.id.." cabe no livro",#p.bichos>=2 and #p.bichos<=10,#p.bichos) end
+local vez={} for _,p in PG.List do for _,id in p.bichos do vez[id]=(vez[id] or 0)+1 end t("pagina "..p.id.." tem pintura",Arte["pg_"..p.id]~=nil) t("pagina "..p.id.." cabe no livro",#p.bichos>=2 and #p.bichos<=8,#p.bichos) end
 local fora,dobra=0,0 for _,d in T.List do if not vez[d.id] then fora+=1 elseif vez[d.id]>1 then dobra+=1 end end
 local soma=0 for _ in vez do soma+=1 end
 t("todo bicho tem página",fora==0,fora) t("nenhum bicho em duas",dobra==0,dobra) t("página só com bicho que existe",soma==#T.List,soma)

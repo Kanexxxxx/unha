@@ -572,6 +572,150 @@ F.chapeu = function(p: Frame, c1: Color3, _c2: Color3)
 	end
 end
 
+-- pinturas feitas em ferramentas-teste/abertura (pinta.js)
+local P_PORTA, P_OLHO, P_CHAVE, P_PAREDE = "rbxassetid://94908986218261", "rbxassetid://111523067899591", "rbxassetid://106589481617860", "rbxassetid://102348820223094"
+local P_DENTE = { "rbxassetid://116262622829979", "rbxassetid://105756081486435" }
+local P_TEJU = "rbxassetid://88759097319969"
+local function pintura(p: Instance, id: string, z: number, ax: number?, ay: number?): ImageLabel
+	return Ui.new("ImageLabel", { AnchorPoint = Vector2.new(ax or 0.5, ay or 0.5), BackgroundTransparency = 1, BorderSizePixel = 0, Image = id, ZIndex = z, Parent = p })
+end
+
+-- Cabra Cabriola: três batidas, um olho de pupila deitada aparece no visor, espia para os dois lados… a chave gira
+-- sozinha do lado de dentro e a porta (com o desenho que a criança deixou de aviso) vem abaixo com parede e tudo
+F.porta = function(p: Frame, c1: Color3, c2: Color3)
+	local LARG = 0.31
+	local fundo = bloco(p, BREU, 1)
+	fundo.Size = UDim2.fromScale(1, 1)
+	local paredes: { ImageLabel } = {}
+	for s = 1, 2 do
+		local f = pintura(p, P_PAREDE, 2, if s == 1 then 1 else 0, 0.5)
+		f.Size = UDim2.fromScale(0.5, 1.12)
+		paredes[s] = f
+	end
+	local cima = bloco(p, Color3.fromRGB(40, 24, 34), 3, 0.5, 1)
+	local folha = pintura(p, P_PORTA, 4, 0, 0.5)
+	local luz = bloco(p, c2, 4, 0.5, 0) -- a luz por baixo da porta
+	local pes: { Frame } = {}
+	for s = 1, 2 do -- a sombra de dois cascos na fresta
+		pes[s] = bloco(luz, BREU, 5)
+	end
+	local olho = pintura(folha, P_OLHO, 5)
+	local chave = pintura(folha, P_CHAVE, 6)
+	chave.Size = UDim2.fromScale(0.215, 0.1075)
+	chave.Position = UDim2.fromScale(0.859, 0.592)
+	local toc: { TextLabel } = {}
+	for i = 1, 3 do
+		toc[i] = letra(p, "TOC", c1:Lerp(Color3.new(1, 1, 1), 0.65), 9, 40 + i * 12)
+		toc[i].Size = UDim2.fromScale(0.3, 0.2)
+		toc[i].Rotation = (i - 2) * 12
+	end
+	return function(u: number, t: number)
+		local bate = 0
+		for i, l in toc do
+			local v = c01((u - (i - 1) * 0.1) / 0.09)
+			local soco = if v > 0 and v < 1 then (1 - v) * math.sin(v * 22) else 0
+			bate += soco
+			l.TextTransparency = if v <= 0 then 1 else c01((u - (i - 1) * 0.1 - 0.05) / 0.1)
+			l.Position = UDim2.fromScale(0.27 + (i % 2) * 0.46, 0.28 + i * 0.1 - v * 0.05)
+		end
+		local gira = suave((u - 0.38) / 0.1)
+		local fresta = suave((u - 0.48) / 0.08) * 0.1 -- abre um dedo e para
+		local cai = c01((u - 0.62) / 0.38) ^ 2.4
+		folha.Size = UDim2.fromScale(LARG * (1 - fresta) * (1 + cai * 2.2), 1.02 + cai * 1.6)
+		folha.Position = UDim2.fromScale(0.5 - LARG / 2 - cai * LARG * 1.1 + bate * 0.006, 0.52 + cai * 1.75)
+		folha.Rotation = bate * 1.2 + cai * 13
+		for s, f in paredes do
+			local d = if s == 1 then -1 else 1
+			f.Position = UDim2.fromScale(0.5 + d * (LARG / 2 + cai * 0.75) + bate * 0.002, 0.5)
+			f.Rotation = d * cai * 7
+		end
+		fundo.BackgroundTransparency = if u > 0.48 then 1 else 0 -- quando a fresta abre, o que se vê já é o lado de lá
+		cima.Size = UDim2.fromScale(LARG + 0.02, 0.6)
+		cima.Position = UDim2.fromScale(0.5, 0.012 - cai * 0.7)
+		luz.Size = UDim2.fromScale(LARG, 0.05)
+		luz.Position = UDim2.fromScale(0.5, 0.965 + cai * 0.3)
+		luz.BackgroundTransparency = 0.25 + 0.1 * math.sin(t * 9) + cai
+		for s, f in pes do
+			f.Size = UDim2.fromScale(0.13, 1)
+			f.Position = UDim2.fromScale(0.5 + (s - 1.5) * 0.34 + math.sin(t * 2) * 0.03, 0.5)
+			f.BackgroundTransparency = cai
+		end
+		chave.Rotation = gira * 90 + math.sin(t * 34) * 7 * gira * (1 - gira) * 4
+		-- o olho só abre depois da segunda batida; espia para um lado, para o outro, pisca e encara
+		local abre = suave((u - 0.13) / 0.06) * (if u > 0.3 and u < 0.33 then 0.08 else 1)
+		local espia = if u < 0.22 then -1 elseif u < 0.3 then 1 else 0
+		olho.Size = UDim2.fromScale(0.345, 0.1 * math.max(abre, 0.02))
+		olho.Visible = abre > 0.03
+		olho.Position = UDim2.fromScale(0.5 + espia * 0.018 + math.sin(t * 7) * 0.002, 0.362)
+	end
+end
+-- Teju Jaguá: a gruta é uma boca. No escuro acendem um par de olhos, dois… sete; ela dá uma mordida e só então se abre
+F.gruta = function(p: Frame, c1: Color3, _c2: Color3)
+	local dentes: { { f: ImageLabel, i: number, cima: boolean, h: number } } = {}
+	local fundo: { Frame } = {}
+	for k = 1, 2 do
+		fundo[k] = bloco(p, BREU, 1, 0.5, if k == 1 then 1 else 0)
+		fundo[k].Size = UDim2.fromScale(1.4, 1)
+	end
+	for k = 1, 2 do
+		for i = 1, 9 do
+			local f = pintura(p, P_DENTE[1 + (i + k) % 2], if i % 2 == 0 then 4 else 3)
+			f.SizeConstraint = Enum.SizeConstraint.RelativeYY
+			table.insert(dentes, { f = f, i = i, cima = k == 1, h = 0.62 + 0.26 * acaso(i * 5 + k * 7) })
+		end
+	end
+	local olhos: { { f: ImageLabel, x: number, y: number, n: number, s: number } } = {}
+	local ONDE = { { 0.5, 0.53, 0.15 }, { 0.335, 0.45, 0.1 }, { 0.665, 0.45, 0.1 }, { 0.21, 0.55, 0.085 }, { 0.79, 0.55, 0.085 }, { 0.42, 0.36, 0.075 }, { 0.58, 0.36, 0.075 } }
+	for i, o in ONDE do
+		for s = 1, 2 do
+			local f = pintura(p, P_TEJU, 2)
+			f.SizeConstraint = Enum.SizeConstraint.RelativeYY
+			if s == 1 then -- espelhado: a testa franzida aponta para o focinho
+				f.ImageRectOffset, f.ImageRectSize = Vector2.new(256, 0), Vector2.new(-256, 256)
+			end
+			table.insert(olhos, { f = f, x = o[1] + (s - 1.5) * o[3] * 0.72, y = o[2], n = i, s = s })
+		end
+	end
+	local mel: { ImageLabel } = {}
+	for i = 1, 6 do
+		mel[i] = figura(p, Formas.get("gota"), c1, 7, 0.05 + 0.03 * acaso(i * 9))
+	end
+	return function(u: number, t: number)
+		local morde = suave((u - 0.5) / 0.055) -- os dentes batem
+		local abre = c01((u - 0.62) / 0.38) ^ 1.9
+		local ronca = if u > 0.54 and u < 0.72 then math.sin(t * 46) * 0.005 * (1 - c01((u - 0.54) / 0.18)) else 0
+		for k, f in fundo do
+			local d = if k == 1 then -1 else 1
+			f.Position = UDim2.fromScale(0.5, 0.5 + d * (abre * 1.05 - 0.004) + ronca)
+		end
+		for _, q in dentes do
+			local d = if q.cima then -1 else 1
+			local atraso = 1 + 0.35 * (acaso(q.i * 11) - 0.5)
+			local ponta = 0.17 + 0.05 * acaso(q.i * 3) - morde * 0.29 + math.sin(t * 1.4 + q.i) * 0.006 * (1 - morde) -- distância da ponta ao meio
+			q.f.Size = UDim2.fromScale(q.h * 0.62, q.h)
+			q.f.Position = UDim2.fromScale((q.i - 0.5) / 9 + (if q.cima then 0 else 0.055), 0.5 + d * (ponta + q.h / 2 + abre * 1.25 * atraso) + ronca * d)
+			q.f.Rotation = (if q.cima then 0 else 180) + (acaso(q.i * 2 + d) - 0.5) * 9 + abre * d * 18 * (acaso(q.i) - 0.5)
+			local claro = 0.42 + 0.2 * acaso(q.i * 13 + d) + 0.3 * morde
+			q.f.ImageColor3 = Color3.new(claro, claro, claro)
+		end
+		for _, o in olhos do
+			-- 1 par, depois 3, depois os 7; no fim todos arregalam e somem na mordida
+			local hora = if o.n == 1 then 0.04 elseif o.n <= 3 then 0.15 + o.n * 0.012 else 0.24 + (o.n - 3) * 0.03
+			local a = suave((u - hora) / 0.05) * (1 - suave((u - 0.53) / 0.03))
+			local pisca = if math.sin(t * 1.7 + o.n * 2.4) > 0.985 then 0.1 else 1
+			local sz = ONDE[o.n][3] * (1 + 0.22 * suave((u - 0.44) / 0.06))
+			o.f.Size = UDim2.fromScale(sz, sz * math.max(a * pisca, 0.02))
+			o.f.Position = UDim2.fromScale(o.x + math.sin(t * 1.3 + o.n) * 0.004, o.y + math.sin(t * 1.6 + o.n) * 0.006)
+			o.f.Visible = a > 0.03
+		end
+		for i, m in mel do
+			local v = c01((u - 0.3 - acaso(i) * 0.2) / 0.3)
+			m.Visible = v > 0 and v < 1
+			m.Position = UDim2.fromScale(0.12 + 0.76 * acaso(i * 4), 0.1 + v * v * 0.95)
+		end
+	end
+end
+
 function Abertura.nova(pai: Instance, jeito: string, c1: Color3, c2: Color3, z: number): (Frame, Draw)
 	local p: Frame = Ui.new("Frame", { Name = "Abertura", AnchorPoint = MEIO, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 200, 1, 200), BackgroundTransparency = 1, ZIndex = z, Parent = pai })
 	local faz = F[jeito] or F.mare

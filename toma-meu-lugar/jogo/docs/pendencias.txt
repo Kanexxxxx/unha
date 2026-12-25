@@ -148,6 +148,6 @@ falta conferir|P30|Carroça do Ovo e Moringa ainda são janela cinza com três c
 # Revisão dos bichos (pedido de 24/12, à noite)
 meio|P31|Olhos de todos os bichos refeitos: bonitos, vivos, com brilho e personalidade|Nenhum olho igual por preguiça; fofo nos comuns, bonito nos raros, assustador nos sombrios|prioridade
 a fazer|P32|Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um|Comparar lado a lado antes e depois; conferir foto de perto de cada um|prioridade
-a fazer|P33|Aura refeita comparando com jogos conhecidos|Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada|prioridade
+meio|P33|Aura refeita comparando com jogos conhecidos|Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada|3 vídeos de referência (25/12): aura = palco: círculo aceso no chão + emblema gigante girando atrás + energia do chão + fitas em órbita + poeira + fundo escuro, SOMADO às cenas que já existem
 a fazer|P34|Animação dos bichos mais viva depois da remodelagem|Olho que olha, pisca e muda com o humor|depende de P31
 meio|P35|Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes|Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um|regra fixa, docs/PROVA_DOS_TRES_OLHARES.md

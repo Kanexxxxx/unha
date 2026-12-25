@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 9 · 🟨 meio: 18 · 🟦 falta conferir: 112 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 8 · 🟨 meio: 19 · 🟦 falta conferir: 112 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
 
 ## Dos vídeos: graves
 
@@ -165,6 +165,6 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 
 - 🟨 **P31** Olhos de todos os bichos refeitos: bonitos, vivos, com brilho e personalidade. Deve ficar: Nenhum olho igual por preguiça; fofo nos comuns, bonito nos raros, assustador nos sombrios _prioridade_
 - ⬜ **P32** Remodelar os 65 bichos: mais detalhe, acabamento e vida, sem perder a graça de cada um. Deve ficar: Comparar lado a lado antes e depois; conferir foto de perto de cada um _prioridade_
-- ⬜ **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _prioridade_
+- 🟨 **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _3 vídeos de referência (25/12): aura = palco: círculo aceso no chão + emblema gigante girando atrás + energia do chão + fitas em órbita + poeira + fundo escuro, SOMADO às cenas que já existem_
 - ⬜ **P34** Animação dos bichos mais viva depois da remodelagem. Deve ficar: Olho que olha, pisca e muda com o humor _depende de P31_
 - 🟨 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _regra fixa, docs/PROVA_DOS_TRES_OLHARES.md_

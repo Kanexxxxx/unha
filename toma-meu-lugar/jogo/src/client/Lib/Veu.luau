@@ -1,12 +1,13 @@
 --!strict
 -- A aura grande. Cada tipo é uma CENA só dele, com um elemento que ninguém mais tem, montada atrás e em volta de quem
--- veste: a luz é resplendor de altar barroco, a noite carrega o Cruzeiro do Sul, o fogo é fogueira com bandeirinha, o
+-- veste: a luz é resplendor de altar barroco, a noite tem lua e estrela cadente, o fogo é fogueira com bandeirinha, o
 -- vento solta pipa, a água é uma onda que se fecha por cima… A cara do bicho fica sempre livre: o grande vai para trás.
 -- Peça de luz são recortes de neon encaixados (borda escura, meio vivo, miolo claro); peça de matéria é pintada.
 -- Tudo é função do tempo, então dá para fotografar qualquer instante. Só usa MeshPart, porque partícula não aparece
 -- nas vitrines da tela. Desenhos: ferramentas-teste/aura3.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Fulgor = require(script.Parent.Fulgor)
 
 local Veu = {}
 local TAU, PI = math.pi * 2, math.pi
@@ -15,7 +16,7 @@ local sin, cos, floor, abs, max, min, exp = math.sin, math.cos, math.floor, math
 type Camada = { mp: MeshPart, size: Vector3, center: Vector3, rot: CFrame, ult: Vector3, tr: number }
 type Ator = { camadas: { Camada }, dentro: boolean, extra: boolean } -- extra = a que descansa quando a câmera está longe
 type Grupos = { [string]: { Ator } }
-export type Jogo = { parent: Instance, g: Grupos, aura: string, rank: number, rx: number, rz: number, h: number, longe: boolean }
+export type Jogo = { parent: Instance, g: Grupos, aura: string, rank: number, rx: number, rz: number, h: number, longe: boolean, palco: Fulgor.Jogo?, aperto: number? }
 -- o que a cena recebe a cada quadro. E = estúdio: tudo já virado para onde quem veste olha (cara para -Z)
 type Quadro = { chao: CFrame, H: number, rx: number, rz: number, R: number, leva: Vector3, f: number, rank: number }
 
@@ -114,7 +115,10 @@ local function giro(x: number, y: number, z: number): CFrame
 	return CFrame.Angles(x, y, z)
 end
 -- lugar em volta do corpo: a = 0 à direita, PI/2 atrás, -PI/2 na cara; a peça olha para fora
+-- o rosto fica livre: quem cruza a frente na altura da cara mergulha e passa por baixo do queixo
 local function roda(q: Quadro, a: number, raio: number, y: number): CFrame
+	local frente = suave((-sin(a) - 0.05) / 0.4) * suave((y / q.H - 0.2) / 0.15) * suave((1.2 - y / q.H) / 0.2)
+	y -= frente * (y - 0.14 * q.H)
 	local alto = y / q.H
 	return q.chao * CFrame.new(cos(a) * q.rx * raio - q.leva.X * alto, y, sin(a) * q.rz * raio - q.leva.Z * alto) * giro(0, -PI / 2 - a, 0)
 end
@@ -193,14 +197,10 @@ CENA.fatuo = {
 -- GELO: um floco de renda gigante que gira no estalo do ponteiro, com coroa de cristal crescendo do chão
 CENA.gelo = {
 	monta = function(n: Faz, tom: { Color3 }, rank: number): Grupos
-		return { floco = n("floco", 1, { tom[1], tom[2], tom[3] }), mini = n("floco", por(rank, 2, 4, 6), { tom[2], tom[2], tom[3] }), caco = n("caco", por(rank, 4, 6, 8), { tom[1], tom[2], tom[3] }) }
+		return { mini = n("floco", por(rank, 2, 4, 6), { tom[2], tom[2], tom[3] }), caco = n("caco", por(rank, 4, 6, 8), { tom[1], tom[2], tom[3] }) }
 	end,
 	move = function(j: Jogo, q: Quadro, t: number)
 		local g, H = j.g, q.H
-		local c = t * 0.8
-		local passo = (floor(c) + suave((c % 1) * 5) + 0.12 * exp(-(c % 1) * 9) * sin((c % 1) * 60)) * (PI / 6)
-		local s = H * 1.5 * q.f
-		poe(j, g.floco[1], fundo(q, 0, H * 0.78, q.R * 0.42) * giro(0, 0, passo), s, s)
 		for i, a in g.mini do
 			local ang = i / #g.mini * TAU + t * 0.4
 			local z = H * (0.2 + 0.07 * hash(i))
@@ -219,16 +219,15 @@ CENA.gelo = {
 -- ÁGUA: duas ondas que sobem dos lados e se fecham por cima, com gota pulando de uma para a outra
 CENA.agua = {
 	monta = function(n: Faz, tom: { Color3 }, rank: number): Grupos
-		return { onda = n("onda", por(rank, 2, 2, 4), tom), gota = n("gota", por(rank, 4, 6, 9), { tom[2], tom[2], tom[3] }) }
+		return { onda = n("onda", 2, tom), gota = n("gota", por(rank, 4, 6, 9), { tom[2], tom[2], tom[3] }) }
 	end,
 	move = function(j: Jogo, q: Quadro, t: number)
 		local g, H = j.g, q.H
 		for i, a in g.onda do
 			local lado = if i % 2 == 0 then -1 else 1
-			local tras = i > 2
-			local s = 0.5 + 0.5 * sin(t * 1.7 + (if lado < 0 then 0.9 else 0) + (if tras then 2 else 0))
-			local h = H * (if tras then 1.75 else 1.38) * (0.84 + 0.22 * s) * q.f
-			poe(j, a, fundo(q, -lado * q.rx * (if tras then 0.55 else 1.12), -0.04 * H, q.R * (if tras then 0.55 else 0.05)) * giro(-0.08, if lado < 0 then PI else 0, 0) * giro(0, 0, 0.16 - 0.24 * s), h * (0.86 + 0.1 * s), h)
+			local s = 0.5 + 0.5 * sin(t * 1.7 + (if lado < 0 then 0.9 else 0) )
+			local h = H * 0.95 * (0.84 + 0.22 * s) * q.f
+			poe(j, a, fundo(q, -lado * q.rx * 1.3, -0.04 * H, 0) * giro(-0.08, if lado < 0 then PI else 0, 0) * giro(0, 0, 0.16 - 0.24 * s), h * (0.86 + 0.1 * s), h)
 		end
 		for i, a in g.gota do
 			local c = t * 0.62 + i / #g.gota
@@ -261,7 +260,7 @@ CENA.raio = {
 				some(a)
 			end
 		end
-		local w = max(q.R * 2.5, H * 0.9) * (1 + 0.06 * clarao) * q.f
+		local w = max(q.R * 1.9, H * 0.72) * (1 + 0.06 * clarao) * q.f
 		poe(j, g.nuvem[1], q.chao * CFrame.new(-q.leva.X * 1.3, H * (1.2 + 0.04 * sin(t * 1.4)) - w * 0.2, q.rz * 0.35 - q.leva.Z * 1.3), w, w * (0.94 + 0.05 * sin(t * 2.3)), 0, w * 2.4)
 		local s = H * 1.5 * q.f
 		poe(j, g.aro[1], fundo(q, 0, H * 0.62, q.R * 0.35) * giro(0, 0, floor(t * 9) * 0.71), s, s, if hash(floor(t * 9)) < 0.2 then 1 else 0)
@@ -277,8 +276,8 @@ CENA.sombra = {
 		local g, H = j.g, q.H
 		local ar = 0.5 + 0.5 * sin(t * 1.3)
 		local v = g.vulto[1]
-		local h = H * (1.72 + 0.12 * ar) * q.f
-		poe(j, v, fundo(q, 0.12 * q.R * sin(t * 0.8), -0.05 * H, q.R * 0.5) * giro(-0.06 - 0.05 * ar, 0, 0.05 * sin(t * 0.8)), max(h * 0.98, q.rx * 3.3), h, 0, h)
+		local h = H * (1.3 + 0.1 * ar) * q.f
+		poe(j, v, fundo(q, 0.12 * q.R * sin(t * 0.8), -0.05 * H, q.R * 0.5) * giro(-0.06 - 0.05 * ar, 0, 0.05 * sin(t * 0.8)), max(h * 0.95, q.rx * 2.5), h, 0, h)
 		if v then -- pisca devagar, os dois de uma vez
 			local pisca = (t % 3.4) < 0.16
 			local olho = v.camadas[#v.camadas]
@@ -307,7 +306,7 @@ CENA.maldito = {
 		local bate = if c < 0.35 then suave(c / 0.35) else 1 - suave((c - 0.35) / 0.65)
 		for i, a in g.asa do
 			local lado = if i == 2 then -1 else 1
-			local s = max(H * 1.35, q.rx * 2) * q.f
+			local s = max(H * 1.05, q.rx * 1.6) * q.f
 			poe(j, a, fundo(q, lado * q.rx * 0.3, H * (0.3 + 0.05 * bate), q.R * 0.12) * giro(0, (if lado < 0 then PI else 0) - lado * (-0.15 + 0.85 * bate), 0) * giro(0, 0, 0.18 - 0.4 * bate) * CFrame.new(s * 0.48, 0, 0), s, s)
 		end
 		for i, a in g.vela do
@@ -321,20 +320,13 @@ CENA.maldito = {
 	end,
 }
 
--- PEÇONHA: gosma que escorre por trás, em arco, e bolha que incha e estoura
+-- PEÇONHA: gota grossa que pinga por trás e bolha que incha e estoura
 CENA.peconha = {
 	monta = function(n: Faz, tom: { Color3 }, rank: number): Grupos
-		return { gosma = n("gosma", por(rank, 1, 2, 3), { tom[1], tom[2], tom[3] }), gota = n("gota", por(rank, 3, 5, 7), { tom[1], tom[1], tom[3] }), bolha = n("reflexo", por(rank, 3, 5, 8), { tom[3] }) }
+		return { gota = n("gota", por(rank, 3, 5, 7), { tom[1], tom[1], tom[3] }), bolha = n("reflexo", por(rank, 3, 5, 8), { tom[3] }) }
 	end,
 	move = function(j: Jogo, q: Quadro, t: number)
 		local g, H = j.g, q.H
-		for i, a in g.gosma do
-			local pesa = 0.5 + 0.5 * sin(t * 1.5 + i * 2)
-			local w = max(q.rx * 2.9, H * 1.1) * (1.12 - 0.22 * i) * (1.04 - 0.06 * pesa)
-			local h = H * (1.3 - 0.14 * i) * (0.92 + 0.16 * pesa) * q.f
-			local topo = H * (1.42 - 0.13 * i)
-			poe(j, a, fundo(q, 0, topo - h, q.R * (0.5 - 0.24 * i)) * giro(-0.05, if i % 2 == 0 then PI else 0, 0.02 * sin(t * 1.1 + i)), w, h)
-		end
 		for i, a in g.gota do
 			local c = t * 0.8 + hash(i * 3)
 			local u, volta = c % 1, floor(c)
@@ -351,15 +343,13 @@ CENA.peconha = {
 	end,
 }
 
--- SANGUE: lua vermelha nascendo nas costas e morcego cruzando na frente dela
+-- SANGUE: morcego cruzando na frente da lua vermelha (a lua é o emblema)
 CENA.sangue = {
-	monta = function(n: Faz, tom: { Color3 }, rank: number): Grupos
-		return { lua = n("luacheia", 1, tom), morcego = n("morcego", por(rank, 3, 4, 7)) }
+	monta = function(n: Faz, _tom: { Color3 }, rank: number): Grupos
+		return { morcego = n("morcego", por(rank, 3, 4, 7)) }
 	end,
 	move = function(j: Jogo, q: Quadro, t: number)
 		local g, H = j.g, q.H
-		local s = H * (1.42 + 0.05 * sin(t * 1.6)) * q.f
-		poe(j, g.lua[1], fundo(q, 0, H * (0.42 + 0.4 * q.f), q.R * 0.6) * giro(0, 0, 0.06 * sin(t * 0.5)), s, s, 0, s)
 		for i, a in g.morcego do
 			local vai = if i % 2 == 0 then -1 else 1
 			local ang = i / #g.morcego * TAU + t * (0.9 + 0.25 * hash(i)) * vai
@@ -378,8 +368,8 @@ CENA.noite = {
 	end,
 	move = function(j: Jogo, q: Quadro, t: number)
 		local g, H = j.g, q.H
-		local s = H * 1.62 * q.f
-		local c = fundo(q, 0, H * 0.82, q.R * 0.55) * giro(0, 0, 0.1 * sin(t * 0.6))
+		local s = H * 0.66 * q.f
+		local c = fundo(q, H * 0.72, H * 1.3, q.R * 0.4) * giro(0, 0, 0.1 * sin(t * 0.6))
 		poe(j, g.lua[1], c, s, s, 0, s)
 		for i, a in g.cruz do
 			local p = CRUZEIRO[i]
@@ -422,25 +412,21 @@ CENA.vento = {
 		end
 		for i, a in g.pipa do
 			local ang = i / #g.pipa * TAU - t * 1.05
-			local h = H * 0.72
-			poe(j, a, roda(q, ang, 1.95, H * (0.72 + 0.22 * sin(ang) + 0.16 * sin(t * 1.4 + i * 2))) * giro(0.25, 0.3 * sin(t * 2 + i), 0.3 + 0.28 * sin(t * 2.7 + i * 1.6)), h, h * q.f)
+			local h = H * 0.6
+			poe(j, a, roda(q, ang, 1.95, H * (1.62 + 0.22 * sin(ang) + 0.16 * sin(t * 1.4 + i * 2))) * giro(0.25, 0.3 * sin(t * 2 + i), 0.3 + 0.28 * sin(t * 2.7 + i * 1.6)), h, h * q.f)
 		end
 	end,
 }
 
--- ENCANTO: coração de fita de cetim batendo nas costas e coraçãozinho que se solta a cada batida
+-- ENCANTO: coraçãozinho que se solta a cada batida
 CENA.encanto = {
 	monta = function(n: Faz, tom: { Color3 }, rank: number): Grupos
-		return { grande = n("fitacoracao", por(rank, 1, 1, 2)), mini = n("coracao", por(rank, 5, 7, 10), { tom[1], tom[2], tom[3] }) }
+		return { mini = n("coracao", por(rank, 5, 7, 10), { tom[1], tom[2], tom[3] }) }
 	end,
 	move = function(j: Jogo, q: Quadro, t: number)
 		local g, H = j.g, q.H
 		local c = (t * 1.05) % 1
 		local tum = exp(-((c - 0.08) / 0.05) ^ 2) + 0.7 * exp(-((c - 0.28) / 0.06) ^ 2)
-		for i, a in g.grande do
-			local s = max(H * 1.5, q.rx * 2.7) * (if i == 2 then 1.35 else 1) * (1 + 0.1 * tum) * q.f
-			poe(j, a, fundo(q, 0, H * 0.82 - s * 0.5, q.R * (0.3 + 0.25 * i)) * giro(-0.05, 0, 0.04 * sin(t * 1.4 + i * 2)), s, s, 0, s)
-		end
 		for i, a in g.mini do
 			local b = t * 0.5 + i / #g.mini
 			local u, volta = b % 1, floor(b)
@@ -516,7 +502,7 @@ CENA.luz = {
 	end,
 	move = function(j: Jogo, q: Quadro, t: number)
 		local g, H = j.g, q.H
-		local s = max(H * 1.6, q.rx * 2.6) * q.f * (1 + 0.03 * sin(t * 2.4))
+		local s = max(H * 1.15, q.rx * 1.9) * q.f * (1 + 0.03 * sin(t * 2.4))
 		local c = fundo(q, 0, H * 0.72, q.R * 0.42)
 		poe(j, g.disco[1], c * giro(0, 0, t * 0.22), s, s)
 		for i, a in g.fora do
@@ -532,17 +518,14 @@ CENA.luz = {
 	end,
 }
 
--- SABÃO: soprador gigante nas costas com a película de arco-íris rodando; dele saem as bolhas, que estouram em estrelinha
+-- SABÃO: bolha que sobe em volta e estoura em estrelinha (a película de arco-íris é o emblema)
 CENA.sabao = {
 	monta = function(n: Faz, tom: { Color3 }, rank: number): Grupos
 		local k = por(rank, 6, 8, 12)
-		return { aro = n("soprador", 1), bolha = n("bolha", k, { tom[1] }, 0.55, true), rosa = n("reflexo", k, { tom[3] }), pop = n("brilho", k, { tom[2], tom[2], tom[3] }) }
+		return { bolha = n("bolha", k, { tom[1] }, 0.55, true), rosa = n("reflexo", k, { tom[3] }), pop = n("brilho", k, { tom[2], tom[2], tom[3] }) }
 	end,
 	move = function(j: Jogo, q: Quadro, t: number)
 		local g, H = j.g, q.H
-		local d = max(H * 1.45, q.rx * 2.3) * q.f
-		local ar = 0.5 + 0.5 * sin(t * 1.9)
-		poe(j, g.aro[1], fundo(q, 0, H * 0.78, q.R * 0.45) * giro(-0.05, 0, t * 0.35), d, d, 0, d * (0.7 + 1.3 * ar))
 		for i, a in g.rosa do
 			local c = t * (0.16 + 0.08 * hash(i)) + hash(i * 7)
 			local u, volta = c % 1, floor(c)
@@ -588,7 +571,7 @@ CENA.pauta = {
 			local r = q.R * 1.62
 			poe(j, a, q.chao * CFrame.new(-q.leva.X * 0.5, H * 0.5, -q.leva.Z * 0.5) * giro(-math.atan2(H * tomba, r), 0, 0) * giro(0, t * 0.5, 0), q.rx * 1.62, H * 1.25 * q.f, 0, math.sqrt((q.rz * 1.62) ^ 2 + (H * tomba) ^ 2))
 		end
-		local s = H * 1.6 * q.f
+		local s = H * 1.15 * q.f
 		poe(j, g.clave[1], fundo(q, 0, -0.02 * H, q.R * 0.45) * giro(-0.05, 0, 0.12 * (if floor(b) % 2 == 0 then 1 else -1) * (1 - 2 * suave((b % 1) * 2.4)) * -1), s, s, 0, s)
 		for i, a in g.nota do
 			local ang = i / #g.nota * TAU + passo * 0.3
@@ -613,7 +596,7 @@ function Veu.tom(aura: string): Color3?
 end
 
 -- `rx`, `rz` = meio corpo para o lado e para a frente; `h` = altura de quem veste; `cor` puxa o tom para o dono
-function Veu.novo(parent: Instance, aura: string, rank: number, rx: number, rz: number, h: number, cor: Color3?): Jogo?
+function Veu.novo(parent: Instance, aura: string, rank: number, rx: number, rz: number, h: number, cor: Color3?, forma: string?): Jogo?
 	local cena, tom = CENA[aura], TOM[aura]
 	if not cena or not tom or rank < 3 then
 		return nil
@@ -635,11 +618,14 @@ function Veu.novo(parent: Instance, aura: string, rank: number, rx: number, rz: 
 			a.extra = #l > 3 and (if nome == "asa" then (i - 1) // 2 else i) % 2 == 1
 		end
 	end
-	return { parent = parent, g = g, aura = aura, rank = rank, rx = rx, rz = rz, h = h, longe = false }
+	return { parent = parent, g = g, aura = aura, rank = rank, rx = rx, rz = rz, h = h, longe = false, palco = Fulgor.novo(parent, aura, rank, (rx + rz) / 2, h, meu, forma), aperto = nil }
 end
 
 -- `chao` = chão embaixo de quem veste, virado para onde ele olha; `forca` 0..1 nasce (passa de 1 quando se transforma)
 function Veu.mover(j: Jogo, t: number, chao: CFrame, vel: Vector3, forca: number, nivel: number)
+	if j.palco then
+		Fulgor.mover(j.palco, t, chao, vel, forca, nivel, j.aperto)
+	end
 	if forca <= 0.02 or nivel <= 0 then
 		for _, l in j.g do
 			for _, a in l do
@@ -670,6 +656,10 @@ function Veu.conta(j: Jogo): number
 end
 
 function Veu.fim(j: Jogo)
+	if j.palco then
+		Fulgor.fim(j.palco)
+		j.palco = nil
+	end
 	for _, l in j.g do
 		for _, a in l do
 			for _, c in a.camadas do

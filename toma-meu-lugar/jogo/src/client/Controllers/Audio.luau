@@ -26,7 +26,8 @@ local Fita7 = require(ReplicatedStorage.Shared.Fita7) -- a parede de retratos
 local Fita8 = require(ReplicatedStorage.Shared.Fita8) -- o ovo antes de abrir e a roda da sorte
 local Fita9 = require(ReplicatedStorage.Shared.Fita9) -- os marcos do mapa
 local Fita10 = require(ReplicatedStorage.Shared.Fita10) -- a Gruta do Eco
-local FITAS = { Fita, Fita2, Fita3, Fita4, Fita5, Fita6, Fita7, Fita8, Fita9, Fita10 }
+local Fita11 = require(ReplicatedStorage.Shared.Fita11) -- a voz dos doze novos
+local FITAS = { Fita, Fita2, Fita3, Fita4, Fita5, Fita6, Fita7, Fita8, Fita9, Fita10, Fita11 }
 local Sounds = require(ReplicatedStorage.Shared.Sounds)
 local Ui = require(script.Parent.Parent.Lib.Ui)
 

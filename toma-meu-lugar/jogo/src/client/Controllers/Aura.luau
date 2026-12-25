@@ -13,7 +13,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local Auras = require(ReplicatedStorage.Shared.Auras)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Enfeites = require(ReplicatedStorage.Shared.Enfeites)
 local Formas = require(ReplicatedStorage.Shared.Formas)
@@ -36,7 +35,6 @@ type Set = {
 	antes: Vector3, -- onde estava no quadro passado, para a aura ficar para trás quando ele corre
 	vel: Vector3,
 	quando: number,
-	disc: Part?,
 	fio: Highlight?, -- contorno aceso: liga a aura ao corpo; só nos quatro mais perto
 	rank: number,
 	k: number, -- tamanho de quem veste
@@ -99,9 +97,9 @@ local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: numbe
 	trail.Rate = 5 + rank * 2
 
 	local set: Set = {
-		host = host, trail = trail, disc = nil, fio = nil, rank = rank, k = k, key = key, seen = 0,
+		host = host, trail = trail, fio = nil, rank = rank, k = k, key = key, seen = 0,
 		broto = if rank >= 3 and Veu.brota(traje.aura) then Broto.novo(folder, traje.aura, rank, poros, esc, tras) else nil,
-		veu = if rank >= 3 then Veu.novo(folder, traje.aura, rank, meio.X, meio.Z, meio.Y, traje.cor) else nil,
+		veu = if rank >= 3 then Veu.novo(folder, traje.aura, rank, meio.X, meio.Z, meio.Y, traje.cor, tex) else nil,
 		nivel = 0, forca = 0, antes = Vector3.zero, vel = Vector3.zero, quando = 0,
 	}
 	if rank >= 4 and corpo then
@@ -119,42 +117,9 @@ local function build(traje: Look, key: string, poros: { Broto.Poro }, esc: numbe
 		local l = Instance.new("PointLight")
 		l.Color = Veu.tom(traje.aura) or traje.cor
 		l.Range = 9 + rank
-		l.Brightness = 1.1
+		l.Brightness = 2
 		l.Shadows = false
 		l.Parent = host
-	end
-	if rank >= 5 then
-		local d = Instance.new("Part")
-		d.Name = "Desenho"
-		d.Anchored = true
-		d.CanCollide = false
-		d.CanQuery = false
-		d.CanTouch = false
-		d.CastShadow = false
-		d.Transparency = 1
-		d.Size = Vector3.new(8 * k, 0.05, 8 * k)
-		local sg = Instance.new("SurfaceGui")
-		sg.Face = Enum.NormalId.Top
-		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		sg.PixelsPerStud = math.floor(256 / (8 * k))
-		sg.LightInfluence = 0
-		sg.Brightness = 1.6
-		sg.Parent = d
-		-- duas toalhinhas: a grande na cor do bicho e a pequena na outra cor, girando ao contrário
-		for i, r in { 1, 0.52 } do
-			local img = Instance.new("ImageLabel")
-			img.Name = if i == 1 then "Renda" else "Miolo"
-			img.BackgroundTransparency = 1
-			img.AnchorPoint = Vector2.new(0.5, 0.5)
-			img.Position = UDim2.fromScale(0.5, 0.5)
-			img.Size = UDim2.fromScale(r, r)
-			img.Image = Auras.RENDA
-			img.ImageColor3 = if i == 1 then traje.cor else traje.cor2
-			img.ZIndex = i
-			img.Parent = sg
-		end
-		d.Parent = folder
-		set.disc = d
 	end
 	return set
 end
@@ -166,9 +131,6 @@ local function wipe(s: Set)
 	end
 	if s.veu then
 		Veu.fim(s.veu)
-	end
-	if s.disc then
-		s.disc:Destroy()
 	end
 end
 local function drop(m: Model)
@@ -199,9 +161,6 @@ local function place(set: Set, feet: CFrame, moving: boolean, t: number)
 	end
 	if set.fio then
 		set.fio.Enabled = set.nivel >= 1
-	end
-	if set.disc then
-		set.disc.CFrame = CFrame.new(feet.Position + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, t * 0.6, 0)
 	end
 end
 
@@ -252,6 +211,9 @@ local function pose(b: Vida.Being, feet: CFrame, moving: boolean, t: number)
 		local rx, rz, h = Vida.medida(b.model)
 		s = build(look, key, poros, esc, 1, Vector3.new(rx, h, rz), b.model)
 		sets[b.model] = s
+	end
+	if (s :: Set).veu then -- no ninho os vizinhos são colados: a roda encolhe para caber no berço
+		((s :: Set).veu :: Veu.Jogo).aperto = if b.state == "slot" then 7.4 else nil
 	end
 	place(s :: Set, feet, moving or b.state == "carried", t)
 end

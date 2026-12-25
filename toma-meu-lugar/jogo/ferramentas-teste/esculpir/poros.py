@@ -1,5 +1,6 @@
 # De onde a aura brota em cada bicho: pontos da pele (fora do rosto, da sola e dos vãos), dos mais altos para os mais baixos.
-# Uso: python3 poros.py -> src/shared/Poros.luau  
+# Uso: python3 poros.py -> poros_velho.json; DEPOIS python3 gen_juntas.py prende cada ponto na peça certa e escreve src/shared/Poros.luau.
+# Este programa nunca escreve no jogo: escrever direto apagava o número da peça e quebrava o nascimento.
 import re, json, glob, os, numpy as np, trimesh
 from scipy.spatial import cKDTree
 src = '/home/user/unha/toma-meu-lugar/jogo/src/'
@@ -9,7 +10,7 @@ for f in glob.glob('out/olhos_*.json'): eyes[f[10:-5]] = [np.array(o['p']) for o
 for m in re.finditer(r"\{ id = '?\"?(\w+)\"?", open(src + 'shared/Trecos.luau').read()): eyes.setdefault(m[1], [])
 info = {}
 for f in glob.glob('out/info_*.json'): info.update(json.load(open(f)))
-L = ['--!strict', '-- GERADO por ferramentas-teste/esculpir/poros.py. Pontos da pele de onde a aura brota em cada bicho.', '-- Seis números por ponto: posição dividida pelo tamanho da malha (de -0.5 a 0.5) e para onde a pele aponta.', 'local P: { [string]: { number } } = {']
+D0 = {}
 for k in sorted(eyes):
     if not os.path.exists('out/%s.glb' % k): continue
     m = trimesh.load('out/%s.glb' % k, force='mesh'); lo, hi = np.array(info[k]['min']), np.array(info[k]['max']); sz = hi - lo; c = (lo + hi) / 2; H = sz[1]
@@ -24,5 +25,5 @@ for k in sorted(eyes):
     h = (P[I, 1] - lo[1]) / H; crina = (h > .5) & ((N[I, 1] > .25) | (N[I, 2] > .3)); w = np.where(crina, 1.75, .8) * (.8 + .4 * h)
     s = [I[np.argmax(P[I, 1] + .35 * P[I, 2] - .3 * np.abs(P[I, 0]))]]; D = np.linalg.norm(P[I] - P[s[0]], axis=1)
     for _ in range(25): j = np.argmax(D * w); s.append(I[j]); D = np.minimum(D, np.linalg.norm(P[I] - P[I[j]], axis=1))
-    L.append('\t%s = { %s },' % (k, ', '.join('%g' % round(float(x), 2) for i in s for x in (*((P[i] - c) / sz * G), *(N[i] * G)))))
-L += ['}', 'return P', '']; open(src + 'shared/Poros.luau', 'w').write('\n'.join(L)); print(len(L) - 7, 'bichos')
+    D0[k] = [round(float(x), 2) for i in s for x in (*((P[i] - c) / sz * G), *(N[i] * G))]
+json.dump(D0, open('poros_velho.json', 'w')); print(len(D0), 'bichos')

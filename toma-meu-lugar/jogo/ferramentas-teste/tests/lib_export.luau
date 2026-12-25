@@ -119,7 +119,20 @@ local function guiNode(g: Instance, origin: Vector2): any
 					table.insert(ps, { mk = d:GetAttribute("MeshKey") or "", c = cfArr(d.CFrame), z = { rr(d.Size.X), rr(d.Size.Y), rr(d.Size.Z) }, k = hex(d.Color), t = rr(d.Transparency), m = d.Material.Name, x = if d:IsA("MeshPart") then string.match(d.TextureID, "%d+") else nil })
 				end
 			end
-			n.v3 = { cam = cfArr(cam.CFrame), fov = cam.FieldOfView, parts = ps }
+			local fx, ordem = {}, 0
+			for _, d in g:GetDescendants() do
+				local pai = d.Parent
+				if d:IsA("Decal") and pai and pai:IsA("BasePart") and string.sub(pai.Name, 1, 6) == "Fulgor" and d.Face == Enum.NormalId.Front and d.Transparency < 0.98 then
+					ordem += 1
+					local u, v, w = 0, 0, 1
+					if d:IsA("Texture") then
+						w = pai.Size.X / d.StudsPerTileU
+						u, v = d.OffsetStudsU / d.StudsPerTileU, d.OffsetStudsV / d.StudsPerTileV
+					end
+					table.insert(fx, { im = string.match(d.Texture, "%d+"), c = cfArr(pai.CFrame), z = { rr(pai.Size.X), rr(pai.Size.Y) }, k = { rr(d.Color3.R), rr(d.Color3.G), rr(d.Color3.B) }, t = rr(d.Transparency), o = ordem, uv = { u, v, w } })
+				end
+			end
+			n.v3 = { fx = fx, cam = cfArr(cam.CFrame), fov = cam.FieldOfView, parts = ps }
 		end
 	end
 	if g:IsA("ImageLabel") or g:IsA("ImageButton") then
@@ -155,6 +168,7 @@ end
 
 local function exportScene(roots: { Instance }): any
 	local parts, lights, surfaces, boards = {}, {}, {}, {}
+	local FX = {}
 	local seen: { [Instance]: boolean } = {}
 	local function visit(inst: Instance)
 		if seen[inst] then
@@ -214,6 +228,22 @@ local function exportScene(roots: { Instance }): any
 				end
 				table.insert(lights, l)
 			end
+		elseif inst:IsA("SurfaceGui") and inst.Parent and inst.Parent.Name == "Fulgor" and inst.Face == Enum.NormalId.Back then
+			seen[inst] = true -- o avesso da fita: a frente já é vista dos dois lados na foto
+		elseif inst:IsA("SurfaceGui") and inst.Parent and inst.Parent.Name == "Fulgor" then
+			local host = inst.Parent :: BasePart
+			for _, im in inst:GetChildren() do
+				if im:IsA("ImageLabel") and im.ImageTransparency < 0.98 then
+					local r = math.rad(im.Rotation) * (if inst.Face == Enum.NormalId.Back then 1 else -1)
+					table.insert(FX, { q = 1, im = string.match(im.Image, "%d+"), z = { rr(host.Size.X * im.Size.X.Scale), rr(host.Size.Y * im.Size.Y.Scale) }, c = cfArr(host.CFrame * CFrame.new(0, 0, (if inst.Face == Enum.NormalId.Back then 0.01 else -0.01) * im.ZIndex) * CFrame.Angles(0, 0, r) * (if inst.Face == Enum.NormalId.Back then CFrame.Angles(0, math.pi, 0) else CFrame.identity)), k = hex(im.ImageColor3), t = rr(im.ImageTransparency), b = inst.Brightness, o = im.ZIndex })
+				end
+			end
+		elseif inst:IsA("Beam") and inst.Enabled and inst.Attachment0 and inst.Attachment1 then
+			local a, b = inst.Attachment0.WorldPosition, inst.Attachment1.WorldPosition
+			table.insert(FX, { bm = 1, a = { rr(a.X), rr(a.Y), rr(a.Z) }, d = { rr(b.X), rr(b.Y), rr(b.Z) }, w = { rr(inst.Width0), rr(inst.Width1) }, cs = seq(inst.Color), ts = nseq(inst.Transparency), b = inst.Brightness, le = inst.LightEmission })
+		elseif inst:IsA("ParticleEmitter") and inst.Enabled then
+			local host = inst.Parent :: BasePart
+			table.insert(FX, { pe = 1, im = string.match(inst.Texture, "%d+"), c = cfArr(host.CFrame), hz = { rr(host.Size.X), rr(host.Size.Y), rr(host.Size.Z) }, rate = inst.Rate, lt = { rr(inst.Lifetime.Min), rr(inst.Lifetime.Max) }, sp = { rr(inst.Speed.Min), rr(inst.Speed.Max) }, sa = inst.SpreadAngle.X, ac = { rr(inst.Acceleration.X), rr(inst.Acceleration.Y), rr(inst.Acceleration.Z) }, dg = rr(inst.Drag), cs = seq(inst.Color), ts = nseq(inst.Transparency), ss = nseq(inst.Size), ro = { inst.Rotation.Min, inst.Rotation.Max }, rs = { inst.RotSpeed.Min, inst.RotSpeed.Max }, le = rr(inst.LightEmission), b = rr(inst.Brightness), fb = if inst.FlipbookLayout == Enum.ParticleFlipbookLayout.Grid4x4 then inst.FlipbookMode.Name else nil, zo = rr(inst.ZOffset) })
 		elseif inst:IsA("SurfaceGui") and inst.Enabled then
 			local host = inst.Adornee or inst.Parent
 			if host and host:IsA("BasePart") then
@@ -245,6 +275,7 @@ local function exportScene(roots: { Instance }): any
 		parts = parts,
 		lights = lights,
 		surfaces = surfaces,
+		fx = FX,
 		boards = boards,
 		lighting = {
 			amb = hex(L.Ambient),

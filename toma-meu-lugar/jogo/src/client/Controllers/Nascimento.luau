@@ -12,7 +12,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Auras = require(ReplicatedStorage.Shared.Auras)
 local Cenarios = require(ReplicatedStorage.Shared.Cenarios)
 local Ceu = require(ReplicatedStorage.Shared.Ceu)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -40,7 +39,7 @@ local RISE = { 6, 9, 9, 22, 26 } -- desenhos dele que sobem
 local STAY = { { 6, 6.4, 7.2, 9.6, 10.6 }, { 4.3, 4.6, 5.8, 8.6, 9.8 }, { 3.5, 3.7, 4.9, 8.6, 9.8 } }
 local CARTA = { 1.35, 1.5, 1.95, 2.35, 2.35 } -- do estouro até o documento: primeiro se olha para ele
 local CORPO = 262 -- lado do bicho
-local FOLGAS = { 1.6, 1.6, 1.6, 2.3, 2.3 } -- a vitrine é maior que ele: a aura que transborda precisa de espaço
+local FOLGAS = { 1.6, 1.6, 1.9, 2.5, 2.8 } -- a vitrine é maior que ele: a aura que transborda precisa de espaço
 local ABRE = 1.15 -- quanto leva a abertura da cena dos superiores
 local BREU = Color3.fromRGB(9, 7, 16)
 local BRANCO = Color3.new(1, 1, 1)
@@ -120,7 +119,6 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		end
 	end
 	local halo = shape(root, Formas.get("halo"), rc, 3)
-	local renda: ImageLabel? = if rank >= 5 then shape(root, Auras.RENDA, c1, 4) else nil
 	local mole = shape(root, Formas.get("luzmole"), c1, 3)
 	local rise: { ImageLabel } = {}
 	for i = 1, RISE[rank] do
@@ -235,9 +233,6 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 		end
 		for _, g in { fala, nome, faixa, abertura } :: { GuiObject } do
 			g.Visible = false
-		end
-		if renda then
-			renda.ImageTransparency = 1
 		end
 		if paper then
 			paper.frame.Visible = false
@@ -464,12 +459,6 @@ function Nascimento.build(parent: Frame, id: string, rarity: string, first: bool
 			local s = (17 + rank * 2 + (i % 4) * 5) * math.min(1, u * 6, (1 - u) * 6)
 			put(l, px + side * wide + math.sin(b * 3 + i) * 9, py - 4 - u * (220 + rank * 14) * viva, s, s, math.sin(b * 3 + i) * 24)
 			l.ImageTransparency = if b < 0.45 then 1 else math.max(clamp01(sai * 3), if rank >= 2 then clamp01((b - 1.6) / 1.2) * 0.85 else 0)
-		end
-		if renda then
-			local g = outBack((b - 0.3) / 0.6)
-			put(renda, px, py + 3, 350 * g * viva, 92 * g * viva)
-			renda.ImageColor3 = c1:Lerp(c2, 0.5 + 0.5 * math.sin(t * 2.6))
-			renda.ImageTransparency = if b < 0.3 then 1 else clamp01(sai * 3)
 		end
 		-- o documento dele cai, é preenchido e leva a carimbada
 		if paper then

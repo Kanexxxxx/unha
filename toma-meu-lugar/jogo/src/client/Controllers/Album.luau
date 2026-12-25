@@ -94,7 +94,7 @@ local function textos()
 	local pg = Paginas.List[pagina]
 	local tem, todos = Paginas.tem(pg, v.album), #pg.bichos
 	local feita = v.paginas ~= nil and v.paginas[pg.id] == true
-	rodape.Text = if feita then "PÁGINA COMPLETA  ·  seu ninho rende +5% para sempre" elseif tem == todos then "FECHOU A PÁGINA!  ·  suas fichas já estão chegando" else `{tem} de {todos}  ·  complete e ganhe {Paginas.fichas(pg)} fichas e +5% no ninho para sempre`
+	rodape.Text = if feita then "PÁGINA COMPLETA  ·  seu ninho rende +5% para sempre" elseif tem == todos then "FECHOU A PÁGINA!  ·  suas fichas já estão chegando" else `{tem} de {todos}  ·  complete e ganhe {Paginas.fichas(pg)} fichas e +5% no ninho`
 	faixa.BackgroundColor3 = if feita then C.Egg else C.Cream
 	for i, m in marcas do
 		local p = Paginas.List[i]

@@ -17,9 +17,11 @@ local S: { [string]: Suspense } = {
 	nuvem = { abre = "chuva", frases = { "Uma gota.", "Outra gota.", "Ih. Vai chorar." } },
 	curupira = { abre = "folhas", frases = { "As pegadas vão para lá.", "Quem pisou veio de lá.", "Atrás de você." } },
 	galotempo = { abre = "raio", frases = { "O vento parou de repente.", "O cata-vento apontou para cá.", "Segura o telhado." } },
+	cabriola = { abre = "porta", frases = { "Toc, toc, toc.", "“Abre, filhinho. É a mamãe.”", "A mamãe está do seu lado." } },
 	mula = { abre = "fogo", frases = { "Cheiro de cana queimada.", "Um galope, e cavalo nenhum.", "A noite clareou." } },
 	boitata = { abre = "cinema", frases = { "Apagaram a luz da sala.", "Tem alguém na última fila.", "Ele também tem medo do escuro." } },
 	mapinguari = { abre = "garra", frases = { "A mata ficou quieta.", "Um olho. Só um.", "A boca não fica no rosto." } },
+	teju = { abre = "gruta", frases = { "Tem luz no fundo da caverna.", "Dois olhos. Quatro. Quatorze.", "Ele só quer um pouco de mel." } },
 	boiuna = { abre = "mare", frases = { "Tem um barco no meio do rio.", "O barco piscou.", "Não é barco." } },
 }
 local Suspenses = {}
