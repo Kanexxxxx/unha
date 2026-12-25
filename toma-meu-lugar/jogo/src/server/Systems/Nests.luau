@@ -861,7 +861,41 @@ local function sell(player: Player, slot: unknown)
 end
 
 ------------------------------------------------------------------ dono entra e sai
+local function conhece(s: Types.SlotSave): boolean
+	return if s.kind == "egg" then Ovos.get(s.id) ~= nil else Trecos.get(s.id) ~= nil
+end
+
+-- Bicho que esta versão do jogo ainda não conhece (a pessoa jogou numa mais nova) e ovo que não coube na mochila ficam
+-- em `depois`: nada é jogado fora. Quando der, voltam sozinhos para a mochila.
+local function separa(p: Types.Profile)
+	for key, s in table.clone(p.nest) do
+		if not conhece(s) then
+			table.insert(p.depois, s)
+			p.nest[key] = nil
+		end
+	end
+	for k = #p.bag, 1, -1 do
+		if not conhece(p.bag[k]) then
+			table.insert(p.depois, table.remove(p.bag, k) :: Types.SlotSave)
+		end
+	end
+end
+
+local function devolve(player: Player, p: Types.Profile)
+	local cabe = Formula.bagSize(PlayerData.passes(player))
+	for k = #p.depois, 1, -1 do
+		if #p.bag >= cabe then
+			break
+		end
+		if conhece(p.depois[k]) then
+			table.insert(p.bag, table.remove(p.depois, k) :: Types.SlotSave)
+		end
+	end
+end
+
 local function assign(player: Player, p: Types.Profile)
+	separa(p)
+	devolve(player, p)
 	local chosen = 0
 	for i, st in nests do
 		if not st.owner then
@@ -948,6 +982,18 @@ local function unassign(player: Player)
 	for _, it in items do
 		if it.home == player and it.state ~= "slot" then
 			it.home = nil
+		end
+	end
+end
+
+local function chamaProximo(saiu: Player, gente: { Player })
+	for _, outro in gente do
+		local dele = if outro ~= saiu and not nestOf[outro] then PlayerData.get(outro) else nil
+		if dele then
+			assign(outro, dele)
+			syncProfile(outro)
+			Economy.notify(outro, "Vagou um ninho e ele é seu. Pode trazer ovo!", C.Egg)
+			break
 		end
 	end
 end
@@ -1389,22 +1435,21 @@ function Nests.init()
 			refreshSlots(i)
 		end
 	end)
-	Players.PlayerRemoving:Connect(function(player)
+	PlayerData.Leaving:Connect(function(player, p)
 		local char = player.Character
 		if char then
 			Nests.dropCarried(char)
 		end
 		local left = sacks[player]
-		local p = PlayerData.get(player)
-		if left and p then -- saiu com ovo na sacola: não perde
+		if left then -- saiu com ovo na sacola: não perde
 			for _, s in left do
-				if #p.bag < Formula.bagSize(PlayerData.passes(player)) then
-					table.insert(p.bag, s)
-				end
+				table.insert(if #p.bag < Formula.bagSize(PlayerData.passes(player)) then p.bag else p.depois, s)
 			end
 		end
 		sacks[player] = nil
 		unassign(player)
+		-- vagou um ninho: quem estava esperando entra nele
+		chamaProximo(player, Players:GetPlayers())
 	end)
 	local function hookSpawn(player: Player)
 		player.CharacterAdded:Connect(function(char)
@@ -1484,6 +1529,6 @@ function Nests.debugPlace(player: Player, kind: string, id: string, left: number
 	return it
 end
 
-Nests._internal = { stand = stand, hatch = hatch, attach = attach, items = items, nests = nests, assign = assign, unassign = unassign, pick = pick, tick = tick, fastTick = fastTick, lockNest = lockNest, sell = sell }
+Nests._internal = { sacks = sacks, chama = chamaProximo, stand = stand, hatch = hatch, attach = attach, items = items, nests = nests, assign = assign, unassign = unassign, pick = pick, tick = tick, fastTick = fastTick, lockNest = lockNest, sell = sell }
 
 return Nests

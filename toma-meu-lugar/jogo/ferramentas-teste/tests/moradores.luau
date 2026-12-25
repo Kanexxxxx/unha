@@ -9,7 +9,7 @@ local fx={} N.event=function(n) return {FireClient=function(_,_,k,d) table.inser
 local function last(k) for i=#fx,1,-1 do if fx[i][1]==k then return fx[i][2] end end return nil end
 local ch=Instance.new("Model") local root=Instance.new("Part") root.Name="HumanoidRootPart" root.Size=Vector3.new(1.3,1.3,.7) root.Anchored=true root.Parent=ch ch.PrimaryPart=root Instance.new("Humanoid").Parent=ch ch.Parent=workspace
 local at2={} local A={Character=ch,UserId=11,DisplayName="Ana_Lua",Name="Ana_Lua",Parent=game} function A.SetAttribute(_,k,v) at2[k]=v end function A.GetAttribute(_,k) return at2[k] end
-local P={coins=0,force=1,pique=0,rebirths=0,fichas=0,shoe="",stats={},album={},missions={{id="favor2",progress=0,goal=9999,reward=1,force=1}},nest={},bag={},achados={},moradores={},nestLevel=1}
+local P={coins=0,force=1,pique=0,rebirths=0,fichas=0,shoe="",stats={},album={},missions={{id="favor2",progress=0,goal=9999,reward=1,force=1}},nest={},bag={},depois={},achados={},moradores={},nestLevel=1}
 PD.get=function() return P end PD.passes=function() return {} end PD.hasPass=function() return false end PD.markChanged=function() end PD.bump=function() end
 -- lugar de cada um
 local n=0 local ruim={} local ps={} for _,d in G.List do local p=Mo.postos[d.id] if not p then table.insert(ruim,d.id.." sem lugar") continue end n+=1

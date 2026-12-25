@@ -271,8 +271,8 @@ function Ranking.init()
 			Net.event("Top"):FireClient(player, quadros, nil)
 		end
 	end)
+	PlayerData.Leaving:Connect(grava)
 	Players.PlayerRemoving:Connect(function(player)
-		grava(player)
 		doBrasil[player] = nil
 		gravado[player] = nil
 		ultimo[player] = nil

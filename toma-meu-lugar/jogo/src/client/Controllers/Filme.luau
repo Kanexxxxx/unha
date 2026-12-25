@@ -4,6 +4,7 @@
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -25,6 +26,7 @@ local Filme = {}
 
 local screen: Ui.Screen
 local tocando = false
+Filme.montando = false -- verdade enquanto a cena ainda não pode aparecer (a capa de entrada espera por isto)
 
 function Filme.tocando(): boolean
 	return tocando
@@ -62,6 +64,7 @@ function Filme.toca(depois: (() -> ())?)
 		return
 	end
 	tocando = true
+	Filme.montando = true
 	screen.setEnabled(true)
 	Palco.entra("filme", { "Filme" })
 	local host: Frame = Ui.new("Frame", { Name = "Filme", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Active = true, Parent = screen.gui })
@@ -97,6 +100,7 @@ function Filme.toca(depois: (() -> ())?)
 		host:Destroy()
 		screen.setEnabled(false)
 		tocando = false
+		Filme.montando = false
 		Palco.sai("filme")
 		if depois then
 			depois()
@@ -157,6 +161,16 @@ function Filme.toca(depois: (() -> ())?)
 	pediu = os.clock()
 	while not pronto and os.clock() - pediu < 5 do
 		task.wait()
+	end
+	-- na entrada, a capa viva ainda cobre a tela: o filminho só começa a contar quando ela abre
+	Filme.montando = false
+	local pg = if me then me:FindFirstChild("PlayerGui") else nil
+	if pg and pg:FindFirstChild("CapaViva") then
+		pediu = os.clock()
+		while not ReplicatedFirst:GetAttribute("Abriu") and os.clock() - pediu < 4 do
+			task.wait()
+		end
+		task.wait(0.7)
 	end
 	espera:Destroy()
 

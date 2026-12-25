@@ -10,7 +10,7 @@ t("placar mostra o +16",F.placar(109432)~=F.placar(109448),F.placar(109448))
 t("placar curto em milhão",F.placar(2500000)=="2,5M",F.placar(2500000))
 for _,name in {"PlayerData","Economy","World","Nests","Viagem","Achados"} do local m=require(Sv.Systems[name]) if m.init then local g,e=pcall(m.init) t("init "..name,g,e) end end
 local Ilhas=require(RS.Shared.Ilhas) local PD=require(Sv.Systems.PlayerData) local V=require(Sv.Systems.Viagem) local Ec=require(Sv.Systems.Economy)
-local prof={coins=999999,force=1,pique=0,rebirths=0,fichas=0,stats={},album={},islands={},missions={},nest={},bag={},pendente={}}
+local prof={coins=999999,force=1,pique=0,rebirths=0,fichas=0,stats={},album={},islands={},missions={},nest={},bag={},depois={},pendente={}}
 local avisos={}
 PD.get=function() return prof end PD.markChanged=function() end Ec.notify=function(_,tx) table.insert(avisos,tx) end
 local eu={UserId=1,Name="Ana_Lua",GetAttribute=function() end,SetAttribute=function() end}

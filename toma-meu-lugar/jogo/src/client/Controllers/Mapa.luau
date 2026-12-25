@@ -121,6 +121,89 @@ local PINS: { { at: () -> Vector3?, color: Color3, size: number, name: string } 
 	{ at = spot("ArcoB"), color = Color3.fromRGB(90, 200, 255), size = 11, name = "Outra ponta" },
 }
 
+-- outras pessoas na sala: a carinha do avatar de cada uma com o nome. Amigo tem aro dourado e também aparece no
+-- mapinha; longe, encosta no aro e aponta para que lado ele está
+type Pessoa = { id: number, nome: string, at: Vector3, amigo: boolean }
+type Cara = { f: Frame, img: ImageLabel, nome: TextLabel?, aro: UIStroke, id: number }
+local LUGARES = 7 -- a sala tem 8
+local caras: { Cara } = {}
+local carasPeq: { Cara } = {}
+local amizade: { [number]: boolean } = {}
+local function ehAmigo(id: number): boolean
+	local v = amizade[id]
+	if v == nil then
+		amizade[id] = false
+		v = false
+		task.spawn(function()
+			local ok, sim = pcall(function()
+				return (Players.LocalPlayer :: Player):IsFriendsWithAsync(id)
+			end)
+			if ok then
+				amizade[id] = sim == true
+			else
+				amizade[id] = nil -- a rede falhou: pergunta de novo depois
+			end
+		end)
+	end
+	return v == true
+end
+function Mapa.pessoas(): { Pessoa }
+	local out: { Pessoa } = {}
+	for _, p in Players:GetPlayers() do
+		local r = p ~= Players.LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if r and r:IsA("BasePart") then
+			table.insert(out, { id = p.UserId, nome = p.DisplayName, at = r.Position, amigo = ehAmigo(p.UserId) })
+		end
+	end
+	table.sort(out, function(a: Pessoa, b: Pessoa)
+		return a.id < b.id -- sempre a mesma ordem: ninguém troca de carinha
+	end)
+	return out
+end
+local vistas: { Pessoa } = {}
+local function cara(parent: Instance, tam: number, z: number, comNome: boolean): Cara
+	local f = Ui.new("Frame", { Name = "Pessoa", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = C.Cream, Visible = false, ZIndex = z, Parent = parent }) :: Frame
+	Ui.round(f)
+	local aro = Ui.stroke(f, C.Ink, 2)
+	local img = Ui.new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = z + 1, Parent = f }) :: ImageLabel
+	Ui.round(img)
+	local nome: TextLabel? = nil
+	if comNome then
+		local n = Ui.label(f, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(74, 14), Text = "", Font = Ui.BodyBold, TextSize = 12, TextColor3 = C.White, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = z + 1 })
+		Ui.textStroke(n, C.Ink, 2)
+		nome = n
+	end
+	return { f = f, img = img, nome = nome, aro = aro, id = 0 }
+end
+local function veste(c: Cara, p: Pessoa)
+	if c.id ~= p.id then
+		c.id = p.id
+		c.img.Image = `rbxthumb://type=AvatarHeadShot&id={p.id}&w=48&h=48`
+		if c.nome then
+			c.nome.Text = p.nome
+		end
+	end
+	c.aro.Color = if p.amigo then C.Egg else C.Ink
+end
+-- no papel duas pessoas juntas viram uma mancha só: empurra uma para o lado até as duas carinhas aparecerem
+function Mapa._separa(pts: { Vector2 }, dist: number): { Vector2 }
+	local out = table.clone(pts)
+	for _ = 1, 12 do
+		for i = 1, #out do
+			for j = i + 1, #out do
+				local v = out[j] - out[i]
+				local d = v.Magnitude
+				if d < dist then
+					local dir = if d > 0.01 then v / d else Vector2.new(math.cos(j * 2.4), math.sin(j * 2.4))
+					out[i] -= dir * (dist - d) / 2
+					out[j] += dir * (dist - d) / 2
+				end
+			end
+		end
+	end
+	return out
+end
+
 -- ovo lendário ou mítico no chão: um losango da cor da raridade nos dois mapas. É só isso, sem aviso gigante
 local GEMS = 14
 type Prize = { at: Vector3, rank: number, model: Model }
@@ -198,6 +281,9 @@ local function build(root: Frame)
 	end
 	for i = 1, GEMS do
 		gemsSmall[i] = gem(disc, 12, 7)
+	end
+	for i = 1, LUGARES do
+		carasPeq[i] = cara(disc, 18, 9, false)
 	end
 	arrow = buildArrow(disc, 0.9)
 	local press: TextButton = Ui.new("TextButton", { Name = "AbrirMapa", Size = UDim2.fromOffset(SIZE, SIZE + 22), BackgroundTransparency = 1, Text = "", ZIndex = 12, Parent = holder })
@@ -568,7 +654,6 @@ local panel: Ui.Panel?
 local bigMap: ImageLabel
 local bigArrow: Frame
 local bigDots: { Frame } = {}
-local people: { Frame } = {}
 local bigHour: TextLabel
 local bigSky: TextLabel
 local bigNext: TextLabel
@@ -602,9 +687,8 @@ local function buildPanel()
 		bigDots[i] = dot(bigMap, pin.color, 13)
 		bigDots[i].ZIndex = 12
 	end
-	for i = 1, 11 do
-		people[i] = dot(bigMap, C.White, 8)
-		people[i].ZIndex = 11
+	for i = 1, LUGARES do
+		caras[i] = cara(bigMap, 24, 40, true)
 	end
 	for i = 1, GEMS do
 		gemsBig[i] = gem(bigMap, 15, 13)
@@ -693,6 +777,29 @@ local function refreshBig(t: number, dt: number)
 			bigDots[i].Position = UDim2.fromScale(n.X, n.Y)
 		end
 	end
+	local pts: { Vector2 } = {}
+	for i = 1, math.min(#vistas, LUGARES) do
+		pts[i] = norm(vistas[i].at) * LADO_MAPA
+	end
+	pts = Mapa._separa(pts, 27)
+	for i, c in caras do
+		local p = vistas[i]
+		c.f.Visible = p ~= nil and travelFrom == nil
+		if p then
+			veste(c, p)
+			c.f.Position = UDim2.fromScale(pts[i].X / LADO_MAPA, pts[i].Y / LADO_MAPA)
+			-- alguém logo embaixo taparia o nome: aí ele vai em cima da cabeça
+			local embaixo = false
+			for j, o in pts do
+				local v = o - pts[i]
+				embaixo = embaixo or (j ~= i and v.Y > 0 and v.Y < 32 and math.abs(v.X) < 46)
+			end
+			if c.nome then
+				c.nome.AnchorPoint = Vector2.new(0.5, if embaixo then 1 else 0)
+				c.nome.Position = UDim2.new(0.5, 0, if embaixo then 0 else 1, 0)
+			end
+		end
+	end
 	for i, f in gemsBig do
 		local pz = prizes[i]
 		if pz then
@@ -707,19 +814,6 @@ local function refreshBig(t: number, dt: number)
 		return
 	end
 	slowRows = 0.5
-	local k = 0
-	for _, p in Players:GetPlayers() do
-		local r = p ~= Players.LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-		if r and r:IsA("BasePart") and k < #people then
-			k += 1
-			local n = norm(r.Position)
-			people[k].Position = UDim2.fromScale(n.X, n.Y)
-			people[k].Visible = true
-		end
-	end
-	for i = k + 1, #people do
-		people[i].Visible = false
-	end
 	local w, left, nxt = Ceu.weather(t)
 	bigIcon.Image = skyIcon(t)
 	bigHour.Text = hourText(t)
@@ -785,6 +879,20 @@ local function frame(dt: number)
 				v = v.Unit * 0.46 -- longe: encosta no aro e vira bússola
 			end
 			d.f.Position = UDim2.fromScale(0.5 + v.X, 0.5 + v.Y)
+		end
+	end
+	vistas = Mapa.pessoas()
+	for i, c in carasPeq do
+		local p = vistas[i]
+		c.f.Visible = p ~= nil and p.amigo
+		if p and p.amigo then
+			veste(c, p)
+			local q = norm(p.at)
+			local v = Vector2.new(q.X - cx, q.Y - cy) / half / 2
+			if v.Magnitude > 0.43 then
+				v = v.Unit * 0.43
+			end
+			c.f.Position = UDim2.fromScale(0.5 + v.X, 0.5 + v.Y)
 		end
 	end
 	for i, f in gemsSmall do

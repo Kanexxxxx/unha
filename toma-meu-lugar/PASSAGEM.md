@@ -5,7 +5,7 @@ que ficou guardado em `arquivo/toma-meu-lugar-v24/`. Ideia, regras e origem de c
 Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 
 ## O que existe
-- v274 (25/12/2026, no ar, privado): 141 inquilinos nas árvores (Pendura.luau `INQUILIN*`), telas pintadas (geladeirinha "+", passagem da Viação Lua de Queijo, Ovo do Dia, cartões-postais, faixas de aviso), efeitos por luva (album/efeitos.js → Fx.golpe/pula/festa/moedas, folhas 1024x1024) e voz por luva (Fita12, som/sons12.py; Audio sorteia versões em todas as fitas). Pegadas próprias por calçado e bicho (Lib/Pegadas). Conferir: tests/efeitos, tests/pegadas, sons_usados.py. v254: 14 casas refeitas (Peca.casa, esculpir/casario*.py).
+- v292 (25/12/2026, no ar, privado): capa viva na entrada (src/first, ReplicatedFirst; ateliê ferramentas-teste/capa; a etapa chega pelo atributo Fase, init.client), ícone, 3 banners e descrição na página (capa/poecapa.py); 73 Trecos; mundo 40% mais leve (leve/) + client/Horizonte; salvamento à prova de número quebrado (tests/grava); rosto de gente e de morador no mapa; sala de 8 pessoas. v274: 141 inquilinos nas árvores (Pendura.luau `INQUILIN*`), telas pintadas (geladeirinha "+", passagem da Viação Lua de Queijo, Ovo do Dia, cartões-postais, faixas de aviso), efeitos por luva (album/efeitos.js → Fx.golpe/pula/festa/moedas, folhas 1024x1024) e voz por luva (Fita12, som/sons12.py; Audio sorteia versões em todas as fitas). Pegadas próprias por calçado e bicho (Lib/Pegadas). Conferir: tests/efeitos, tests/pegadas, sons_usados.py. v254: 14 casas refeitas (Peca.casa, esculpir/casario*.py).
 - Experiência privada: universo 10773597787, lugar 137970458750917. Pendências, uma por uma: `jogo/docs/PENDENCIAS.md`. O teste remoto roda com permissão especial e NÃO acusa isso: antes de publicar, rode ferramentas-teste/permissoes.luau + permissoes.py.
 - Código em `jogo/src` (Rojo 7.4.4 + Luau estrito): servidor, cliente (controladores) e comum.
 - Mundo: continente único de 2.240 studs com 8 regiões em volta do quintal; céu com hora, chuva, temporal, raio, arco-íris
@@ -36,5 +36,5 @@ Para outra IA continuar: `PROMPT-CONTINUAR.md` (instruções completas).
 `apis.roblox.com/universes/v1/{universo}/places/{lugar}/versions?versionType=Published`.
 A chave fica no ambiente e nunca vai para arquivo nem para o chat.
 ## Próximo passo
-1. Seguir `jogo/docs/PENDENCIAS.md`: mais Trecos (65 de 250), mais chefes, G05/G06/G12; toda coisa nova passa pela régua dos três olhares (P35).
-2. Etapa 3: alguém de fora joga no celular. Só com autorização: Robux e abrir ao público.
+1. Seguir `jogo/docs/PENDENCIAS.md`: mais Trecos (73 de 250), mais chefes, G05/G06/G12; toda coisa nova passa pela régua dos três olhares (P35).
+2. Etapa 3: a pessoa convida amigos como testadores (até 10, jogo continua privado) e alguém joga no celular. Só com autorização: Robux e abrir ao público.

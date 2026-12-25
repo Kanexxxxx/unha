@@ -40,6 +40,7 @@ export type Profile = {
 	porao: { dia: number, abertas: { string }, ovo: boolean }, -- canastras abertas no dia
 	fichas: number, -- fichas da quermesse: só se ganha jogando
 	bag: { SlotSave }, -- mochila: ovos e Trecos fora do ninho
+	depois: { SlotSave }, -- guardado: não coube, ou esta versão ainda não conhece
 	nestLevel: number, -- nível do ninho (mais vagas e outra cara)
 	sack: number, -- nível da sacola: quantos ovos a mais cabem na caminhada
 	pets: { [string]: PetSave }, -- nome, acessório e aura de cada bicho seu

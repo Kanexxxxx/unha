@@ -51,6 +51,12 @@
         "$path": "src/shared"
       }
     },
+    "ReplicatedFirst": {
+      "$className": "ReplicatedFirst",
+      "Primeiro": {
+        "$path": "src/first"
+      }
+    },
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "Server": {

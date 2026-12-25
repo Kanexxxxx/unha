@@ -2,7 +2,7 @@
 
 Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o trabalho do meio continua. Gerado de `pendencias.txt`.
 
-⬜ a fazer: 5 · 🟨 meio: 12 · 🟦 falta conferir: 122 · ✅ pronto: 3 · 🙋 decisão da pessoa: 5
+⬜ a fazer: 4 · 🟨 meio: 11 · 🟦 falta conferir: 126 · ✅ pronto: 3 · 🙋 decisão da pessoa: 6
 
 ## Dos vídeos: graves
 
@@ -120,20 +120,20 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🙋 **G03** radar Robux. Deve ficar: Grátis continua encontrando ovos; compra só após aprovação _Entitlement servidor, sinal de proximidade/direção, sem coordenada global_
 - 🟦 **G04** roletas 4h/2h, C45/46/53. Deve ficar: Testar reconexão, relógio manipulado, giro concorrente e prêmio único _v162: duas rodas (Tacho da Sorte e Boi Estrela) com cena no mundo; regras, chances e cena provadas por teste; falta ver e ouvir no celular_
 - 🟦 **G05** pegadas e clima. Deve ficar: Sem partículas obstruindo avatar, custo medido _v273: 20 pegadas desenhadas (5 solas + 15 famílias de bicho; Curupira ao contrário), pé sujo de lama/neve/água marca o chão limpo por 8 passos; 44 placas que se revezam. Falta ver no celular_
-- 🟨 **G06** NPCs vivos. Deve ficar: NPC não atravessa sólido, não bloqueia rota e diálogo acessível _Rotinas, pathfinding, idle e gestos; loja localizável_
+- 🟦 **G06** NPCs vivos. Deve ficar: NPC não atravessa sólido, não bloqueia rota e diálogo acessível _v292: 12 moradores com rotina, gesto e fala próprios, dormem à noite; rosto no mapa_
 - 🙋 **G07** direção artística. Deve ficar: Aprovação de Kanex antes de replicar _Bíblia visual derivada de álbum/cordel/feira; amostra vertical_
 - 🟦 **G08** árvore cai. Deve ficar: Aproximação repetida, multiplayer, sem queda involuntária _Separar árvore estática/interativa; testar Anchored, assemblies, ownership, scripts_
 - 🟨 **G09** modelos/cards incoerentes. Deve ficar: Cada criatura comparada com card e animações _Inventário unitário de modelos, rigs, materiais, thumbnails fiéis_
 - 🟦 **G10** história e intro. Deve ficar: Novato entende objetivo; skip não quebra estado _v158: abertura nova em 3D dentro do quintal, 30 s, com PULAR; conferida em foto, falta ver no celular_
 - 🟦 **G11** áudio. Deve ficar: Nenhuma música com voz; spam de ações sem fadiga _v191: 23 faixas passadas no detector de voz, todas APM, volume medido; sons iguais não se amontoam (telas); falta ouvido humano_
-- ⬜ **G12** desempenho e segurança. Deve ficar: Metas acordadas, testes de carga, rede ruim, reentrada e rollback _Baseline em dispositivos reais, streaming/LOD, memória, servidor autoritativo_
+- 🟦 **G12** desempenho e segurança. Deve ficar: Metas acordadas, testes de carga, rede ruim, reentrada e rollback _v292: mundo de 26 para 15,75 milhões de triângulos, Horizonte, salvamento testado com rede caindo e sala cheia; falta celular real_
 
 ## Pedidos da pessoa
 
 - 🟦 **P01** Árvores maiores no mapa todo, espécies diferentes, fruta que dá para pegar _v256: 23 espécies e 141 inquilinos pendurados (2 por região) que balançam e respondem ao soco; conferir no celular tronco com raiz (24, 78)_
 - 🟦 **P02** Casas maiores, mais casas, cada uma com história _v254: 14 casas com frente e costas próprias, 3 novas no sertão, donos que respondem ao soco; conferir no celular_
 - 🟦 **P03** Centro refeito: praça, geladeira, ninhos, porquinho. Deve ficar: Nada genérico _v252: praça, ninhos, geladeira (frente e costas) e os oito vãos do quintal refeitos; falta a pessoa ver no celular_
-- 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje _65 no ar; leva 7 com 8 bichos esculpidos e aprovados na foto (ourico, anta, jabuti, arraia, siri, coruja, peixeboi, boifitas) em chars8.py: falta articular, documento, album, voz, fundo, ovos e testes_
+- 🟨 **P04** 250 bichos, do fofo ao sombrio. Deve ficar: 53 hoje _v292: 73 bichos no ar_
 - 🟦 **P05** Chefões _Primeiro chefe pronto (Bicho-Papelao, Largo da Mudanca): 42 brigas simuladas, desenho quadro a quadro; falta gente de verdade no celular. Depois: rodizio de outros chefes._
 - 🟦 **P06** Caverna na serra e subsolos _Gruta do Eco pronta no rascunho: boca do gigante bocejando na serra, corredor escuro, salão com ovo de pedra, três túneis; soco acende as paredes e as pinturas, eco responde de um túnel, barulho acorda os morcegos que levam embora. Regras, luzes e voo testados; falta sentir no celular_
 - 🟨 **P07** Regra de raridade: comum anda do seu jeito; raro com rastro; épico rastro e aura; lendário aura forte e poder; mítico tudo
@@ -146,8 +146,8 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟨 **P14** Aura faz parte do corpo do bicho _gostou; estender a todos_
 - 🟨 **P15** Interagir com tudo do mapa e soltar recompensa _v252: mais 8 coisas do quintal reagem a soco; bola de meia dá gol_
 - ⬜ **P16** Lembrar a pessoa de dizer o que não gostou nos cards _lembrado uma vez_
-- ⬜ **P17** Guardar cópia no Drive da versão nova
-- 🟦 **P18** Rodar todos os testes e conferir permissões antes de cada publicação _v274 (25/12): bateria inteira + permissoes limpas antes de publicar; repetir a cada versao_
+- 🟦 **P17** Guardar cópia no Drive da versão nova _v274 guardada em 25/12; v292 guardada em 25/12; repetir a cada versão_
+- 🟦 **P18** Rodar todos os testes e conferir permissões antes de cada publicação _v292: bateria no rascunho 288 + telas, permissões e capa na versão final; repetir a cada versão_
 - 🟨 **P19** Mandar as fotos prometidas: luva, roletas, praça, portões, árvores, casas _enviadas lugares, chefe, quintal, luvas de voo, auras, bichos e casas; faltam roletas, ninhos, árvores, mapa grande_
 - ✅ **P20** Contar do meu erro das ~110 figuras repetidas na conta _contado a pessoa_
 - ⬜ **P21** Avisar que o documento 02 do Xinka não veio no ZIP
@@ -168,3 +168,9 @@ Nada sai daqui sem estar corrigido e conferido. Erro novo entra na lista e o tra
 - 🟦 **P33** Aura refeita comparando com jogos conhecidos. Deve ficar: Faz parte do corpo, tem forma própria por poder, camadas, luz e movimento; nunca duas auras iguais com cor trocada _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
 - 🟦 **P34** Animação dos bichos mais viva depois da remodelagem. Deve ficar: Olho que olha, pisca e muda com o humor _v247 no ar em 25/12; fotos conferidas; falta ver no celular da pessoa_
 - 🟦 **P35** Prova dos três olhares em TUDO: foto, comparação e a pergunta "tá genérico?" três vezes. Deve ficar: Bichos primeiro; depois casas, árvores, ninhos, telas, efeitos e sons, um por um _v270: telas, efeitos e sons também passaram (voz por luva, catapulta, papelão do chefe, ninho que sobe). Falta a pessoa ver e ouvir no celular; repetir a régua em tudo que for novo_
+
+## Pedidos de 25/12
+
+- 🙋 **P36** Convidar os amigos sem abrir o jogo para todo mundo. Deve ficar: Só quem a pessoa convidar entra; jogo continua privado _a própria pessoa adiciona os amigos como testadores (até 10) no site do Roblox; sala já está com 8 lugares_
+- 🟦 **P37** Foto de perfil, banners e banner animado do jogo. Deve ficar: Nada de "sem imagem" ao entrar; capa animada com os bichos do jogo _v292: ícone, 3 banners, descrição e capa viva no ar; falta a pessoa ver no celular_
+- ⬜ **P38** Vídeo de jogo de verdade para a aba Vídeos da página. Deve ficar: O Roblox só aceita cena real do jogo, sem fala; são 3 envios por mês _melhor gravar jogando no celular e eu cortar_

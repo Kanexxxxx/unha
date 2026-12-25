@@ -83,4 +83,13 @@ local f=mapa:FindFirstChild("Gente_chica") local img=f:FindFirstChildOfClass("Im
 -- anda no papel junto com o passeio
 local m for _,x in workspace.Moradores:GetChildren() do if x:GetAttribute("Morador")=="caldo" then m=x end end
 local p0=mapa.Gente_caldo.Position m:SetAttribute("Andar",string.format("0|%.3f|1",workspace:GetServerTimeNow()-300)) Mapa._frame(1) local p1=mapa.Gente_caldo.Position T("anda no mapa",p0~=p1)
+Mapa.pessoas=function() return {{id=101,nome="Beto",at=Vector3.new(6,10,40),amigo=true},{id=102,nome="Ana_Lua",at=Vector3.new(6,10,40),amigo=false},{id=103,nome="Juca",at=Vector3.new(700,10,-420),amigo=true}} end
+Mapa._frame(1) local g,pq={},{} for _,c in sg:GetDescendants() do if c.Name=="Pessoa" and c.Visible then table.insert(if c.Parent==mapa then g else pq,c) end end
+T("três no mapa grande",#g==3,#g) T("só amigo no mapinha",#pq==2,#pq)
+local P={} for _,c in g do local im=c:FindFirstChildOfClass("ImageLabel") local id=string.match(im.Image,"id=(%d+)") P[id]=c T("nome "..id,#c:FindFirstChildOfClass("TextLabel").Text>=4) end
+local function xy(c) return Vector2.new(c.Position.X.Scale,c.Position.Y.Scale)*376 end T("juntos não se tampam",(xy(P["101"])-xy(P["102"])).Magnitude>=26,(xy(P["101"])-xy(P["102"])).Magnitude)
+T("aro dourado só de amigo",P["101"]:FindFirstChildOfClass("UIStroke").Color==Ui.Colors.Egg and P["102"]:FindFirstChildOfClass("UIStroke").Color~=Ui.Colors.Egg)
+for _,c in pq do local v=Vector2.new(c.Position.X.Scale-.5,c.Position.Y.Scale-.5) T("dentro do aro",v.Magnitude<=.44,v.Magnitude) end
+local q=Mapa._separa({Vector2.new(9,9),Vector2.new(9,9),Vector2.new(9,9),Vector2.new(9,9),Vector2.new(9,9),Vector2.new(9,9),Vector2.new(9,9)},27) for i=1,7 do for j=i+1,7 do T("sete juntos",(q[i]-q[j]).Magnitude>=20,(q[i]-q[j]).Magnitude) end end
+Mapa.pessoas=function() return {} end Mapa._frame(1) for _,c in sg:GetDescendants() do if c.Name=="Pessoa" then T("saiu some",not c.Visible) end end
 print("TOTAL",ok+bad,"falhas",bad)

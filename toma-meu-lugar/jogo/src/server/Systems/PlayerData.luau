@@ -48,6 +48,7 @@ local DEFAULT: Profile = {
 	porao = { dia = 0, abertas = {}, ovo = false },
 	fichas = 3, -- as primeiras são da casa
 	bag = {},
+	depois = {},
 	nestLevel = 1,
 	sack = 0,
 	pets = {},
@@ -67,6 +68,8 @@ local DEFAULT: Profile = {
 local PlayerData = {}
 
 PlayerData.Loaded = Util.signal() :: Util.Signal<Player, Profile>
+-- última chance de devolver ao perfil o que está na mão ou na sacola: dispara logo antes da gravação final
+PlayerData.Leaving = Util.signal() :: Util.Signal<Player, Profile>
 PlayerData.Changed = Util.signal() :: Util.Signal<Player, Profile>
 
 local profiles: { [Player]: Profile } = {}
@@ -88,16 +91,39 @@ local function deepCopy<T>(t: T): T
 	return (out :: any) :: T
 end
 
--- Preenche campos que não existiam em versões antigas do perfil.
+local function quebrado(v: any): boolean
+	return typeof(v) == "number" and (v ~= v or v == math.huge or v == -math.huge)
+end
+
+-- Uma conta que deu "infinito" ou "não é número" faria o Roblox recusar a gravação inteira, e a pessoa perderia tudo
+-- desde a última vez. Aqui só o número quebrado volta para o que estava gravado antes; o resto vai normal.
+local function saneia(novo: any, antes: any): number
+	local n = 0
+	for k, v in novo do
+		local era = if typeof(antes) == "table" then antes[k] else nil
+		if quebrado(v) then
+			novo[k] = if typeof(era) == "number" and not quebrado(era) then era else 0
+			n += 1
+		elseif typeof(v) == "table" then
+			n += saneia(v, era)
+		end
+	end
+	return n
+end
+PlayerData._saneia = saneia
+
+-- Preenche campos que não existiam em versões antigas do perfil, e troca pelo padrão o que veio com tipo errado.
 local function reconcile(data: any): Profile
 	for k, v in DEFAULT :: any do
-		if data[k] == nil then
+		if typeof(data[k]) ~= typeof(v) or quebrado(data[k]) then
 			data[k] = deepCopy(v)
 		end
 	end
 	data.version = VERSION
 	return data :: Profile
 end
+
+PlayerData._reconcile = reconcile
 
 local function today(): number
 	return os.time() // 86400
@@ -312,6 +338,10 @@ local function save(player: Player, release: boolean): boolean
 				return nil -- perdemos a trava para outro servidor: não sobrescreve
 			end
 			local data = deepCopy(snapshot) :: any
+			local consertos = saneia(data, old)
+			if consertos > 0 then
+				warn("[PlayerData] número quebrado trocado pelo anterior:", consertos)
+			end
 			data.lock = if release then nil else { job = jobId, at = os.time() }
 			return data
 		end)
@@ -328,6 +358,15 @@ local function save(player: Player, release: boolean): boolean
 	return ok
 end
 PlayerData.save = save
+
+-- saída, de um jeito só: primeiro os outros sistemas devolvem o que é da pessoa, depois grava e solta a trava
+local function despede(player: Player)
+	local p = profiles[player]
+	if p then
+		PlayerData.Leaving:Fire(player, p)
+		save(player, true)
+	end
+end
 
 local function onPlayerAdded(player: Player)
 	session[player] = { passes = {}, nestIndex = 0 }
@@ -415,9 +454,7 @@ function PlayerData.start()
 		task.spawn(onPlayerAdded, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		if profiles[player] then
-			save(player, true)
-		end
+		despede(player)
 		profiles[player] = nil
 		session[player] = nil
 		dirtyPush[player] = nil
@@ -431,7 +468,7 @@ function PlayerData.start()
 		for player in profiles do
 			pending += 1
 			task.spawn(function()
-				save(player, true)
+				despede(player)
 				pending -= 1
 			end)
 		end
@@ -441,6 +478,16 @@ function PlayerData.start()
 		end
 	end)
 end
+
+-- só para teste: troca o cofre do Roblox por um de mentira
+PlayerData._teste = {
+	cofre = function(c: any)
+		store = c
+	end,
+	perfis = profiles,
+	carrega = load,
+	despede = despede,
+}
 
 -- Ajuda para o teste automático: confirma que o salvamento existe sem expor dados.
 function PlayerData.diagnostics(): { [string]: any }
